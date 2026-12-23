@@ -1,0 +1,52 @@
+{
+  "name": "agenda-peso",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Agendamento de consultas e anamnese nutricional em um só lugar.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "format": "prettier --write src tests scripts",
+    "format:check": "prettier --check src tests scripts",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:db": "vitest run --project db",
+    "test:e2e": "playwright test",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:demo": "tsx scripts/seed.ts --demo",
+    "auth:hash": "tsx scripts/hash-password.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/libre-franklin": "^5.3.1",
+    "@fontsource/sansita": "^5.3.1",
+    "drizzle-orm": "^0.45.4",
+    "jose": "^6.3.1",
+    "next": "^16.5.3",
+    "postgres": "^4.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  }
+}

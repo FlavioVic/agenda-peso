@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agenda_peso
+      POSTGRES_PASSWORD: agenda_peso
+      POSTGRES_DB: agenda_peso
+    ports: ["5432:5432"]
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./docker/test-database.sql:/docker-entrypoint-initdb.d/test-database.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "agenda_peso"]
+      interval: 3s
+      retries: 10
+
+volumes:
+  db:
