@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Ticket } from "@/components/ticket";
-import { isDemo } from "@/config";
 import { requireAppointment } from "@/server/session";
 import styles from "../consulta.module.css";
 import { IntakeForm } from "./intake-form";
@@ -15,7 +14,6 @@ export default async function IntakePage({ searchParams }: PageProps<"/consulta/
   return (
     <IntakeForm
       appointmentId={appointment.id}
-      showExample={isDemo()}
       confirmation={
         justBooked && (
           <Ticket

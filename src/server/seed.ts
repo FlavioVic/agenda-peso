@@ -1,5 +1,4 @@
 import { EXAMPLE_ANSWERS } from "@/domain/intake/example";
-import { DEMO_CODE, DEMO_PHONE } from "@/config";
 import { blocksOn } from "@/domain/scheduling/availability";
 import { addDays, fromInstant, toInstant, weekdayOf } from "@/domain/scheduling/time";
 import { newCode } from "./appointments";
@@ -53,6 +52,10 @@ export async function seedDefaults(now = new Date()) {
   });
   await ensureHolidays(db(), addDays(fromInstant(now).day, HOLIDAY_DAYS), now);
 }
+
+/** Consulta futura e sem anamnese, citada no README para abrir a visão do paciente. */
+const DEMO_CODE = "DEMQ23";
+const DEMO_PHONE = "11955550107";
 
 const DEMO_PATIENTS = [
   "Marina Duarte",

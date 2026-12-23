@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { contactErrors, formatPhone, normalizePhone, patientContact, professionalContact } from "@/domain/patient";
 
-const valid = { name: "Marina Duarte", phone: "(11) 95555-0100", email: " Marina@Example.com ", consent: true };
+const valid = { name: "Marina Duarte", phone: "(11) 95555-0100" };
 
 describe("contato do paciente", () => {
   it("compara o mesmo WhatsApp digitado de jeitos diferentes", () => {
@@ -12,12 +12,12 @@ describe("contato do paciente", () => {
   });
 
   it("limpa os dados válidos", () => {
-    expect(patientContact.parse(valid)).toMatchObject({ phone: "11955550100", email: "marina@example.com" });
+    expect(patientContact.parse(valid)).toEqual({ name: "Marina Duarte", phone: "11955550100" });
   });
 
   it("explica cada erro", () => {
-    const result = patientContact.safeParse({ name: "Marina", phone: "123", email: "x", consent: false });
-    expect(Object.keys(contactErrors(result.error!)).sort()).toEqual(["consent", "email", "name", "phone"]);
+    const result = patientContact.safeParse({ name: "Marina", phone: "123" });
+    expect(Object.keys(contactErrors(result.error!)).sort()).toEqual(["name", "phone"]);
   });
 
   it("no encaixe, o e-mail é opcional", () => {

@@ -17,8 +17,7 @@ export default async function ReschedulePage() {
   const { day, start, status } = appointment;
   if (status !== "confirmed" || !canPatientChange(await loadRules(db()), day, start, new Date())) redirect("/consulta");
   return (
-    <PatientShell title="Remarque sua consulta" lead="O horário atual continua seu até você confirmar a mudança." photo="folha">
-      <h2>Escolha o novo dia e horário</h2>
+    <PatientShell title="Escolha outro horário" lead="O horário atual continua seu até você confirmar a mudança." photo="folha">
       <p>
         Hoje sua consulta está em{" "}
         <b>

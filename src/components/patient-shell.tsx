@@ -4,7 +4,7 @@ import { Unmask } from "./unmask";
 
 interface Props {
   title: string;
-  lead: string;
+  lead?: string;
   photo: PhotoName;
   aside?: ReactNode;
   children: ReactNode;
@@ -17,7 +17,7 @@ export function PatientShell({ title, lead, photo, aside, children }: Props) {
         <h1>
           <Unmask>{title}</Unmask>
         </h1>
-        <p className="lead">{lead}</p>
+        {lead && <p className="lead">{lead}</p>}
         {aside}
       </div>
       <div className="stack enter">{children}</div>

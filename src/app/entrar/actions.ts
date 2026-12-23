@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { agendaPath } from "./destination";
 import { verifyPassword } from "@/server/crypto";
 import { env } from "@/server/env";
 import { withinLimit } from "@/server/rate-limit";
@@ -16,7 +17,7 @@ export async function signIn(_previous: string, form: FormData): Promise<string>
   const password = String(form.get("password") ?? "").slice(0, 200);
   if (!(await verifyPassword(password, env("PROFESSIONAL_PASSWORD_HASH")))) return "Senha incorreta.";
   await startProfessionalSession();
-  redirect("/agenda");
+  redirect(agendaPath(form.get("consulta")));
 }
 
 export async function signOut() {

@@ -3,8 +3,6 @@ import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
 import { PatientShell } from "@/components/patient-shell";
 import { Ticket } from "@/components/ticket";
-import { DEMO_CODE, DEMO_PHONE, isDemo } from "@/config";
-import { formatPhone } from "@/domain/patient";
 import { canPatientChange } from "@/domain/scheduling/availability";
 import { formatDuration, formatLongDay, formatTime, minutesUntil, TIME_ZONE } from "@/domain/scheduling/time";
 import { db } from "@/server/db/client";
@@ -33,7 +31,7 @@ function calendarUrl({ day, start, end }: AppointmentView) {
   return `https://calendar.google.com/calendar/render?${query}`;
 }
 
-async function Details({ appointment, notice }: { appointment: AppointmentView; notice?: string }) {
+async function Details({ appointment }: { appointment: AppointmentView }) {
   const now = new Date();
   const { day, start, end } = appointment;
   const when = `${formatLongDay(day)}, ${formatTime(start)}`;
@@ -41,7 +39,6 @@ async function Details({ appointment, notice }: { appointment: AppointmentView; 
   if (appointment.status === "cancelled") {
     return (
       <>
-        <h2>Consulta cancelada</h2>
         <p>{when}. O horário voltou a ficar livre.</p>
         <div>
           <Link className="button primary" href="/">
@@ -57,9 +54,6 @@ async function Details({ appointment, notice }: { appointment: AppointmentView; 
   const canChange = canPatientChange(rules, day, start, now);
   return (
     <>
-      <div role="status">
-        <h2>{notice ?? "Sua consulta"}</h2>
-      </div>
       <Ticket day={day} start={start} end={end} serviceName={appointment.serviceName} mode={appointment.mode}>
         <p>{appointment.patientName}</p>
         <p>
@@ -74,8 +68,8 @@ async function Details({ appointment, notice }: { appointment: AppointmentView; 
       )}
       {!appointment.hasIntake && upcoming && (
         <div className={styles.next}>
-          <h3>Próximo passo: sua anamnese</h3>
-          <p>Conte sua rotina, histórico e objetivos antes do encontro. Assim a consulta rende mais.</p>
+          <h2>Falta a sua anamnese</h2>
+          <p>São poucas perguntas rápidas, para a consulta render mais.</p>
           <Link className="button primary" href="/consulta/anamnese">
             Preencher a anamnese
           </Link>
@@ -111,13 +105,17 @@ async function Details({ appointment, notice }: { appointment: AppointmentView; 
 export default async function AppointmentPage({ searchParams }: PageProps<"/consulta">) {
   const { aviso } = await searchParams;
   const appointment = await currentAppointment();
+  if (!appointment) {
+    return (
+      <PatientShell title="Abra sua consulta" lead="Use o código que apareceu na confirmação e o seu WhatsApp." photo="folha">
+        <AccessForm />
+      </PatientShell>
+    );
+  }
+  const title = appointment.status === "cancelled" ? "Consulta cancelada" : (NOTICES[String(aviso)] ?? "Sua consulta");
   return (
-    <PatientShell title="Sua consulta de nutrição" lead="Veja, remarque ou cancele por aqui." photo="folha">
-      {appointment ? (
-        <Details appointment={appointment} notice={NOTICES[String(aviso)]} />
-      ) : (
-        <AccessForm example={isDemo() ? { code: DEMO_CODE, phone: formatPhone(DEMO_PHONE) } : null} />
-      )}
+    <PatientShell title={title} photo="folha">
+      <Details appointment={appointment} />
     </PatientShell>
   );
 }

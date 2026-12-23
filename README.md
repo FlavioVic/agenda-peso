@@ -12,7 +12,7 @@ consulta, responde à anamnese pelo celular, e o nutricionista abre a agenda já
 
 **Paciente**
 
-- Marca em quatro passos e vê só os horários que de fato estão livres.
+- Marca em três passos, só com nome e WhatsApp, e vê só os horários que de fato estão livres.
 - Remarca ou cancela com um código e o próprio WhatsApp, sem criar conta.
 - Segue direto da consulta marcada para a anamnese, em até 14 telas curtas. Só o essencial é
   obrigatório, e o que não se aplica à pessoa não aparece.
@@ -21,7 +21,7 @@ consulta, responde à anamnese pelo celular, e o nutricionista abre a agenda já
 
 - Vê o dia e a semana, encaixa pacientes, bloqueia períodos e define horários e regras.
 - Recebe cada anamnese resumida: medidas, pontos de atenção, respostas e o que falta perguntar na consulta.
-- Baixa a anamnese em PDF, em um modelo pronto para o prontuário.
+- É avisado quando uma anamnese chega, e a baixa em PDF, em um modelo pronto para o prontuário.
 
 ## Rodando na sua máquina
 
@@ -36,8 +36,10 @@ npm run db:demo      # agenda com pacientes fictícios
 npm run dev
 ```
 
-Abra <http://localhost:3000>. A agenda do nutricionista fica em `/agenda`, e a senha de demonstração aparece na
-tela de entrada.
+Abra <http://localhost:3000>. Para testar com os pacientes fictícios:
+
+- **Paciente:** em "Minha consulta", código `DEMQ23` e WhatsApp `(11) 95555-0107`.
+- **Nutricionista:** em `/agenda`, senha `demonstracao-local`.
 
 ## Como foi feito
 
@@ -79,6 +81,7 @@ acrescentar um item. O servidor refaz as condições na ordem e descarta o que n
 
 - As respostas são cifradas com AES-256-GCM antes de chegar ao banco. O id da consulta entra na autenticação:
   um texto cifrado copiado para outra linha não abre.
+- O aviso por e-mail não diz de quem é a anamnese: só traz um link que pede a senha.
 - O rascunho fica só na aba do navegador e é apagado no envio.
 - O código da consulta não basta para abri-la: também é preciso o WhatsApp usado ao marcar, com limite de tentativas.
 - Cada anamnese guarda a versão do termo de consentimento aceito.
@@ -88,12 +91,12 @@ acrescentar um item. O servidor refaz as condições na ordem e descarta o que n
 ```bash
 npm test           # regras puras
 npm run test:db    # concorrência, restrições e cifra, em um Postgres de verdade
-npm run test:e2e   # fluxos completos, em tamanho de computador e de celular
+npm run test:e2e   # fluxos completos e acessibilidade, em tamanho de computador e de celular
 ```
 
 ## Produção
 
-Além de `DATABASE_URL`, defina seus próprios segredos e deixe `DEMO_MODE` de fora:
+Além de `DATABASE_URL`, `APP_URL` e `PROFESSIONAL_EMAIL`, defina seus próprios segredos e deixe `DEMO_MODE` de fora:
 
 ```bash
 openssl rand -hex 32                              # SESSION_SECRET
@@ -108,10 +111,12 @@ npm run db:migrate && npm run db:seed
 
 ## Antes do uso real
 
-- **Termo e LGPD:** o texto de consentimento é um rascunho e precisa de revisão jurídica, assim como prazo de
-  guarda e canal para os direitos do paciente.
+- **Termo e LGPD:** o texto de consentimento precisa de revisão jurídica e de citar o nome e o CRN do nutricionista,
+  o prazo de guarda e o canal para os direitos do paciente.
 - **Pontos de atenção:** as regras são rascunhos e precisam da validação de um nutricionista. Não são diagnóstico.
-- **Avisos:** nada é enviado por WhatsApp ou e-mail ainda. O paciente precisa guardar o código.
+- **E-mail:** o aviso de anamnese nova só aparece no terminal do servidor. Falta ligar um serviço de envio em
+  [`notifications.ts`](src/server/notifications.ts). O paciente ainda não recebe nada: nem o código,
+  que precisa guardar, nem um lembrete para responder à anamnese.
 - **Acesso:** há um único nutricionista, com senha, sem segundo fator nem registro de quem leu cada anamnese.
 - **Corrigir a anamnese:** depois do envio, o paciente não consegue mudá-la pelo site.
 

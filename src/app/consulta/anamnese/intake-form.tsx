@@ -8,7 +8,6 @@ import { PhotoPage, type PhotoName } from "@/components/photo-page";
 import { Unmask } from "@/components/unmask";
 import { useSubmit } from "@/components/use-submit";
 import { text } from "@/domain/intake/answers";
-import { EXAMPLE_ANSWERS } from "@/domain/intake/example";
 import { STEPS } from "@/domain/intake/questions";
 import { canSkip, isSettledByChoice, neighborScreen, resumeScreen, SCREENS, visibleFields } from "@/domain/intake/screens";
 import type { Answers, AnswerValue } from "@/domain/intake/types";
@@ -31,12 +30,11 @@ const SHOW_CHOICE_MS = 300;
 
 interface Props {
   appointmentId: string;
-  showExample: boolean;
   /** Confirmação da consulta, para quem acabou de marcar. */
   confirmation: ReactNode;
 }
 
-export function IntakeForm({ appointmentId, showExample, confirmation }: Props) {
+export function IntakeForm({ appointmentId, confirmation }: Props) {
   const [answers, setAnswers] = useState<Answers>({});
   const [consent, setConsent] = useState(false);
   const [position, setPosition] = useState(CONSENT);
@@ -160,7 +158,6 @@ export function IntakeForm({ appointmentId, showExample, confirmation }: Props) 
       >
         <form className="stack" onSubmit={advance} noValidate>
           <h2>Antes, o seu consentimento</h2>
-          <p className="muted">Rascunho para revisão jurídica. Os espaços tracejados serão preenchidos antes do uso real.</p>
           <ConsentText />
           <label className="check">
             <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
@@ -239,20 +236,6 @@ export function IntakeForm({ appointmentId, showExample, confirmation }: Props) 
             {isMinor && screen?.fields.some((field) => field.id === "birthDate") && (
               <p className="notice">
                 Pessoas com menos de 18 anos precisam da autorização de um responsável. Fale com o consultório antes de seguir.
-              </p>
-            )}
-            {position === 0 && showExample && (
-              <p className={styles.field}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAnswers(EXAMPLE_ANSWERS);
-                    saveDraft(appointmentId, EXAMPLE_ANSWERS);
-                    goTo(REVIEW);
-                  }}
-                >
-                  Preencher com respostas fictícias
-                </button>
               </p>
             )}
             {!screen && (

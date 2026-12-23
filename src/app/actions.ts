@@ -23,8 +23,7 @@ export async function book(rawBooking: z.input<typeof bookingInput>, rawContact:
   if (!contact.success) return { reason: "invalid", errors: contactErrors(contact.error) };
   if (!(await withinLimit(`book:${await clientAddress()}`, { max: 10, windowSeconds: 3600 }))) return { reason: "rate_limited" };
 
-  const { consent: _consent, ...patient } = contact.data;
-  const result = await bookAppointment({ ...booking.data, patient }, "patient");
+  const result = await bookAppointment({ ...booking.data, patient: { ...contact.data, email: null } }, "patient");
   if (!result.ok) return { reason: result.reason };
   await startPatientSession(result.value.id);
   redirect("/consulta/anamnese?marcada=1");

@@ -1,11 +1,6 @@
-.progress { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.progress { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .progress i { height: 2px; background: linear-gradient(var(--ink) 0 0) no-repeat 0 / 0 100% var(--line); transition: background-size 0.6s var(--ease); }
 .progress i.done { background-size: 100% 100%; }
-.step { animation: rise 0.6s var(--ease) both; }
-.summary { margin: 0; }
-.summary div { display: flex; gap: 16px; align-items: baseline; border-top: 1px solid var(--line); padding: 8px 0; }
-.summary dt { width: 76px; flex: none; color: var(--muted); }
-.summary dd { margin: 0; font-weight: 600; }
 .modes { animation: rise 0.45s var(--ease) both; }
 .description { display: grid; gap: 2px; }
 .description small { transition: none; }

@@ -22,18 +22,16 @@ const email = z.string().trim().toLowerCase().max(200).pipe(z.email("Confira o e
 export const patientContact = z.object({
   name: name.refine((value) => value.split(/\s+/).length >= 2, "Escreva nome e sobrenome."),
   phone,
-  email,
-  consent: z.literal(true, "Marque a concordância para continuar."),
 });
 
-/** No encaixe feito pelo nutricionista, o e-mail é opcional. */
+/** No encaixe, o nutricionista pode anotar só o primeiro nome, e também um e-mail. */
 export const professionalContact = z.object({
   name: name.min(1, "Escreva o nome do paciente."),
   phone,
   email: z.union([z.literal("").transform(() => null), email]),
 });
 
-export type ContactErrors = Partial<Record<"name" | "phone" | "email" | "consent", string>>;
+export type ContactErrors = Partial<Record<"name" | "phone" | "email", string>>;
 
 export function contactErrors(error: z.ZodError): ContactErrors {
   const errors: Record<string, string> = {};

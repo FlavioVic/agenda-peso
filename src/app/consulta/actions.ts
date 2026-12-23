@@ -1,11 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { normalizePhone } from "@/domain/patient";
 import { cancelAppointment, type Failure, rescheduleAppointment, type Slot } from "@/server/appointments";
 import { db } from "@/server/db/client";
 import { findAppointment } from "@/server/db/queries";
 import { submitIntake } from "@/server/intakes";
+import { intakeNotice, sendMail } from "@/server/notifications";
 import { withinLimit } from "@/server/rate-limit";
 import { clientAddress, endPatientSession, requireAppointment, startPatientSession } from "@/server/session";
 
@@ -68,7 +70,11 @@ export async function rescheduleMine(slot: Slot): Promise<string> {
 export async function sendIntake(input: { answers: unknown; consent: boolean }) {
   const appointment = await requireAppointment();
   const result = await submitIntake(appointment.id, input);
-  if (result.ok || result.reason === "already_submitted") return null;
+  if (result.ok) {
+    after(() => sendMail(intakeNotice(appointment)));
+    return null;
+  }
+  if (result.reason === "already_submitted") return null;
   if (result.reason === "invalid") return { message: "Falta conferir uma resposta.", fieldId: result.fieldId };
   if (result.reason === "consent") return { message: "O consentimento é necessário para enviar.", fieldId: null };
   return { message: "Esta consulta não está mais ativa.", fieldId: null };

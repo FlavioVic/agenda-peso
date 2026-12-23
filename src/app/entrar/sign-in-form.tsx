@@ -3,20 +3,15 @@
 import { useActionState } from "react";
 import { signIn } from "./actions";
 
-export function SignInForm({ demoPassword }: { demoPassword?: string }) {
+export function SignInForm({ appointmentId }: { appointmentId?: string }) {
   const [error, submit, pending] = useActionState(signIn, "");
   return (
     <form action={submit} className="stack">
-      <h2>Entrar na agenda</h2>
+      {appointmentId && <input type="hidden" name="consulta" value={appointmentId} />}
       <label>
         Senha
         <input name="password" type="password" required autoComplete="current-password" />
       </label>
-      {demoPassword && (
-        <p className="muted">
-          Nesta demonstração, a senha é <b>{demoPassword}</b>.
-        </p>
-      )}
       {error && (
         <p className="error" role="alert">
           {error}

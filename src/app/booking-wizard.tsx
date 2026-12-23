@@ -4,19 +4,24 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Choice } from "@/components/choice";
-import { PatientShell } from "@/components/patient-shell";
+import { PhotoPage } from "@/components/photo-page";
 import { type ChosenSlot, SlotPicker } from "@/components/slot-picker";
-import { Ticket } from "@/components/ticket";
 import { Unmask } from "@/components/unmask";
 import { useSubmit } from "@/components/use-submit";
-import { type ContactErrors, contactErrors, formatPhone, normalizePhone, patientContact } from "@/domain/patient";
+import { type ContactErrors, contactErrors, patientContact } from "@/domain/patient";
 import { formatDuration, formatLongDay, formatTime } from "@/domain/scheduling/time";
 import type { OfferedService } from "@/server/offers";
 import { book } from "./actions";
 import styles from "./booking.module.css";
 
 type Mode = "presencial" | "online";
-type Step = 1 | 2 | 3 | 4;
+type Step = 1 | 2 | 3;
+
+const TITLES: Record<Step, string> = {
+  1: "Marque sua consulta",
+  2: "Escolha o dia e a hora",
+  3: "Seus dados",
+};
 
 const MESSAGES = {
   slot_taken: "Esse horário acabou de ser ocupado. Escolha outro, por favor.",
@@ -35,7 +40,7 @@ export function BookingWizard({ services, changeNoticeMinutes }: Props) {
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode | null>(null);
   const [slot, setSlot] = useState<ChosenSlot | null>(null);
-  const [contact, setContact] = useState({ name: "", phone: "", email: "", consent: false });
+  const [contact, setContact] = useState({ name: "", phone: "" });
   const [errors, setErrors] = useState<ContactErrors>({});
   const [message, setMessage] = useState("");
   const { pending, failure, submit } = useSubmit();
@@ -65,32 +70,26 @@ export function BookingWizard({ services, changeNoticeMinutes }: Props) {
     setSlot(firstDay ? { day: firstDay, start: null } : null);
   }
 
-  function review(event: FormEvent) {
+  function confirm(event: FormEvent) {
     event.preventDefault();
+    if (!service || !mode || !slot || start === null) return;
     const parsed = patientContact.safeParse(contact);
     const found = parsed.success ? {} : contactErrors(parsed.error);
     setErrors(found);
     const firstInvalid = Object.keys(found)[0];
-    if (firstInvalid) document.getElementById(firstInvalid)?.focus();
-    else goTo(4);
-  }
-
-  function confirm() {
-    if (!service || !mode || !slot || start === null) return;
+    if (firstInvalid) return document.getElementById(firstInvalid)?.focus();
     submit(async () => {
       const result = await book({ serviceId: service.id, mode, day: slot.day, start }, contact);
       if (result.reason === "slot_taken") {
         setSlot({ day: slot.day, start: null });
         goTo(2, MESSAGES.slot_taken);
         router.refresh();
-      } else if (result.errors) {
-        setErrors(result.errors);
-        goTo(3);
-      } else setMessage(result.reason === "rate_limited" ? MESSAGES.rate_limited : MESSAGES.other);
+      } else if (result.errors) setErrors(result.errors);
+      else setMessage(result.reason === "rate_limited" ? MESSAGES.rate_limited : MESSAGES.other);
     });
   }
 
-  const textField = (id: "name" | "phone" | "email") => ({
+  const textField = (id: "name" | "phone") => ({
     id,
     value: contact[id],
     "aria-invalid": !!errors[id],
@@ -104,44 +103,25 @@ export function BookingWizard({ services, changeNoticeMinutes }: Props) {
       </span>
     );
 
-  const summary = service && (
-    <dl className={styles.summary}>
-      <div>
-        <dt>Consulta</dt>
-        <dd>
-          {service.name}
-          {mode && `, ${mode}`}
-        </dd>
-      </div>
-      {slot && start !== null && step > 1 && (
-        <div>
-          <dt>Quando</dt>
-          <dd>
-            {formatLongDay(slot.day)}, {formatTime(start)}
-          </dd>
-        </div>
-      )}
-    </dl>
-  );
+  const choice = service &&
+    step > 1 && [
+      service.name,
+      mode,
+      slot && start !== null && step > 2 && `${formatLongDay(slot.day).toLowerCase()}, ${formatTime(start)}`,
+    ];
 
   return (
-    <PatientShell
-      title="Marque sua consulta"
-      lead="Nutrição, presencial ou online, no horário que couber na sua rotina."
-      photo="prato"
-      aside={summary}
-    >
-      <div className={styles.progress} role="img" aria-label={`Etapa ${step} de 4`}>
-        {[1, 2, 3, 4].map((item) => (
+    <PhotoPage photo="prato">
+      <div className={styles.progress} role="img" aria-label={`Etapa ${step} de 3`}>
+        {[1, 2, 3].map((item) => (
           <i key={item} className={item <= step ? styles.done : undefined} />
         ))}
       </div>
-      <div key={step} className={`stack ${styles.step}`}>
-        <h2 ref={heading} tabIndex={-1}>
-          <Unmask>
-            {["Que consulta você quer marcar?", "Qual dia e horário?", "Como a gente fala com você?", "Está tudo certo?"][step - 1]}
-          </Unmask>
-        </h2>
+      <div key={step} className="stack">
+        <h1 ref={heading} tabIndex={-1}>
+          <Unmask>{TITLES[step]}</Unmask>
+        </h1>
+        <p className="lead">{choice ? choice.filter(Boolean).join(", ") : "Nutrição, presencial ou online."}</p>
         {(failure || message) && (
           <p className="error" role="alert">
             {failure || message}
@@ -189,8 +169,11 @@ export function BookingWizard({ services, changeNoticeMinutes }: Props) {
                 Escolher dia e horário
               </button>
             </div>
-            <p>
-              Já marcou? <Link href="/consulta">Veja, remarque ou cancele sua consulta</Link>.
+            <p className="muted">
+              É nutricionista?{" "}
+              <Link href="/agenda" prefetch={false}>
+                Entre na agenda
+              </Link>
             </p>
           </>
         )}
@@ -210,71 +193,32 @@ export function BookingWizard({ services, changeNoticeMinutes }: Props) {
         )}
 
         {step === 3 && (
-          <form className="stack" noValidate onSubmit={review}>
+          <form className="stack" noValidate onSubmit={confirm}>
             <label>
               Nome completo
               <input autoComplete="name" {...textField("name")} />
               {errorFor("name")}
             </label>
-            <div className="pair">
-              <label>
-                WhatsApp com DDD
-                <input type="tel" autoComplete="tel" placeholder="(11) 95555-0100" {...textField("phone")} />
-                {errorFor("phone")}
-              </label>
-              <label>
-                E-mail
-                <input type="email" autoComplete="email" placeholder="nome@example.com" {...textField("email")} />
-                {errorFor("email")}
-              </label>
-            </div>
-            <label className="check">
-              <input
-                id="consent"
-                type="checkbox"
-                checked={contact.consent}
-                onChange={(event) => setContact({ ...contact, consent: event.target.checked })}
-              />
-              <span>
-                Concordo com o uso do meu contato para tratar desta consulta. <small>Texto em rascunho.</small>
-              </span>
+            <label>
+              WhatsApp com DDD
+              <input type="tel" autoComplete="tel" placeholder="(11) 95555-0100" {...textField("phone")} />
+              {errorFor("phone")}
             </label>
-            {errorFor("consent")}
-            <p className="muted">Informações de saúde ficam para a anamnese, depois da confirmação.</p>
-            <div className="row">
-              <button type="button" className="quiet" onClick={() => goTo(2)}>
-                Voltar
-              </button>
-              <button className="primary">Revisar</button>
-            </div>
-          </form>
-        )}
-
-        {step === 4 && service && slot && start !== null && (
-          <>
-            <Ticket day={slot.day} start={start} end={start + service.durationMinutes} serviceName={service.name} mode={mode!}>
-              <b>{contact.name}</b>
-              <br />
-              {formatPhone(normalizePhone(contact.phone))}
-              <br />
-              {contact.email}
-            </Ticket>
             <p className="muted">
-              {changeNoticeMinutes > 0
-                ? `Você pode remarcar ou cancelar até ${formatDuration(changeNoticeMinutes)} antes.`
-                : "Você pode remarcar ou cancelar até a hora da consulta."}
+              Seu contato só é usado para esta consulta. Você pode remarcar ou cancelar{" "}
+              {changeNoticeMinutes > 0 ? `até ${formatDuration(changeNoticeMinutes)} antes.` : "até a hora marcada."}
             </p>
             <div className="row">
-              <button type="button" className="quiet" disabled={pending} onClick={() => goTo(3)}>
+              <button type="button" className="quiet" disabled={pending} onClick={() => goTo(2)}>
                 Voltar
               </button>
-              <button type="button" className="primary" disabled={pending} onClick={confirm}>
+              <button className="primary" disabled={pending}>
                 {pending ? "Confirmando…" : "Confirmar consulta"}
               </button>
             </div>
-          </>
+          </form>
         )}
       </div>
-    </PatientShell>
+    </PhotoPage>
   );
 }

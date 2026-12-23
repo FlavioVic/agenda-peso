@@ -5,6 +5,8 @@ const schema = z.object({
   SESSION_SECRET: z.string().min(32, "use pelo menos 32 caracteres"),
   INTAKE_ENCRYPTION_KEY: z.string().regex(/^[0-9a-f]{64}$/i, "use 32 bytes em hexadecimal"),
   PROFESSIONAL_PASSWORD_HASH: z.string().regex(/^[0-9a-f]{32}:[0-9a-f]{128}$/, "gere com npm run auth:hash"),
+  APP_URL: z.url(),
+  PROFESSIONAL_EMAIL: z.email(),
 });
 
 type Env = z.infer<typeof schema>;

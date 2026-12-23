@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
+import { test } from "./test";
 
 const PASSWORD = "demonstracao-local";
 
@@ -23,9 +24,6 @@ async function chooseSlot(page: Page) {
 async function fillContact(page: Page, name: string, phone: string) {
   await page.getByLabel("Nome completo").fill(name);
   await page.getByLabel("WhatsApp com DDD").fill(phone);
-  await page.getByLabel("E-mail").fill("paciente@example.com");
-  await page.getByLabel(/Concordo com o uso do meu contato/).check();
-  await page.getByRole("button", { name: "Revisar" }).click();
 }
 
 async function book(page: Page, name: string, phone: string) {
@@ -71,20 +69,31 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   await page.getByRole("button", { name: "Voltar" }).click();
   await expect(page.getByLabel("Data de nascimento")).toHaveValue("14/05/1992");
 
-  await page.getByRole("button", { name: "Preencher com respostas fictícias" }).click();
-  await page.getByRole("button", { name: "Editar Rotina" }).click();
   await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Pular" }).click();
+  await page.getByRole("button", { name: "Pular" }).click();
+  await page.getByLabel("Tireoide").check();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByLabel("Nenhuma").click();
+  await page.getByLabel("Sim").click();
+  await page.getByLabel("Quais e quanto?").fill("Levotiroxina 50 mcg");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByLabel("Sim").click();
+  await page.getByLabel("A quê?").fill("Camarão");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.getByRole("button", { name: "Pular" }).click();
+  await page.getByLabel("Preso").focus();
+  await page.keyboard.press("Space");
 
   // Pelo teclado, escolher não avança; com um toque, sim.
-  await page.getByLabel("Preso").focus();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByLabel("Solto")).toBeChecked();
   await page.waitForTimeout(600);
   await expect(page.getByRole("heading", { name: "Seu intestino" })).toBeVisible();
   await page.getByLabel("Varia").click();
   await expect(page.getByRole("heading", { name: "Seu sono" })).toBeVisible();
-  await page.getByRole("button", { name: "Continuar" }).click();
-  await page.getByRole("button", { name: "Salvar e voltar" }).click();
+  for (let screen = 0; screen < 4; screen++) await page.getByRole("button", { name: "Pular" }).click();
 
   // Mudar a resposta esconde o que dependia dela.
   await page.getByRole("button", { name: "Editar Saúde" }).click();
@@ -130,6 +139,13 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   await page.context().clearCookies();
   await page.goto(pdfUrl);
   await expect(page).toHaveURL(/\/entrar$/);
+
+  // O aviso por e-mail leva à consulta, depois da senha.
+  const consultation = pdfUrl.replace("/pdf", "");
+  await page.goto(`/entrar?consulta=${consultation.split("/").at(-1)}`);
+  await page.getByLabel("Senha").fill(PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(new RegExp(`${consultation}$`));
 });
 
 async function openFromWeek(page: Page, patient: string, dayOfMonth: number) {
@@ -165,7 +181,6 @@ test("quem perde a corrida pelo horário escolhe outro sem redigitar os dados", 
   await chooseSlot(page);
   await page.getByRole("button", { name: "Continuar" }).click();
   await expect(page.getByLabel("Nome completo")).toHaveValue("Pessoa Apressada");
-  await page.getByRole("button", { name: "Revisar" }).click();
   await page.getByRole("button", { name: "Confirmar consulta" }).click();
   await expect(page.getByRole("heading", { name: "Consulta confirmada" })).toBeVisible();
 
@@ -175,7 +190,7 @@ test("quem perde a corrida pelo horário escolhe outro sem redigitar os dados", 
   await page.getByRole("button", { name: /^Mudar para/ }).click();
   await expect(page.getByRole("heading", { name: "Consulta remarcada" })).toBeVisible();
   for (const tab of [page, rival]) {
-    await tab.getByRole("link", { name: "Minha consulta" }).click();
+    await tab.goto("/consulta");
     await tab.getByRole("button", { name: "Cancelar consulta" }).click();
     await tab.getByRole("button", { name: "Sim, cancelar" }).click();
     await expect(tab.getByRole("heading", { name: "Consulta cancelada" })).toBeVisible();
