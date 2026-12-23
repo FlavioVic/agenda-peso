@@ -120,5 +120,5 @@ npm run db:migrate && npm run db:seed
 - Conteúdo da anamnese: [Resolução CFN 594/2017](https://cfn.org.br/wp-content/uploads/resolucoes/Res_594_2017.htm) e
   [Anamnese Nutricional Ampliada (UFRB, 2015)](https://ri.ufrb.edu.br/bitstream/123456789/3930/1/Anamnese_Nutricional_Ampliada_TCC_2015.pdf),
   reduzidos ao que cabe antes da consulta.
-- Ilustrações: Berthe Hoola van Nooten, _Fleurs, fruits et feuillages choisis de l'île de Java_ (1880), do Missouri
-  Botanical Garden, via [Biodiversity Heritage Library](https://doi.org/10.5962/bhl.title.466). Domínio público.
+- Fotos, do Wikimedia Commons, escurecidas ou recortadas: _Eating Healthy_ (rawpixel.com), _Bread_ (Kim Cruickshanks) e
+  _Vegetable Salad_ (Monstruo Estudio), em CC0, e _CSA-Red-Russian-Kale_ (Evan-Amos), em domínio público.

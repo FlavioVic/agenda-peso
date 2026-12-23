@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Entrar" };
 export default async function SignInPage() {
   if (await isProfessional()) redirect("/agenda");
   return (
-    <PatientShell title="Agenda do consultório" lead="Área do nutricionista. Pacientes não precisam de senha." fruit="cacau">
+    <PatientShell title="Agenda do consultório" lead="Área do nutricionista. Pacientes não precisam de senha." photo="prato">
       <SignInForm demoPassword={process.env.DEMO_MODE === "true" ? process.env.DEMO_PASSWORD : undefined} />
     </PatientShell>
   );

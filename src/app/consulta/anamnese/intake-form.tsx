@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { PatientShell } from "@/components/patient-shell";
+import { PhotoPage, type PhotoName } from "@/components/photo-page";
+import { Unmask } from "@/components/unmask";
 import { useSubmit } from "@/components/use-submit";
 import { text } from "@/domain/intake/answers";
 import { EXAMPLE_ANSWERS } from "@/domain/intake/example";
@@ -17,8 +19,9 @@ import { ConsentText } from "./consent-text";
 import { clearDraft, loadDraft, saveDraft } from "./draft";
 import { FieldInput } from "./field-input";
 import styles from "./intake.module.css";
-import { Orchard } from "./orchard";
 
+/** A foto troca a cada etapa. */
+const PHOTOS: PhotoName[] = ["prato", "folha", "salada", "pao"];
 const CONSENT = -1;
 const REVIEW = SCREENS.length;
 /** Um clique até este tempo depois do toque veio do dedo ou do mouse, não do teclado. */
@@ -39,7 +42,6 @@ export function IntakeForm({ appointmentId, showExample, confirmation }: Props) 
   const [position, setPosition] = useState(CONSENT);
   /** Veio da revisão para corrigir uma etapa; ao terminar, volta para lá. */
   const [editing, setEditing] = useState(false);
-  const [goingBack, setGoingBack] = useState(false);
   /** Perguntas que já estavam visíveis quando a tela abriu; as outras entram com animação própria. */
   const [initialFields, setInitialFields] = useState<string[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -51,7 +53,6 @@ export function IntakeForm({ appointmentId, showExample, confirmation }: Props) 
   const autoAdvance = useRef<number>(undefined);
   const lastPointer = useRef(Number.NEGATIVE_INFINITY);
   const form = useRef<HTMLFormElement>(null);
-  const layout = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -63,8 +64,7 @@ export function IntakeForm({ appointmentId, showExample, confirmation }: Props) 
 
   useEffect(() => {
     if (position === CONSENT) return;
-    // Leva ao início do formulário, e não da página: no celular o cabeçalho sai de cena.
-    layout.current?.scrollIntoView();
+    window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, [position]);
 
@@ -88,7 +88,6 @@ export function IntakeForm({ appointmentId, showExample, confirmation }: Props) 
   function goTo(next: number) {
     const target = SCREENS[next];
     setMessage("");
-    setGoingBack(next < position);
     setInitialFields(target ? visibleFields(target, answers).map((field) => field.id) : []);
     setPosition(next);
   }
@@ -156,14 +155,14 @@ export function IntakeForm({ appointmentId, showExample, confirmation }: Props) 
       <PatientShell
         title={confirmation ? "Consulta confirmada" : "Conte como você come e vive"}
         lead={`${confirmation ? "Falta só contar como você come e vive. " : ""}São no máximo ${SCREENS.length} telas curtas. Quase tudo é opcional: pule o que quiser.`}
-        fruit="jambo"
+        photo="prato"
         aside={confirmation}
       >
         <form className="stack" onSubmit={advance} noValidate>
           <h2>Antes, o seu consentimento</h2>
           <p className="muted">Rascunho para revisão jurídica. Os espaços tracejados serão preenchidos antes do uso real.</p>
           <ConsentText />
-          <label className={`check ${styles.consent}`}>
+          <label className="check">
             <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
             <span>
               <b>Concordo com o uso dos meus dados de saúde</b> para o meu atendimento nutricional, como descrito acima.
@@ -187,9 +186,12 @@ export function IntakeForm({ appointmentId, showExample, confirmation }: Props) 
   const percent = Math.round((position / REVIEW) * 100);
   const isMinor = ageFrom(text(answers, "birthDate"), todayAsDate()) < 18;
   return (
-    <div ref={layout} className={styles.layout}>
-      <Orchard stepIndex={stepIndex} />
+    <PhotoPage photo={PHOTOS[stepIndex % PHOTOS.length]!} preload={PHOTOS}>
       <div>
+        <p className={`muted ${styles.step}`}>
+          <b>{STEPS[stepIndex]?.title ?? "Revisão"}</b>
+          {screen && `, ${stepIndex + 1} de ${STEPS.length}`}
+        </p>
         <div
           className={styles.progress}
           role="progressbar"
@@ -202,7 +204,6 @@ export function IntakeForm({ appointmentId, showExample, confirmation }: Props) 
         </div>
         <form
           ref={form}
-          className={styles.form}
           onSubmit={advance}
           onPointerDown={(event) => {
             lastPointer.current = event.timeStamp;
@@ -213,9 +214,9 @@ export function IntakeForm({ appointmentId, showExample, confirmation }: Props) 
           onClick={advanceOnTap}
           noValidate
         >
-          <div key={position} className={`${styles.screen} ${goingBack ? styles.back : ""}`}>
+          <div key={position} className={styles.screen}>
             <h2 ref={heading} tabIndex={-1}>
-              {screen?.title ?? "Pronto! Quer conferir algo?"}
+              <Unmask>{screen?.title ?? "Pronto! Quer conferir algo?"}</Unmask>
             </h2>
             {screen?.hint && screen.titleIsQuestion && <p className="muted">{screen.hint}</p>}
             {(failure || message) && (
@@ -288,6 +289,6 @@ export function IntakeForm({ appointmentId, showExample, confirmation }: Props) 
           </div>
         </form>
       </div>
-    </div>
+    </PhotoPage>
   );
 }

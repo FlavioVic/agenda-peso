@@ -3,7 +3,7 @@ import { PatientShell } from "@/components/patient-shell";
 
 export default function NotFound() {
   return (
-    <PatientShell title="Página não encontrada" lead="O endereço mudou ou nunca existiu." fruit="cacau">
+    <PatientShell title="Página não encontrada" lead="O endereço mudou ou nunca existiu." photo="folha">
       <div>
         <Link className="button primary" href="/">
           Ir para o início

@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Choice } from "@/components/choice";
 import { PatientShell } from "@/components/patient-shell";
 import { type ChosenSlot, SlotPicker } from "@/components/slot-picker";
 import { Ticket } from "@/components/ticket";
+import { Unmask } from "@/components/unmask";
 import { useSubmit } from "@/components/use-submit";
 import { type ContactErrors, contactErrors, formatPhone, normalizePhone, patientContact } from "@/domain/patient";
 import { formatDuration, formatLongDay, formatTime } from "@/domain/scheduling/time";
@@ -30,7 +32,6 @@ interface Props {
 export function BookingWizard({ services, changeNoticeMinutes }: Props) {
   const router = useRouter();
   const [step, setStep] = useState<Step>(1);
-  const [goingBack, setGoingBack] = useState(false);
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode | null>(null);
   const [slot, setSlot] = useState<ChosenSlot | null>(null);
@@ -54,7 +55,6 @@ export function BookingWizard({ services, changeNoticeMinutes }: Props) {
 
   function goTo(next: Step, text = "") {
     setMessage(text);
-    setGoingBack(next < step);
     setStep(next);
   }
 
@@ -126,9 +126,9 @@ export function BookingWizard({ services, changeNoticeMinutes }: Props) {
 
   return (
     <PatientShell
-      title="Marque sua consulta de nutrição"
-      lead="Presencial ou online, no horário que couber na sua rotina."
-      fruit="jambo"
+      title="Marque sua consulta"
+      lead="Nutrição, presencial ou online, no horário que couber na sua rotina."
+      photo="prato"
       aside={summary}
     >
       <div className={styles.progress} role="img" aria-label={`Etapa ${step} de 4`}>
@@ -136,9 +136,11 @@ export function BookingWizard({ services, changeNoticeMinutes }: Props) {
           <i key={item} className={item <= step ? styles.done : undefined} />
         ))}
       </div>
-      <div key={step} className={`stack ${styles.step} ${goingBack ? styles.back : ""}`}>
+      <div key={step} className={`stack ${styles.step}`}>
         <h2 ref={heading} tabIndex={-1}>
-          {["Que consulta você quer marcar?", "Qual dia e horário?", "Como a gente fala com você?", "Está tudo certo?"][step - 1]}
+          <Unmask>
+            {["Que consulta você quer marcar?", "Qual dia e horário?", "Como a gente fala com você?", "Está tudo certo?"][step - 1]}
+          </Unmask>
         </h2>
         {(failure || message) && (
           <p className="error" role="alert">
@@ -148,16 +150,23 @@ export function BookingWizard({ services, changeNoticeMinutes }: Props) {
 
         {step === 1 && (
           <>
-            <div className={styles.services} role="radiogroup" aria-label="Tipo de consulta">
-              {services.map((item) => (
-                <label key={item.id} className={styles.service}>
-                  <input type="radio" name="service" checked={item.id === serviceId} onChange={() => chooseService(item)} />
-                  <span>
-                    <b>{item.name}</b>
-                    {item.description}
+            <div role="radiogroup" aria-label="Tipo de consulta">
+              {services.map((item, order) => (
+                <Choice
+                  key={item.id}
+                  type="radio"
+                  name="service"
+                  order={order}
+                  checked={item.id === serviceId}
+                  onChange={() => chooseService(item)}
+                >
+                  <span className={styles.description}>
+                    {item.name}
+                    <small>
+                      {item.description} {formatDuration(item.durationMinutes)}
+                    </small>
                   </span>
-                  <em>{formatDuration(item.durationMinutes)}</em>
-                </label>
+                </Choice>
               ))}
             </div>
             {service && (

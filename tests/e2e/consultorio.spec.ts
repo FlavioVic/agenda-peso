@@ -81,7 +81,7 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   await expect(page.getByLabel("Solto")).toBeChecked();
   await page.waitForTimeout(600);
   await expect(page.getByRole("heading", { name: "Seu intestino" })).toBeVisible();
-  await page.getByText("Varia", { exact: true }).click();
+  await page.getByLabel("Varia").click();
   await expect(page.getByRole("heading", { name: "Seu sono" })).toBeVisible();
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Salvar e voltar" }).click();

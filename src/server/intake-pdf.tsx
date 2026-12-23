@@ -1,4 +1,5 @@
-import { Document, Font, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { join } from "node:path";
+import { Circle, Document, Font, G, Page, Path, Rect, renderToBuffer, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import { Children, type ReactNode } from "react";
 import { APP_NAME } from "@/config";
 import { analyze } from "@/domain/intake/insights";
@@ -18,10 +19,15 @@ interface Props {
 }
 
 /** O PDF não lê o theme.css: ao trocar o visual do site, troque também aqui. */
-const COLORS = { ink: "#1a1d1b", muted: "#666c68", line: "#e2e4e2", soft: "#f4f5f4", brand: "#1f5c3a" };
+const COLORS = { ink: "#1a1d1b", muted: "#666c68", line: "#e2e4e2", soft: "#f4f5f4", brand: "#1f5c3a", pointer: "#ffb02e" };
 const MARGIN = 48;
-const NOTE_LINES = 10;
+const NOTE_LINES = 20;
 
+const TITLE_FONT = "Young Serif";
+Font.register({
+  family: TITLE_FONT,
+  src: join(process.cwd(), "node_modules/@fontsource/young-serif/files/young-serif-latin-400-normal.woff"),
+});
 // A hifenização embutida segue as regras do inglês.
 Font.registerHyphenationCallback((word) => [word]);
 
@@ -36,8 +42,9 @@ const styles = StyleSheet.create({
     color: COLORS.ink,
   },
   header: { flexDirection: "row", justifyContent: "space-between", marginBottom: 18 },
-  brand: { fontFamily: "Helvetica-Bold", fontSize: 13, color: COLORS.brand },
-  name: { fontFamily: "Helvetica-Bold", fontSize: 21, lineHeight: 1.2 },
+  brand: { flexDirection: "row", alignItems: "center" },
+  brandName: { marginLeft: 6, fontFamily: "Helvetica-Bold", fontSize: 13 },
+  name: { marginBottom: 4, fontFamily: TITLE_FONT, fontSize: 22, lineHeight: 1.2 },
   figures: {
     flexDirection: "row",
     marginTop: 14,
@@ -49,7 +56,7 @@ const styles = StyleSheet.create({
   figure: { width: "20%", paddingRight: 6 },
   figureLabel: { marginBottom: 4, fontSize: 8.5, color: COLORS.muted },
   figureValue: { fontFamily: "Helvetica-Bold", fontSize: 13 },
-  title: { marginTop: 12, marginBottom: 3, fontFamily: "Helvetica-Bold", fontSize: 12, color: COLORS.brand },
+  title: { marginTop: 12, marginBottom: 7, fontFamily: TITLE_FONT, fontSize: 13, color: COLORS.brand },
   alert: { marginBottom: 7, paddingLeft: 10, borderLeft: `2.5 solid ${COLORS.brand}` },
   bold: { fontFamily: "Helvetica-Bold" },
   row: { flexDirection: "row", paddingVertical: 3, borderBottom: `0.7 solid ${COLORS.line}` },
@@ -94,6 +101,20 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+/** O mesmo desenho de components/logo.tsx e app/icon.svg, com os elementos do PDF. */
+const LogoMark = () => (
+  <Svg viewBox="0 0 512 512" style={{ width: 24, height: 24 }}>
+    <G fill={COLORS.brand}>
+      <Rect x={138} y={24} width={40} height={92} rx={20} />
+      <Rect x={334} y={24} width={40} height={92} rx={20} />
+      <Rect x={48} y={72} width={416} height={408} rx={84} />
+    </G>
+    <Path d="M116 316v20h280v-20c0-77-63-140-140-140s-140 63-140 140Z" fill="#ffffff" />
+    <Path d="M256 330 322 232" stroke={COLORS.pointer} strokeWidth={30} strokeLinecap="round" />
+    <Circle cx={256} cy={330} r={28} fill={COLORS.pointer} />
+  </Svg>
+);
+
 function IntakeDocument({ appointment, answers, submittedAt, today }: Props) {
   const { alerts } = analyze(answers, today);
   const name = printable(appointment.patientName);
@@ -105,7 +126,10 @@ function IntakeDocument({ appointment, answers, submittedAt, today }: Props) {
           <Text render={({ pageNumber, totalPages }) => `${pageNumber} de ${totalPages}`} />
         </View>
         <View style={styles.header} fixed>
-          <Text style={styles.brand}>{APP_NAME}</Text>
+          <View style={styles.brand}>
+            <LogoMark />
+            <Text style={styles.brandName}>{APP_NAME.toLowerCase()}</Text>
+          </View>
           <Text style={styles.muted}>Anamnese nutricional</Text>
         </View>
 

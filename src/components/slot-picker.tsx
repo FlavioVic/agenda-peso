@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import type { Availability } from "@/domain/scheduling/availability";
 import { addDays, type Day, diffDays, formatLongDay, formatMonth, formatTime, type Minutes, weekdayOf } from "@/domain/scheduling/time";
 import styles from "./slot-picker.module.css";
@@ -93,9 +93,10 @@ export function SlotPicker({ available, value, onChange }: Props) {
               <div key={period.title} className="stack tight">
                 <b>{period.title}</b>
                 <div className={styles.times}>
-                  {period.slots.map((start) => (
+                  {period.slots.map((start, order) => (
                     <button
-                      key={start}
+                      key={`${value?.day}-${start}`}
+                      style={{ "--order": order } as CSSProperties}
                       type="button"
                       aria-pressed={value?.start === start}
                       onClick={() => onChange({ day: value!.day, start })}

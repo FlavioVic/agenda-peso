@@ -17,7 +17,7 @@ export function ConfirmButton({ label, title, confirmLabel, children, action }: 
   const { pending, failure, submit } = useSubmit();
   return (
     <>
-      <button type="button" className="danger" onClick={() => dialog.current?.showModal()}>
+      <button type="button" onClick={() => dialog.current?.showModal()}>
         {label}
       </button>
       <dialog ref={dialog} aria-label={title}>

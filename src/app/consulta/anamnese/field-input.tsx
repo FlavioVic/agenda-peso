@@ -1,3 +1,4 @@
+import { Choice } from "@/components/choice";
 import { list, text } from "@/domain/intake/answers";
 import type { Answers, AnswerValue, Field } from "@/domain/intake/types";
 import { optionsOf } from "@/domain/intake/validation";
@@ -34,28 +35,27 @@ interface OptionsProps {
   options: readonly string[];
   selected: readonly string[];
   onToggle: (option: string, checked: boolean) => void;
-  /** Barra dividida em vez de lista. */
-  segmented?: boolean;
 }
 
+/** A partir daqui, a lista se divide em colunas para não ficar longa demais. */
 const MANY = 6;
 
-function Options({ name, type, options, selected, onToggle, segmented }: OptionsProps) {
-  const layout = segmented ? styles.segmented : `${styles.options} ${options.length > MANY ? styles.columns : ""}`;
-  return (
-    <div className={layout}>
-      {options.map((option) => (
-        <label key={option}>
-          <input type={type} name={name} checked={selected.includes(option)} onChange={(event) => onToggle(option, event.target.checked)} />
-          <span>{option}</span>
-        </label>
-      ))}
-    </div>
-  );
-}
-
-/** Duas ou três respostas curtas cabem lado a lado, mesmo em um celular estreito. */
-const isShort = (options: readonly string[]) => options.length <= 3 && options.join("").length <= 24;
+const Options = ({ name, type, options, selected, onToggle }: OptionsProps) => (
+  <div className={options.length > MANY ? styles.columns : undefined}>
+    {options.map((option, order) => (
+      <Choice
+        key={option}
+        type={type}
+        name={name}
+        order={order}
+        checked={selected.includes(option)}
+        onChange={(event) => onToggle(option, event.target.checked)}
+      >
+        {option}
+      </Choice>
+    ))}
+  </div>
+);
 
 export function FieldInput({ field, answers, onChange, error, revealed, labelHidden }: FieldProps) {
   const value = text(answers, field.id);
@@ -90,14 +90,7 @@ export function FieldInput({ field, answers, onChange, error, revealed, labelHid
           />
         )}
         {field.kind === "single" && (
-          <Options
-            name={field.id}
-            type="radio"
-            options={optionsOf(field)}
-            selected={[value]}
-            onToggle={onChange}
-            segmented={isShort(field.options)}
-          />
+          <Options name={field.id} type="radio" options={optionsOf(field)} selected={[value]} onToggle={onChange} />
         )}
         {errorText}
       </fieldset>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Photo } from "@/components/photo-page";
 import { freeSlots, SLOT_STEP } from "@/domain/scheduling/availability";
 import { formatLongDay, formatTime, minutesUntil, weekdayOf } from "@/domain/scheduling/time";
 import { requireProfessional } from "@/server/session";
@@ -25,7 +26,7 @@ export default async function DayPage({ searchParams }: PageProps<"/agenda">) {
       <div className={styles.day}>
         <div className={styles.grid}>
           <Ruler range={range} scale={SCALE} />
-          <DayColumn data={data} day={day} range={range} scale={SCALE} now={now} />
+          <DayColumn data={data} day={day} range={range} scale={SCALE} now={now} detailed />
         </div>
         <aside className="stack">
           <dl className={styles.figures}>
@@ -58,6 +59,7 @@ export default async function DayPage({ searchParams }: PageProps<"/agenda">) {
             </Link>
           </div>
           <p className="muted">Toque em um espaço livre da agenda para marcar direto.</p>
+          <Photo photo="prato" className={styles.photo} />
         </aside>
       </div>
     </>

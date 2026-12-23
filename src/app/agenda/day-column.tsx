@@ -43,9 +43,11 @@ interface Props {
   /** Pixels por minuto. */
   scale: number;
   now: Date;
+  /** Há espaço para dizer se a anamnese chegou. */
+  detailed?: boolean;
 }
 
-export function DayColumn({ data, day, range, scale, now }: Props) {
+export function DayColumn({ data, day, range, scale, now, detailed }: Props) {
   const { rules, blocks } = data;
   const booked = data.appointments.filter((item) => item.day === day);
   const dayBlocks = blocksOn(blocks, day).filter((block) => block.start < range.end && block.end > range.start);
@@ -90,7 +92,7 @@ export function DayColumn({ data, day, range, scale, now }: Props) {
         </div>
       ))}
       {booked.map((item) => {
-        const tone = minutesUntil(day, item.end, now) <= 0 ? styles.past : item.serviceId === "primeira" ? "" : styles.followUp;
+        const tone = minutesUntil(day, item.end, now) <= 0 ? styles.past : "";
         return (
           <Link
             key={item.id}
@@ -104,6 +106,7 @@ export function DayColumn({ data, day, range, scale, now }: Props) {
               {item.serviceName}
               {item.mode === "online" && ", online"}
             </span>
+            {detailed && <span className={styles.status}>{item.hasIntake ? "Anamnese pronta" : "Aguardando anamnese"}</span>}
           </Link>
         );
       })}

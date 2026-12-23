@@ -112,7 +112,7 @@ export default async function AppointmentPage({ searchParams }: PageProps<"/cons
   const { aviso } = await searchParams;
   const appointment = await currentAppointment();
   return (
-    <PatientShell title="Sua consulta de nutrição" lead="Veja, remarque ou cancele por aqui." fruit="mamao">
+    <PatientShell title="Sua consulta de nutrição" lead="Veja, remarque ou cancele por aqui." photo="folha">
       {appointment ? (
         <Details appointment={appointment} notice={NOTICES[String(aviso)]} />
       ) : (
