@@ -1,0 +1,7 @@
+.demo { background: var(--ink); color: var(--bg); font-size: 15px; padding: 6px 16px; text-align: center; }
+.header { padding: 10px var(--gutter); display: flex; flex-wrap: wrap; gap: 4px 24px; align-items: center; justify-content: space-between; border-bottom: var(--rule); }
+.brand { font: 800 26px var(--font-title); color: var(--ink); text-decoration: none; }
+.header nav { display: flex; gap: 22px; }
+.header nav a { display: flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration-thickness: 2px; text-decoration-color: transparent; text-underline-offset: 6px; transition: text-decoration-color 0.2s; }
+.header nav a:hover { text-decoration-color: var(--accent); }
+@media (max-width: 520px) { .header { justify-content: center; } }

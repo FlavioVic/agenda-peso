@@ -1,0 +1,63 @@
+/*
+ * Tudo o que define a cara do projeto: cores, fontes, cantos e movimento.
+ * Para trocar o visual, mude este arquivo; os componentes só usam estes nomes.
+ * As frutas são pranchas de Berthe Hoola van Nooten (1880), em public/fruits.
+ */
+@import "@fontsource/sansita/400.css";
+@import "@fontsource/sansita/800.css";
+@import "@fontsource-variable/libre-franklin";
+
+:root {
+  color-scheme: light;
+
+  --font-title: Sansita, Georgia, serif;
+  --font-body: "Libre Franklin Variable", Arial, sans-serif;
+
+  --bg: #fff;
+  --ink: #1f2a14;
+  --muted: #5a6350;
+  --line: #b9c0b0;
+  --border: #1f2a14;
+  --soft: #fdf0d3;
+  --off: #f3f4ef;
+
+  /* Áreas de cor cheia. */
+  --fruit: #f6b23c;
+  --on-fruit: #1f2a14;
+  --brand: #2f5a2b;
+  --on-brand: #fff;
+  --brand-text: #2f5a2b;
+  --brand-light: #cfe0bf;
+  --on-brand-light: #1f2a14;
+
+  --accent: #a3192f;
+  --accent-hover: #841023;
+  --on-accent: #fff;
+  --accent-text: #a3192f;
+  --accent-soft: #fbe4e3;
+
+  --backdrop: #1f2a14b3;
+  --rule: 2px solid var(--ink);
+  --radius: 4px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes from-right {
+  from { opacity: 0; transform: translateX(48px); }
+}
+@keyframes from-left {
+  from { opacity: 0; transform: translateX(-48px); }
+}
+/* O galho balança e assenta, como quem acabou de ser colhido. */
+@keyframes branch {
+  0% { opacity: 0; transform: translate(-6%, -8%) rotate(-9deg); }
+  60% { opacity: 1; transform: rotate(2deg); }
+  100% { transform: none; }
+}
+@keyframes pop {
+  50% { transform: scale(1.25); }
+}

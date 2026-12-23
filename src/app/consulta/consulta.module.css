@@ -1,0 +1,2 @@
+.code { letter-spacing: 0.06em; }
+.next { display: grid; gap: 12px; justify-items: start; padding: 24px; background: var(--brand); color: var(--on-brand); }
