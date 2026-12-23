@@ -125,5 +125,10 @@ npm run db:migrate && npm run db:seed
 - Conteúdo da anamnese: [Resolução CFN 594/2017](https://cfn.org.br/wp-content/uploads/resolucoes/Res_594_2017.htm) e
   [Anamnese Nutricional Ampliada (UFRB, 2015)](https://ri.ufrb.edu.br/bitstream/123456789/3930/1/Anamnese_Nutricional_Ampliada_TCC_2015.pdf),
   reduzidos ao que cabe antes da consulta.
-- Fotos, do Wikimedia Commons, escurecidas ou recortadas: _Eating Healthy_ (rawpixel.com), _Bread_ (Kim Cruickshanks) e
-  _Vegetable Salad_ (Monstruo Estudio), em CC0, e _CSA-Red-Russian-Kale_ (Evan-Amos), em domínio público.
+- Fotos, do Wikimedia Commons, escurecidas ou recortadas. Em domínio público, _CSA-Red-Russian-Kale_ (Evan-Amos). As outras, em CC0:
+  _Eating Healthy_ (rawpixel.com), _Bread_ (Kim Cruickshanks), _Vegetable Salad_ (Monstruo Estudio), _Walking up a grassy hill at dawn_
+  (Asaf Rovny), _Bowl of Cereal_ (Yvens Banatte), _Breakfast at Dawn_ (Brooke Lark), _Collection of fruits_ (Luke Michael), _Healthy
+  Lentil Salad_ (James Sutton), _Messy bed and closed blinds_ (Quin Stevenson), _Running in the rain_ (Dominik Schröder), _Pill Organizer
+  With Vitamins And Medicines_ (Stevepb), _Pen on a notebook_ (Thomas Martinsen), _Autumn baby to be_ (Arteida MjESHTRI), _Chesterman
+  Tape Measure_ (James Chesterman), _Chefs at Work_ (Michael Browning), _Glass cup of beverage_ (Edan Cohen) e _Elegant dinner table_
+  (Annie Spratt).

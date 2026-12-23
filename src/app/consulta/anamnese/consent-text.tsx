@@ -1,23 +1,21 @@
-import styles from "./intake.module.css";
-
 /** Ainda sem revisão jurídica (veja o README). Ao mudar o texto, mude também CONSENT_VERSION em server/intakes.ts. */
 export const ConsentText = () => (
-  <div className={styles.terms}>
+  <>
     <p>
-      <b>O que guardamos.</b> Suas respostas sobre saúde, rotina e alimentação.
+      <b>O que você informa.</b> Nascimento, saúde, rotina, alimentação, peso e altura. Dados de saúde têm proteção especial na lei.
     </p>
     <p>
-      <b>Para quê.</b> Só para o seu atendimento. Não vendemos nem usamos em publicidade.
+      <b>Para quê.</b> Preparar e acompanhar o seu atendimento nutricional. Suas respostas não são vendidas nem usadas em propaganda.
     </p>
     <p>
-      <b>Quem lê.</b> Só o nutricionista que atende você.
+      <b>Por quanto tempo.</b> Pelo prazo que as normas da profissão exigem para guardar o prontuário.
     </p>
     <p>
-      <b>Por quanto tempo.</b> Pelo prazo que as normas da profissão exigem para o prontuário.
+      <b>Seus direitos.</b> Você pode ver, corrigir ou pedir para apagar seus dados, nos limites da lei, e pode desistir quando quiser. É só
+      falar com o nutricionista.
     </p>
     <p>
-      <b>Seus direitos.</b> Você pode ver, corrigir ou pedir para apagar seus dados, nos limites da lei, e retirar este consentimento. Fale
-      com o consultório. Sem as respostas, o atendimento pode ficar limitado.
+      <b>Se preferir não aceitar,</b> converse com ele: as perguntas podem ser feitas na consulta.
     </p>
-  </div>
+  </>
 );

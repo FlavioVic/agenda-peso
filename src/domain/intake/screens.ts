@@ -21,7 +21,7 @@ function buildScreens(): Screen[] {
       const current = screens.at(-1);
       if (current?.stepIndex === stepIndex && joinsPrevious(field)) {
         current.fields.push(field);
-        if (field.screen === "same") current.titleIsQuestion = false;
+        if (field.screen === "same" && current.title !== current.fields[0]!.label) current.titleIsQuestion = false;
       } else {
         screens.push({ stepIndex, title: field.title ?? field.label, hint: field.hint, fields: [field], titleIsQuestion: true });
       }
@@ -42,6 +42,14 @@ export function neighborScreen(from: number, direction: 1 | -1, answers: Answers
   let index = from + direction;
   while (SCREENS[index] && visibleFields(SCREENS[index]!, answers).length === 0) index += direction;
   return index;
+}
+
+/** Em que pergunta a pessoa está, contando só as que se aplicam a ela. Passado o fim, a última. */
+export function progress(position: number, answers: Answers): { current: number; total: number } {
+  const applicable = SCREENS.map((screen, index) => ({ index, applies: visibleFields(screen, answers).length > 0 })).filter(
+    ({ applies }) => applies,
+  );
+  return { current: applicable.filter(({ index }) => index <= position).length, total: applicable.length };
 }
 
 const hasAnswer = (field: Field, answers: Answers) => text(answers, field.id) !== "" || list(answers, field.id).length > 0;

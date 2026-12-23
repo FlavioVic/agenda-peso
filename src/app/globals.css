@@ -28,14 +28,15 @@ button:disabled { cursor: default; opacity: 0.4; }
 :is(.primary, [aria-pressed="true"]):hover:not(:disabled) { background: var(--solid); opacity: 0.9; }
 .quiet { border-color: transparent; padding-inline: 4px; text-decoration: underline; text-underline-offset: 4px; }
 
-input, select, textarea { width: 100%; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; background: transparent; transition: border-color 0.2s; }
+input, select, textarea { width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-small); background: rgb(18 16 14 / 0.4); transition: border-color 0.2s; }
+input[type="time"] { padding-inline: 6px 2px; }
 option { background: var(--raised); }
-:is(input, textarea, select):focus-visible { outline: 0; border-color: var(--ink); box-shadow: 0 1px 0 var(--ink); }
+:is(input, textarea, select):focus-visible { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 :is(input, textarea)::placeholder { color: var(--muted); opacity: 0.8; }
 [aria-invalid="true"] { border-color: var(--alert); }
 input:is([type="checkbox"], [type="radio"]) { width: 22px; height: 22px; min-height: 0; margin: 0; flex: none; accent-color: var(--solid); }
 input:is([type="checkbox"], [type="radio"]):focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; box-shadow: none; }
-label { display: grid; gap: 2px; align-content: start; font-weight: 600; }
+label { display: grid; gap: 6px; align-content: start; font-weight: 600; }
 label.check { display: flex; gap: 12px; font-weight: 400; }
 
 small, .muted { color: var(--muted); font-size: 15px; font-weight: 400; }

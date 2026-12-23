@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_ANSWERS } from "@/domain/intake/example";
 import { FIELDS } from "@/domain/intake/questions";
-import { canSkip, isSettledByChoice, neighborScreen, resumeScreen, SCREENS, visibleFields } from "@/domain/intake/screens";
+import { canSkip, isSettledByChoice, neighborScreen, progress, resumeScreen, SCREENS, visibleFields } from "@/domain/intake/screens";
 import type { Answers } from "@/domain/intake/types";
 
 const indexOf = (id: string) => SCREENS.findIndex((screen) => screen.fields.some((field) => field.id === id));
@@ -34,6 +34,12 @@ describe("navegação", () => {
     expect(neighborScreen(indexOf("conditions"), 1, answers)).toBe(indexOf("takesMedication"));
     expect(neighborScreen(indexOf("takesMedication"), -1, answers)).toBe(indexOf("conditions"));
     expect(neighborScreen(indexOf("conditions"), 1, { sexAtBirth: "Feminino" })).toBe(indexOf("pregnancy"));
+  });
+
+  it("conta só as perguntas que se aplicam", () => {
+    expect(progress(0, {})).toEqual({ current: 1, total: 14 });
+    expect(progress(indexOf("takesMedication"), { sexAtBirth: "Masculino" })).toEqual({ current: 6, total: 13 });
+    expect(progress(SCREENS.length, {})).toEqual({ current: 14, total: 14 });
   });
 
   it("sai pelas duas pontas", () => {

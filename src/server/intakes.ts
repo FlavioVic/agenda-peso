@@ -9,7 +9,7 @@ import { findAppointment } from "./db/queries";
 import { intakes } from "./db/schema";
 
 /** Mude ao alterar o texto do termo, para saber com qual versão cada paciente concordou. */
-export const CONSENT_VERSION = "2026-12-23";
+export const CONSENT_VERSION = "2026-12-23.2";
 
 export type SubmitResult =
   { ok: true } | { ok: false; reason: "consent" | "unavailable" | "already_submitted" } | { ok: false; reason: "invalid"; fieldId: string };

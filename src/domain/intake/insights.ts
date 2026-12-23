@@ -56,6 +56,7 @@ export function analyze(answers: Answers, today: Date): Insights {
         ? reported
         : "Confirmar a reação.",
   );
+  alertIf(text(answers, "allergy") === "Não sei", "Não sabe se tem alergia ou intolerância", "Investigar na conversa antes do plano.");
   alertIf(
     pregnancy === "Gestante" || pregnancy === "Amamentando",
     pregnancy,

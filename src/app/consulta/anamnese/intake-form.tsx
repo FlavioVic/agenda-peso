@@ -3,13 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
-import { PatientShell } from "@/components/patient-shell";
-import { PhotoPage, type PhotoName } from "@/components/photo-page";
 import { Unmask } from "@/components/unmask";
 import { useSubmit } from "@/components/use-submit";
 import { text } from "@/domain/intake/answers";
 import { STEPS } from "@/domain/intake/questions";
-import { canSkip, isSettledByChoice, neighborScreen, resumeScreen, SCREENS, visibleFields } from "@/domain/intake/screens";
+import { canSkip, isSettledByChoice, neighborScreen, progress, resumeScreen, SCREENS, visibleFields } from "@/domain/intake/screens";
 import type { Answers, AnswerValue } from "@/domain/intake/types";
 import { ageFrom, fieldError } from "@/domain/intake/validation";
 import { todayAsDate } from "@/domain/scheduling/time";
@@ -18,15 +16,17 @@ import { ConsentText } from "./consent-text";
 import { clearDraft, loadDraft, saveDraft } from "./draft";
 import { FieldInput } from "./field-input";
 import styles from "./intake.module.css";
+import { frameOf, Scene } from "./scene";
 
-/** A foto troca a cada etapa. */
-const PHOTOS: PhotoName[] = ["prato", "folha", "salada", "pao"];
+const COVER = -2;
 const CONSENT = -1;
 const REVIEW = SCREENS.length;
 /** Um clique até este tempo depois do toque veio do dedo ou do mouse, não do teclado. */
 const TAP_MS = 900;
 /** Tempo para a pessoa ver a opção marcada antes de a tela mudar. */
 const SHOW_CHOICE_MS = 300;
+
+const sceneOf = (position: number) => (position < 0 ? "cover" : (SCREENS[position]?.fields[0]!.id ?? "review"));
 
 interface Props {
   appointmentId: string;
@@ -37,7 +37,7 @@ interface Props {
 export function IntakeForm({ appointmentId, confirmation }: Props) {
   const [answers, setAnswers] = useState<Answers>({});
   const [consent, setConsent] = useState(false);
-  const [position, setPosition] = useState(CONSENT);
+  const [position, setPosition] = useState(COVER);
   /** Veio da revisão para corrigir uma etapa; ao terminar, volta para lá. */
   const [editing, setEditing] = useState(false);
   /** Perguntas que já estavam visíveis quando a tela abriu; as outras entram com animação própria. */
@@ -61,7 +61,7 @@ export function IntakeForm({ appointmentId, confirmation }: Props) {
   }, [appointmentId]);
 
   useEffect(() => {
-    if (position === CONSENT) return;
+    if (position === COVER) return;
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, [position]);
@@ -100,18 +100,22 @@ export function IntakeForm({ appointmentId, confirmation }: Props) {
 
   const screen = SCREENS[position];
   const nextPosition = neighborScreen(position, 1, answers);
-  const previousPosition = neighborScreen(position, -1, answers);
+  const previousPosition = position === CONSENT ? COVER : neighborScreen(position, -1, answers);
   const leavesStep = (next: number) => SCREENS[next]?.stepIndex !== screen?.stepIndex;
   const saving = editing && leavesStep(nextPosition);
   const skipping = !!screen && !saving && canSkip(screen, answers);
-  const buttonLabel = !screen ? (pending ? "Enviando…" : "Enviar anamnese") : saving ? "Salvar e voltar" : skipping ? "Pular" : "Continuar";
+  const buttonLabel = () => {
+    if (position === CONSENT) return "Concordo";
+    if (!screen) return pending ? "Enviando…" : "Enviar anamnese";
+    if (saving) return "Salvar e voltar";
+    return skipping ? "Pular" : "Continuar";
+  };
 
   function advance(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (position === CONSENT) {
-      if (consent) goTo(resumeScreen(answers));
-      else setMessage("Marque esta opção para continuar.");
-      return;
+      setConsent(true);
+      return goTo(resumeScreen(answers));
     }
     if (!screen) return submit();
     const today = todayAsDate();
@@ -148,56 +152,64 @@ export function IntakeForm({ appointmentId, confirmation }: Props) {
     });
   }
 
-  if (position === CONSENT) {
+  const scene = sceneOf(position);
+  const nextScene = sceneOf(position < 0 ? position + 1 : nextPosition);
+  const page = `${styles.page} ${styles[frameOf(scene)]}`;
+
+  if (position === COVER) {
     return (
-      <PatientShell
-        title={confirmation ? "Consulta confirmada" : "Conte como você come e vive"}
-        lead={`${confirmation ? "Falta só contar como você come e vive. " : ""}São no máximo ${SCREENS.length} telas curtas. Quase tudo é opcional: pule o que quiser.`}
-        photo="prato"
-        aside={confirmation}
-      >
-        <form className="stack" onSubmit={advance} noValidate>
-          <h2>Antes, o seu consentimento</h2>
-          <ConsentText />
-          <label className="check">
-            <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-            <span>
-              <b>Concordo com o uso dos meus dados de saúde</b> para o meu atendimento nutricional, como descrito acima.
-            </span>
-          </label>
-          <p className="error" role="alert">
-            {message}
-          </p>
-          <div className={styles.actions}>
-            <Link className="button" href="/consulta">
-              Depois
-            </Link>
-            <button className={`primary ${styles.next}`}>Concordo e quero começar</button>
+      <>
+        <Scene id={scene} next="birthDate" />
+        <div className={`${page} ${styles.cover}`}>
+          <div className="stack">
+            <h1>
+              <Unmask>{confirmation ? "Consulta confirmada" : "Antes da consulta"}</Unmask>
+            </h1>
+            {confirmation}
+            <p className="lead">
+              {confirmation && "Agora, a sua anamnese. "}
+              {SCREENS.length} perguntas curtas. Pule o que quiser.
+            </p>
+            <div className="row enter">
+              <button className="primary" onClick={() => goTo(CONSENT)}>
+                Começar
+              </button>
+              <Link className="button quiet" href="/consulta">
+                Responder depois
+              </Link>
+            </div>
           </div>
-        </form>
-      </PatientShell>
+        </div>
+      </>
     );
   }
 
-  const stepIndex = screen?.stepIndex ?? STEPS.length;
-  const percent = Math.round((position / REVIEW) * 100);
+  const { current, total } = progress(position, answers);
   const isMinor = ageFrom(text(answers, "birthDate"), todayAsDate()) < 18;
+  const title = position === CONSENT ? "Podemos usar suas respostas?" : (screen?.title ?? "Tudo pronto");
   return (
-    <PhotoPage photo={PHOTOS[stepIndex % PHOTOS.length]!} preload={PHOTOS}>
-      <div>
-        <p className={`muted ${styles.step}`}>
-          <b>{STEPS[stepIndex]?.title ?? "Revisão"}</b>
-          {screen && `, ${stepIndex + 1} de ${STEPS.length}`}
-        </p>
-        <div
-          className={styles.progress}
-          role="progressbar"
-          aria-label="Progresso"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percent}
-        >
-          <i style={{ transform: `scaleX(${percent / 100})` }} />
+    <>
+      <Scene id={scene} next={nextScene} />
+      <div className={page}>
+        <div className={styles.top}>
+          <button type="button" className="quiet" disabled={pending} onClick={() => move(previousPosition)}>
+            Voltar
+          </button>
+          <div
+            className={styles.progress}
+            role="progressbar"
+            aria-label="Progresso"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={current}
+          >
+            <i style={{ transform: `scaleX(${current / total})` }} />
+          </div>
+          {screen && (
+            <small className={styles.count}>
+              {current} de {total}
+            </small>
+          )}
         </div>
         <form
           ref={form}
@@ -212,10 +224,19 @@ export function IntakeForm({ appointmentId, confirmation }: Props) {
           noValidate
         >
           <div key={position} className={styles.screen}>
-            <h2 ref={heading} tabIndex={-1}>
-              <Unmask>{screen?.title ?? "Pronto! Quer conferir algo?"}</Unmask>
-            </h2>
-            {screen?.hint && screen.titleIsQuestion && <p className="muted">{screen.hint}</p>}
+            <h1 className={styles.title} ref={heading} tabIndex={-1}>
+              <Unmask>{title}</Unmask>
+            </h1>
+            {screen?.hint && <p className="muted">{screen.hint}</p>}
+            {position === CONSENT && (
+              <>
+                <p>Só o nutricionista da sua consulta lê, e só para o seu atendimento.</p>
+                <details className={styles.terms}>
+                  <summary>Ler o termo completo</summary>
+                  <ConsentText />
+                </details>
+              </>
+            )}
             {(failure || message) && (
               <p className="error" role="alert">
                 {failure || message}
@@ -238,9 +259,9 @@ export function IntakeForm({ appointmentId, confirmation }: Props) {
                 Pessoas com menos de 18 anos precisam da autorização de um responsável. Fale com o consultório antes de seguir.
               </p>
             )}
-            {!screen && (
+            {position === REVIEW && (
               <>
-                <p>Ao enviar, suas respostas vão para o nutricionista. Depois disso, mudanças só na consulta.</p>
+                <p className="muted">Ao enviar, só o nutricionista lê. Depois disso, mudanças só na consulta.</p>
                 <ul className={styles.review}>
                   {STEPS.map((step, index) => (
                     <li key={step.title}>
@@ -263,15 +284,12 @@ export function IntakeForm({ appointmentId, confirmation }: Props) {
             )}
           </div>
           <div className={styles.actions}>
-            <button type="button" disabled={pending} onClick={() => move(previousPosition)}>
-              Voltar
-            </button>
-            <button className={`${skipping ? "" : "primary"} ${styles.next}`} disabled={pending}>
-              {buttonLabel}
+            <button className={skipping ? styles.skip : "primary"} disabled={pending}>
+              {buttonLabel()}
             </button>
           </div>
         </form>
       </div>
-    </PhotoPage>
+    </>
   );
 }

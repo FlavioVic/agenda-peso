@@ -30,8 +30,8 @@ test("as páginas do paciente passam no axe", async ({ page }) => {
   await page.getByRole("button", { name: "Abrir consulta" }).click();
   await page.getByRole("link", { name: "Preencher a anamnese" }).click();
   await expectAccessible(page, "consentimento");
-  await page.getByLabel(/Concordo/).check();
-  await page.getByRole("button", { name: "Concordo e quero começar" }).click();
+  await page.getByRole("button", { name: "Começar" }).click();
+  await page.getByRole("button", { name: "Concordo" }).click();
   await page.getByRole("button", { name: "Continuar" }).click();
   await expectAccessible(page, "pergunta com erro");
 });

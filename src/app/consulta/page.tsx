@@ -63,7 +63,7 @@ async function Details({ appointment }: { appointment: AppointmentView }) {
       </Ticket>
       {appointment.hasIntake && (
         <p>
-          <b>Anamnese recebida.</b> Está tudo pronto para a consulta.
+          <b>Anamnese recebida.</b> No dia, leve seus exames recentes.
         </p>
       )}
       {!appointment.hasIntake && upcoming && (

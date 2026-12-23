@@ -5,6 +5,7 @@ interface BaseField {
   id: string;
   /** Pergunta feita ao paciente. */
   label: string;
+  /** Dica de uma linha embaixo do título da tela. */
   hint?: string;
   placeholder?: string;
   /** Título da tela, quando a pergunta abre uma. Sem ele, vale o `label`. */
@@ -32,14 +33,19 @@ export interface NumberField extends BaseField {
   max: number;
 }
 
+/** Como a opção aparece para o paciente, quando o termo guardado e lido pelo nutricionista é mais técnico. */
+type Spoken = Readonly<Record<string, string>>;
+
 export interface ChoiceField extends BaseField {
   kind: "single";
   options: readonly string[];
+  spoken?: Spoken;
 }
 
 export interface MultiField extends BaseField {
   kind: "multiple";
   options: readonly string[];
+  spoken?: Spoken;
   /** Opção que desmarca todas as outras, como "Nenhum destes". */
   exclusive?: string;
 }

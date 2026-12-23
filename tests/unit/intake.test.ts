@@ -112,6 +112,7 @@ describe("pontos de atenção", () => {
   it.each<[string, Answers]>([
     ["Menor de 18 anos", { birthDate: "10/10/2012" }],
     ["Alergia ou intolerância: leite", { allergy: "Sim", allergyFoods: "leite" }],
+    ["Não sabe se tem alergia ou intolerância", { allergy: "Não sei" }],
     ["Gestante", { pregnancy: "Gestante" }],
     ["Amamentando", { pregnancy: "Amamentando" }],
     ["Doença renal", { conditions: ["Rins"] }],

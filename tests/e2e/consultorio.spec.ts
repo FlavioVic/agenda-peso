@@ -44,12 +44,9 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   const time = await book(page, patient, "(11) 95555-0190");
 
   // A confirmação já abre a anamnese; quem deixa para depois a reencontra em "Minha consulta".
-  await page.getByRole("link", { name: "Depois" }).click();
+  await page.getByRole("link", { name: "Responder depois" }).click();
   await page.getByRole("link", { name: "Preencher a anamnese" }).click();
-  await page.getByRole("button", { name: "Concordo e quero começar" }).click();
-  await expect(page.getByText("Marque esta opção para continuar.")).toBeVisible();
-  await page.getByLabel(/Concordo com o uso dos meus dados de saúde/).check();
-  await page.getByRole("button", { name: "Concordo e quero começar" }).click();
+  await startIntake(page);
 
   // Obrigatórias: o erro aparece e o foco vai para o campo.
   await page.getByRole("button", { name: "Continuar" }).click();
@@ -58,13 +55,12 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   await expect(page.getByLabel("Data de nascimento")).toHaveValue("14/05/1992");
   await page.getByLabel("Feminino").check();
   await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.getByRole("heading", { name: "Seu objetivo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "O que você quer alcançar?" })).toBeVisible();
 
   // O rascunho sobrevive a uma recarga e volta à última pergunta respondida.
   await page.getByLabel("Emagrecer").check();
   await page.reload();
-  await page.getByLabel(/Concordo com o uso dos meus dados de saúde/).check();
-  await page.getByRole("button", { name: "Concordo e quero começar" }).click();
+  await startIntake(page);
   await expect(page.getByLabel("Emagrecer")).toBeChecked();
   await page.getByRole("button", { name: "Voltar" }).click();
   await expect(page.getByLabel("Data de nascimento")).toHaveValue("14/05/1992");
@@ -75,12 +71,12 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   await page.getByRole("button", { name: "Pular" }).click();
   await page.getByLabel("Tireoide").check();
   await page.getByRole("button", { name: "Continuar" }).click();
-  await page.getByLabel("Nenhuma").click();
+  await page.getByRole("radio", { name: "Não", exact: true }).click();
   await page.getByLabel("Sim").click();
-  await page.getByLabel("Quais e quanto?").fill("Levotiroxina 50 mcg");
+  await page.getByLabel("Quais? Se souber, coloque a dose").fill("Levotiroxina 50 mcg");
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByLabel("Sim").click();
-  await page.getByLabel("A quê?").fill("Camarão");
+  await page.getByLabel("Qual comida?").fill("Camarão");
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.getByRole("button", { name: "Pular" }).click();
   await page.getByLabel("Preso").focus();
@@ -90,17 +86,17 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   await page.keyboard.press("ArrowDown");
   await expect(page.getByLabel("Solto")).toBeChecked();
   await page.waitForTimeout(600);
-  await expect(page.getByRole("heading", { name: "Seu intestino" })).toBeVisible();
-  await page.getByLabel("Varia").click();
-  await expect(page.getByRole("heading", { name: "Seu sono" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Como está o seu intestino?" })).toBeVisible();
+  await page.getByLabel("Muda bastante").click();
+  await expect(page.getByRole("heading", { name: "Como você tem dormido?" })).toBeVisible();
   for (let screen = 0; screen < 4; screen++) await page.getByRole("button", { name: "Pular" }).click();
 
   // Mudar a resposta esconde o que dependia dela.
   await page.getByRole("button", { name: "Editar Saúde" }).click();
   for (let screen = 0; screen < 3; screen++) await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.getByLabel("A quê?")).toHaveValue("Camarão");
+  await expect(page.getByLabel("Qual comida?")).toHaveValue("Camarão");
   await page.getByLabel("Não", { exact: true }).check();
-  await expect(page.getByLabel("A quê?")).toBeHidden();
+  await expect(page.getByLabel("Qual comida?")).toBeHidden();
   await page.getByRole("button", { name: "Enviar anamnese" }).click();
   await expect(page.getByText("Anamnese recebida.")).toBeVisible();
   // Nenhuma resposta de saúde fica no navegador depois do envio.
@@ -148,6 +144,11 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   await expect(page).toHaveURL(new RegExp(`${consultation}$`));
 });
 
+async function startIntake(page: Page) {
+  await page.getByRole("button", { name: "Começar" }).click();
+  await page.getByRole("button", { name: "Concordo" }).click();
+}
+
 async function openFromWeek(page: Page, patient: string, dayOfMonth: number) {
   await page.goto("/agenda/semana");
   const link = page.getByRole("link", { name: new RegExp(patient) });
@@ -184,7 +185,7 @@ test("quem perde a corrida pelo horário escolhe outro sem redigitar os dados", 
   await page.getByRole("button", { name: "Confirmar consulta" }).click();
   await expect(page.getByRole("heading", { name: "Consulta confirmada" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Minha consulta" }).click();
+  await page.getByRole("link", { name: "Responder depois" }).click();
   await page.getByRole("link", { name: "Remarcar" }).click();
   await chooseSlot(page);
   await page.getByRole("button", { name: /^Mudar para/ }).click();
