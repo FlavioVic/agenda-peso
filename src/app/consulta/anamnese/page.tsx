@@ -14,7 +14,6 @@ export default async function IntakePage({ searchParams }: PageProps<"/consulta/
   return (
     <IntakeForm
       appointmentId={appointment.id}
-      patientName={appointment.patientName}
       showExample={isDemo()}
       confirmation={
         justBooked && (

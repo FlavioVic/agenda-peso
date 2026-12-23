@@ -1,16 +1,4 @@
-export interface Entry {
-  name?: string;
-  detail?: string;
-}
-
-export interface Meal {
-  eaten?: "Fiz" | "Não fiz";
-  time?: string;
-  place?: string;
-  food?: string;
-}
-
-export type AnswerValue = string | string[] | Entry[] | Record<string, string> | Record<string, Meal>;
+export type AnswerValue = string | string[];
 export type Answers = Record<string, AnswerValue | undefined>;
 
 interface BaseField {
@@ -18,14 +6,15 @@ interface BaseField {
   /** Pergunta feita ao paciente. */
   label: string;
   hint?: string;
-  /** Título curto da tela, quando a pergunta abre uma. Sem ele, vale o `label`. */
+  placeholder?: string;
+  /** Título da tela, quando a pergunta abre uma. Sem ele, vale o `label`. */
   title?: string;
   /**
    * Cada pergunta abre a própria tela, e as condicionais aparecem junto da anterior.
    * "same" junta uma pergunta comum à anterior; "own" dá tela própria a uma condicional.
    */
   screen?: "same" | "own";
-  /** Rótulo curto usado no resumo do nutricionista. */
+  /** Rótulo curto usado no resumo e no PDF do nutricionista. */
   short: string;
   required?: boolean;
   /** Condição para a pergunta aparecer. */
@@ -33,7 +22,7 @@ interface BaseField {
 }
 
 export interface TextField extends BaseField {
-  kind: "text" | "longtext" | "date" | "time";
+  kind: "text" | "longtext" | "date";
 }
 
 export interface NumberField extends BaseField {
@@ -46,8 +35,6 @@ export interface NumberField extends BaseField {
 export interface ChoiceField extends BaseField {
   kind: "single";
   options: readonly string[];
-  /** Mostra as figuras da escala de Bristol ao lado das opções. */
-  illustrated?: boolean;
 }
 
 export interface MultiField extends BaseField {
@@ -57,27 +44,7 @@ export interface MultiField extends BaseField {
   exclusive?: string;
 }
 
-export interface ScaleField extends BaseField {
-  kind: "scale";
-  ends: readonly [string, string];
-}
-
-export interface EntriesField extends BaseField {
-  kind: "entries";
-  name: { label: string; placeholder: string };
-  detail: { label: string; placeholder: string };
-}
-
-export interface MealsField extends BaseField {
-  kind: "meals";
-}
-
-export interface FrequencyField extends BaseField {
-  kind: "frequency";
-  foods: readonly { id: string; label: string }[];
-}
-
-export type Field = TextField | NumberField | ChoiceField | MultiField | ScaleField | EntriesField | MealsField | FrequencyField;
+export type Field = TextField | NumberField | ChoiceField | MultiField;
 
 export interface Step {
   title: string;

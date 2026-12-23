@@ -14,13 +14,13 @@ consulta, responde à anamnese pelo celular, e o nutricionista abre a agenda já
 
 - Marca em quatro passos e vê só os horários que de fato estão livres.
 - Remarca ou cancela com um código e o próprio WhatsApp, sem criar conta.
-- Segue direto da consulta marcada para a anamnese, em dez etapas curtas, uma pergunta por tela, com perguntas que aparecem conforme as respostas.
+- Segue direto da consulta marcada para a anamnese, em até 14 telas curtas. Só o essencial é
+  obrigatório, e o que não se aplica à pessoa não aparece.
 
 **Nutricionista**
 
 - Vê o dia e a semana, encaixa pacientes, bloqueia períodos e define horários e regras.
-- Recebe cada anamnese resumida: indicadores, pontos de atenção, perguntas para aprofundar, o dia anterior no
-  prato e a frequência alimentar.
+- Recebe cada anamnese resumida: medidas, pontos de atenção, respostas e o que falta perguntar na consulta.
 - Baixa a anamnese em PDF, em um modelo pronto para o prontuário.
 
 ## Rodando na sua máquina
@@ -72,7 +72,7 @@ Um teste dispara 20 pedidos simultâneos para o mesmo horário e confere que só
 ### O formulário é um dado
 
 As perguntas vivem em [`questions.ts`](src/domain/intake/questions.ts), com tipo, opções e a condição para aparecer.
-A tela, a validação no servidor e o resumo são derivados dessa lista. Acrescentar uma pergunta comum é
+A tela, a validação no servidor, o resumo e o PDF são derivados dessa lista. Acrescentar uma pergunta comum é
 acrescentar um item. O servidor refaz as condições na ordem e descarta o que não deveria ter sido respondido.
 
 ### Dados de saúde
@@ -117,11 +117,8 @@ npm run db:migrate && npm run db:seed
 
 ## Fontes
 
-- Conteúdo da anamnese: [Resolução CFN 594/2017](https://cfn.org.br/wp-content/uploads/resolucoes/Res_594_2017.htm),
-  [Anamnese Nutricional Ampliada (UFRB, 2015)](https://ri.ufrb.edu.br/bitstream/123456789/3930/1/Anamnese_Nutricional_Ampliada_TCC_2015.pdf)
-  e marcadores do SISVAN nos [protocolos do Guia Alimentar](https://www.sedes.df.gov.br/documents/d/sedes/protocolos_guia_alimentar_fasciculo1-pdf).
-- Escala de Bristol: [versão validada em português](https://www.scielo.br/j/rlae/a/vDBpwytKNhBsLbzyYkPygFq/?lang=en).
-  Os textos daqui são simplificados.
-- Perda de peso acima de 5% em 6 meses: [critério GLIM](https://www.espen.org/images/files/ESPEN-Fact-Sheets/ESPEN-Fact-Sheet-GLIM-Brazilian.pdf).
+- Conteúdo da anamnese: [Resolução CFN 594/2017](https://cfn.org.br/wp-content/uploads/resolucoes/Res_594_2017.htm) e
+  [Anamnese Nutricional Ampliada (UFRB, 2015)](https://ri.ufrb.edu.br/bitstream/123456789/3930/1/Anamnese_Nutricional_Ampliada_TCC_2015.pdf),
+  reduzidos ao que cabe antes da consulta.
 - Ilustrações: Berthe Hoola van Nooten, _Fleurs, fruits et feuillages choisis de l'île de Java_ (1880), do Missouri
   Botanical Garden, via [Biodiversity Heritage Library](https://doi.org/10.5962/bhl.title.466). Domínio público.

@@ -7,8 +7,6 @@ const appointment = {
   day: "2027-03-16",
   start: 540,
   patientName: "José D'Ávila 🍎",
-  patientPhone: "11955550107",
-  patientEmail: null,
   serviceName: "Primeira consulta",
   mode: "online" as const,
 };
@@ -17,14 +15,14 @@ const render = (answers: Answers) =>
 
 describe("PDF da anamnese", () => {
   it("é gerado com a ficha completa e com a mínima", async () => {
-    const minimal: Answers = { name: "José", birthDate: "10/10/1990", sexAtBirth: "Masculino", takesMedication: "Não", allergy: "Não" };
+    const minimal: Answers = { birthDate: "10/10/1990", sexAtBirth: "Masculino", takesMedication: "Não", allergy: "Não" };
     for (const answers of [EXAMPLE_ANSWERS, minimal]) {
       expect((await render(answers)).subarray(0, 5).toString()).toBe("%PDF-");
     }
   });
 
   it("aceita uma resposta maior que uma página", async () => {
-    const pdf = await render({ ...EXAMPLE_ANSWERS, motivation: "Quero ter mais energia no dia a dia. ".repeat(160) });
+    const pdf = await render({ ...EXAMPLE_ANSWERS, message: "Quero ter mais energia no dia a dia. ".repeat(160) });
     expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
   });
 

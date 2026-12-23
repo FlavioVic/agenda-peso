@@ -118,7 +118,7 @@ export async function seedDemo(now = new Date()) {
         })
         .returning({ id: appointments.id });
       if (patient.index % 3 === 0) {
-        await submitIntake(created!.id, { consent: true, answers: { ...EXAMPLE_ANSWERS, name: patient.name } }, now);
+        await submitIntake(created!.id, { consent: true, answers: EXAMPLE_ANSWERS }, now);
       }
     }
   }

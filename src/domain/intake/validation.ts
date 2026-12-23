@@ -1,14 +1,13 @@
 import { formatNumber } from "./answers";
-import { FIELDS, FREQUENCIES, MEALS } from "./questions";
-import type { Answers, AnswerValue, Entry, Field, Meal } from "./types";
+import { FIELDS } from "./questions";
+import type { Answers, AnswerValue, Field } from "./types";
 
-const LIMITS = { text: 300, longtext: 3000, entries: 30 } as const;
+const LIMITS = { text: 300, longtext: 3000 } as const;
 
 export const isVisible = (field: Field, answers: Answers) => field.when?.(answers) ?? true;
 
 export const optionsOf = (field: Field): readonly string[] => {
   if (field.kind === "multiple") return field.exclusive ? [...field.options, field.exclusive] : field.options;
-  if (field.kind === "scale") return Array.from({ length: 11 }, (_, value) => String(value));
   return field.kind === "single" ? field.options : [];
 };
 
@@ -23,8 +22,7 @@ export function ageFrom(birthDate: string, today: Date): number {
   return today.getFullYear() - year - (hadBirthday ? 0 : 1);
 }
 
-const isEmpty = (value: AnswerValue | undefined) =>
-  value === undefined || (typeof value === "string" ? !value.trim() : Array.isArray(value) && value.length === 0);
+const isEmpty = (value: AnswerValue | undefined) => !value || (typeof value === "string" ? !value.trim() : value.length === 0);
 
 /** Mensagem de erro de um campo, ou null quando está tudo certo. */
 export function fieldError(field: Field, answers: Answers, today: Date): string | null {
@@ -48,59 +46,14 @@ export function fieldError(field: Field, answers: Answers, today: Date): string 
 const clip = (value: unknown, limit: number) => (typeof value === "string" ? value.trim().slice(0, limit) : "");
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
 
-function cleanEntries(raw: unknown): Entry[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .slice(0, LIMITS.entries)
-    .filter(isRecord)
-    .map((item) => ({ name: clip(item.name, LIMITS.text), detail: clip(item.detail, LIMITS.text) }))
-    .filter((item) => item.name || item.detail);
-}
-
-function cleanMeals(raw: unknown): Record<string, Meal> {
-  const meals: Record<string, Meal> = {};
-  if (!isRecord(raw)) return meals;
-  for (const { id } of MEALS) {
-    const meal = raw[id];
-    if (!isRecord(meal)) continue;
-    if (meal.eaten === "Não fiz") meals[id] = { eaten: "Não fiz" };
-    if (meal.eaten === "Fiz") {
-      meals[id] = {
-        eaten: "Fiz",
-        time: clip(meal.time, 5),
-        place: clip(meal.place, LIMITS.text),
-        food: clip(meal.food, LIMITS.longtext),
-      };
-    }
-  }
-  return meals;
-}
-
 function cleanValue(field: Field, raw: unknown): AnswerValue | undefined {
   switch (field.kind) {
     case "single":
-    case "scale":
       return typeof raw === "string" && optionsOf(field).includes(raw) ? raw : undefined;
     case "multiple": {
       const chosen = Array.isArray(raw) ? optionsOf(field).filter((option) => raw.includes(option)) : [];
       if (field.exclusive && chosen.includes(field.exclusive)) return [field.exclusive];
       return chosen.length ? chosen : undefined;
-    }
-    case "entries": {
-      const items = cleanEntries(raw);
-      return items.length ? items : undefined;
-    }
-    case "meals": {
-      const meals = cleanMeals(raw);
-      return Object.keys(meals).length ? meals : undefined;
-    }
-    case "frequency": {
-      if (!isRecord(raw)) return undefined;
-      const valid = field.foods.flatMap(({ id }) => {
-        const index = raw[id];
-        return typeof index === "string" && /^\d$/.test(index) && Number(index) < FREQUENCIES.length ? [[id, index]] : [];
-      });
-      return valid.length ? Object.fromEntries(valid) : undefined;
     }
     default:
       return clip(raw, field.kind === "longtext" ? LIMITS.longtext : LIMITS.text) || undefined;

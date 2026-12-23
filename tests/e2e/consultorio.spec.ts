@@ -54,46 +54,44 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   await page.getByRole("button", { name: "Concordo e quero começar" }).click();
 
   // Obrigatórias: o erro aparece e o foco vai para o campo.
-  await expect(page.getByLabel("Nome completo")).toHaveValue(patient);
-  await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.getByRole("heading", { name: "Nascimento" })).toBeVisible();
   await page.getByRole("button", { name: "Continuar" }).click();
   await expect(page.getByLabel("Data de nascimento")).toBeFocused();
   await page.getByLabel("Data de nascimento").pressSequentially("14051992");
   await expect(page.getByLabel("Data de nascimento")).toHaveValue("14/05/1992");
+  await page.getByLabel("Feminino").check();
   await page.getByRole("button", { name: "Continuar" }).click();
-
-  // Pelo teclado, escolher não avança; com um toque, sim.
-  await page.getByLabel("Feminino").focus();
-  await page.keyboard.press("Space");
-  await page.keyboard.press("ArrowDown");
-  await expect(page.getByLabel("Masculino")).toBeChecked();
-  await page.waitForTimeout(600);
-  await expect(page.getByRole("heading", { name: "Sexo ao nascer" })).toBeVisible();
-  await page.getByText("Feminino", { exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Trabalho ou estudo" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pular" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Seu objetivo" })).toBeVisible();
 
   // O rascunho sobrevive a uma recarga e volta à última pergunta respondida.
+  await page.getByLabel("Emagrecer").check();
   await page.reload();
   await page.getByLabel(/Concordo com o uso dos meus dados de saúde/).check();
   await page.getByRole("button", { name: "Concordo e quero começar" }).click();
-  await expect(page.getByLabel("Feminino")).toBeChecked();
+  await expect(page.getByLabel("Emagrecer")).toBeChecked();
   await page.getByRole("button", { name: "Voltar" }).click();
   await expect(page.getByLabel("Data de nascimento")).toHaveValue("14/05/1992");
-  await page.getByRole("button", { name: "Voltar" }).click();
 
   await page.getByRole("button", { name: "Preencher com respostas fictícias" }).click();
-  await page.getByRole("button", { name: "Editar Remédios e alergias" }).click();
+  await page.getByRole("button", { name: "Editar Rotina" }).click();
   await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.getByRole("heading", { name: "Usa suplemento?" })).toBeVisible();
+
+  // Pelo teclado, escolher não avança; com um toque, sim.
+  await page.getByLabel("Preso").focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByLabel("Solto")).toBeChecked();
+  await page.waitForTimeout(600);
+  await expect(page.getByRole("heading", { name: "Seu intestino" })).toBeVisible();
+  await page.getByText("Varia", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Seu sono" })).toBeVisible();
   await page.getByRole("button", { name: "Continuar" }).click();
-  await expect(page.getByLabel("A quais alimentos?")).toHaveValue("Camarão");
-  await page.getByRole("group", { name: "Tem alergia a algum alimento?" }).getByLabel("Não", { exact: true }).check();
-  await expect(page.getByLabel("A quais alimentos?")).toBeHidden();
-  await expect(page.getByRole("heading", { name: "Algum alimento faz mal?" })).toBeVisible();
-  await page.getByRole("button", { name: /Continuar|Pular/ }).click();
   await page.getByRole("button", { name: "Salvar e voltar" }).click();
+
+  // Mudar a resposta esconde o que dependia dela.
+  await page.getByRole("button", { name: "Editar Saúde" }).click();
+  for (let screen = 0; screen < 3; screen++) await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByLabel("A quê?")).toHaveValue("Camarão");
+  await page.getByLabel("Não", { exact: true }).check();
+  await expect(page.getByLabel("A quê?")).toBeHidden();
   await page.getByRole("button", { name: "Enviar anamnese" }).click();
   await expect(page.getByText("Anamnese recebida.")).toBeVisible();
   // Nenhuma resposta de saúde fica no navegador depois do envio.
@@ -120,7 +118,7 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   await openFromWeek(page, patient, Number(/, (\d+) de /.exec(date!)![1]));
   await expect(page.getByRole("heading", { name: patient })).toBeVisible();
   await expect(page.getByText("Usa levotiroxina")).toBeVisible();
-  await expect(page.getByText("Alergia a camarão")).toBeHidden();
+  await expect(page.getByText("Camarão")).toBeHidden();
 
   const pdfLink = page.getByRole("link", { name: "Baixar PDF" });
   const pdfUrl = (await pdfLink.getAttribute("href"))!;

@@ -38,13 +38,13 @@ describe("anamnese", () => {
   });
 
   it("aponta a primeira pergunta com problema", async () => {
-    expect(await submit({ answers: { name: "Ana" } })).toEqual({ ok: false, reason: "invalid", fieldId: "birthDate" });
+    expect(await submit({ answers: {} })).toEqual({ ok: false, reason: "invalid", fieldId: "birthDate" });
   });
 
   it("não substitui uma anamnese já enviada", async () => {
     await submit();
-    expect(await submit({ answers: { ...EXAMPLE_ANSWERS, name: "Outra" } })).toEqual({ ok: false, reason: "already_submitted" });
-    expect((await readIntake(appointmentId))!.answers.name).toBe(EXAMPLE_ANSWERS.name);
+    expect(await submit({ answers: { ...EXAMPLE_ANSWERS, message: "Outra" } })).toEqual({ ok: false, reason: "already_submitted" });
+    expect((await readIntake(appointmentId))!.answers.message).toBe(EXAMPLE_ANSWERS.message);
   });
 
   it("não aceita resposta para consulta cancelada", async () => {

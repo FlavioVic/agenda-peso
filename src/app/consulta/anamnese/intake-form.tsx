@@ -28,14 +28,13 @@ const SHOW_CHOICE_MS = 300;
 
 interface Props {
   appointmentId: string;
-  patientName: string;
   showExample: boolean;
   /** Confirmação da consulta, para quem acabou de marcar. */
   confirmation: ReactNode;
 }
 
-export function IntakeForm({ appointmentId, patientName, showExample, confirmation }: Props) {
-  const [answers, setAnswers] = useState<Answers>({ name: patientName });
+export function IntakeForm({ appointmentId, showExample, confirmation }: Props) {
+  const [answers, setAnswers] = useState<Answers>({});
   const [consent, setConsent] = useState(false);
   const [position, setPosition] = useState(CONSENT);
   /** Veio da revisão para corrigir uma etapa; ao terminar, volta para lá. */
@@ -156,7 +155,7 @@ export function IntakeForm({ appointmentId, patientName, showExample, confirmati
     return (
       <PatientShell
         title={confirmation ? "Consulta confirmada" : "Conte como você come e vive"}
-        lead={`${confirmation ? "Falta só contar como você come e vive. " : ""}São ${STEPS.length} etapas curtas, uma pergunta por vez, para preparar a sua consulta. Quase tudo é opcional: pule o que quiser.`}
+        lead={`${confirmation ? "Falta só contar como você come e vive. " : ""}São no máximo ${SCREENS.length} telas curtas. Quase tudo é opcional: pule o que quiser.`}
         fruit="jambo"
         aside={confirmation}
       >
@@ -232,7 +231,6 @@ export function IntakeForm({ appointmentId, patientName, showExample, confirmati
                   answers={answers}
                   error={errors[field.id]}
                   labelHidden={index === 0 && screen.titleIsQuestion}
-                  mealId={screen.mealId}
                   revealed={!initialFields.includes(field.id)}
                   onChange={(value) => update(field.id, value)}
                 />
@@ -247,9 +245,8 @@ export function IntakeForm({ appointmentId, patientName, showExample, confirmati
                 <button
                   type="button"
                   onClick={() => {
-                    const example = { ...EXAMPLE_ANSWERS, name: patientName };
-                    setAnswers(example);
-                    saveDraft(appointmentId, example);
+                    setAnswers(EXAMPLE_ANSWERS);
+                    saveDraft(appointmentId, EXAMPLE_ANSWERS);
                     goTo(REVIEW);
                   }}
                 >

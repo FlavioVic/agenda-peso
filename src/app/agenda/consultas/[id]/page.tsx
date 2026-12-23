@@ -70,7 +70,9 @@ export default async function AppointmentPage({ params }: PageProps<"/agenda/con
           </p>
         )}
       </div>
-      {intake && <IntakeSummary answers={intake.answers} today={todayAsDate(now)} pdfUrl={`/agenda/consultas/${id}/pdf`} />}
+      {intake && (
+        <IntakeSummary name={patientName} answers={intake.answers} today={todayAsDate(now)} pdfUrl={`/agenda/consultas/${id}/pdf`} />
+      )}
     </>
   );
 }

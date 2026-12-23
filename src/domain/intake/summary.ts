@@ -1,83 +1,90 @@
-import { entries, formatNumber, list, record, text } from "./answers";
-import { analyze, headline } from "./insights";
-import { FREQUENCIES, MEALS, STAPLE_FOODS, STEPS, ULTRA_PROCESSED_FOODS } from "./questions";
-import type { Answers, Field, Meal } from "./types";
-import { ageFrom, isVisible } from "./validation";
+import { formatNumber, text } from "./answers";
+import { analyze, sentenceList } from "./insights";
+import { CONSULTATION_TOPICS, FIELDS } from "./questions";
+import type { Answers } from "./types";
+import { isVisible } from "./validation";
 
-function displayValue(field: Field, answers: Answers, today: Date): string {
-  if (field.kind === "entries") {
-    return entries(answers, field.id)
-      .map((item) => [item.name, item.detail].filter(Boolean).join(": "))
-      .join("\n");
-  }
-  if (field.kind === "multiple") return list(answers, field.id).join(", ");
-  const value = text(answers, field.id);
-  if (!value) return "";
-  if (field.kind === "scale") return `${value} de 10`;
-  if (field.kind === "number") return `${value} ${field.unit}`;
-  if (field.kind === "date") return `${value} (${ageFrom(value, today)} anos)`;
-  return value;
+export const UNANSWERED = "Não respondeu";
+
+export interface ReportRow {
+  label: string;
+  /** Vazio quando a pessoa não respondeu. */
+  value: string;
 }
 
-/** Nome, recordatório e frequência têm lugar próprio na tela de resumo. */
-const listed = (field: Field) => field.id !== "name" && field.kind !== "meals" && field.kind !== "frequency";
+const lowerFirst = (value: string) => value.charAt(0).toLowerCase() + value.slice(1);
 
-export function summarySections(answers: Answers, today: Date) {
-  return STEPS.map((step) => {
-    const rows = step.fields
-      .filter((field) => listed(field) && isVisible(field, answers))
-      .map((field) => ({ label: field.short, value: displayValue(field, answers, today) }));
-    return {
-      title: step.title,
-      answered: rows.filter((row) => row.value),
-      unanswered: rows.filter((row) => !row.value).map((row) => row.label),
-    };
-  });
+function displayValue(answers: Answers, id: string): string {
+  const value = answers[id];
+  return Array.isArray(value) ? sentenceList(value.map((item, index) => (index ? lowerFirst(item) : item))) : text(answers, id);
 }
 
-export function mealRows(answers: Answers) {
-  const meals = record<Meal>(answers, "yesterday");
-  return MEALS.map(({ id, label }) => ({ label, ...meals[id] }));
+/** Perguntas de sim ou não em que vale ler direto o detalhe que o "Sim" abre. */
+const DETAILED_BY: Record<string, string> = { takesMedication: "medications", allergy: "allergyFoods", exercises: "activities" };
+
+const SECTIONS = [
+  { title: "Objetivo", ids: ["goals", "otherGoal", "obstacles", "message"] },
+  {
+    title: "Saúde",
+    ids: ["conditions", "conditionDetails", "pregnancy", "takesMedication", "allergy", "allergyReactions"],
+  },
+  { title: "Rotina", ids: ["eatingPattern", "dislikes", "exercises"] },
+  { title: "Um dia comum", ids: ["morning", "lunch", "afternoon", "evening"] },
+];
+
+/** Respostas na ordem em que o nutricionista lê, na tela e no PDF. */
+export function reportSections(answers: Answers): { title: string; rows: ReportRow[] }[] {
+  return SECTIONS.map(({ title, ids }) => ({
+    title,
+    rows: ids
+      .map((id) => FIELDS.find((field) => field.id === id)!)
+      .filter((field) => isVisible(field, answers))
+      .map((field) => ({
+        label: field.short,
+        value: displayValue(answers, DETAILED_BY[field.id] ?? "") || displayValue(answers, field.id),
+      }))
+      .filter((row) => row.value || row.label !== "Recado"),
+  }));
 }
 
-export function frequencyRows(answers: Answers, group: "staple" | "ultraProcessed") {
-  const [foods, id] = group === "staple" ? [STAPLE_FOODS, "stapleFrequency"] : [ULTRA_PROCESSED_FOODS, "ultraProcessedFrequency"];
-  const values = record<string>(answers, id);
-  return foods.map((food) => {
-    const value = values[food.id];
-    const level = value === undefined ? null : Number(value);
-    const name = level === null ? "sem resposta" : FREQUENCIES[level]!;
-    return { label: food.label, level, text: /\d/.test(name) ? `${name} dias` : name };
-  });
+/** Os números e estados que se quer ver primeiro. */
+export function keyFigures(answers: Answers, today: Date): ReportRow[] {
+  const { bmi } = analyze(answers, today);
+  const measure = (id: string, unit: string) => (text(answers, id) ? `${text(answers, id)} ${unit}` : "");
+  return [
+    { label: "Peso", value: measure("weight", "kg") },
+    { label: "Altura", value: measure("height", "cm") },
+    { label: bmi ? `IMC, ${bmi.label}` : "IMC", value: bmi ? formatNumber(bmi.value) : "" },
+    { label: "Intestino", value: text(answers, "bowel") },
+    { label: "Sono", value: text(answers, "sleep") },
+  ];
 }
+
+/** Ex.: "34 anos, feminino" */
+export const identity = (answers: Answers, today: Date) => {
+  const { age } = analyze(answers, today);
+  return [age !== null && `${age} anos`, lowerFirst(text(answers, "sexAtBirth"))].filter(Boolean).join(", ");
+};
 
 /** Versão em texto puro, para colar no prontuário. */
-export function plainText(answers: Answers, today: Date): string {
-  const insights = analyze(answers, today);
-  const oneLine = (value: string) => value.replace(/\n/g, "; ");
-  const meals = mealRows(answers).map((meal) => {
-    if (meal.eaten !== "Fiz") return `- ${meal.label}: ${meal.eaten ? "não fez" : "sem resposta"}`;
-    return `- ${meal.label}: ${[meal.time, meal.place, oneLine(meal.food ?? "")].filter(Boolean).join(" | ")}`;
-  });
-  const frequency = [...frequencyRows(answers, "staple"), ...frequencyRows(answers, "ultraProcessed")];
+export function plainText(name: string, answers: Answers, today: Date): string {
+  const { alerts } = analyze(answers, today);
+  const row = ({ label, value }: ReportRow) => `- ${label}: ${value.replace(/\n/g, "; ") || UNANSWERED.toLowerCase()}`;
+  const section = (title: string, lines: string[]) => ["", title.toUpperCase(), ...lines];
   return [
-    `ANAMNESE NUTRICIONAL: ${text(answers, "name")}`,
-    headline(answers, insights.age),
-    insights.bmi && `IMC ${formatNumber(insights.bmi.value)} (${insights.bmi.label}), medidas relatadas`,
-    "\nPONTOS DE ATENÇÃO (automáticos, não são diagnóstico)",
-    ...insights.alerts.map((alert) => `- ${alert.title}. ${alert.detail}`),
-    "\nPARA APROFUNDAR",
-    ...insights.questions.map((question) => `- ${question}`),
-    "\nONTEM",
-    ...meals,
-    "\nDIAS POR SEMANA",
-    ...frequency.map((row) => `- ${row.label}: ${row.text}`),
-    ...summarySections(answers, today).flatMap((section) => [
-      `\n${section.title.toUpperCase()}`,
-      ...section.answered.map((row) => `- ${row.label}: ${oneLine(row.value)}`),
-      section.unanswered.length > 0 && `- Sem resposta: ${section.unanswered.join(", ")}`,
-    ]),
-  ]
-    .filter((line) => typeof line === "string")
-    .join("\n");
+    `ANAMNESE NUTRICIONAL: ${name}`,
+    identity(answers, today),
+    ...keyFigures(answers, today).map(row),
+    ...(alerts.length
+      ? section(
+          "Atenção (automático, não é diagnóstico)",
+          alerts.map((alert) => `- ${alert.title}. ${alert.detail}`),
+        )
+      : []),
+    ...reportSections(answers).flatMap(({ title, rows }) => section(title, rows.map(row))),
+    ...section(
+      "Perguntar na consulta",
+      CONSULTATION_TOPICS.map((topic) => `- ${topic}`),
+    ),
+  ].join("\n");
 }

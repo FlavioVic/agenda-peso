@@ -1,4 +1,4 @@
-import type { Answers, Entry, Meal } from "./types";
+import type { Answers } from "./types";
 
 /** Leitura tipada das respostas. Ausência vira valor vazio, para as regras não repetirem checagens. */
 export function text(answers: Answers, id: string): string {
@@ -8,17 +8,7 @@ export function text(answers: Answers, id: string): string {
 
 export function list(answers: Answers, id: string): string[] {
   const value = answers[id];
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : [];
-}
-
-export function entries(answers: Answers, id: string): Entry[] {
-  const value = answers[id];
-  return Array.isArray(value) ? value.filter((item): item is Entry => typeof item === "object" && item !== null) : [];
-}
-
-export function record<T extends string | Meal>(answers: Answers, id: string): Record<string, T | undefined> {
-  const value = answers[id];
-  return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, T>) : {};
+  return Array.isArray(value) ? value : [];
 }
 
 /** Aceita vírgula decimal. Texto vazio ou inválido vira NaN. */

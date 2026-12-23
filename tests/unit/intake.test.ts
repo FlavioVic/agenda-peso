@@ -1,14 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { EXAMPLE_ANSWERS } from "@/domain/intake/example";
-import { analyze, classifyBmi, headline, sleepHours } from "@/domain/intake/insights";
-import { FIELDS, FOOD_RELATIONSHIP } from "@/domain/intake/questions";
-import { frequencyRows, plainText, summarySections } from "@/domain/intake/summary";
+import { analyze, classifyBmi } from "@/domain/intake/insights";
+import { FIELDS } from "@/domain/intake/questions";
+import { keyFigures, plainText, reportSections } from "@/domain/intake/summary";
 import type { Answers } from "@/domain/intake/types";
-import { ageFrom, isVisible, optionsOf, parseAnswers } from "@/domain/intake/validation";
+import { ageFrom, optionsOf, parseAnswers } from "@/domain/intake/validation";
 
 const TODAY = new Date(2027, 2, 15);
 const minimal: Answers = {
-  name: "Ana Teste",
   birthDate: "10/10/1990",
   sexAtBirth: "Feminino",
   goals: ["Emagrecer"],
@@ -29,18 +28,6 @@ describe("esquema das perguntas", () => {
   });
 });
 
-it("mudar uma resposta esconde também as perguntas que dependiam dela", () => {
-  const answers = {
-    ...minimal,
-    sexAtBirth: "Masculino",
-    pregnancy: "Gestante",
-    weightChange: "Emagreci",
-    shareMeasures: "Prefiro na consulta",
-  };
-  const visible = FIELDS.filter((field) => isVisible(field, answers)).map((field) => field.id);
-  for (const id of ["pregnancy", "pregnancyWeeks", "menstruation", "weightChange", "weightChangeKg"]) expect(visible).not.toContain(id);
-});
-
 describe("validação no servidor", () => {
   it("aceita o exemplo inteiro sem perder nenhuma resposta", () => {
     expect(parseAnswers(EXAMPLE_ANSWERS, TODAY)).toEqual({ ok: true, answers: EXAMPLE_ANSWERS });
@@ -52,7 +39,7 @@ describe("validação no servidor", () => {
 
   it("aponta as obrigatórias que faltam, inclusive as condicionais", () => {
     const empty = parseAnswers(null, TODAY);
-    expect(!empty.ok && Object.keys(empty.errors)).toEqual(["name", "birthDate", "sexAtBirth", "goals", "takesMedication", "allergy"]);
+    expect(!empty.ok && Object.keys(empty.errors)).toEqual(["birthDate", "sexAtBirth", "goals", "takesMedication", "allergy"]);
     const allergic = parse({ allergy: "Sim" });
     expect(!allergic.ok && Object.keys(allergic.errors)).toEqual(["allergyFoods"]);
   });
@@ -60,13 +47,13 @@ describe("validação no servidor", () => {
   it("descarta campos desconhecidos, opções inventadas e respostas de perguntas escondidas", () => {
     const result = parse({
       isAdmin: "true",
-      sleepQuality: "Excelente",
+      sleep: "Excelente",
       sexAtBirth: "Masculino",
       pregnancy: "Gestante",
-      pregnancyWeeks: "20",
-      household: ["Filhos", "Marcianos"],
+      medications: "Insulina",
+      obstacles: ["Doces", "Marcianos"],
     });
-    expect(result).toEqual({ ok: true, answers: { ...minimal, sexAtBirth: "Masculino", household: ["Filhos"] } });
+    expect(result).toEqual({ ok: true, answers: { ...minimal, sexAtBirth: "Masculino", obstacles: ["Doces"] } });
   });
 
   it("a opção exclusiva vence as outras", () => {
@@ -75,19 +62,12 @@ describe("validação no servidor", () => {
   });
 
   it("confere faixas de números e datas", () => {
-    const measures = { shareMeasures: "Sim", height: "1,68", birthDate: "31/02/1990" };
-    const result = parse(measures);
+    const result = parse({ height: "1,68", birthDate: "31/02/1990" });
     expect(!result.ok && Object.keys(result.errors)).toEqual(["birthDate", "height"]);
   });
 
   it("não quebra com tipos trocados", () => {
-    const result = parse({
-      medications: "x",
-      yesterday: ["a"],
-      stapleFrequency: { beans: 9 },
-      goals: ["Emagrecer", 3],
-      nickname: { a: 1 },
-    });
+    const result = parse({ weight: ["a"], obstacles: "x", goals: ["Emagrecer", 3], dislikes: { a: 1 }, lunch: null });
     expect(result).toEqual({ ok: true, answers: minimal });
   });
 });
@@ -120,88 +100,82 @@ describe("indicadores", () => {
     expect(classifyBmi(28, Number.NaN, false)).toBe("sem classificação");
   });
 
-  it("conta o sono atravessando a meia-noite", () => {
-    expect(sleepHours("23:00", "06:30")).toBe(7.5);
-    expect(sleepHours("00:30", "06:00")).toBe(5.5);
-    expect(sleepHours("", "06:00")).toBeNaN();
-  });
-
-  it("resume a paciente de exemplo", () => {
-    const { age, bmi, waterLiters, sleepHours: sleep } = analyze(EXAMPLE_ANSWERS, TODAY);
+  it("calcula idade e IMC, ou deixa vazio o que não foi informado", () => {
+    const { age, bmi } = analyze(EXAMPLE_ANSWERS, TODAY);
     expect(age).toBe(34);
     expect(bmi!.value).toBeCloseTo(27.4, 1);
-    expect([waterLiters, sleep]).toEqual([0.8, 5.5]);
-  });
-
-  it("deixa vazio o que não foi informado", () => {
-    expect(analyze(minimal, TODAY)).toMatchObject({ bmi: null, sleepHours: null, waterLiters: null, alerts: [] });
+    expect(analyze(minimal, TODAY)).toMatchObject({ bmi: null, alerts: [] });
   });
 });
 
 describe("pontos de atenção", () => {
   it.each<[string, Answers]>([
     ["Menor de 18 anos", { birthDate: "10/10/2012" }],
-    ["Gestação", { pregnancy: "Gestante" }],
-    ["Amamentação", { pregnancy: "Amamentando" }],
-    ["Sangue nas fezes", { bloodInStool: "Sim" }],
-    ["Relação com a comida pede cuidado", { foodRelationship: [FOOD_RELATIONSHIP.purging] }],
-    ["Doença renal", { conditions: ["Doença renal"] }],
-    ["Diabetes ou remédio para glicose", { medications: [{ name: "Insulina NPH" }] }],
+    ["Alergia ou intolerância: leite", { allergy: "Sim", allergyFoods: "leite" }],
+    ["Gestante", { pregnancy: "Gestante" }],
+    ["Amamentando", { pregnancy: "Amamentando" }],
+    ["Doença renal", { conditions: ["Rins"] }],
+    ["Diabetes ou remédio para glicose", { conditions: ["Diabetes"] }],
+    ["Diabetes ou remédio para glicose", { medications: "Insulina NPH" }],
     ["Doença celíaca", { conditions: ["Doença celíaca"] }],
-    ["Cirurgia bariátrica", { surgeryDetails: "Bariátrica em 2019" }],
-    ["Usa varfarina", { medications: [{ name: "Marevan" }] }],
-    ["Usa levotiroxina", { medications: [{ name: "Puran T4" }] }],
-    ["Usa metformina", { medications: [{ name: "Glifage XR" }] }],
-    ["Sintoma digestivo que pede avaliação", { digestiveSymptoms: ["Vômito"] }],
-    ["Falta de dinheiro para comida", { foodInsecurity: "Sim" }],
+    ["Cirurgia bariátrica", { conditions: ["Cirurgia bariátrica"] }],
+    ["Usa varfarina", { medications: "Marevan 5 mg" }],
+    ["Usa levotiroxina", { medications: "Puran T4" }],
+    ["Usa metformina", { medications: "Glifage XR" }],
+    ["Usa remédio ou suplemento, mas não disse qual", { takesMedication: "Sim" }],
   ])("%s", (title, answers) => expect(alertsFor(answers)).toEqual([title]));
 
   it("trata reação grave de alergia com mais firmeza", () => {
-    const [mild] = analyze({ ...minimal, allergy: "Sim", allergyFoods: "Camarão", allergyReactions: ["Coceira ou manchas"] }, TODAY).alerts;
-    const [severe] = analyze({ ...minimal, allergy: "Sim", allergyFoods: "Camarão", allergyReactions: ["Falta de ar"] }, TODAY).alerts;
-    expect(mild!.title).toBe("Alergia a camarão");
-    expect(mild!.detail).not.toContain("grave");
-    expect(severe!.detail).toContain("Pode ser grave");
+    const detail = (reactions: string[]) =>
+      analyze({ ...minimal, allergy: "Sim", allergyFoods: "Camarão", allergyReactions: reactions }, TODAY).alerts[0]!.detail;
+    expect(detail([])).toBe("Confirmar a reação.");
+    expect(detail(["Coceira ou manchas"])).toBe("Relatou coceira ou manchas.");
+    expect(detail(["Coceira ou manchas", "Falta de ar"])).toMatch(/^Relatou coceira ou manchas e falta de ar\. Pode ser grave/);
   });
 
-  it("avisa sobre perda de peso acima de 5% do peso anterior, sem intenção", () => {
-    const loss = (kg: string, intended = "Não"): Answers => ({
-      weight: "76",
-      weightChange: "Emagreci",
-      weightChangeKg: kg,
-      weightChangeIntended: intended,
-    });
-    const title = "Perda de peso sem intenção clara";
-    expect(alertsFor(loss("4"))).toEqual([]); // 4 de 80 kg: exatamente 5%
-    expect(alertsFor(loss("4,1"))).toEqual([title]);
-    expect(alertsFor(loss("8", "Sim"))).toEqual([]);
+  it("todo valor citado nas regras existe entre as opções", () => {
+    const options = FIELDS.flatMap((field) => optionsOf(field));
+    for (const value of ["Rins", "Diabetes", "Doença celíaca", "Cirurgia bariátrica", "Inchaço no rosto", "Falta de ar", "Desmaio"]) {
+      expect(options).toContain(value);
+    }
   });
 });
 
 describe("resumo", () => {
-  it("abre com quem é, o que busca e o que relata", () => {
-    expect(headline(EXAMPLE_ANSWERS, 34)).toBe(
-      "34 anos, técnica de enfermagem. Busca emagrecer, melhorar a digestão e ter mais energia. " +
-        "Relata problema de tireoide e gastrite, refluxo ou úlcera. “Chego em casa sem energia para brincar com minha filha.”",
-    );
+  const rowsOf = (answers: Answers, title: string) => reportSections(answers).find((section) => section.title === title)!.rows;
+
+  it("não esquece nenhuma pergunta", () => {
+    const everything = plainText("Marina", EXAMPLE_ANSWERS, TODAY).toLowerCase();
+    for (const value of Object.entries(EXAMPLE_ANSWERS).flatMap(([id, value]) => (id === "birthDate" ? [] : value))) {
+      if (value !== "Sim") expect(everything).toContain(value!.toLowerCase().replace("\n", "; "));
+    }
   });
 
-  it("separa o que foi respondido do que ficou em branco e omite perguntas escondidas", () => {
-    const health = summarySections(minimal, TODAY).find((section) => section.title === "Saúde")!;
-    expect(health.answered).toEqual([]);
-    expect(health.unanswered).toContain("Condições");
-    expect(health.unanswered).not.toContain("Qual cirurgia");
+  it("mostra o detalhe no lugar do Sim, e o Sim quando não há detalhe", () => {
+    const exercise = (answers: Answers) =>
+      rowsOf({ ...minimal, ...answers }, "Rotina").find((row) => row.label === "Atividade física")!.value;
+    expect(exercise({ exercises: "Sim", activities: "Natação" })).toBe("Natação");
+    expect(exercise({ exercises: "Sim" })).toBe("Sim");
+    expect(exercise({ exercises: "Não" })).toBe("Não");
+    expect(exercise({})).toBe("");
   });
 
-  it("traduz a frequência semanal", () => {
-    const rows = frequencyRows(EXAMPLE_ANSWERS, "staple").map((row) => row.text);
-    expect(rows).toEqual(["5–6 dias", "1–2 dias", "3–4 dias", "Todo dia", "Todo dia", "3–4 dias", "Nunca"]);
+  it("deixa à vista o que não foi respondido e omite perguntas escondidas", () => {
+    expect(rowsOf({ ...minimal, sexAtBirth: "Masculino" }, "Saúde")).toEqual([
+      { label: "Condições", value: "" },
+      { label: "Remédios e suplementos", value: "Não" },
+      { label: "Alergia ou intolerância", value: "Não" },
+    ]);
+    expect(plainText("Ana", minimal, TODAY)).toContain("- Condições: não respondeu");
   });
 
-  it("gera o texto para o prontuário", () => {
-    const summary = plainText(EXAMPLE_ANSWERS, TODAY);
-    expect(summary).toContain("IMC 27,4 (sobrepeso), medidas relatadas");
-    expect(summary).toContain("- Almoço: 13:00 | Casa | 4 colheres de sopa de arroz; 1 concha de feijão");
-    expect(summary).not.toMatch(/undefined|NaN/);
+  it("destaca as medidas", () => {
+    expect(keyFigures(EXAMPLE_ANSWERS, TODAY).map((row) => `${row.label}: ${row.value}`)).toEqual([
+      "Peso: 74,5 kg",
+      "Altura: 165 cm",
+      "IMC, sobrepeso: 27,4",
+      "Intestino: Preso",
+      "Sono: Ruim",
+    ]);
   });
 });
