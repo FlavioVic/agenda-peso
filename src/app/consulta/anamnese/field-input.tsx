@@ -12,6 +12,9 @@ interface FieldProps<F extends Field = Field> {
   error?: string;
   /** A pergunta apareceu com a tela já aberta, por causa de outra resposta. */
   revealed?: boolean;
+  /** O título da tela já faz a pergunta, então o rótulo fica só para leitores de tela. */
+  labelHidden?: boolean;
+  mealId?: string;
 }
 
 const LENGTH = { short: 300, long: 3000 };
@@ -94,55 +97,51 @@ function EntriesInput({ field, answers, onChange }: FieldProps<EntriesField>) {
   );
 }
 
-function MealsInput({ field, answers, onChange }: FieldProps<MealsField>) {
+function MealInput({ field, answers, onChange, mealId }: FieldProps<MealsField> & { mealId: string }) {
   const meals = record<Meal>(answers, field.id) as Record<string, Meal>;
+  const meal = meals[mealId] ?? {};
+  const update = (change: Meal) => onChange({ ...meals, [mealId]: { ...meal, ...change } });
   return (
     <div className={styles.field}>
-      {MEALS.map(({ id, label }) => {
-        const meal = meals[id] ?? {};
-        const update = (change: Meal) => onChange({ ...meals, [id]: { ...meal, ...change } });
-        return (
-          <fieldset key={id} className={styles.group}>
-            <legend className={styles.subLabel}>{label}</legend>
-            <Options
-              name={`${field.id}-${id}`}
-              type="radio"
-              segmented
-              options={["Fiz", "Não fiz"]}
-              selected={meal.eaten ? [meal.eaten] : []}
-              onToggle={(eaten) => update({ eaten: eaten as Meal["eaten"] })}
+      <fieldset>
+        <legend className="visually-hidden">{MEALS.find((item) => item.id === mealId)?.label}</legend>
+        <Options
+          name={`${field.id}-${mealId}`}
+          type="radio"
+          segmented
+          options={["Fiz", "Não fiz"]}
+          selected={meal.eaten ? [meal.eaten] : []}
+          onToggle={(eaten) => update({ eaten: eaten as Meal["eaten"] })}
+        />
+      </fieldset>
+      {meal.eaten === "Fiz" && (
+        <div className={styles.mealDetails}>
+          <div className={styles.timePlace}>
+            <label className={styles.subLabel}>
+              Hora
+              <input type="time" value={meal.time ?? ""} onChange={(event) => update({ time: event.target.value })} />
+            </label>
+            <label className={styles.subLabel}>
+              Onde
+              <input
+                value={meal.place ?? ""}
+                placeholder="Ex.: casa"
+                maxLength={LENGTH.short}
+                onChange={(event) => update({ place: event.target.value })}
+              />
+            </label>
+          </div>
+          <label className={styles.subLabel}>
+            O que e quanto
+            <textarea
+              value={meal.food ?? ""}
+              placeholder="Ex.: 1 concha de feijão, 1 copo de suco"
+              maxLength={LENGTH.long}
+              onChange={(event) => update({ food: event.target.value })}
             />
-            {meal.eaten === "Fiz" && (
-              <div className={styles.mealDetails}>
-                <div className={styles.timePlace}>
-                  <label className={styles.subLabel}>
-                    Hora
-                    <input type="time" value={meal.time ?? ""} onChange={(event) => update({ time: event.target.value })} />
-                  </label>
-                  <label className={styles.subLabel}>
-                    Onde
-                    <input
-                      value={meal.place ?? ""}
-                      placeholder="Ex.: casa"
-                      maxLength={LENGTH.short}
-                      onChange={(event) => update({ place: event.target.value })}
-                    />
-                  </label>
-                </div>
-                <label className={styles.subLabel}>
-                  O que e quanto
-                  <textarea
-                    value={meal.food ?? ""}
-                    placeholder="Ex.: 1 concha de feijão, 1 copo de suco"
-                    maxLength={LENGTH.long}
-                    onChange={(event) => update({ food: event.target.value })}
-                  />
-                </label>
-              </div>
-            )}
-          </fieldset>
-        );
-      })}
+          </label>
+        </div>
+      )}
     </div>
   );
 }
@@ -169,15 +168,16 @@ function FrequencyInput({ field, answers, onChange }: FieldProps<FrequencyField>
   ));
 }
 
-export function FieldInput({ field, answers, onChange, error, revealed }: FieldProps) {
-  if (field.kind === "meals") return <MealsInput field={field} answers={answers} onChange={onChange} />;
+export function FieldInput({ field, answers, onChange, error, revealed, labelHidden, mealId }: FieldProps) {
+  if (field.kind === "meals") return mealId ? <MealInput field={field} answers={answers} onChange={onChange} mealId={mealId} /> : null;
   if (field.kind === "frequency") return <FrequencyInput field={field} answers={answers} onChange={onChange} />;
 
   const value = text(answers, field.id);
   const raw = typeof answers[field.id] === "string" ? (answers[field.id] as string) : "";
-  const className = `${styles.field} ${revealed ? styles.revealed : ""}`;
+  const className = `${styles.field} ${revealed ? styles.revealed : ""} ${error ? styles.invalid : ""}`;
   const errorId = `${field.id}-error`;
-  const hint = field.hint && <span className={styles.hint}>{field.hint}</span>;
+  const labelClass = labelHidden ? "visually-hidden" : undefined;
+  const hint = !labelHidden && field.hint && <span className={styles.hint}>{field.hint}</span>;
   const errorText = (
     <p className="error" id={errorId} role="alert">
       {error}
@@ -192,7 +192,7 @@ export function FieldInput({ field, answers, onChange, error, revealed }: FieldP
     };
     return (
       <fieldset className={className} data-field={field.id} aria-describedby={error ? errorId : undefined}>
-        <legend>{field.label}</legend>
+        <legend className={labelClass}>{field.label}</legend>
         {hint}
         {field.kind === "entries" && <EntriesInput field={field} answers={answers} onChange={onChange} />}
         {field.kind === "multiple" && (
@@ -230,7 +230,9 @@ export function FieldInput({ field, answers, onChange, error, revealed }: FieldP
   const common = { id: field.id, value: raw, "aria-invalid": !!error, "aria-describedby": error ? errorId : undefined };
   return (
     <div className={className} data-field={field.id}>
-      <label htmlFor={field.id}>{field.label}</label>
+      <label htmlFor={field.id} className={labelClass}>
+        {field.label}
+      </label>
       {hint}
       {field.kind === "longtext" && <textarea {...common} maxLength={LENGTH.long} onChange={(event) => onChange(event.target.value)} />}
       {field.kind === "text" && (

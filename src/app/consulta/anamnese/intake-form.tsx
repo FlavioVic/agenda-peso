@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type MouseEvent, useEffect, useRef, useState } from "react";
 import { PatientShell } from "@/components/patient-shell";
 import { useSubmit } from "@/components/use-submit";
 import { text } from "@/domain/intake/answers";
 import { EXAMPLE_ANSWERS } from "@/domain/intake/example";
-import { SCREENS, STEPS } from "@/domain/intake/questions";
+import { STEPS } from "@/domain/intake/questions";
+import { canSkip, isSettledByChoice, neighborScreen, resumeScreen, SCREENS, visibleFields } from "@/domain/intake/screens";
 import type { Answers, AnswerValue } from "@/domain/intake/types";
-import { ageFrom, fieldError, isVisible } from "@/domain/intake/validation";
+import { ageFrom, fieldError } from "@/domain/intake/validation";
 import { todayAsDate } from "@/domain/scheduling/time";
 import { sendIntake } from "../actions";
 import { ConsentText } from "./consent-text";
@@ -20,6 +21,10 @@ import { Orchard } from "./orchard";
 
 const CONSENT = -1;
 const REVIEW = SCREENS.length;
+/** Um clique até este tempo depois do toque veio do dedo ou do mouse, não do teclado. */
+const TAP_MS = 900;
+/** Tempo para a pessoa ver a opção marcada antes de a tela mudar. */
+const SHOW_CHOICE_MS = 300;
 
 interface Props {
   appointmentId: string;
@@ -40,6 +45,11 @@ export function IntakeForm({ appointmentId, patientName, showExample }: Props) {
   const [message, setMessage] = useState("");
   const { pending, failure, submit: send } = useSubmit();
   const router = useRouter();
+  /** Uma resposta foi tocada e já dá para avançar, se ela não abriu outra pergunta. */
+  const [tapped, setTapped] = useState(false);
+  const autoAdvance = useRef<number>(undefined);
+  const lastPointer = useRef(Number.NEGATIVE_INFINITY);
+  const form = useRef<HTMLFormElement>(null);
   const layout = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -57,6 +67,16 @@ export function IntakeForm({ appointmentId, patientName, showExample }: Props) {
     heading.current?.focus({ preventScroll: true });
   }, [position]);
 
+  useEffect(() => () => window.clearTimeout(autoAdvance.current), [position]);
+
+  useEffect(() => {
+    if (!tapped) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTapped(false);
+    const current = SCREENS[position];
+    if (current && isSettledByChoice(current, answers)) form.current?.requestSubmit();
+  }, [tapped, position, answers]);
+
   function update(id: string, value: AnswerValue | undefined) {
     const next = { ...answers, [id]: value };
     setAnswers(next);
@@ -65,19 +85,33 @@ export function IntakeForm({ appointmentId, patientName, showExample }: Props) {
   }
 
   function goTo(next: number) {
+    const target = SCREENS[next];
     setMessage("");
     setGoingBack(next < position);
-    setInitialFields((SCREENS[next]?.fields ?? []).filter((field) => isVisible(field, answers)).map((field) => field.id));
+    setInitialFields(target ? visibleFields(target, answers).map((field) => field.id) : []);
     setPosition(next);
   }
 
+  /** Toque ou clique em uma resposta única já avança. Pelo teclado, só o botão: as setas passam por todas as opções. */
+  function advanceOnTap(event: MouseEvent<HTMLElement>) {
+    const isChoice = event.target instanceof HTMLInputElement && event.target.type === "radio";
+    if (!isChoice || event.timeStamp - lastPointer.current > TAP_MS) return;
+    window.clearTimeout(autoAdvance.current);
+    autoAdvance.current = window.setTimeout(() => setTapped(true), SHOW_CHOICE_MS);
+  }
+
   const screen = SCREENS[position];
+  const nextPosition = neighborScreen(position, 1, answers);
+  const previousPosition = neighborScreen(position, -1, answers);
   const leavesStep = (next: number) => SCREENS[next]?.stepIndex !== screen?.stepIndex;
+  const saving = editing && leavesStep(nextPosition);
+  const skipping = !!screen && !saving && canSkip(screen, answers);
+  const buttonLabel = !screen ? (pending ? "Enviando…" : "Enviar anamnese") : saving ? "Salvar e voltar" : skipping ? "Pular" : "Continuar";
 
   function advance(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (position === CONSENT) {
-      if (consent) goTo(0);
+      if (consent) goTo(resumeScreen(answers));
       else setMessage("Marque esta opção para continuar.");
       return;
     }
@@ -90,14 +124,14 @@ export function IntakeForm({ appointmentId, patientName, showExample }: Props) {
       event.currentTarget.querySelector<HTMLElement>(`[data-field="${invalid.id}"] :is(input, textarea)`)?.focus();
       return;
     }
-    move(1);
+    move(nextPosition);
   }
 
-  function move(step: 1 | -1) {
-    if (editing && leavesStep(position + step)) {
+  function move(next: number) {
+    if (editing && leavesStep(next)) {
       setEditing(false);
       goTo(REVIEW);
-    } else goTo(position + step);
+    } else goTo(next);
   }
 
   function submit() {
@@ -120,7 +154,7 @@ export function IntakeForm({ appointmentId, patientName, showExample }: Props) {
     return (
       <PatientShell
         title="Conte como você come e vive"
-        lead={`São ${STEPS.length} etapas curtas para preparar a sua consulta. Quase tudo é opcional: pule o que quiser.`}
+        lead={`São ${STEPS.length} etapas curtas, uma pergunta por vez, para preparar a sua consulta. Quase tudo é opcional: pule o que quiser.`}
         fruit="jambo"
       >
         <form className="stack" onSubmit={advance} noValidate>
@@ -164,25 +198,38 @@ export function IntakeForm({ appointmentId, patientName, showExample }: Props) {
         >
           <i style={{ transform: `scaleX(${percent / 100})` }} />
         </div>
-        <form className={styles.form} onSubmit={advance} noValidate>
+        <form
+          ref={form}
+          className={styles.form}
+          onSubmit={advance}
+          onPointerDown={(event) => {
+            lastPointer.current = event.timeStamp;
+          }}
+          onKeyDown={() => {
+            lastPointer.current = Number.NEGATIVE_INFINITY;
+          }}
+          onClick={advanceOnTap}
+          noValidate
+        >
           <div key={position} className={`${styles.screen} ${goingBack ? styles.back : ""}`}>
             <h2 ref={heading} tabIndex={-1}>
               {screen?.title ?? "Pronto! Quer conferir algo?"}
             </h2>
-            {screen?.intro && <p>{screen.intro}</p>}
+            {screen?.hint && screen.titleIsQuestion && <p className="muted">{screen.hint}</p>}
             {(failure || message) && (
               <p className="error" role="alert">
                 {failure || message}
               </p>
             )}
-            {screen?.fields
-              .filter((field) => isVisible(field, answers))
-              .map((field) => (
+            {screen &&
+              visibleFields(screen, answers).map((field, index) => (
                 <FieldInput
                   key={field.id}
                   field={field}
                   answers={answers}
                   error={errors[field.id]}
+                  labelHidden={index === 0 && screen.titleIsQuestion}
+                  mealId={screen.mealId}
                   revealed={!initialFields.includes(field.id)}
                   onChange={(value) => update(field.id, value)}
                 />
@@ -232,11 +279,11 @@ export function IntakeForm({ appointmentId, patientName, showExample }: Props) {
             )}
           </div>
           <div className={styles.actions}>
-            <button type="button" disabled={pending} onClick={() => move(-1)}>
+            <button type="button" disabled={pending} onClick={() => move(previousPosition)}>
               Voltar
             </button>
-            <button className={`primary ${styles.next}`} disabled={pending}>
-              {screen ? (editing && leavesStep(position + 1) ? "Salvar e voltar" : "Continuar") : pending ? "Enviando…" : "Enviar anamnese"}
+            <button className={`${skipping ? "" : "primary"} ${styles.next}`} disabled={pending}>
+              {buttonLabel}
             </button>
           </div>
         </form>

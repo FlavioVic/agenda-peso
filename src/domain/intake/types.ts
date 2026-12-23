@@ -18,6 +18,13 @@ interface BaseField {
   /** Pergunta feita ao paciente. */
   label: string;
   hint?: string;
+  /** Título curto da tela, quando a pergunta abre uma. Sem ele, vale o `label`. */
+  title?: string;
+  /**
+   * Cada pergunta abre a própria tela, e as condicionais aparecem junto da anterior.
+   * "same" junta uma pergunta comum à anterior; "own" dá tela própria a uma condicional.
+   */
+  screen?: "same" | "own";
   /** Rótulo curto usado no resumo do nutricionista. */
   short: string;
   required?: boolean;
@@ -72,13 +79,7 @@ export interface FrequencyField extends BaseField {
 
 export type Field = TextField | NumberField | ChoiceField | MultiField | ScaleField | EntriesField | MealsField | FrequencyField;
 
-export interface Screen {
-  title: string;
-  intro?: string;
-  fields: Field[];
-}
-
 export interface Step {
   title: string;
-  screens: Screen[];
+  fields: Field[];
 }

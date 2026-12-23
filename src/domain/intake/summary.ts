@@ -24,8 +24,7 @@ const listed = (field: Field) => field.id !== "name" && field.kind !== "meals" &
 
 export function summarySections(answers: Answers, today: Date) {
   return STEPS.map((step) => {
-    const rows = step.screens
-      .flatMap((screen) => screen.fields)
+    const rows = step.fields
       .filter((field) => listed(field) && isVisible(field, answers))
       .map((field) => ({ label: field.short, value: displayValue(field, answers, today) }));
     return {
