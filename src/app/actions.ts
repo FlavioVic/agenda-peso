@@ -27,5 +27,5 @@ export async function book(rawBooking: z.input<typeof bookingInput>, rawContact:
   const result = await bookAppointment({ ...booking.data, patient }, "patient");
   if (!result.ok) return { reason: result.reason };
   await startPatientSession(result.value.id);
-  redirect("/consulta?aviso=confirmada");
+  redirect("/consulta/anamnese?marcada=1");
 }

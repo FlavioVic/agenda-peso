@@ -10,7 +10,7 @@ const FREQUENCY_GROUPS = [
   { title: "Ultraprocessados e frituras", group: "ultraProcessed", className: styles.ultra },
 ] as const;
 
-export function IntakeSummary({ answers, today }: { answers: Answers; today: Date }) {
+export function IntakeSummary({ answers, today, pdfUrl }: { answers: Answers; today: Date; pdfUrl: string }) {
   const insights = analyze(answers, today);
   const meals = mealRows(answers);
   const answeredMeals = meals.some((meal) => meal.eaten);
@@ -39,7 +39,12 @@ export function IntakeSummary({ answers, today }: { answers: Answers; today: Dat
             </div>
           ))}
         </dl>
-        <CopyButton text={plainText(answers, today)} />
+        <div className="row">
+          <a className="button primary" href={pdfUrl} download>
+            Baixar PDF
+          </a>
+          <CopyButton text={plainText(answers, today)} />
+        </div>
       </header>
 
       <div className={styles.columns}>

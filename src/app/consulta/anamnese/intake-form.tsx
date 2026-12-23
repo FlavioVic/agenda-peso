@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, type MouseEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { PatientShell } from "@/components/patient-shell";
 import { useSubmit } from "@/components/use-submit";
 import { text } from "@/domain/intake/answers";
@@ -30,9 +30,11 @@ interface Props {
   appointmentId: string;
   patientName: string;
   showExample: boolean;
+  /** Confirmação da consulta, para quem acabou de marcar. */
+  confirmation: ReactNode;
 }
 
-export function IntakeForm({ appointmentId, patientName, showExample }: Props) {
+export function IntakeForm({ appointmentId, patientName, showExample, confirmation }: Props) {
   const [answers, setAnswers] = useState<Answers>({ name: patientName });
   const [consent, setConsent] = useState(false);
   const [position, setPosition] = useState(CONSENT);
@@ -153,9 +155,10 @@ export function IntakeForm({ appointmentId, patientName, showExample }: Props) {
   if (position === CONSENT) {
     return (
       <PatientShell
-        title="Conte como você come e vive"
-        lead={`São ${STEPS.length} etapas curtas, uma pergunta por vez, para preparar a sua consulta. Quase tudo é opcional: pule o que quiser.`}
+        title={confirmation ? "Consulta confirmada" : "Conte como você come e vive"}
+        lead={`${confirmation ? "Falta só contar como você come e vive. " : ""}São ${STEPS.length} etapas curtas, uma pergunta por vez, para preparar a sua consulta. Quase tudo é opcional: pule o que quiser.`}
         fruit="jambo"
+        aside={confirmation}
       >
         <form className="stack" onSubmit={advance} noValidate>
           <h2>Antes, o seu consentimento</h2>
@@ -172,7 +175,7 @@ export function IntakeForm({ appointmentId, patientName, showExample }: Props) {
           </p>
           <div className={styles.actions}>
             <Link className="button" href="/consulta">
-              Voltar
+              Depois
             </Link>
             <button className={`primary ${styles.next}`}>Concordo e quero começar</button>
           </div>

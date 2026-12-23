@@ -17,7 +17,6 @@ import styles from "./consulta.module.css";
 export const metadata: Metadata = { title: "Minha consulta" };
 
 const NOTICES: Record<string, string> = {
-  confirmada: "Consulta confirmada",
   remarcada: "Consulta remarcada",
   anamnese: "Anamnese enviada",
   "nao-cancelada": "Não deu para cancelar pela página",

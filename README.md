@@ -14,13 +14,14 @@ consulta, responde à anamnese pelo celular, e o nutricionista abre a agenda já
 
 - Marca em quatro passos e vê só os horários que de fato estão livres.
 - Remarca ou cancela com um código e o próprio WhatsApp, sem criar conta.
-- Responde à anamnese em dez etapas curtas, uma pergunta por tela, com perguntas que aparecem conforme as respostas.
+- Segue direto da consulta marcada para a anamnese, em dez etapas curtas, uma pergunta por tela, com perguntas que aparecem conforme as respostas.
 
 **Nutricionista**
 
 - Vê o dia e a semana, encaixa pacientes, bloqueia períodos e define horários e regras.
 - Recebe cada anamnese resumida: indicadores, pontos de atenção, perguntas para aprofundar, o dia anterior no
   prato e a frequência alimentar.
+- Baixa a anamnese em PDF, em um modelo pronto para o prontuário.
 
 ## Rodando na sua máquina
 

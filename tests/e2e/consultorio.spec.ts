@@ -45,6 +45,8 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   const patient = `Paciente ${info.project.name}`;
   const time = await book(page, patient, "(11) 95555-0190");
 
+  // A confirmação já abre a anamnese; quem deixa para depois a reencontra em "Minha consulta".
+  await page.getByRole("link", { name: "Depois" }).click();
   await page.getByRole("link", { name: "Preencher a anamnese" }).click();
   await page.getByRole("button", { name: "Concordo e quero começar" }).click();
   await expect(page.getByText("Marque esta opção para continuar.")).toBeVisible();
@@ -119,6 +121,17 @@ test("paciente marca, responde à anamnese, e o nutricionista lê o resumo", asy
   await expect(page.getByRole("heading", { name: patient })).toBeVisible();
   await expect(page.getByText("Usa levotiroxina")).toBeVisible();
   await expect(page.getByText("Alergia a camarão")).toBeHidden();
+
+  const pdfLink = page.getByRole("link", { name: "Baixar PDF" });
+  const pdfUrl = (await pdfLink.getAttribute("href"))!;
+  const [download] = await Promise.all([page.waitForEvent("download"), pdfLink.click()]);
+  expect(download.suggestedFilename()).toMatch(/^anamnese-paciente-.*\.pdf$/);
+  const pdf = await page.request.get(pdfUrl);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  await page.context().clearCookies();
+  await page.goto(pdfUrl);
+  await expect(page).toHaveURL(/\/entrar$/);
 });
 
 async function openFromWeek(page: Page, patient: string, dayOfMonth: number) {
@@ -158,11 +171,13 @@ test("quem perde a corrida pelo horário escolhe outro sem redigitar os dados", 
   await page.getByRole("button", { name: "Confirmar consulta" }).click();
   await expect(page.getByRole("heading", { name: "Consulta confirmada" })).toBeVisible();
 
+  await page.getByRole("link", { name: "Minha consulta" }).click();
   await page.getByRole("link", { name: "Remarcar" }).click();
   await chooseSlot(page);
   await page.getByRole("button", { name: /^Mudar para/ }).click();
   await expect(page.getByRole("heading", { name: "Consulta remarcada" })).toBeVisible();
   for (const tab of [page, rival]) {
+    await tab.getByRole("link", { name: "Minha consulta" }).click();
     await tab.getByRole("button", { name: "Cancelar consulta" }).click();
     await tab.getByRole("button", { name: "Sim, cancelar" }).click();
     await expect(tab.getByRole("heading", { name: "Consulta cancelada" })).toBeVisible();
