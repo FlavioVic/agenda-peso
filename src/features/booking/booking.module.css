@@ -1,0 +1,164 @@
+/*
+ * No celular a letra, o toque e o respiro acompanham a altura: a tela enche até o pé, e num aparelho baixo as horas ainda
+ * aparecem sem rolar.
+ */
+.time {
+  --hour: clamp(1.375rem, 2.9vh, 1.75rem);
+  --row: clamp(var(--touch), 6.2vh, 3.75rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.5rem, 3.4vh - 0.75rem, 1.75rem);
+}
+
+/* Num celular estreito as quatro ainda cabem na mesma linha. */
+@media (max-width: 24em) {
+  .kinds > *,
+  .kinds fieldset > div {
+    column-gap: 0.875rem;
+  }
+}
+
+/*
+ * A chapa só ocupa o pé do celular quando já tem o que marcar. Antes dela, o lugar é das horas. Se cobrir a que foi
+ * tocada, é ela quem repete a escolha: rolar a página tiraria da vista a sombra que acabou de andar.
+ */
+@media (max-aspect-ratio: 9999/10000) {
+  .early {
+    display: none;
+  }
+
+  /* A linha de baixo, ainda vazia: encolhe e deixa o toque passar para a hora que está atrás. */
+  div:has(> * > * > .early) {
+    padding-top: 0;
+    pointer-events: none;
+  }
+
+  .ready {
+    transition: opacity var(--time-text-in) var(--ease-out);
+  }
+
+  @starting-style {
+    .ready {
+      opacity: 0;
+    }
+  }
+}
+
+@media (min-width: 44em) and (min-aspect-ratio: 1/1) {
+  .time {
+    --hour: 1.375rem;
+    gap: var(--space-5);
+  }
+
+  .chosen {
+    max-width: 26.25rem;
+  }
+}
+
+/* O texto que sai não ocupa mais lugar: senão ele empurraria a ação para fora da tela pelo tempo de se apagar. */
+div[inert]:has(.time, .person, .reading, .booked) {
+  height: 0;
+}
+
+.hours [data-thread] {
+  font-size: var(--hour);
+}
+
+.hours label,
+.hours [aria-hidden] {
+  min-height: var(--row);
+}
+
+/* Dia cheio: cinco por linha, para a tarde também aparecer sem rolar. */
+.many {
+  --hour: clamp(1.25rem, 5.6vw, 1.375rem);
+  --row: var(--touch);
+}
+
+.many fieldset > div > div {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.row {
+  display: block;
+  min-height: var(--touch);
+}
+
+/* O título de verdade ocupa duas linhas. */
+.waiting {
+  display: block;
+  min-height: calc(2em * var(--leading-question));
+  color: var(--ink-soft);
+}
+
+.chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+}
+
+.person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* O campo já guarda uma linha para o problema: o link mora nela enquanto não há nenhum. */
+.privacy {
+  margin-top: calc(-1 * var(--space-3));
+}
+
+.phone:has([aria-invalid]) + .privacy {
+  margin-top: 0;
+}
+
+.told {
+  margin-top: var(--space-3);
+}
+
+/* Número errado é o que mais faz um aviso não chegar: aqui ele se confere de longe. */
+.phone input {
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.125rem);
+}
+
+.reading {
+  display: grid;
+  gap: var(--space-4);
+  color: var(--ink-soft);
+}
+
+.reading strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.result {
+  display: block;
+  margin-top: var(--space-3);
+  font-weight: var(--weight-rest);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  letter-spacing: 0;
+}
+
+.booked {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.takes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+.link {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.optional {
+  margin-bottom: var(--space-3);
+  color: var(--ink-soft);
+}
