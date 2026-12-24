@@ -1,0 +1,87 @@
+/* As respostas correm como texto na pedra. No celular, letra e respiro acompanham a altura, para a tela não sobrar. */
+.questions {
+  --answer: clamp(1.25rem, 2.7vh, 1.5rem);
+}
+
+.flow {
+  font-size: var(--answer);
+  line-height: 1.3;
+}
+
+.after {
+  padding-top: var(--space-5);
+}
+
+.reading {
+  display: grid;
+  gap: var(--space-3);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+.full {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+.full strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.said {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.meal {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-5);
+}
+
+/* O lugar da dica embaixo do campo fica quase sempre vazio: as quatro linhas se aproximam. */
+.meal {
+  margin-bottom: -0.625rem;
+}
+
+.mealField {
+  flex: 1;
+}
+
+/* "Nada" na mesma linha em que se escreveria. */
+.meal > button {
+  margin-bottom: 1.6875rem;
+}
+
+.leave {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.leave:focus {
+  outline: none;
+}
+
+.others {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+}
+
+.unseen {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A seta é menor que o alvo dela: o que sobra do alvo não pode empurrar a linha. */
+.back {
+  margin-right: -1.25rem;
+}
