@@ -12,17 +12,26 @@
   /* Uma lasca mais clara: linha tocada, faixa de hoje. Nunca com borda nem sombra. */
   --ground-near: #1c2126;
   /* Pedra no sol, para o degradê de quando não há cena. Nenhum texto em cima. */
-  --ground-lit: #908780;
+  --ground-lit: #4a443c;
 
   --ink: #f2ece2;
   --ink-soft: #c4bdb1;
   --ink-quiet: #a29c92;
-  --hairline: rgb(242 236 226 / 0.16);
+  /* O fio embaixo do que se toca. Existe desde o começo, apagado; escolheu, vira `--mark`. */
+  --hairline: #7e786f;
 
-  /* Latão: o que foi escolhido, a hora de agora e a ação principal. Nada mais. */
-  --mark: #d9a441;
-  --mark-text: #d9a441;
+  /* Latão medido no tampo do peso às 9h: o que foi escolhido, a hora de agora e a ação principal. Nada mais. */
+  --mark: #bf9650;
+  --mark-text: #bf9650;
   --on-mark: #14181c;
+  /* Só na chapa do botão, como `background-image`: a luz da janela pela esquerda e o risco do torno. */
+  --mark-grain:
+    linear-gradient(100deg, rgb(255 238 204 / 0.16), rgb(255 238 204 / 0) 45%, rgb(20 24 28 / 0.1)),
+    repeating-linear-gradient(0deg, rgb(20 24 28 / 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgb(255 238 204 / 0.06) 0 1px, transparent 1px 7px);
+
+  /* O dia marcado no símbolo. Fica em cima da tinta, não da pedra: por isso é o latão contrário ao do lugar. */
+  --symbol-day: #a87c33;
 
   --alert: #f2977e;
   --focus: #f2ece2;
@@ -65,46 +74,27 @@
   --target-answer: 3.25rem;
   --target-gap: 0.5rem;
 
-  /* Tempo: a veneziana fecha, a cena troca no escuro, a luz volta na hora nova. */
-  --time-press: 120ms;
-  --time-choose: 180ms;
-  --time-text-out: 120ms;
-  --time-text-in: 240ms;
-  --time-step: 40ms;
+  /* Tempo. A virada é a única com três fases: a luz sai, a mesa troca no escuro, a luz entra. */
+  --time-turn: 820ms;
   --time-light-out: 260ms;
   --time-swap-at: 180ms;
   --time-swap: 240ms;
   --time-light-in-at: 340ms;
   --time-light-in: 480ms;
-  --time-hour: 700ms;
-  --time-settle: 900ms;
+  --time-step: 480ms;
+  --time-back: 360ms;
+  /* Avançar ou voltar de novo em menos de 1 s: sem lâmina. */
+  --time-repeat: 200ms;
+  --time-text-out: 120ms;
+  --time-text-in: 240ms;
+  --time-object: 240ms;
+  --time-press: 120ms;
+  --time-choose: 180ms;
 
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* Luz e lâmina de sombra: sai e chega devagar. */
   --ease-light: cubic-bezier(0.65, 0, 0.2, 1);
-  /* Ponteiro de balança: passa um pouco do lugar e volta. */
-  --ease-settle: linear(
-    0,
-    0.171,
-    0.496,
-    0.792,
-    0.987,
-    1.077,
-    1.094,
-    1.073,
-    1.042,
-    1.016,
-    0.999,
-    0.992,
-    0.991,
-    0.994,
-    0.997,
-    0.999,
-    1,
-    1.001,
-    1.001,
-    1.001,
-    1
-  );
+  /* Texto, objeto e toque: responde na hora e assenta. Latão não quica. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @media (min-width: 48rem) {
@@ -118,26 +108,27 @@
   :root {
     --ink-soft: #f2ece2;
     --ink-quiet: #d5cfc4;
-    --hairline: rgb(242 236 226 / 0.5);
+    --hairline: #c4bdb1;
     --weight-question: 500;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --time-press: 1ms;
-    --time-choose: 1ms;
-    --time-text-out: 120ms;
-    --time-text-in: 120ms;
-    --time-step: 0ms;
+    --time-turn: 120ms;
     --time-light-out: 1ms;
     --time-swap-at: 0ms;
     --time-swap: 1ms;
     --time-light-in-at: 0ms;
     --time-light-in: 1ms;
-    --time-hour: 1ms;
-    --time-settle: 1ms;
-    --ease-settle: linear;
+    --time-step: 120ms;
+    --time-back: 120ms;
+    --time-repeat: 120ms;
+    --time-text-out: 120ms;
+    --time-text-in: 120ms;
+    --time-object: 1ms;
+    --time-press: 1ms;
+    --time-choose: 1ms;
   }
 }
 
@@ -150,10 +141,24 @@
   --ink: #14181c;
   --ink-soft: #4c4a46;
   --ink-quiet: #6a665f;
-  --hairline: rgb(20 24 28 / 0.18);
-  --mark: #b27d1e;
+  --hairline: #8a857c;
+  --mark: #a87c33;
   --mark-text: #8c6114;
   --on-mark: #14181c;
+  --mark-grain: none;
+  --symbol-day: #bf9650;
   --alert: #a6301c;
   --focus: #14181c;
+}
+
+/* Contraste forçado: a cor do sistema manda, e o fio continua existindo. */
+@media (forced-colors: active) {
+  :root {
+    --hairline: CanvasText;
+    --mark: Highlight;
+    --mark-text: Highlight;
+    --symbol-day: Highlight;
+    --on-mark: HighlightText;
+    --mark-grain: none;
+  }
 }

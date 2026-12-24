@@ -3,13 +3,15 @@
 export const SHADE = {
   ground: "#13171b",
   groundNear: "#1c2126",
-  groundLit: "#908780",
+  groundLit: "#4a443c",
   ink: "#f2ece2",
   inkSoft: "#c4bdb1",
   inkQuiet: "#a29c92",
-  mark: "#d9a441",
-  markText: "#d9a441",
+  hairline: "#7e786f",
+  mark: "#bf9650",
+  markText: "#bf9650",
   onMark: "#14181c",
+  symbolDay: "#a87c33",
   alert: "#f2977e",
   focus: "#f2ece2",
 } as const;
@@ -20,9 +22,11 @@ export const PAPER: Record<Exclude<keyof typeof SHADE, "groundLit">, string> = {
   ink: "#14181c",
   inkSoft: "#4c4a46",
   inkQuiet: "#6a665f",
-  mark: "#b27d1e",
+  hairline: "#8a857c",
+  mark: "#a87c33",
   markText: "#8c6114",
   onMark: "#14181c",
+  symbolDay: "#bf9650",
   alert: "#a6301c",
   focus: "#14181c",
 };
@@ -32,20 +36,22 @@ export const SHADE_CEILING = "#262b31";
 
 export const WEIGHT = { question: 300, questionSmall: 350, rest: 400, chosen: 700 } as const;
 
-/** Milissegundos. */
+/** Milissegundos. `turn` é a virada de três fases; `step`, a lâmina de sombra; `repeat`, o toque seguido, sem lâmina. */
 export const TIME = {
-  press: 120,
-  choose: 180,
-  textOut: 120,
-  textIn: 240,
-  step: 40,
+  turn: 820,
   lightOut: 260,
   swapAt: 180,
   swap: 240,
   lightInAt: 340,
   lightIn: 480,
-  hour: 700,
-  settle: 900,
+  step: 480,
+  back: 360,
+  repeat: 200,
+  textOut: 120,
+  textIn: 240,
+  object: 240,
+  press: 120,
+  choose: 180,
 } as const;
 
 type Bezier = readonly [number, number, number, number];
@@ -61,13 +67,5 @@ export function hourTravelTime(from: number, to: number): number {
   return Math.round(Math.min(1100, 500 + halfHours * 30));
 }
 
-/** Ponteiro de balança chegando ao lugar: passa 9,5% e assenta. `t` e o resultado vão de 0 a 1. */
-export function settle(t: number): number {
-  if (t <= 0) return 0;
-  if (t >= 1) return 1;
-  const damping = 0.6;
-  const speed = 13.5;
-  const swing = speed * Math.sqrt(1 - damping * damping);
-  const fade = Math.exp(-damping * speed * t);
-  return 1 - fade * (Math.cos(swing * t) + ((damping * speed) / swing) * Math.sin(swing * t));
-}
+/** Com a seta segurada, a luz persegue a hora sem passar disto: 9 h de sol por segundo, em minutos. */
+export const SUN_SPEED_LIMIT = 540;

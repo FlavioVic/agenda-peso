@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { PAPER, SHADE, SHADE_CEILING, TIME, settle } from "@/design/tokens";
+import { EASE, hourTravelTime, PAPER, SHADE, SHADE_CEILING, TIME } from "@/design/tokens";
 
 const css = readFileSync("src/design/tokens.css", "utf8");
 const [shadeCss = "", paperCss = ""] = [
@@ -38,6 +38,10 @@ describe("tokens", () => {
   it.each(Object.entries(TIME))("CSS e TS concordam na duração %s", (name, value) => {
     expect(declared(shadeCss, `time-${kebab(name)}`)).toBe(`${value}ms`);
   });
+
+  it.each(Object.entries(EASE))("CSS e TS concordam na curva %s", (name, points) => {
+    expect(declared(shadeCss, `ease-${name}`)).toBe(`cubic-bezier(${points.join(", ")})`);
+  });
 });
 
 describe("contraste", () => {
@@ -53,20 +57,33 @@ describe("contraste", () => {
     expect(contrast(PAPER[name], PAPER.groundNear)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it("o fio apagado passa de 3:1, na pedra e no papel", () => {
+    expect(contrast(SHADE.hairline, SHADE_CEILING)).toBeGreaterThanOrEqual(3);
+    expect(contrast(PAPER.hairline, PAPER.groundNear)).toBeGreaterThanOrEqual(3);
+  });
+
   it("latão passa de 3:1 como desenho e de 4,5:1 embaixo de texto", () => {
     expect(contrast(SHADE.mark, SHADE_CEILING)).toBeGreaterThanOrEqual(3);
     expect(contrast(PAPER.mark, PAPER.ground)).toBeGreaterThanOrEqual(3);
     expect(contrast(SHADE.onMark, SHADE.mark)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(PAPER.onMark, PAPER.mark)).toBeGreaterThanOrEqual(4.5);
   });
+
+  it("o dia marcado do símbolo passa de 3:1 em cima da tinta", () => {
+    expect(contrast(SHADE.symbolDay, SHADE.ink)).toBeGreaterThanOrEqual(3);
+    expect(contrast(PAPER.symbolDay, PAPER.ink)).toBeGreaterThanOrEqual(3);
+  });
 });
 
-describe("assentar", () => {
-  it("sai de 0, passa um pouco do lugar e para em 1", () => {
-    const path = Array.from({ length: 101 }, (_, i) => settle(i / 100));
-    expect(path[0]).toBe(0);
-    expect(path[100]).toBe(1);
-    expect(Math.max(...path)).toBeGreaterThan(1.05);
-    expect(Math.max(...path)).toBeLessThan(1.12);
+describe("tempo", () => {
+  it("a luz entra na virada antes de a troca terminar, e a virada acaba com a luz", () => {
+    expect(TIME.lightInAt).toBeLessThan(TIME.swapAt + TIME.swap);
+    expect(TIME.lightInAt + TIME.lightIn).toBe(TIME.turn);
+  });
+
+  it("o caminho entre duas horas fica entre 500 e 1100 ms", () => {
+    expect(hourTravelTime(540, 540)).toBe(500);
+    expect(hourTravelTime(540, 600)).toBe(560);
+    expect(hourTravelTime(420, 1080)).toBe(1100);
   });
 });

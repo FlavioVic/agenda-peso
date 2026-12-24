@@ -35,14 +35,6 @@ export const BackIcon = icon("BackIcon", <path d="M20 12H4.5M10.5 6l-6 6 6 6" />
 
 export const CloseIcon = icon("CloseIcon", <path d="M6 6l12 12M18 6L6 18" />);
 
-/** Dois ponteiros parados. */
-export const PauseIcon = icon("PauseIcon", <path d="M8.75 6v12M15.25 6v12" strokeWidth={3} />);
-
-export const PlayIcon = icon(
-  "PlayIcon",
-  <path {...solid} d="M8 6.2a1 1 0 0 1 1.5-.86l9.6 5.8a1 1 0 0 1 0 1.72l-9.6 5.8A1 1 0 0 1 8 17.8Z" />,
-);
-
 export const CopyIcon = icon(
   "CopyIcon",
   <path d="M9 8.5h9.5a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1ZM15.5 5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9.5a1 1 0 0 0 1 1" />,
@@ -68,10 +60,9 @@ export const WhatsAppIcon = icon(
   </>,
 );
 
-/** A seta pousa no prato. */
+/** A seta pousa na bandeja. */
 export const DownloadIcon = icon("DownloadIcon", <path d="M12 4v10M7.5 10l4.5 4.5 4.5-4.5M4 17.5c4.7 3 11.3 3 16 0" />);
 
-/** Mostrador e ponteiro. */
 export const SearchIcon = icon(
   "SearchIcon",
   <path d="M10.75 17a6.25 6.25 0 1 0 0-12.5 6.25 6.25 0 0 0 0 12.5ZM15.3 15.3L20 20" />,
