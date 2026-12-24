@@ -1,0 +1,51 @@
+import type { Orientation } from "./framing";
+import { hourPosition, LAMP_AT, SUNSET } from "./light";
+import { SUN } from "./light.generated";
+import { MANIFEST } from "./manifest.generated";
+import type { CellId, SceneId } from "./types";
+
+export type KeyHour = number | "lamp";
+export type Rect = readonly [number, number, number, number];
+
+export interface SceneInfo {
+  keys: readonly KeyHour[];
+  variants: readonly string[];
+  portrait: { poster: KeyHour };
+  landscape: { poster: KeyHour };
+  /** Centro e tamanho de cada objeto que uma resposta põe na mesa, com a sombra dele inteira, em cm. */
+  cells?: Record<Orientation, Partial<Record<CellId, Rect>>>;
+  /** O pé do peso: x, y, raio e altura, em cm. A sombra gira em volta dele. */
+  gnomon?: Record<Orientation, Rect>;
+  /** Abertura da janela nesta cena. */
+  opening?: number;
+  glow?: boolean;
+}
+
+const scenes: Partial<Record<string, SceneInfo>> = MANIFEST;
+
+export const sceneInfo = (id: SceneId): SceneInfo | undefined => scenes[id];
+
+/** A cena que tem o dia inteiro anda de uma hora para outra. As outras têm só as horas em que aparecem. */
+export const hasWholeDay = (info: SceneInfo) => info.keys.length > SUNSET;
+
+/** Lugar de um quadro na linha do dia, e o caminho de volta. */
+export const keyPosition = (key: KeyHour) => (key === "lamp" ? LAMP_AT : hourPosition(key));
+export const keyAt = (position: number): KeyHour =>
+  position > SUNSET ? "lamp" : (SUN[Math.round(position)]?.minutes ?? "lamp");
+
+/** O quadro da cena mais perto da hora pedida. */
+export function nearestKey(info: SceneInfo, minutes: number): KeyHour {
+  const wanted = hourPosition(minutes);
+  const [first = "lamp", ...rest] = info.keys;
+  const distance = (key: KeyHour) => Math.abs(keyPosition(key) - wanted);
+  return rest.reduce((best, key) => (distance(key) < distance(best) ? key : best), first);
+}
+
+export type Layer = "amb" | "height" | "sheet" | "glow" | "poster" | { key: KeyHour };
+
+const FILES = { amb: "amb.avif", height: "height.png", sheet: "low.avif", glow: "glow.avif", poster: "poster.webp" };
+
+export function layerPath(scene: SceneId, orientation: Orientation, layer: Layer, variant: "base" | "full" = "base") {
+  const file = typeof layer === "string" ? FILES[layer] : `key-${layer.key}.avif`;
+  return `scenes/${scene}/${orientation}/${variant === "full" ? "full-" : ""}${file}`;
+}

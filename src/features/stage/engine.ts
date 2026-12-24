@@ -1,0 +1,277 @@
+import { StageClock } from "./clock";
+import { Director } from "./director";
+import { crop, density, FRAMING_QUERY, type Framing, type Orientation } from "./framing";
+import { Pace } from "./pace";
+import { Painter } from "./painter";
+import { readFrom, Shelf } from "./shelf";
+import { stageSwitch } from "./switches";
+import type { StageState } from "./types";
+
+/** O que está na tela: o desenho vivo, o pôster do HTML ou só a cor da sombra. */
+export type StageView = "loading" | "canvas" | "poster" | "none";
+
+const CONTEXT: WebGLContextAttributes = {
+  alpha: false,
+  antialias: false,
+  depth: false,
+  stencil: false,
+  powerPreference: "low-power",
+};
+/** A varredura de abertura só vale se tudo chegar neste tempo, contado desde o começo da página. */
+const SWEEP_DEADLINE = 2000;
+const SWEPT = "agenda-peso:sol";
+const COVER = 260;
+const HANDOVER = 100;
+
+interface EngineOptions {
+  /** Endereço da pasta que tem `scenes/`. */
+  assets: string;
+  /** Uma vez por aparelho, o sol percorre o dia até a hora pedida. */
+  sweeps: boolean;
+}
+
+/** O palco fora do React: um canvas, um contexto e um laço que só roda quando há o que mover. */
+export class StageEngine {
+  readonly clock = new StageClock();
+  /** Quadros desenhados desde o começo. */
+  frames = 0;
+  /** Duração do último intervalo entre dois quadros seguidos, em milissegundos. */
+  gap = 0;
+
+  private canvas: HTMLCanvasElement | null = null;
+  private gl: WebGL2RenderingContext | null = null;
+  private painter: Painter | null = null;
+  private director: Director | null = null;
+  private framing: Framing | null = null;
+  private state: StageState | null = null;
+  private next: StageState | null = null;
+  private view: StageView = "loading";
+  private declared = 0;
+  private request = 0;
+  private moving = false;
+  private dirty = true;
+  private drawn = false;
+  private quality: "full" | "light" | "still" = "full";
+  private pace = new Pace();
+  private readonly listeners = new Set<() => void>();
+  private readonly shelf: Shelf;
+
+  constructor(private readonly options: EngineOptions) {
+    this.shelf = new Shelf({
+      read: readFrom(options.assets),
+      upload: (slot, image, row, rows) => this.painter?.upload(slot, image, row, rows),
+      wake: () => this.wake(),
+    });
+  }
+
+  // ---- o que o React usa ----
+
+  readonly subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+  readonly getView = () => this.view;
+
+  attach(canvas: HTMLCanvasElement): () => void {
+    this.canvas = canvas;
+    const detach = new AbortController();
+    const { signal } = detach;
+    const observer = new ResizeObserver(() => this.measure());
+    observer.observe(canvas);
+    signal.addEventListener("abort", () => observer.disconnect());
+    for (const query of [
+      ...Object.values(FRAMING_QUERY),
+      "(forced-colors: active)",
+      "(prefers-reduced-motion: reduce)",
+    ])
+      matchMedia(query).addEventListener("change", () => this.measure(), { signal });
+    document.addEventListener("visibilitychange", () => this.wake(), { signal });
+    for (const event of ["pointerdown", "keydown"] as const)
+      addEventListener(event, () => this.touch(), { signal, passive: true });
+    canvas.addEventListener("webglcontextlost", (event) => this.lose(event), { signal });
+    canvas.addEventListener("webglcontextrestored", () => this.start(), { signal });
+    this.measure();
+    return () => {
+      detach.abort();
+      cancelAnimationFrame(this.request);
+      this.request = 0;
+      this.canvas = null;
+    };
+  }
+
+  show(state: StageState, next: StageState | null = null): void {
+    this.declared += 1;
+    this.state = state;
+    this.next = next;
+    this.director?.show(state, next, this.clock.now());
+    this.wake();
+  }
+
+  /** A tela saiu. Se outra não pedir cena logo em seguida, a mesa apaga. */
+  leave(): void {
+    const { declared } = this;
+    setTimeout(() => {
+      if (this.declared !== declared || !this.canvas) return;
+      this.state = null;
+      this.next = null;
+      this.start();
+    }, HANDOVER);
+  }
+
+  get assets(): string {
+    return this.options.assets;
+  }
+
+  /** Quem fotografa anda no tempo à mão, com `clock.speed = 0`. */
+  step(milliseconds: number): void {
+    this.clock.advance(milliseconds);
+    this.dirty = true;
+    this.wake();
+  }
+
+  get stats() {
+    return { bytes: this.shelf.bytes, textures: this.painter?.textures ?? 0, quality: this.quality };
+  }
+
+  // ---- tamanho e memória ----
+
+  private measure(): void {
+    const { canvas } = this;
+    if (!canvas) return;
+    const matches = (query: string) => matchMedia(query).matches;
+    const fits = (["landscape", "portrait"] as const).find((name) => matches(FRAMING_QUERY[name]));
+    const framing: Framing = fits && !matches("(forced-colors: active)") ? fits : "none";
+    const calm = matches("(prefers-reduced-motion: reduce)");
+    if (framing !== this.framing) {
+      this.framing = framing;
+      this.start();
+    }
+    if (this.director) this.director.calm = calm || this.quality === "still" || stageSwitch() === "still";
+    this.resize();
+  }
+
+  private resize(): void {
+    const { canvas, framing } = this;
+    if (!canvas || !framing || framing === "none" || !canvas.clientWidth) return;
+    const { clientWidth, clientHeight } = canvas;
+    const screen = this.quality === "full" ? devicePixelRatio : 1;
+    const scale = density(framing, clientWidth, clientHeight, screen);
+    const [width, height] = [Math.round(clientWidth * scale), Math.round(clientHeight * scale)];
+    if (canvas.width === width && canvas.height === height) return;
+    canvas.width = width;
+    canvas.height = height;
+    this.dirty = true;
+    this.wake();
+  }
+
+  /** Começa a mesa do zero: primeira vez, aparelho virado, contexto devolvido ou tela sem cena. */
+  private start(): void {
+    const { canvas, framing } = this;
+    this.director = null;
+    this.drawn = false;
+    if (!canvas || !framing || framing === "none") return this.publish("none");
+    this.gl ??= canvas.getContext("webgl2", CONTEXT);
+    if (!this.gl) return this.publish("poster");
+    if (this.gl.isContextLost()) return;
+    this.painter ??= new Painter(this.gl);
+    if (this.painter.allocate(framing)) this.shelf.forget();
+    this.director = this.direct(this.painter, framing);
+    if (this.view !== "loading") this.publish(this.state ? "loading" : "none");
+    this.wake();
+  }
+
+  private direct(painter: Painter, orientation: Orientation): Director {
+    const director = new Director(orientation, {
+      shelf: this.shelf,
+      shrink: (slot) => painter.shrink(slot),
+      bake: (cells, into) => painter.bake(orientation, cells, into),
+    });
+    director.calm =
+      this.quality === "still" || stageSwitch() === "still" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (this.options.sweeps && this.view === "loading" && firstTime()) {
+      const left = SWEEP_DEADLINE - performance.now();
+      director.sweep(this.clock.now() + left);
+      if (left > 0) setTimeout(() => this.wake(), left + 1);
+    }
+    if (this.state) director.show(this.state, this.next, this.clock.now());
+    return director;
+  }
+
+  private lose(event: Event): void {
+    event.preventDefault();
+    this.painter = null;
+    this.director = null;
+    this.drawn = false;
+    this.shelf.forget();
+    this.publish("poster");
+  }
+
+  /** O canvas aparece por cima do pôster, no mesmo enquadramento. O pôster só sai depois de coberto. */
+  private reveal(): void {
+    this.drawn = true;
+    if (this.canvas) this.canvas.dataset.drawn = "";
+    setTimeout(() => this.drawn && this.publish("canvas"), COVER);
+  }
+
+  private publish(view: StageView): void {
+    this.view = view;
+    if (view !== "canvas") delete this.canvas?.dataset.drawn;
+    if (view === "poster" || view === "none") this.mark("ready");
+    for (const listener of this.listeners) listener();
+  }
+
+  /** `data-stage` diz a quem testa ou fotografa se a mesa já parou. */
+  private mark(status: "loading" | "moving" | "ready"): void {
+    const root = this.canvas?.closest<HTMLElement>("[data-stage]");
+    if (root && root.dataset.stage !== status) root.dataset.stage = status;
+  }
+
+  private touch(): void {
+    this.director?.touch(this.clock.now());
+  }
+
+  // ---- o laço ----
+
+  private wake(): void {
+    if (this.request || !this.director || document.hidden) return;
+    this.request = requestAnimationFrame(() => this.tick());
+  }
+
+  private tick(): void {
+    this.request = 0;
+    const { director, painter, canvas, framing } = this;
+    if (!director || !painter || !canvas || !framing || framing === "none" || document.hidden) return this.clock.rest();
+    this.gap = this.clock.tick();
+    const uploading = this.shelf.pump(this.drawn ? 2 : Infinity);
+    const { shot, moving } = director.frame(this.clock.now());
+    if (shot && (moving || this.moving || this.dirty)) {
+      const visible = crop(framing, canvas.clientWidth, canvas.clientHeight);
+      painter.draw(shot, visible, canvas.width, canvas.height);
+      this.frames += 1;
+      this.dirty = false;
+      if (!this.drawn) this.reveal();
+    }
+    if (moving && this.moving && stageSwitch() !== "full" && this.pace.isSlow(this.gap)) this.slowDown();
+    this.moving = moving;
+    this.mark(shot ? (moving ? "moving" : "ready") : "loading");
+    if (moving || uploading) this.wake();
+    else this.clock.rest();
+  }
+
+  private slowDown(): void {
+    this.quality = this.quality === "full" ? "light" : "still";
+    if (this.quality === "still") this.measure();
+    this.resize();
+  }
+}
+
+function firstTime(): boolean {
+  try {
+    if (localStorage.getItem(SWEPT)) return false;
+    localStorage.setItem(SWEPT, "1");
+    return true;
+  } catch {
+    // Navegação privada pode negar o armazenamento. Sem memória, a mesa abre direto na hora.
+    return false;
+  }
+}

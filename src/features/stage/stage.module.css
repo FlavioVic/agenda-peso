@@ -1,0 +1,113 @@
+/*
+ * Três enquadramentos, com as mesmas condições de framing.ts. Fora deles não há cena: só a cor da sombra.
+ * `lvh`, nunca `dvh`: a barra de endereço que recolhe não pode refazer o desenho.
+ */
+.root {
+  /* A pedra na sombra, a mesma cor em que a cena dissolve no retrato. */
+  --stage-shade: #17191b;
+  /* Onde a sombra do texto começa, para a coluna de texto começar junto. */
+  --stage-text-top: 0px;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow: clip;
+  background: var(--stage-shade);
+}
+
+.layer {
+  display: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.canvas[data-drawn] {
+  opacity: 1;
+  transition: opacity 240ms ease-out;
+}
+
+.poster img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Na paisagem a cena fica parada e só a coluna do texto rola. */
+@media (min-width: 44em) and (min-aspect-ratio: 1/1) {
+  .layer {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: -1;
+    display: block;
+    height: 100lvh;
+  }
+
+  .poster img {
+    object-position: 70% 50%;
+  }
+}
+
+/* No retrato o texto está escrito na pedra: a cena é do documento e sobe com ele. */
+@media (min-height: 30em) and (max-aspect-ratio: 9999/10000) {
+  .root {
+    --stage-scene: max(100lvh, 177.78vw);
+    --stage-text-top: calc(0.4 * var(--stage-scene));
+  }
+
+  .layer {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    display: block;
+    height: var(--stage-scene);
+  }
+
+  /*
+   * Página mais comprida que a cena: o fim dela dissolve na cor da pedra. Quando a página acaba junto com a cena não há
+   * o que dissolver, e a porcentagem do `background-position` esconde o degradê: ela conta só a altura que sobra.
+   */
+  .root::after {
+    --dissolve: calc(0.16 * var(--stage-scene));
+
+    position: absolute;
+    inset: calc(var(--stage-scene) - var(--dissolve)) 0 0;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgb(23 25 27 / 0), rgb(23 25 27 / 0.55) 55%, var(--stage-shade)) 0
+      min(0px, calc(-1 * var(--dissolve) + 10000%)) / 100% var(--dissolve) no-repeat;
+    pointer-events: none;
+    content: "";
+  }
+
+  .poster img {
+    object-position: 50% 0;
+  }
+}
+
+.poster {
+  z-index: -2;
+}
+
+@media (forced-colors: active) {
+  .layer {
+    display: none;
+  }
+}
+
+.band {
+  position: relative;
+  overflow: hidden;
+  background: #17191b;
+}
+
+.band canvas {
+  position: absolute;
+  inset: 0;
+}
