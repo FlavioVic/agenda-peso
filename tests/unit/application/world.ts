@@ -1,6 +1,6 @@
-import type { Dependencies, Origin, PatientSession, Repositories, Settings, StaffSession } from "@/application/ports";
 import type { PatientGateway, StaffGateway } from "@/application/contracts";
 import { createPatientUseCases } from "@/application/patient-use-cases";
+import type { Dependencies, Origin, PatientSession, Repositories, Settings, StaffSession } from "@/application/ports";
 import { createStaffUseCases } from "@/application/staff-use-cases";
 import { addMinutes, instantOf } from "@/domain/scheduling/time";
 import type { Day, Instant, Minutes } from "@/domain/scheduling/types";

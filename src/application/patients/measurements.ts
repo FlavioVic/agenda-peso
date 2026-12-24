@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { MeasuredValue, StaffGateway } from "@/application/contracts";
 import type { Dependencies } from "@/application/ports";
 import { findPatient } from "@/application/shared/find";
-import { day, id as idSchema } from "@/application/shared/schemas";
+import { day, id as idSchema, optionalLine } from "@/application/shared/schemas";
 import { type Reader, trailEntry } from "@/application/shared/trail";
 import { normalizeMeasure } from "@/domain/patient/measures";
 import { fail, ok } from "@/domain/result";
@@ -11,12 +11,7 @@ import { slotAt } from "@/domain/scheduling/time";
 const input = z.object({
   day,
   values: z.array(z.object({ measureId: z.string(), value: z.number() })).min(1),
-  method: z
-    .string()
-    .trim()
-    .max(60)
-    .nullable()
-    .transform((text) => text || null),
+  method: optionalLine(60),
 });
 
 type Deps = Pick<Dependencies, "unitOfWork" | "clock" | "ids">;

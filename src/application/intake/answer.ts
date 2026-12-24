@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { limitLink } from "@/application/booking/linked-visit";
-import { responsibleOf } from "@/application/shared/responsible";
 import type { PatientGateway } from "@/application/contracts";
 import type { Dependencies, PatientSession } from "@/application/ports";
 import { parseRequest } from "@/application/shared/request";
+import { responsibleOf } from "@/application/shared/responsible";
 import { CONSENT_VERSION } from "@/content/consent";
 import { compareAnswers } from "@/domain/intake/changes";
 import { type Answers, SCREEN_IDS } from "@/domain/intake/types";

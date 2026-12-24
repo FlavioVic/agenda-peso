@@ -120,6 +120,9 @@ export function intakeCases(open: OpenWorld) {
       await accept(gateway);
       valueOf(await gateway.saveDraft(draft(0, { cpf: "000", medications: "Losartana", weight: "80" })));
       expect((await draftOf(id))!.answers).toEqual(ANSWERS);
+      const { revision } = valueOf(await gateway.intake());
+      valueOf(await gateway.submitIntake({ answers: { ...ANSWERS, cpf: "000" }, revision }));
+      expect((await versionsOf(id))[0]!.answers).toEqual(ANSWERS);
     });
 
     it("tela que não existe é pedido torto; gravar sem parar espera um pouco", async () => {

@@ -43,6 +43,17 @@ export async function turnTotpOn(world: World, staff: Staff) {
   return { secret, recoveryCodes: confirmed.value.recoveryCodes, code: () => codeFrom(secret, world.clock.now()) };
 }
 
+/** Outro pedido passa na frente, uma vez, enquanto a senha ainda está sendo conferida. */
+export function duringNextCheck(world: World, interrupt: () => Promise<unknown>): void {
+  const { passwords } = world.deps;
+  const verify = async (password: string, hash: string | null) => {
+    world.deps.passwords.verify = passwords.verify;
+    await interrupt();
+    return passwords.verify(password, hash);
+  };
+  world.deps.passwords = { ...passwords, verify };
+}
+
 /** "passou", ou por que a porta não abriu. */
 export const denial = async (work: Promise<unknown>) =>
   work.then(

@@ -105,13 +105,17 @@ it("a cópia do banco não traz token, senha, segredo, código nem endereço (S0
     encoding: "utf8",
     maxBuffer: 1 << 28,
   });
+  // O que devia estar lá está: senão, procurar segredo numa cópia vazia passaria sempre.
   expect(dump).toContain("Ana Prado");
+  expect(dump).toContain(link.hash);
   const secrets = [link.token, secret, PASSWORD, "203.0.113", ...recoveryCodes, ...cookies];
   expect(secrets.every((value) => value.length >= 9)).toBe(true);
   for (const value of secrets) {
-    for (const form of [value, Buffer.from(value).toString("base64"), Buffer.from(value).toString("hex")]) {
+    const text = Buffer.from(value);
+    const bytes = Buffer.from(value, "base64url");
+    for (const form of [value, text.toString("base64"), text.toString("hex"), bytes.toString("hex")]) {
+      // `includes` e não `toContain`: se falhar, o teste não imprime o segredo.
       expect(dump.includes(form)).toBe(false);
     }
-    expect(dump.includes(Buffer.from(value, "base64url").toString("hex")) && value.length === 43).toBe(false);
   }
 });

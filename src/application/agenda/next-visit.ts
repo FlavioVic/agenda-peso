@@ -38,7 +38,10 @@ export async function summarize(
   };
 }
 
-/** Hoje é aberta dezenas de vezes por dia: uma linha por consulta e por sessão diz o mesmo sem esconder o resto. */
+/**
+ * Hoje é aberta dezenas de vezes por dia: uma linha por consulta e por sessão diz o mesmo sem esconder o resto. A que
+ * não tem versão é só da anotação, e não vale por quem leu as respostas depois.
+ */
 async function recordOnce(
   { audit }: Repositories,
   deps: Pick<Dependencies, "clock" | "ids">,
@@ -47,7 +50,12 @@ async function recordOnce(
   intakeVersion: number | null,
 ) {
   const entries = await audit.ofAppointment(appointmentId);
-  const isKnown = entries.some(({ action, sessionId }) => action === "summary_read" && sessionId === reader.sessionId);
+  const isKnown = entries.some(
+    (entry) =>
+      entry.action === "summary_read" &&
+      entry.sessionId === reader.sessionId &&
+      (entry.intakeVersion !== null || intakeVersion === null),
+  );
   if (isKnown) return;
   const subject = { type: "appointment", id: appointmentId } as const;
   await audit.append(trailEntry(deps, reader, { action: "summary_read", subject, intakeVersion }));

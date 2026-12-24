@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { createPasswordHasher } from "@/infrastructure/security/password-hasher";
-import { openStaff, turnTotpOn } from "./staff";
+import { duringNextCheck, openStaff, turnTotpOn } from "./staff";
 import { createWorld, DAY, HOUR, MINUTE, PASSWORD, type World } from "./world";
 
 let world: World;
@@ -84,17 +84,8 @@ describe("entrar com a senha", () => {
   });
 
   it("a senha trocada durante a conferência não deixa a antiga entrar", async () => {
-    const { passwords, unitOfWork } = world.deps;
-    const next = await passwords.hash("outra senha bem comprida");
-    const slow = {
-      ...passwords,
-      verify: async (password: string, hash: string | null) => {
-        const result = await passwords.verify(password, hash);
-        await unitOfWork.run(({ account }) => account.update({ passwordHash: next }));
-        return result;
-      },
-    };
-    world.deps = { ...world.deps, passwords: slow };
+    const passwordHash = await world.deps.passwords.hash("outra senha bem comprida");
+    duringNextCheck(world, () => world.deps.unitOfWork.run(({ account }) => account.update({ passwordHash })));
     expect(await open("celular").enter()).toEqual(wrong);
   });
 });
@@ -142,6 +133,24 @@ describe("trava por origem", () => {
     await open("ladrão").session.keep("knownDevice", stolen, "2099-01-01T00:00:00.000Z");
     await fail(5, "ladrão");
     expect(await open("dele").enter()).toEqual(signedIn);
+  });
+
+  it("cookie copiado antes de encerrar as outras não vale mais nem como aparelho conhecido", async () => {
+    const phone = open("dele", "203.0.113.1");
+    await phone.enter();
+    const copied = (await phone.session.read()).knownDevice!;
+    await phone.endOtherSessions();
+    await fail(5, "ladrão", "198.51.100.1");
+    await open("ladrão").session.keep("knownDevice", copied, "2099-01-01T00:00:00.000Z");
+    expect(await open("ladrão", "198.51.100.1").enter()).toMatchObject({ error: "locked" });
+  });
+
+  it("insistir enquanto a soma geral está cheia não gasta a conta da própria origem", async () => {
+    for (let origin = 0; origin < 6; origin++) await fail(5, "robô", `198.51.100.${origin}`);
+    world.clock.advance(50 * MINUTE);
+    for (let time = 0; time < 5; time++) expect(await open("novo").enter()).toMatchObject({ error: "locked" });
+    world.clock.advance(10 * MINUTE);
+    expect(await open("novo").enter()).toEqual(signedIn);
   });
 
   it("depois de 90 dias o aparelho volta a ser desconhecido, mesmo com o cookie guardado à força", async () => {
@@ -252,6 +261,14 @@ describe("entrar com o segundo fator ligado", () => {
     expect(await phone().enter({ own: true, password: WRONG_PASSWORD })).toEqual(wrong);
     world.clock.advance(2 * DAY);
     expect(await phone().enter({ own: true })).toEqual(needsCode);
+  });
+
+  it("a dispensa cancelada enquanto a senha é conferida já não vale", async () => {
+    const { code } = await withTotp();
+    await open("celular").enter({ own: true, code: code() });
+    const phone = open("celular");
+    duringNextCheck(world, () => phone.endOtherSessions());
+    expect(await phone.enter({ own: true })).toEqual(needsCode);
   });
 
   it("código que ninguém conferiu não estica os 90 dias", async () => {

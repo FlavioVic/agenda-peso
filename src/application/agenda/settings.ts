@@ -1,24 +1,20 @@
 import { z } from "zod";
-import { replanReminders } from "@/application/notices";
 import type { SettingsInput, StaffGateway } from "@/application/contracts";
+import { replanReminders } from "@/application/notices";
 import type { Dependencies } from "@/application/ports";
-import { mode } from "@/application/shared/schemas";
+import { line, mode, optionalLine } from "@/application/shared/schemas";
 import { parsePhone } from "@/domain/patient/phone";
 import { fail, ok, type Result } from "@/domain/result";
-import { hoursOn } from "@/domain/scheduling/agenda";
+import { blocksOn, type Calendar, hoursOn } from "@/domain/scheduling/agenda";
 import { subtract } from "@/domain/scheduling/periods";
 import { checkRules } from "@/domain/scheduling/rules";
 import { addDays, slotAt } from "@/domain/scheduling/time";
-import type { AgendaRules, Period } from "@/domain/scheduling/types";
+import type { Day, Period } from "@/domain/scheduling/types";
+import { loadAgenda } from "./load-agenda";
 import { toStaffAppointment } from "./staff-appointment";
 
-const required = z.string().trim().min(1).max(200);
-const optional = z
-  .string()
-  .trim()
-  .max(500)
-  .nullable()
-  .transform((text) => text || null);
+const required = line(200).refine((text) => text !== "");
+const optional = optionalLine(500);
 
 const kindRules = z.object({ durationMinutes: z.number(), modes: z.array(mode) });
 
@@ -67,23 +63,26 @@ const DAYS_AHEAD = 730;
 
 /** As que deixariam de caber. Encaixe que já estava fora do expediente não é novidade. */
 export const previewSettings =
-  ({ unitOfWork, clock }: Pick<Dependencies, "unitOfWork" | "clock">): StaffGateway["previewSettings"] =>
+  (deps: Pick<Dependencies, "unitOfWork" | "clock" | "ids">): StaffGateway["previewSettings"] =>
   async (input) => {
     const checked = check(input);
     if (!checked.ok) return [];
-    return unitOfWork.run(async ({ settings, appointments }) => {
-      const now = slotAt(clock.now());
-      const { rules, practice } = await settings.read();
-      const ahead = await appointments.between(now.day, addDays(now.day, DAYS_AHEAD));
-      return ahead
+    return deps.unitOfWork.run(async (repositories) => {
+      const now = slotAt(deps.clock.now());
+      const days = { from: now.day, to: addDays(now.day, DAYS_AHEAD) };
+      const { rules, practice, blocks, appointments } = await loadAgenda(repositories, deps, days);
+      // Bloqueio dele não muda com os ajustes. Feriado, sim: passa a fechar ou deixa de fechar.
+      const holidays = blocks.filter(({ source }) => source === "holiday");
+      return appointments
         .filter((visit) => visit.status === "confirmed" && (visit.day > now.day || visit.start > now.start))
-        .filter((visit) => fits(rules, visit) && !fits(checked.value.rules, visit))
+        .filter((visit) => fits({ rules, blocks: holidays }, visit))
+        .filter((visit) => !fits({ rules: checked.value.rules, blocks: holidays }, visit))
         .map(toStaffAppointment(practice));
     });
   };
 
-const fits = (rules: AgendaRules, visit: Period & { day: string }) =>
-  subtract([visit], hoursOn({ rules, blocks: [] }, visit.day)).length === 0;
+const fits = (calendar: Calendar, visit: Period & { day: Day }) =>
+  subtract([visit], subtract(hoursOn(calendar, visit.day), blocksOn(calendar, visit.day))).length === 0;
 
 export const saveSettings =
   ({ unitOfWork, clock }: Pick<Dependencies, "unitOfWork" | "clock">): StaffGateway["saveSettings"] =>

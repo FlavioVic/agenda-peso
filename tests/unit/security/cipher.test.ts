@@ -43,7 +43,7 @@ describe("cifra dos registros", () => {
   const cipher = createCipher(parseKeyring(`2026:${oldKey}`));
 
   it("abre o que fechou, com acento, emoji e texto vazio", async () => {
-    for (const text of [secret, "", "🥭\n\tção"]) {
+    for (const text of [secret, "", "\u{1f96d}\n\tção"]) {
       expect(await cipher.open(await cipher.seal(text, context), context)).toBe(text);
     }
   });

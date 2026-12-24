@@ -21,7 +21,8 @@ export function toPatientAppointment(
     day,
     start,
     end,
-    status,
+    // Falta e atendida chegam iguais até o aparelho: ninguém precisa ler que faltou.
+    status: status === "no_show" ? "completed" : status,
     patientFirstName: firstName(patient.name),
     professionalName: practice.professionalName,
     place: mode === "in_person" ? practice.address : null,

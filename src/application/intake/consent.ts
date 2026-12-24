@@ -1,6 +1,6 @@
 import type { PatientGateway } from "@/application/contracts";
-import { responsibleOf } from "@/application/shared/responsible";
 import type { Consent, Dependencies, PatientSession, Repositories } from "@/application/ports";
+import { responsibleOf } from "@/application/shared/responsible";
 import { CONSENT_VERSION, consentText } from "@/content/consent";
 import { fail, ok } from "@/domain/result";
 import { openIntake } from "./open-intake";

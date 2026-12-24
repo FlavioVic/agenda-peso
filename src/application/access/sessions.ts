@@ -113,7 +113,7 @@ export function createSessionMethods(
     },
 
     async security() {
-      const current = await requireStaff(deps, session, { requireTotp: false });
+      const current = await requireStaff(deps, session, policy);
       return unitOfWork.run(async ({ sessions, account }) => {
         const open = await sessions.active(clock.now());
         return {

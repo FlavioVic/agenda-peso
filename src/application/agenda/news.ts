@@ -32,14 +32,17 @@ async function newsStart(repositories: Repositories, deps: Pick<Dependencies, "c
   return instantOf(lastOpening(calendar, { day: yesterday, start: DAY_MINUTES }) ?? { day: yesterday, start: 0 });
 }
 
-/** De cada consulta, só a última mudança: quem marcou e desistiu no mesmo dia é uma desistência. */
+/**
+ * De cada consulta, só a última mudança: quem marcou e desistiu no mesmo dia é uma desistência. Se a última foi do
+ * consultório, ele já sabe, e a frase sobre a pessoa sairia com a hora que ela não escolheu.
+ */
 async function agendaNews({ appointments }: Repositories, since: Instant, toStaff: ToStaff): Promise<NewsItem[]> {
   const seen = new Set<string>();
   const items: NewsItem[] = [];
   for (const { id, at, by, type, appointment } of await appointments.changesSince(since)) {
-    if (by !== "patient" || (type !== "booked" && type !== "rescheduled" && type !== "cancelled")) continue;
     if (seen.has(appointment.id)) continue;
     seen.add(appointment.id);
+    if (by !== "patient" || (type !== "booked" && type !== "rescheduled" && type !== "cancelled")) continue;
     items.push({ id, at, change: type, appointment: toStaff(appointment) });
   }
   return items;

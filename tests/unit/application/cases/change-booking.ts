@@ -119,14 +119,18 @@ export function changeCases(open: OpenWorld) {
     });
   });
 
-  it("consulta que já passou aparece igual para falta e atendida, sem poder mudar", async () => {
+  it("consulta que já passou não muda mais, e o paciente não lê se veio ou faltou", async () => {
     const { gateway, id } = await book(world);
     const staff = await world.staff();
     world.clock.setTo(MONDAY, at(11));
     valueOf(await staff.gateway.setStatus(id, "no_show"));
-    expect(await gateway.appointment()).toMatchObject({ status: "no_show", canChange: false, intake: "closed" });
+    const missed = await gateway.appointment();
+    expect(missed).toMatchObject({ status: "completed", canChange: false, intake: "closed" });
     expect(await gateway.cancel()).toEqual({ ok: false, error: "too_late" });
     expect(await gateway.reschedule({ day: addDays(MONDAY, 2), start: at(9) })).toMatchObject({ error: "too_late" });
+    valueOf(await staff.gateway.setStatus(id, "confirmed"));
+    valueOf(await staff.gateway.setStatus(id, "completed"));
+    expect(await gateway.appointment()).toEqual(missed);
   });
 
   it("encaixe do painel aparece para o paciente pelo link que o painel devolveu", async () => {

@@ -3,6 +3,7 @@ import { findLink, issueLink, moveLinks, revokeLinks } from "@/application/acces
 import { answersLocked, carryUnlock, checkLastDigits, grantUnlock, isUnlocked } from "@/application/access/unlock";
 import type { AppointmentRecord, Repositories } from "@/application/ports";
 import { instantOf } from "@/domain/scheduling/time";
+import { book, patient } from "../memory/contract/samples";
 import { bookVisit, createWorld, HOUR, MINUTE, type World } from "./world";
 
 let world: World;
@@ -58,7 +59,6 @@ describe("link privado", () => {
   });
 
   it("nem quando outro link da mesma consulta ainda vale", async () => {
-    const dayAfter = (day: string) => world.clock.set(instantOf({ day, start: 0 }));
     const move = (day: string) => run((repositories) => moveLinks(repositories, world.deps, { ...visit, day }));
     const grant = (link: { hash: string }, day: string) =>
       run((repositories) =>
@@ -68,7 +68,7 @@ describe("link privado", () => {
     const lostUnlock = await grant(lost, visit.day);
 
     // Faltou, o link morreu em sete dias, e meses depois a consulta foi remarcada duas vezes.
-    dayAfter("2027-06-01");
+    world.clock.set(instantOf({ day: "2027-06-01", start: 0 }));
     await move("2027-06-10");
     const renewed = await issue("notice", { ...visit, day: "2027-06-10" });
     const renewedUnlock = await grant(renewed, "2027-06-10");
@@ -169,7 +169,6 @@ describe("aparelho liberado (S11)", () => {
       grantUnlock(repositories, world.deps, visit, { hash: link.hash, createdBy: "booking" }),
     );
     const other = await run(async (repositories) => {
-      const { book, patient } = await import("../memory/contract/samples");
       const { id } = await book(repositories, { start: 800, end: 860 }, patient("Caio Reis", "11900000002"));
       return (await repositories.appointments.find(id))!;
     });
@@ -221,6 +220,14 @@ describe("os 4 últimos números (S12)", () => {
     for (let time = 0; time < 10; time++) expect(await check(link, "4321")).toMatchObject({ ok: true });
     await check(link, "0000");
     expect(await check(link, "4321")).toMatchObject({ error: "locked" });
+  });
+
+  it("insistir durante a trava dos 5 não gasta os 15", async () => {
+    const link = await issue();
+    for (let error = 0; error < 25; error++) await check(link, "0000");
+    expect(await locked()).toBe(false);
+    world.clock.advance(15 * MINUTE);
+    expect(await check(link, "4321")).toMatchObject({ ok: true });
   });
 
   it("erro em um link não trava o outro", async () => {

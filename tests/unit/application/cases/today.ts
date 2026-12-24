@@ -89,6 +89,23 @@ export function todayCases(open: OpenWorld) {
     });
   });
 
+  it("ter lido só a anotação não esconde da trilha as respostas que chegaram depois", async () => {
+    const first = await book(world);
+    world.clock.setTo(MONDAY, at(11));
+    valueOf(await staff.setStatus(first.id, "completed"));
+    valueOf(await staff.saveNote(first.id, { text: "Voltar em 30 dias", revision: 0 }));
+    const { gateway, id } = await book(world, { day: addDays(MONDAY, 3) }, "outro");
+    await staff.today();
+    expect(await summaries(id)).toMatchObject([{ intakeVersion: null }]);
+    await send(gateway, SHRIMP);
+    for (let index = 0; index < 3; index++) await staff.today();
+    expect(await summaries(id)).toMatchObject([{ intakeVersion: 1 }, { intakeVersion: null }]);
+    // Leu pelo resumo, e por isso a correção é novidade.
+    world.clock.advance(5);
+    await send(gateway, { ...SHRIMP, sleep: "poor" });
+    expect((await staff.today()).news[0]).toMatchObject({ change: "intake_corrected", appointment: { id } });
+  });
+
   it("trocar o dia muda só a lista", async () => {
     const { id } = await book(world);
     const view = await staff.today(MONDAY);
@@ -129,6 +146,26 @@ export function todayCases(open: OpenWorld) {
         ["booked", caio.id],
       ]);
       expect(news[0]).toMatchObject({ at: world.clock.now(), appointment: { start: at(8) } });
+    });
+
+    type Booking = Awaited<ReturnType<typeof book>>;
+    const wednesday = { day: addDays(MONDAY, 2), start: at(9) };
+    it.each<[string, (booking: Booking) => Promise<unknown>, (id: string) => Promise<unknown>]>([
+      ["cancelou, e ele remarcou", ({ gateway }) => gateway.cancel(), (id) => staff.reschedule(id, wednesday)],
+      [
+        "mudou de hora, e ele mudou de novo",
+        ({ gateway }) => gateway.reschedule({ day: MONDAY, start: at(14) }),
+        (id) => staff.reschedule(id, wednesday),
+      ],
+      ["marcou, e ele cancelou", async () => {}, (id) => staff.setStatus(id, "cancelled")],
+    ])("a pessoa %s: quem mexeu por último já sabe, e não é novidade", async (_what, first, then) => {
+      const booking = await book(world);
+      world.clock.advance(5);
+      await first(booking);
+      expect((await staff.today()).news).toHaveLength(1);
+      world.clock.advance(5);
+      expect(await then(booking.id)).toMatchObject({ ok: true });
+      expect((await staff.today()).news).toEqual([]);
     });
 
     it("na segunda ainda valem as de sexta de manhã, e na terça, não", async () => {

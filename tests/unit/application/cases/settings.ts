@@ -27,6 +27,11 @@ export function settingsCases(open: OpenWorld) {
       });
     });
 
+    it("o motivo fica em uma linha, sem o que não aparece na tela", async () => {
+      valueOf(await staff.createBlock(block({ reason: " Curso\u0000\nde\tfotografia " })));
+      expect((await dayOf(MONDAY)).blocks).toMatchObject([{ reason: "Curso de fotografia" }]);
+    });
+
     it("não conta cancelada, vizinha nem a que já terminou", async () => {
       const { gateway } = await book(world);
       valueOf(await gateway.cancel());
@@ -81,6 +86,17 @@ export function settingsCases(open: OpenWorld) {
       });
     });
 
+    it("os textos ficam em uma linha, e o que só tem caractere invisível está vazio", async () => {
+      const practice = { address: "Rua das Laranjeiras,\n100\u0000", city: "São\u0007 Paulo" };
+      valueOf(await staff.saveSettings(changed({ practice })));
+      expect((await staff.settings()).practice).toMatchObject({
+        address: "Rua das Laranjeiras, 100",
+        city: "São Paulo",
+      });
+      const blank = await staff.saveSettings(changed({ practice: { city: "\u0000" } }));
+      expect(blank).toEqual({ ok: false, error: "invalid", fieldId: "city" });
+    });
+
     it.each<[string, { rules?: object; practice?: object }]>([
       ["weekHours.1.0", { rules: { weekHours: [[], [{ start: 600, end: 500 }], [], [], [], [], []] } }],
       ["horizonDays", { rules: { horizonDays: 0 } }],
@@ -100,6 +116,14 @@ export function settingsCases(open: OpenWorld) {
       const reached = await staff.previewSettings(changed({ rules: { weekHours: mornings } }));
       expect(reached.map(({ id }) => id)).toEqual([afternoon.id]);
       expect((await staff.settings()).rules.weekHours).toEqual(settings.rules.weekHours);
+    });
+
+    it("passar a fechar nos feriados mostra também quem já estava marcado num deles", async () => {
+      const open = changed({ rules: { closesOnHolidays: false } });
+      valueOf(await staff.saveSettings(open));
+      const { id } = await book(world, { day: "2027-03-26" }); // Sexta-feira Santa
+      expect((await staff.previewSettings(settings)).map((visit) => visit.id)).toEqual([id]);
+      expect(await staff.previewSettings(open)).toEqual([]);
     });
 
     it("o prazo novo do paciente refaz os lembretes", async () => {

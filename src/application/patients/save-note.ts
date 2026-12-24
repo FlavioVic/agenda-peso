@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { StaffGateway } from "@/application/contracts";
 import type { Dependencies } from "@/application/ports";
-import { findVisit } from "@/application/shared/find";
+import { findVisitToChange } from "@/application/shared/find";
 import { InvalidRequest, parseRequest } from "@/application/shared/request";
 import { ok } from "@/domain/result";
 
@@ -13,7 +13,7 @@ export const saveNote =
   async (appointmentId, typed) => {
     const { text, revision } = parseRequest(input, typed);
     return unitOfWork.run(async (repositories) => {
-      if (!(await findVisit(repositories, appointmentId))) throw new InvalidRequest("Consulta que não existe.");
+      if (!(await findVisitToChange(repositories, appointmentId))) throw new InvalidRequest("Consulta que não existe.");
       const stored = await repositories.notes.find(appointmentId);
       // Já está escrito assim: a gravação anterior chegou e a resposta dela se perdeu.
       if ((stored?.text ?? "") === text) return ok({ revision: stored?.revision ?? 0 });

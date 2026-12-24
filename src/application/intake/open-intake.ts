@@ -1,6 +1,6 @@
-import type { PatientError } from "@/application/contracts";
-import { type LinkedVisit, findLinkedVisit, isDeviceUnlocked } from "@/application/booking/linked-visit";
+import { findLinkedVisit, isDeviceUnlocked, type LinkedVisit } from "@/application/booking/linked-visit";
 import { isIntakeOpen } from "@/application/booking/patient-appointment";
+import type { PatientError } from "@/application/contracts";
 import type { Dependencies, Draft, IntakeVersion, PatientSession, Repositories } from "@/application/ports";
 import type { IntakeContext } from "@/domain/intake/types";
 import { fail, ok, type Result } from "@/domain/result";
@@ -21,7 +21,7 @@ export async function openIntake(
 
 export const contextOf = ({ mode }: { mode: Mode }, now: Instant): IntakeContext => ({ mode, today: slotAt(now).day });
 
-export interface StoredIntake {
+interface StoredIntake {
   latest: IntakeVersion | null;
   draft: Draft | null;
   /** O número que a tela devolve ao gravar. */

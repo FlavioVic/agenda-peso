@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { issueLink } from "@/application/access/links";
 import type { PatientInput, StaffError, StaffGateway } from "@/application/contracts";
-import type { AppointmentRecord, Dependencies, PatientRecord, Repositories } from "@/application/ports";
 import { checkPerson } from "@/application/patients/check-person";
+import type { AppointmentRecord, Dependencies, PatientRecord, Repositories } from "@/application/ports";
 import { findPatient } from "@/application/shared/find";
 import { InvalidRequest, parseRequest } from "@/application/shared/request";
 import { id, kind, mode, person, slot } from "@/application/shared/schemas";

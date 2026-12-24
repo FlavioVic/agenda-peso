@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { REFUSED_PASSWORDS } from "./refused-passwords";
-import { denial, openStaff, turnTotpOn } from "./staff";
-import { createWorld, MINUTE, PASSWORD, type World } from "./world";
+import { denial, duringNextCheck, openStaff, turnTotpOn } from "./staff";
+import { createWorld, HOUR, MINUTE, PASSWORD, type World } from "./world";
 
 const NEXT = "cinco jacas na varanda";
 
@@ -112,6 +112,42 @@ describe("trocar a senha", () => {
     const copy = open("cópia");
     await copy.session.keep("session", before!, "2099-01-01T00:00:00.000Z");
     expect(await copy.isIn()).toBe(false);
+  });
+
+  it("não estica as 12 h nem transforma o aparelho da recepção em 'só meu'", async () => {
+    const [desk, phone] = [await enter("recepção"), await enter("celular", true)];
+    await desk.changePassword({ current: PASSWORD, next: NEXT });
+    world.clock.advance(30 * MINUTE);
+    expect(await desk.isIn()).toBe(false);
+
+    await phone.enter({ own: true, password: NEXT });
+    world.clock.advance(11 * HOUR);
+    await phone.changePassword({ current: NEXT, next: PASSWORD });
+    const { session: token } = await phone.session.read();
+    await phone.session.keep("session", token!, "2099-01-01T00:00:00.000Z");
+    world.clock.advance(HOUR - 1);
+    expect(await phone.isIn()).toBe(true);
+    world.clock.advance(1);
+    expect(await phone.isIn()).toBe(false);
+  });
+
+  it("de duas trocas ao mesmo tempo, só a primeira vale", async () => {
+    const [phone, laptop] = [await enter("celular", true), await enter("notebook", true)];
+    duringNextCheck(world, () => laptop.changePassword({ current: PASSWORD, next: NEXT }));
+    const late = await phone.changePassword({ current: PASSWORD, next: "seis cajus na rede" });
+    expect(late).toMatchObject({ ok: false, error: "wrong" });
+    expect(await open("notebook").enter({ password: NEXT })).toMatchObject({ ok: true });
+  });
+
+  it("trocar certo não gasta tentativa, nem no aparelho que apagou os cookies", async () => {
+    const phone = await enter("celular", true);
+    let current = PASSWORD;
+    for (let time = 0; time < 6; time++) {
+      await phone.session.forget("knownDevice");
+      const next = `${NEXT} ${time}`;
+      expect(await phone.changePassword({ current, next })).toMatchObject({ ok: true });
+      current = next;
+    }
   });
 
   it("recusa senha fraca ou igual à atual sem gastar tentativa", async () => {

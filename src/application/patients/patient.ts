@@ -1,5 +1,5 @@
-import type { MeasureSeries, PatientView, StaffGateway } from "@/application/contracts";
 import { toStaffAppointment } from "@/application/agenda/staff-appointment";
+import type { MeasureSeries, PatientView, StaffGateway } from "@/application/contracts";
 import type { AppointmentRecord, Dependencies, IntakeVersion, Measurement, Repositories } from "@/application/ports";
 import { findPatient } from "@/application/shared/find";
 import { type Reader, trailEntry } from "@/application/shared/trail";

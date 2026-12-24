@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { replanReminders } from "@/application/notices";
 import type { BlockInput, StaffGateway } from "@/application/contracts";
+import { replanReminders } from "@/application/notices";
 import type { AppointmentRecord, Dependencies, Repositories } from "@/application/ports";
-import { id as idSchema } from "@/application/shared/schemas";
+import { id as idSchema, line } from "@/application/shared/schemas";
 import { fail, ok } from "@/domain/result";
 import { endsAt } from "@/domain/scheduling/appointment";
 import { overlaps } from "@/domain/scheduling/periods";
@@ -15,7 +15,7 @@ const blockSchema = z
     toDay: z.string(),
     start: z.number(),
     end: z.number(),
-    reason: z.string().trim().max(120),
+    reason: line(120),
     keepAppointments: z.boolean(),
   })
   .refine(checkBlock);

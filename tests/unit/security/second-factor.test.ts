@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { codeFrom, denial, openStaff, STRICT, turnTotpOn } from "./staff";
+import { codeFrom, denial, openStaff, type Staff, STRICT, turnTotpOn } from "./staff";
 import { createWorld, HOUR, PASSWORD, type World } from "./world";
 
 const NEXT = "cinco jacas na varanda";
@@ -63,6 +63,9 @@ describe("segundo fator", () => {
     const phone = await enter("celular", true);
     const first = await turnTotpOn(world, phone);
     await phone.disableTotp(first.code());
+    const { unitOfWork, totp, clock } = world.deps;
+    const hash = await totp.hashRecoveryCode(first.recoveryCodes[1]!);
+    expect(await unitOfWork.run(({ account }) => account.useRecoveryCode(hash, clock.now()))).toBe(false);
     world.clock.advance(HOUR);
     await turnTotpOn(world, phone);
     expect(await open("notebook").enter({ code: first.recoveryCodes[0]! })).toMatchObject({ error: "wrong" });
@@ -82,8 +85,8 @@ describe("segundo fator", () => {
   });
 
   it.each([
-    ["trocar a senha", (staff: ReturnType<typeof open>) => staff.changePassword({ current: PASSWORD, next: NEXT })],
-    ["encerrar as outras", (staff: ReturnType<typeof open>) => staff.endOtherSessions()],
+    ["trocar a senha", (staff: Staff) => staff.changePassword({ current: PASSWORD, next: NEXT })],
+    ["encerrar as outras", (staff: Staff) => staff.endOtherSessions()],
   ])("%s faz o código voltar nos dois aparelhos 'só meu'", async (_name, act) => {
     const { code } = await turnTotpOn(world, await enter("celular", true));
     const [phone, tablet] = [open("celular"), open("tablet")];
@@ -101,32 +104,42 @@ describe("segundo fator", () => {
     }
   });
 
-  it("zerar os aparelhos no meio de um ataque não tranca quem zerou", async () => {
+  it.each([
+    ["trocar a senha", (staff: Staff) => staff.changePassword({ current: PASSWORD, next: NEXT })],
+    ["encerrar as outras", (staff: Staff) => staff.endOtherSessions()],
+    ["ligar o segundo fator", (staff: Staff) => turnTotpOn(world, staff)],
+    [
+      "desligar o segundo fator",
+      async (staff: Staff) => staff.disableTotp((await turnTotpOn(world, staff)).recoveryCodes[0]!),
+    ],
+  ])("%s no meio de um ataque não tranca quem está no aparelho", async (_name, act) => {
     const phone = await enter("celular", true);
     for (let origin = 0; origin < 6; origin++) {
       for (let time = 0; time < 5; time++) {
         await openStaff(world, "robô", { address: `198.51.100.${origin}` }).enter({ password: "errada de propósito" });
       }
     }
-    await phone.endOtherSessions();
+    await act(phone);
     await phone.signOut();
-    expect(await open("celular").enter()).toMatchObject({ ok: true });
+    // Senha errada, e não trava: a conta dele continua separada da soma dos estranhos.
+    expect(await open("celular").enter({ password: "errada de propósito" })).toMatchObject({ error: "wrong" });
   });
 });
 
 describe("REQUIRE_TOTP=1", () => {
-  it("sem segundo fator, só deixa ligar e sair", async () => {
+  it("sem segundo fator, só deixa ligar e sair (S24)", async () => {
     const phone = openStaff(world, "celular", { policy: STRICT });
     expect(await phone.enter({ own: true })).toEqual({ ok: true, value: "signed_in" });
     const refused = [
+      phone.security(),
       phone.endOtherSessions(),
       phone.endSession("x"),
       phone.disableTotp("000000"),
       phone.changePassword({ current: PASSWORD, next: NEXT }),
     ];
     expect(await Promise.all(refused.map(denial))).toEqual(Array(refused.length).fill("totp_required"));
-    expect(await phone.security()).toMatchObject({ totpEnabled: false });
     await turnTotpOn(world, phone);
+    expect(await phone.security()).toMatchObject({ totpEnabled: true });
     expect(await denial(phone.endOtherSessions())).toBe("passou");
   });
 });

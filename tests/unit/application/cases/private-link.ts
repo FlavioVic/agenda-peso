@@ -78,6 +78,22 @@ export function privateLinkCases(open: OpenWorld) {
       expect(await gateway.intake()).toMatchObject({ ok: true });
     });
 
+    it("cada mensagem soma um link até cinco; depois cai o da mais velha, e nunca o de quem marcou", async () => {
+      const { gateway, id } = await book(world);
+      const staff = await world.staff();
+      const tokens: string[] = [];
+      for (let index = 0; index < 5; index++) {
+        world.clock.advance(1);
+        const { text } = valueOf(await staff.gateway.prepareMessage(id, "link"));
+        tokens.push(/#([\w-]{43})/.exec(text)![1]!);
+      }
+      const opened = await Promise.all(
+        tokens.map((token, index) => openPrivateLink(world.deps, world.patient(`aparelho ${index}`).session)(token)),
+      );
+      expect(opened).toEqual([false, true, true, true, true]);
+      expect(await gateway.appointment()).not.toBeNull();
+    });
+
     it("abrir o link de outra consulta tira a liberação", async () => {
       const { gateway, session } = await book(world);
       const caio = await book(world, { ...CAIO, start: at(14) }, "celular do Caio");

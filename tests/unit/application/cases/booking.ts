@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { BookingInput, PatientGateway } from "@/application/contracts";
+import { calendarFile } from "@/application/patient-use-cases";
 import { TooManyRequests } from "@/application/shared/request";
 import { addDays, instantOf } from "@/domain/scheduling/time";
 import { book, booking, CAIO, LIA, valueOf } from "../steps";
@@ -78,9 +79,13 @@ export function bookingCases(open: OpenWorld) {
       ]);
     });
 
-    it("on-line traz o endereço da chamada, e não o do consultório", async () => {
-      const { appointment } = await book(world, { mode: "online" });
-      expect(appointment).toMatchObject({ place: null, meetingUrl: settings.practice.meetingUrl });
+    it("on-line traz o endereço da chamada, e não o do consultório, para os dois lados", async () => {
+      const { meetingUrl } = settings.practice;
+      const { appointment, id, session } = await book(world, { mode: "online" });
+      expect(appointment).toMatchObject({ place: null, meetingUrl });
+      const { gateway } = await world.staff();
+      expect((await gateway.visit(id))!.appointment.meetingUrl).toBe(meetingUrl);
+      expect(await calendarFile(world.deps, session)()).not.toContain(settings.practice.address);
     });
 
     it("recusa a hora que outra pessoa pegou entre ver e confirmar", async () => {
