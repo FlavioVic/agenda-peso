@@ -1,0 +1,25 @@
+import type { StaffSession } from "@/application/ports";
+import { changePassword } from "./change-password";
+import type { AccessGateway } from "./guard";
+import { createSecondFactorMethods } from "./second-factor";
+import { type AccessDependencies, type AccessPolicy, createSessionMethods } from "./sessions";
+import { signIn } from "./sign-in";
+
+export { type AccessGateway, type GuardedGateway, guardStaff } from "./guard";
+export { LIMITS } from "./limits";
+export { findLink, issueLink, moveLinks, revokeLinks } from "./links";
+export { isAcceptablePassword } from "./password-rules";
+export { type AccessDependencies, AccessDenied, type AccessPolicy, requireStaff } from "./sessions";
+export { answersLocked, carryUnlock, checkLastDigits, grantUnlock, isUnlocked } from "./unlock";
+
+/** Entrar, sair e cuidar da própria conta. */
+export const createAccessUseCases = (
+  deps: AccessDependencies,
+  session: StaffSession,
+  policy: AccessPolicy,
+): AccessGateway => ({
+  signIn: signIn(deps, session),
+  changePassword: changePassword(deps, session, policy),
+  ...createSessionMethods(deps, session, policy),
+  ...createSecondFactorMethods(deps, session, policy),
+});
