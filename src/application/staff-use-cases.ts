@@ -1,0 +1,69 @@
+import { type AccessPolicy, createAccessUseCases, guardStaff, requireStaff } from "./access";
+import { createBlock, previewBlock, removeBlock } from "./agenda/blocks";
+import { renewPrivateLink, reschedule, setStatus } from "./agenda/change-appointment";
+import { createAppointment } from "./agenda/create-appointment";
+import { recentAccess } from "./agenda/recent-access";
+import { previewSettings, saveSettings, settings } from "./agenda/settings";
+import { today } from "./agenda/today";
+import { visit } from "./agenda/visit";
+import { freeSlots, week } from "./agenda/week";
+import type { StaffGateway } from "./contracts";
+import { type IntakePdf, intakePdf } from "./intake/intake-pdf";
+import { markNotice, notices, prepareMessage } from "./notices";
+import { patients } from "./patients/list";
+import { addMeasurements, removeMeasurement } from "./patients/measurements";
+import { patient } from "./patients/patient";
+import { saveNote } from "./patients/save-note";
+import { updatePatient } from "./patients/update-patient";
+import type { Dependencies, StaffSession } from "./ports";
+import { recordRefusedReads } from "./shared/refused-reads";
+import type { Reader } from "./shared/trail";
+
+/** O que o painel pode fazer. O mesmo código responde no servidor e na demonstração. */
+export function createStaffUseCases(deps: Dependencies, session: StaffSession, policy: AccessPolicy): StaffGateway {
+  const guarded = guardStaff(deps, session, policy, ({ id }) => {
+    const reader: Reader = { actor: "professional", sessionId: id, requestId: session.origin.requestId };
+    return {
+      today: today(deps, reader),
+      week: week(deps),
+      visit: visit(deps, reader),
+      freeSlots: freeSlots(deps),
+      createAppointment: createAppointment(deps),
+      reschedule: reschedule(deps),
+      setStatus: setStatus(deps),
+      renewPrivateLink: renewPrivateLink(deps, reader),
+      previewBlock: previewBlock(deps),
+      createBlock: createBlock(deps),
+      removeBlock: removeBlock(deps),
+      settings: settings(deps),
+      previewSettings: previewSettings(deps),
+      saveSettings: saveSettings(deps),
+      patients: patients(deps),
+      patient: patient(deps, reader),
+      updatePatient: updatePatient(deps, reader),
+      addMeasurements: addMeasurements(deps),
+      removeMeasurement: removeMeasurement(deps, reader),
+      saveNote: saveNote(deps),
+      intakePdfHref: (appointmentId) => deps.links.intakePdf(appointmentId),
+      notices: notices(deps),
+      prepareMessage: prepareMessage(deps),
+      markNotice: markNotice(deps),
+      recentAccess: recentAccess(deps),
+    };
+  });
+  const refused = recordRefusedReads(deps, session);
+  return {
+    ...createAccessUseCases(deps, session, policy),
+    ...guarded,
+    visit: refused("intake_read", guarded.visit),
+    patient: refused("patient_read", guarded.patient),
+  };
+}
+
+/** O PDF da anamnese, com a mesma porta do painel. Fora do contrato: quem chama é a rota do arquivo. */
+export const createIntakePdf = (deps: Dependencies, session: StaffSession, policy: AccessPolicy) =>
+  recordRefusedReads(deps, session)("intake_pdf", async (appointmentId): Promise<IntakePdf | null> => {
+    const { id } = await requireStaff(deps, session, policy);
+    const reader: Reader = { actor: "professional", sessionId: id, requestId: session.origin.requestId };
+    return intakePdf(deps, reader)(appointmentId);
+  });
