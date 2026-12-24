@@ -1,0 +1,20 @@
+# Para quem não tem o Postgres 16 na máquina; quem tem usa scripts/dev-db.sh. Mesma porta e mesmos endereços.
+# As senhas são públicas de propósito: aqui só entra dado fictício, e a porta só atende nesta máquina.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agenda_peso
+      POSTGRES_PASSWORD: agenda_peso
+      POSTGRES_DB: ap_dev
+    ports: ["127.0.0.1:5433:5432"]
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./docker/create-roles.sql:/docker-entrypoint-initdb.d/create-roles.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "agenda_peso", "-d", "ap_dev"]
+      interval: 3s
+      retries: 10
+
+volumes:
+  db:

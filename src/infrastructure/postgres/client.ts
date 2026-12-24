@@ -1,0 +1,31 @@
+import { drizzle, type PostgresJsDatabase, type PostgresJsTransaction } from "drizzle-orm/postgres-js";
+import type { ExtractTablesWithRelations } from "drizzle-orm";
+import postgres from "postgres";
+
+type NoSchema = Record<string, never>;
+export type Database = PostgresJsDatabase<NoSchema> & { $client: postgres.Sql };
+export type Transaction = PostgresJsTransaction<NoSchema, ExtractTablesWithRelations<NoSchema>>;
+
+export interface DatabaseOptions {
+  /** Conexões abertas ao mesmo tempo. */
+  max?: number;
+  /** Recebe cada comando e os valores dele. Só para teste: os valores são dados de pacientes. */
+  onQuery?: (query: string, params: unknown[]) => void;
+}
+
+/** Quem abre fecha, com `db.$client.end()`. */
+export function openDatabase(url: string, { max = 10, onQuery }: DatabaseOptions = {}): Database {
+  const client = postgres(url, {
+    max,
+    connection: {
+      TimeZone: "UTC",
+      // Uma transação esquecida seguraria a trava da agenda, e ninguém mais marcaria consulta.
+      statement_timeout: 15_000,
+      idle_in_transaction_session_timeout: 15_000,
+      // O padrão do Postgres supõe disco girando. Em SSD, com ele, a fila de avisos varre a agenda inteira.
+      random_page_cost: 1.1,
+    },
+    onnotice: () => {},
+  });
+  return drizzle({ client, ...(onQuery && { logger: { logQuery: onQuery } }) });
+}
