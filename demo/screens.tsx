@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import type { ScreenName, ScreenProps } from "@/application/contracts";
-import { PendingScreen } from "./plain-views";
+import { PendingScreen } from "./pending-screen";
 
 /** Onde mora cada tela. O `index.ts` da pasta exporta o componente com este nome. */
 const folders: Record<ScreenName, string> = {

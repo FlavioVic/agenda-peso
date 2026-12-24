@@ -1,0 +1,12 @@
+/* No alto: no celular, o pé é da ação da tela. */
+.place {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 4;
+}
+
+.place:not(:empty) {
+  padding: var(--space-2) var(--edge);
+  background: var(--ground);
+  border-bottom: 1px solid var(--hairline);
+}

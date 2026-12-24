@@ -1,10 +1,64 @@
+import { createHash } from "node:crypto";
+import { globSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import type sharpType from "sharp";
+import { defineConfig, type Plugin } from "vite";
 
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 const port = Number(/--port[= ](\d+)/.exec(process.argv.join(" "))?.[1] ?? 5173);
+
+const LOOKS = { quality: 84, smartSubsample: true, effort: 5 } as const;
+
+/**
+ * As cenas no pacote. Vai só o que o palco pede, e em WebP: nem todo lugar que hospeda uma pasta de arquivos aceita
+ * AVIF. A conversão fica guardada pelo conteúdo, porque são centenas de imagens.
+ */
+function scenes({ from, cache }: { from: string; cache: string }): Plugin {
+  // Vem com o Next. Só a montagem usa, e nada dele vai para o pacote.
+  const sharp: typeof sharpType = createRequire(import.meta.url)("sharp");
+
+  async function toWebp(source: Buffer): Promise<Buffer> {
+    const name = createHash("sha256").update(source).update(JSON.stringify(LOOKS)).digest("hex").slice(0, 20);
+    const kept = join(cache, `${name}.webp`);
+    try {
+      return await readFile(kept);
+    } catch {
+      const image = await sharp(source).webp(LOOKS).toBuffer();
+      await mkdir(cache, { recursive: true });
+      await writeFile(kept, image);
+      return image;
+    }
+  }
+
+  return {
+    name: "scenes",
+    apply: "build",
+
+    transform(code, id) {
+      // O endereço padrão é a raiz do servidor, e aqui o produto mora numa pasta qualquer.
+      if (id.includes("/features/stage/still-light.")) return code.replace('assets = "/"', 'assets = "./"');
+      if (!id.includes("/features/stage/catalog.")) return null;
+      if (!code.includes(".avif")) this.error("O catálogo das cenas não fala mais em .avif: confira esta troca.");
+      return code.replaceAll(".avif", ".webp");
+    },
+
+    async generateBundle() {
+      const files = globSync("scenes/*/{portrait,landscape}/*.{avif,png,webp}", { cwd: from });
+      const emit = async (file: string) => {
+        const source = await readFile(join(from, file));
+        const isAvif = file.endsWith(".avif");
+        const fileName = file.replace(/\.avif$/, ".webp");
+        this.emitFile({ type: "asset", fileName, source: isAvif ? await toWebp(source) : source });
+      };
+      await Promise.all(files.map(emit));
+    },
+  };
+}
 
 export default defineConfig({
   // Caminhos relativos: a pasta funciona em qualquer subendereço.
@@ -13,7 +67,7 @@ export default defineConfig({
   // Cada porta tem o seu cache, para vários servidores rodarem ao mesmo tempo nesta pasta.
   cacheDir: local(`../node_modules/.vite/demo-${port}`),
   resolve: { alias: { "@": local("../src") } },
-  plugins: [react()],
+  plugins: [react(), scenes({ from: local("../public"), cache: local("../node_modules/.cache/scenes") })],
   server: { host: "127.0.0.1", port, strictPort: true, fs: { allow: [local("..")] } },
-  build: { outDir: local("./dist"), emptyOutDir: true },
+  build: { outDir: local("./dist"), emptyOutDir: true, copyPublicDir: false },
 });
