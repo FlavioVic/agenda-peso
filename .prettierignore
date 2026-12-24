@@ -1,4 +1,7 @@
 .next
-drizzle
+demo/dist
+drizzle/meta
 package-lock.json
-*.css
+public
+art
+*.generated.ts

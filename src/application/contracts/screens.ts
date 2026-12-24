@@ -1,0 +1,44 @@
+import type { Result } from "@/domain/result";
+import type { DayStarts } from "@/domain/scheduling/types";
+import type {
+  BookingOptions,
+  IntakeState,
+  NoticeView,
+  PatientAppointment,
+  PatientListItem,
+  PatientView,
+  SecurityView,
+  SettingsView,
+  TodayView,
+  VisitView,
+  WeekView,
+} from "./dto";
+import type { PatientError } from "./errors";
+
+/**
+ * O que cada tela recebe em `initial`. A página do Next e a rota da demonstração montam este mesmo
+ * objeto, com a primeira pintura inteira: a tela não busca nada ao abrir.
+ */
+export interface ScreenInitials {
+  BookingScreen: BookingOptions;
+  /** Nulo: link ausente, errado ou vencido. */
+  AppointmentScreen: PatientAppointment | null;
+  RescheduleScreen: { appointment: PatientAppointment; days: DayStarts[] };
+  IntakeScreen: { appointment: PatientAppointment; intake: Result<IntakeState, PatientError<"intake">> };
+
+  SignInScreen: null;
+  TodayScreen: TodayView;
+  WeekScreen: WeekView;
+  VisitScreen: VisitView;
+  PatientsScreen: PatientListItem[];
+  PatientScreen: PatientView;
+  NoticesScreen: NoticeView[];
+  SettingsScreen: { settings: SettingsView; security: SecurityView };
+}
+
+export type ScreenName = keyof ScreenInitials;
+
+/** `function TodayScreen({ initial }: ScreenProps<"TodayScreen">)` */
+export interface ScreenProps<Name extends ScreenName> {
+  initial: ScreenInitials[Name];
+}

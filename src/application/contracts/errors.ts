@@ -1,0 +1,33 @@
+/**
+ * Os erros esperados de cada método. São listas, e não só tipos, para que os testes percorram todas:
+ * cada código precisa de um caso que o provoque e de uma frase na tela.
+ */
+export const PATIENT_ERRORS = {
+  book: ["slot_taken", "invalid_name", "invalid_phone", "invalid_visit", "too_many"],
+  reschedule: ["slot_taken", "too_late", "not_found"],
+  cancel: ["too_late", "not_found"],
+  unlockAnswers: ["wrong", "locked"],
+  intake: ["needs_unlock", "closed", "not_found"],
+  acceptConsent: ["stale_version", "closed"],
+  saveDraft: ["conflict", "consent_missing", "closed"],
+  submitIntake: ["invalid", "conflict", "consent_missing", "closed"],
+} as const;
+
+export const STAFF_ERRORS = {
+  signIn: ["wrong", "locked"],
+  createAppointment: ["slot_taken", "invalid_name", "invalid_phone"],
+  reschedule: ["slot_taken", "not_found", "too_late"],
+  setStatus: ["not_found", "too_late", "too_early"],
+  createBlock: ["conflicts", "invalid_period"],
+  saveSettings: ["invalid"],
+  updatePatient: ["not_found", "invalid_name", "invalid_phone", "already_exists"],
+  addMeasurement: ["invalid"],
+  saveNote: ["conflict"],
+  prepareNotice: ["not_found", "stale"],
+  confirmTotp: ["wrong"],
+  disableTotp: ["wrong"],
+} as const;
+
+/** `PatientError<"cancel">` é `"too_late" | "not_found"`. */
+export type PatientError<Method extends keyof typeof PATIENT_ERRORS> = (typeof PATIENT_ERRORS)[Method][number];
+export type StaffError<Method extends keyof typeof STAFF_ERRORS> = (typeof STAFF_ERRORS)[Method][number];

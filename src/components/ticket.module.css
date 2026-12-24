@@ -1,3 +1,0 @@
-.ticket { border-block: 1px solid var(--line); }
-.ticket > div { padding: 16px 0; }
-.ticket > div + div { border-top: 1px solid var(--line); }

@@ -1,0 +1,20 @@
+export type Path = `/${string}`;
+
+/** Todos os endereços do produto. Nenhuma tela escreve um à mão. */
+export const paths = {
+  booking: "/",
+  privateLink: (token: string): Path => `/c/${token}`,
+  appointment: "/consulta",
+  reschedule: "/consulta/remarcar",
+  calendar: "/consulta/calendario",
+  intake: "/anamnese",
+  signIn: "/entrar",
+  today: "/painel",
+  week: "/painel/semana",
+  visit: (appointmentId: string): Path => `/painel/consultas/${appointmentId}`,
+  intakePdf: (appointmentId: string): Path => `/painel/consultas/${appointmentId}/pdf`,
+  patients: "/painel/pacientes",
+  patient: (patientId: string): Path => `/painel/pacientes/${patientId}`,
+  notices: "/painel/avisos",
+  settings: "/painel/ajustes",
+} as const;
