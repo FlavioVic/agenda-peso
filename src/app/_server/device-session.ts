@@ -1,0 +1,62 @@
+import "server-only";
+import { cookies, headers } from "next/headers";
+import type { DeviceSession, Origin, PatientSession, StaffSession } from "@/application/ports";
+import { clientAddress } from "@/infrastructure/security/client-address";
+import { describeDevice } from "@/infrastructure/security/device-name";
+import type { Server } from "@/infrastructure/composition";
+
+type CookieName = keyof typeof COOKIES;
+
+const COOKIES = {
+  link: "ap_consulta",
+  unlock: "ap_aparelho",
+  session: "ap_equipe",
+  knownDevice: "ap_conhecido",
+} as const;
+
+async function originOf({ environment, dependencies }: Server): Promise<Origin> {
+  const sent = await headers();
+  return {
+    address: clientAddress({
+      forwardedFor: sent.get("x-forwarded-for"),
+      // O Next põe o do soquete no mesmo cabeçalho que o visitante pode escrever. Sem proxy, não dá para saber qual é.
+      socket: null,
+      trustProxy: environment.trustsProxy,
+    }),
+    device: describeDevice(sent.get("user-agent")),
+    requestId: dependencies.ids.next(),
+  };
+}
+
+/** `Lax` e não `Strict`: o paciente chega pelo WhatsApp, e o nutricionista, pelo e-mail. */
+const attributes = (isSecure: boolean) => ({ httpOnly: true, secure: isSecure, sameSite: "lax", path: "/" }) as const;
+
+async function openDevice<const Name extends CookieName>(
+  server: Server,
+  names: readonly Name[],
+): Promise<DeviceSession<Name>> {
+  const { isSecure } = server.environment;
+  const { deviceSigner } = server;
+  const jar = await cookies();
+  const cookieOf = (name: Name) => `${isSecure ? "__Host-" : ""}${COOKIES[name]}`;
+  const valueOf = (name: Name) => {
+    const value = jar.get(cookieOf(name))?.value || null;
+    return name === "knownDevice" ? deviceSigner.read(value) : value;
+  };
+  return {
+    origin: await originOf(server),
+    read: async () => Object.fromEntries(names.map((name) => [name, valueOf(name)])) as Record<Name, string | null>,
+    async keep(name, value, expiresAt) {
+      const kept = name === "knownDevice" ? deviceSigner.sign(value) : value;
+      jar.set(cookieOf(name), kept, { ...attributes(isSecure), expires: new Date(expiresAt) });
+    },
+    async forget(name) {
+      // `delete` não repete o `Secure`, e o navegador recusa mexer num cookie `__Host-` sem ele.
+      jar.set(cookieOf(name), "", { ...attributes(isSecure), maxAge: 0 });
+    },
+  };
+}
+
+export const openPatientDevice = (server: Server): Promise<PatientSession> => openDevice(server, ["link", "unlock"]);
+export const openStaffDevice = (server: Server): Promise<StaffSession> =>
+  openDevice(server, ["session", "knownDevice"]);

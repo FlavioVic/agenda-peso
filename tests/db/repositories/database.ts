@@ -60,7 +60,7 @@ export function prepareTestDatabase(): TestDatabase {
 
   afterAll(async () => {
     await Promise.all([owner.end(), ...opened.map((db) => db.$client.end())]);
-    await admin`drop database if exists ${admin(name)} with (force)`;
+    await admin`drop database if exists ${admin(name)}`;
     await admin.end();
   });
 

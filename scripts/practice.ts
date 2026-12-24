@@ -1,3 +1,4 @@
+import { id } from "@/application/shared/schemas";
 import { createUnitOfWork, type Database, findProfessionalId, openDatabase } from "@/infrastructure/postgres";
 import { createCipher } from "@/infrastructure/security/cipher";
 import { parseKeyring } from "@/infrastructure/security/keyring";
@@ -20,6 +21,9 @@ export async function openPractice(db: Database) {
   if (!professionalId) throw new Error("O banco ainda não tem conta. Rode npm run db:seed.");
   return createUnitOfWork(db, { professionalId, cipher: readCipher() });
 }
+
+/** Id torto o banco recusa com a pilha inteira na tela. */
+export const isId = (text: string) => id.safeParse(text).success;
 
 /** Fim de script que não fez o que foi pedido. */
 export function refuse(message: string): void {

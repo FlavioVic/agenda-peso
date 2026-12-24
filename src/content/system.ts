@@ -1,5 +1,5 @@
 import type { Minutes } from "@/domain/scheduling/types";
-import { clock, count } from "./format";
+import { atClock, count } from "./format";
 
 /** O que aparece em qualquer tela, dos dois lados. */
 export const system = {
@@ -35,5 +35,4 @@ export const system = {
 };
 
 /** "Tente de novo às 10h45" ou, sem hora certa, "mais tarde". */
-export const tryAgainAt = (time: Minutes | null) =>
-  `Tente de novo ${time === null ? "mais tarde" : `às ${clock(time)}`}`;
+export const tryAgainAt = (time: Minutes | null) => `Tente de novo ${time === null ? "mais tarde" : atClock(time)}`;

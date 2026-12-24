@@ -15,6 +15,8 @@ export interface TextField extends BaseField {
   /** `text` cabe em uma linha. `longtext` guarda as quebras de linha. */
   kind: "text" | "longtext";
   maxLength: number;
+  /** Precisa de pelo menos uma letra. */
+  isName?: boolean;
 }
 
 export interface NumberField extends BaseField {
@@ -56,7 +58,7 @@ export const FIELDS = {
   },
   otherGoal: { kind: "text", label: "Outro objetivo", maxLength: 120 },
   birthDate: { kind: "date", label: "Nascimento", maxAge: 120 },
-  guardianName: { kind: "text", label: "Responsável", maxLength: 120 },
+  guardianName: { kind: "text", label: "Responsável", maxLength: 120, isName: true },
   sexAtBirth: {
     kind: "single",
     label: "Sexo ao nascer",

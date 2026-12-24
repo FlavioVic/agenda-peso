@@ -17,6 +17,8 @@ export interface DatabaseOptions {
 export function openDatabase(url: string, { max = 10, onQuery }: DatabaseOptions = {}): Database {
   const client = postgres(url, {
     max,
+    // O banco voltou, "Tentar de novo" tem de funcionar. O padrão chega a 20 segundos recusando sem nem tentar.
+    backoff: (retries) => Math.min(3 ** retries / 100, 1),
     connection: {
       TimeZone: "UTC",
       // Uma transação esquecida seguraria a trava da agenda, e ninguém mais marcaria consulta.

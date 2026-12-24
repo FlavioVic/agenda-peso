@@ -1,0 +1,47 @@
+import { NextRequest } from "next/server";
+import { describe, expect, it, vi } from "vitest";
+import { config, proxy } from "@/proxy";
+
+const CSP = "content-security-policy";
+const answer = (path: string) => proxy(new NextRequest(`https://agenda.example.com${path}`));
+const matches = (path: string) => new RegExp(`^${config.matcher[0]}$`).test(path);
+
+describe("cabeçalhos", () => {
+  it("o nonce que vai na página é o mesmo que o Next recebe, e muda a cada pedido", () => {
+    const [first, second] = [answer("/"), answer("/")];
+    expect(first.headers.get(CSP)).toMatch(/'nonce-[\w+/]{22}=='/);
+    expect(first.headers.get(`x-middleware-request-${CSP}`)).toBe(first.headers.get(CSP));
+    expect(second.headers.get(CSP)).not.toBe(first.headers.get(CSP));
+  });
+
+  it("em produção não há eval", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    expect(answer("/").headers.get(CSP)).not.toContain("unsafe-eval");
+    vi.unstubAllEnvs();
+  });
+
+  it("só a primeira página aparece na busca, e a porta do link não conta de onde veio", () => {
+    expect(answer("/").headers.get("x-robots-tag")).toBeNull();
+    for (const path of ["/c", "/consulta", "/entrar", "/painel"]) {
+      expect(answer(path).headers.get("x-robots-tag"), path).toBe("noindex, nofollow");
+    }
+    expect(answer("/c").headers.get("referrer-policy")).toBe("no-referrer");
+  });
+
+  it("arquivo leva tudo menos a CSP, que é de página", () => {
+    for (const path of ["/painel/consultas/1/pdf", "/consulta/calendario"]) {
+      expect(answer(path).headers.get(CSP), path).toBeNull();
+      expect(answer(path).headers.get("cache-control"), path).toBe("private, no-store");
+      expect(answer(path).headers.get("x-content-type-options"), path).toBe("nosniff");
+    }
+  });
+
+  it("passa por aqui tudo o que não é arquivo público", () => {
+    for (const path of ["/", "/c", "/painel/consultas/1/pdf", "/api/avisos/despachar", "/scenes", "/icon.svg/x"]) {
+      expect(matches(path), path).toBe(true);
+    }
+    for (const path of ["/_next/static/a.js", "/scenes/booking/portrait/amb.avif", "/icon.svg", "/robots.txt"]) {
+      expect(matches(path), path).toBe(false);
+    }
+  });
+});

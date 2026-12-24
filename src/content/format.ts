@@ -49,9 +49,11 @@ export const shortSlot = ({ day, start }: Slot) => `${weekday(day)}, ${clock(sta
 /** "terça, 12 de janeiro, 10h30" */
 export const longSlot = ({ day, start }: Slot) => `${longDay(day)}, ${clock(start)}`;
 
+/** "às 10h30", "à 1h05" */
+export const atClock = (minutes: Minutes) => `${minutes >= 60 && minutes < 120 ? "à" : "às"} ${clock(minutes)}`;
+
 /** "terça, 12 de janeiro, às 10h30": no meio de uma frase, como se fala. */
-export const spokenSlot = ({ day, start }: Slot) =>
-  `${longDay(day)}, ${start >= 60 && start < 120 ? "à" : "às"} ${clock(start)}`;
+export const spokenSlot = ({ day, start }: Slot) => `${longDay(day)}, ${atClock(start)}`;
 
 /** "hoje", "amanhã" ou "terça, 12 de janeiro" */
 export function nearDay(day: Day, today: Day) {

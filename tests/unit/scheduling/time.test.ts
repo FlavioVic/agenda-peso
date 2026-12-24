@@ -25,6 +25,13 @@ describe("dia civil", () => {
     ["", false],
     [20270315, false],
     [null, false],
+    // O Postgres não tem ano zero, e perto do fim da escala somar dias passa de 9999.
+    ["0000-01-01", false],
+    ["1899-12-31", false],
+    ["1900-01-01", true],
+    ["2199-12-31", true],
+    ["2200-01-01", false],
+    ["9999-12-31", false],
   ])("%s é um dia? %s", (value, expected) => expect(isDay(value)).toBe(expected));
 
   it("soma dias atravessando mês, ano e 29 de fevereiro", () => {

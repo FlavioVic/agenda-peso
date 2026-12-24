@@ -8,7 +8,7 @@
  */
 import { parseArgs } from "node:util";
 import { type ErasureOutcome, type ErasureReason, erasePatient } from "@/infrastructure/postgres";
-import { asOwner, refuse } from "./practice";
+import { asOwner, isId, refuse } from "./practice";
 
 const REFUSALS: Record<Exclude<ErasureOutcome, "erased">, string> = {
   kept_record: "Não apaguei: há prontuário com menos de 20 anos, e a norma manda guardar. O pedido ficou na trilha.",
@@ -26,6 +26,8 @@ const isReason = (value: string): value is ErasureReason => value === "request" 
 
 if (!patientId || !isReason(values.motivo)) {
   refuse("Use: scripts/erase-patient.ts <id> [--motivo request|legal_order]");
+} else if (!isId(patientId)) {
+  refuse("Esse id não existe.");
 } else {
   const reason = values.motivo;
   await asOwner(async (db) => {

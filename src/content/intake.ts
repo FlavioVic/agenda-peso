@@ -74,7 +74,7 @@ export const intake = {
   problems: {
     goals: { missing: "Marque pelo menos um." },
     birthDate: { missing: "Escreva dia, mês e ano.", invalid: "Confira a data: dia, mês e ano com 4 números." },
-    guardianName: { missing: "Escreva o nome do responsável." },
+    guardianName: { missing: "Escreva o nome do responsável.", invalid: "Escreva o nome do responsável." },
     sexAtBirth: { missing: "Escolha uma das três." },
     weight: { invalid: "Confira o número. Vale com vírgula." },
     height: { invalid: "Confira a altura, como 165 ou 1,65." },

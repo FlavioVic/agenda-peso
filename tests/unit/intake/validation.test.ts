@@ -88,6 +88,19 @@ describe("texto", () => {
     expect(kept({ lunch: "Arroz\tfeijão" }).lunch).toBe("Arroz feijão");
   });
 
+  it.each([".", "123", "- -", "🙂"])("o responsável de um menor não pode ser só %s", (guardianName) => {
+    expect(problemOf(answersWith({ birthDate: "2011-01-01", guardianName }))).toBe("invalid guardianName");
+    expect(screenProblems("birth", answersWith({ birthDate: "2011-01-01", guardianName }), inPerson)).toEqual([
+      { fieldId: "guardianName", reason: "invalid" },
+    ]);
+  });
+
+  it("não guarda meio emoji quando o texto passa do limite", () => {
+    const cut = kept({ message: `${letters(999)}😀` }).message;
+    expect(cut).toBe(letters(999));
+    expect(kept({ message: `${letters(998)}😀` }).message).toBe(`${letters(998)}😀`);
+  });
+
   it("campo de uma linha fica em uma linha", () => {
     const answers = kept({ birthDate: "2010-01-01", guardianName: "Lia \n  Prado", message: "Um\nDois" });
     expect(answers).toMatchObject({ guardianName: "Lia Prado", message: "Um\nDois" });

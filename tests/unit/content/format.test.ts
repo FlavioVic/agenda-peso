@@ -11,6 +11,7 @@ import {
   shortSlot,
   spokenSlot,
 } from "@/content/format";
+import { tryAgainAt } from "@/content/system";
 
 const slot = { day: "2027-01-12", start: 630 };
 
@@ -22,6 +23,13 @@ test("dia e hora como se fala", () => {
   expect(dateOf("2028-02-29")).toBe("29 de fevereiro");
   expect(fullDate("2027-01-12")).toBe("12 de janeiro de 2027");
   expect([clock(0), clock(605), clock(1439)]).toEqual(["0h", "10h05", "23h59"]);
+});
+
+test("uma hora é no singular", () => {
+  expect(spokenSlot({ ...slot, start: 65 })).toBe("terça, 12 de janeiro, à 1h05");
+  expect(tryAgainAt(65)).toBe("Tente de novo à 1h05");
+  expect(tryAgainAt(120)).toBe("Tente de novo às 2h");
+  expect(tryAgainAt(null)).toBe("Tente de novo mais tarde");
 });
 
 test("perto é hoje ou amanhã, inclusive na virada do ano", () => {

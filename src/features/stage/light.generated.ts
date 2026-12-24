@@ -35,7 +35,7 @@ export const SUN = [
     "wall": 113.5,
     "leaves": 0.65,
     "edge": { "landscape": -18.0, "portrait": 5.1 },
-    "veil": { "landscape": 0.122, "portrait": 0.126 },
+    "veil": { "landscape": 0.122, "portrait": 0.125 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -47,7 +47,7 @@ export const SUN = [
     "wall": 110.9,
     "leaves": 0.71,
     "edge": { "landscape": -17.8, "portrait": 5.2 },
-    "veil": { "landscape": 0.116, "portrait": 0.119 },
+    "veil": { "landscape": 0.117, "portrait": 0.119 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -59,7 +59,7 @@ export const SUN = [
     "wall": 108.3,
     "leaves": 0.75,
     "edge": { "landscape": -17.5, "portrait": 5.4 },
-    "veil": { "landscape": 0.11, "portrait": 0.114 },
+    "veil": { "landscape": 0.111, "portrait": 0.113 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -71,7 +71,7 @@ export const SUN = [
     "wall": 105.7,
     "leaves": 0.72,
     "edge": { "landscape": -17.2, "portrait": 5.6 },
-    "veil": { "landscape": 0.103, "portrait": 0.108 },
+    "veil": { "landscape": 0.104, "portrait": 0.108 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -83,7 +83,7 @@ export const SUN = [
     "wall": 103.0,
     "leaves": 0.66,
     "edge": { "landscape": -16.9, "portrait": 5.9 },
-    "veil": { "landscape": 0.094, "portrait": 0.102 },
+    "veil": { "landscape": 0.095, "portrait": 0.102 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -119,7 +119,7 @@ export const SUN = [
     "wall": 95.2,
     "leaves": 0.48,
     "edge": { "landscape": -15.5, "portrait": 6.9 },
-    "veil": { "landscape": 0.072, "portrait": 0.088 },
+    "veil": { "landscape": 0.073, "portrait": 0.088 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -131,7 +131,7 @@ export const SUN = [
     "wall": 92.6,
     "leaves": 0.45,
     "edge": { "landscape": -15.0, "portrait": 7.3 },
-    "veil": { "landscape": 0.07, "portrait": 0.087 },
+    "veil": { "landscape": 0.071, "portrait": 0.087 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -143,7 +143,7 @@ export const SUN = [
     "wall": 90.0,
     "leaves": 0.48,
     "edge": { "landscape": -14.5, "portrait": 7.7 },
-    "veil": { "landscape": 0.073, "portrait": 0.089 },
+    "veil": { "landscape": 0.074, "portrait": 0.089 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -155,7 +155,7 @@ export const SUN = [
     "wall": 87.4,
     "leaves": 0.54,
     "edge": { "landscape": -14.0, "portrait": 8.0 },
-    "veil": { "landscape": 0.079, "portrait": 0.094 },
+    "veil": { "landscape": 0.081, "portrait": 0.094 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -167,7 +167,7 @@ export const SUN = [
     "wall": 84.8,
     "leaves": 0.6,
     "edge": { "landscape": -13.5, "portrait": 8.4 },
-    "veil": { "landscape": 0.09, "portrait": 0.102 },
+    "veil": { "landscape": 0.093, "portrait": 0.102 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -179,7 +179,7 @@ export const SUN = [
     "wall": 82.2,
     "leaves": 0.64,
     "edge": { "landscape": -13.1, "portrait": 8.7 },
-    "veil": { "landscape": 0.102, "portrait": 0.111 },
+    "veil": { "landscape": 0.107, "portrait": 0.111 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -191,7 +191,7 @@ export const SUN = [
     "wall": 79.6,
     "leaves": 0.68,
     "edge": { "landscape": -12.8, "portrait": 9.1 },
-    "veil": { "landscape": 0.115, "portrait": 0.121 },
+    "veil": { "landscape": 0.121, "portrait": 0.121 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -203,7 +203,7 @@ export const SUN = [
     "wall": 77.0,
     "leaves": 0.72,
     "edge": { "landscape": -12.4, "portrait": 9.4 },
-    "veil": { "landscape": 0.128, "portrait": 0.13 },
+    "veil": { "landscape": 0.136, "portrait": 0.13 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -215,7 +215,7 @@ export const SUN = [
     "wall": 74.3,
     "leaves": 0.75,
     "edge": { "landscape": -12.0, "portrait": 9.6 },
-    "veil": { "landscape": 0.14, "portrait": 0.137 },
+    "veil": { "landscape": 0.148, "portrait": 0.137 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -227,7 +227,7 @@ export const SUN = [
     "wall": 71.7,
     "leaves": 0.78,
     "edge": { "landscape": -11.3, "portrait": 9.8 },
-    "veil": { "landscape": 0.152, "portrait": 0.144 },
+    "veil": { "landscape": 0.159, "portrait": 0.144 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -239,7 +239,7 @@ export const SUN = [
     "wall": 69.1,
     "leaves": 0.8,
     "edge": { "landscape": -10.5, "portrait": 9.9 },
-    "veil": { "landscape": 0.164, "portrait": 0.15 },
+    "veil": { "landscape": 0.17, "portrait": 0.15 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -251,7 +251,7 @@ export const SUN = [
     "wall": 66.5,
     "leaves": 0.79,
     "edge": { "landscape": -10.0, "portrait": 10.0 },
-    "veil": { "landscape": 0.176, "portrait": 0.157 },
+    "veil": { "landscape": 0.18, "portrait": 0.157 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -263,7 +263,7 @@ export const SUN = [
     "wall": 63.9,
     "leaves": 0.75,
     "edge": { "landscape": -9.5, "portrait": 10.0 },
-    "veil": { "landscape": 0.189, "portrait": 0.163 },
+    "veil": { "landscape": 0.191, "portrait": 0.163 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   },
   {
@@ -275,7 +275,7 @@ export const SUN = [
     "wall": 61.3,
     "leaves": 0.65,
     "edge": { "landscape": -9.0, "portrait": 10.0 },
-    "veil": { "landscape": 0.189, "portrait": 0.163 },
+    "veil": { "landscape": 0.191, "portrait": 0.163 },
     "lift": { "landscape": 0.62, "portrait": 1.05 }
   }
 ] as const;
@@ -336,7 +336,7 @@ export const WINDOW = {
   "pierCm": 2.4,
   "barCm": 1.0,
   "anchorCm": {
-    "landscape": [3.7, 5.7],
+    "landscape": [5.4, 5.6],
     "portrait": [0.4, 5.0]
   },
   "behind": 0.36,

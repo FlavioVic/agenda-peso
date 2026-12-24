@@ -11,8 +11,13 @@ const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const utc = (day: Day) => Date.parse(`${day}T00:00:00Z`);
 const dayOf = (time: number): Day => new Date(time).toISOString().slice(0, 10);
 
+/** Fora disto ninguém nasceu nem marca consulta, e a conta de dias sairia do que o banco aceita. */
+const FIRST_DAY: Day = "1900-01-01";
+const LAST_DAY: Day = "2199-12-31";
+
 export function isDay(value: unknown): value is Day {
   if (typeof value !== "string" || !DAY_PATTERN.test(value)) return false;
+  if (value < FIRST_DAY || value > LAST_DAY) return false;
   const time = utc(value);
   return !Number.isNaN(time) && dayOf(time) === value;
 }

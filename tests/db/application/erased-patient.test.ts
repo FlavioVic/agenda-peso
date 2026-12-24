@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { InvalidRequest } from "@/application/shared/request";
+import { PATIENT_NOTICE_KINDS } from "@/domain/notices/types";
 import { addDays } from "@/domain/scheduling/time";
 import { book } from "../../unit/application/steps";
 import { at, MONDAY } from "../../unit/application/world";
@@ -20,6 +21,10 @@ it("consulta de cadastro apagado ainda abre, mas não volta para a agenda nem ga
   expect(await staff.reschedule(id, slot)).toEqual({ ok: false, error: "not_found" });
   await expect(staff.renewPrivateLink(id)).rejects.toBeInstanceOf(InvalidRequest);
   await expect(staff.saveNote(id, { text: "Ligou", revision: 0 })).rejects.toBeInstanceOf(InvalidRequest);
+
+  for (const kind of PATIENT_NOTICE_KINDS) {
+    expect(await staff.prepareMessage(id, kind), kind).toEqual({ ok: false, error: "not_found" });
+  }
 
   expect(await staff.visit(id)).toMatchObject({
     appointment: { status: "cancelled", patient: { name: "Cadastro apagado", phone: "" } },

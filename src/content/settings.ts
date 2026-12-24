@@ -117,6 +117,7 @@ export const security = {
       hint: "Fora do celular. Só aparecem agora.",
       why: "Cada um abre o painel uma vez, se você perder o celular.",
       copy: "Copiar",
+      copied: "Códigos copiados.",
       print: "Imprimir",
       finish: "Já guardei",
     },

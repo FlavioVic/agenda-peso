@@ -27,12 +27,16 @@ interface Reading {
 
 /** Tudo o que é controle, menos a quebra de linha. */
 const CONTROL = /(?!\n)\p{Cc}/gu;
+/** A primeira metade de um emoji, quando o corte cai no meio dele. */
+const HALF_LETTER = /[\uD800-\uDBFF]$/;
 
-function readText({ kind, maxLength }: TextField, raw: string): Reading {
+function readText({ kind, maxLength, isName }: TextField, raw: string): Reading {
   const typed = raw.replace(/\r\n?/g, "\n").replace(/\t/g, " ").replace(CONTROL, "");
   const text = (kind === "text" ? typed.replace(/\s+/g, " ") : typed).trim();
   // O rascunho guarda o que coube, para ninguém perder um texto inteiro por uma letra.
-  return { value: text.slice(0, maxLength).trimEnd() || undefined, isInvalid: text.length > maxLength };
+  const value = text.slice(0, maxLength).replace(HALF_LETTER, "").trimEnd() || undefined;
+  const isNameless = Boolean(isName && value) && !/\p{L}/u.test(text);
+  return { value, isInvalid: text.length > maxLength || isNameless };
 }
 
 function readNumber({ unit, min, max, decimals }: NumberField, raw: string): Reading {

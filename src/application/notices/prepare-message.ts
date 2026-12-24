@@ -1,5 +1,5 @@
 import { issueLink } from "@/application/access/links";
-import { id as idSchema } from "@/application/shared/schemas";
+import { findVisitToChange } from "@/application/shared/find";
 import type { StaffGateway } from "@/application/contracts";
 import type { Dependencies } from "@/application/ports";
 import { patientMessages } from "@/content/notices";
@@ -24,9 +24,7 @@ export const prepareMessage =
   (appointmentId, kind) =>
     unitOfWork.changeAgenda(async (repositories) => {
       const now = clock.now();
-      // Endereço digitado à mão chega aqui, e o Postgres lança em id que não é UUID.
-      if (!idSchema.safeParse(appointmentId).success) return fail("not_found");
-      const appointment = await repositories.appointments.find(appointmentId);
+      const appointment = await findVisitToChange(repositories, appointmentId);
       if (!appointment) return fail("not_found");
       if (!PATIENT_NOTICE_KINDS.includes(kind) || !makesSense(kind, appointment, now)) return fail("stale");
 

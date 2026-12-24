@@ -2,6 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import type { AppointmentRecord, Dependencies, IntakeVersion } from "@/application/ports";
 import { buildReport } from "@/domain/intake/report";
 import { slotAt } from "@/domain/scheduling/time";
+import { intakeFileName } from "@/infrastructure/pdf";
 import type { Database } from "./client";
 import { accessTokens, appointmentChanges, appointments, auditLog, consents, outbox } from "./schema";
 
@@ -11,8 +12,7 @@ export interface ExportedFile {
 }
 
 type Tools = Pick<Dependencies, "unitOfWork" | "clock" | "ids"> & {
-  /** Sem ele saem só os dados. */
-  document: Dependencies["document"] | null;
+  document: Dependencies["document"];
 };
 
 const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
@@ -129,13 +129,12 @@ async function renderIntake(
   now: string,
 ): Promise<ExportedFile | null> {
   const [latest, first] = [versions[0], versions.at(-1)];
-  if (!document || !latest || !first) return null;
+  if (!latest || !first) return null;
   // Consulta antiga sai como era: a idade é a daquele dia.
   const today = slotAt(now).day;
   const report = buildReport(latest, first.answers, { mode, today: day < today ? day : today });
-  const time = `${String(Math.floor(start / 60)).padStart(2, "0")}${String(start % 60).padStart(2, "0")}`;
   return {
-    name: `anamnese-${day}-${time}.pdf`,
+    name: intakeFileName({ day, start }),
     content: await document.render({ day, start, kind, mode, patientName: patient.name, report }),
   };
 }
