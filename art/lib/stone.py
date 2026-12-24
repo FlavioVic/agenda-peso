@@ -16,9 +16,10 @@ SIZE_CM = 76
 CACHE = Path("/home/user/render/cache")
 GRAIN = -0.42  # direction of the bedding, radians
 
-# Start of each main vein in centimetres from the middle of the slab, heading, and weight.
+# Start of each main vein in centimetres from the middle of the slab, heading, and weight. The first one
+# runs behind the text of a wide picture and comes out under the objects: it ties the two halves together.
 VEINS = [
-    ((-38, 21), -0.30, 1.0),
+    ((-59, 21.5), -0.30, 1.0),
     ((-30, 38), -0.62, 0.7),
     ((-38, -6), -0.36, 0.8),
     ((2, 38), -0.95, 0.55),
@@ -162,7 +163,7 @@ def soapstone(px: int = 4096, seed: int = 11) -> dict[str, np.ndarray]:
     fine = f.noise(0.12, 0.8, 1.4, GRAIN, 0.02)
     crystal = _smooth(1.2, 2.3, f.noise(0.15, 1.2, 2.0, GRAIN, 0.04))
     talc = _smooth(1.9, 3.0, f.noise(0.10, 1.0, 2.4, GRAIN, 0.035))
-    tone = 0.027 * np.exp(0.17 * bedding + 0.13 * cloud + 0.10 * mottle + 0.13 * fine) * (1 - 0.42 * crystal)
+    tone = 0.034 * np.exp(0.17 * bedding + 0.13 * cloud + 0.10 * mottle + 0.13 * fine) * (1 - 0.42 * crystal)
 
     main, hair = _veins(f)
     cloudy = 0.45 + 0.55 * _smooth(-1.4, 1.2, f.noise(0.5, 1.2))

@@ -4,13 +4,17 @@ python3 art/export.py booking               final renders -> public/scenes/booki
 python3 art/export.py booking --from preview    small stand-ins while the final ones are not ready
 python3 art/export.py --data                only the generated TypeScript
 
-Fails when a file is over its limit. Never lower the quality to fit: take an object out instead.
+Every file gets the best quality that fits the limit of the screen. When even `QUALITY[0]` does not
+fit, the export fails: take an object out of the scene instead.
+
+A frame rendered before the scene changed is never published: the hour stays out until `farm.py` renders it again.
 """
 
 import argparse
 import io
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -20,7 +24,7 @@ sys.path.insert(0, str(ART))
 import numpy as np
 from PIL import Image
 
-from farm import MAIN_HOURS, ORIENTATIONS, RENDER, load_scene, scene_ids
+from farm import MAIN_HOURS, ORIENTATIONS, RENDER, is_done, jobs, load_scene, scene_ids
 from lib import compose, layers
 from lib.camera import CONFIG, Frame
 from lib.lights import LIGHT
@@ -28,13 +32,18 @@ from lib.lights import LIGHT
 REPOSITORY = ART.parent
 SCENES = REPOSITORY / "public" / "scenes"
 STAGE = REPOSITORY / "src" / "features" / "stage"
-QUALITY, LOW_QUALITY = 55, 50
-LOW_SIDE = 480
+QUALITY = (55, 84)
+# The small hours only pass by in motion. All of them fit in one picture, row by row.
+LOW_SIDE, LOW_COLUMNS, LOW_QUALITY = 480, 6, 52
 KB = 1024
-LIMIT = {"low": 15 * KB, "poster": 90 * KB, "screen": 150 * KB, "screen-with-variant": 260 * KB}
+LIMIT = {"low": 160 * KB, "poster": 90 * KB, "screen": 150 * KB, "screen-with-variant": 260 * KB}
 
 
 class TooBig(Exception):
+    pass
+
+
+class NotReady(Exception):
     pass
 
 
@@ -44,10 +53,30 @@ def _shrink(pixels: np.ndarray, side: int) -> Image.Image:
     return image if ratio >= 1 else image.resize([round(v * ratio) for v in image.size], Image.Resampling.BOX)
 
 
-def _avif(image: Image.Image, path: Path, quality: int) -> int:
+def _avif(pixels: np.ndarray, quality: int, speed: int = 4) -> bytes:
+    buffer = io.BytesIO()
+    Image.fromarray(pixels).save(buffer, "AVIF", quality=quality, speed=speed, subsampling="4:2:0")
+    return buffer.getvalue()
+
+
+def _best_avif(pixels: np.ndarray, room: float) -> bytes:
+    """The highest quality whose file fits in `room` bytes. A fast pass finds it, a slow one writes it."""
+    low, high = QUALITY
+    while low < high:
+        middle = (low + high + 1) // 2
+        if len(_avif(pixels, middle, speed=8)) <= room:
+            low = middle
+        else:
+            high = middle - 1
+    while len(best := _avif(pixels, low)) > room and low > QUALITY[0]:
+        low -= 1
+    return best
+
+
+def _write(path: Path, data: bytes) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
-    image.save(path, quality=quality, speed=4, subsampling="4:2:0")
-    return path.stat().st_size
+    path.write_bytes(data)
+    return len(data)
 
 
 def _poster(pixels: np.ndarray, path: Path) -> int:
@@ -61,76 +90,109 @@ def _poster(pixels: np.ndarray, path: Path) -> int:
     raise TooBig(f"{path}: {buffer.tell() // KB} KB")
 
 
-def load_exported(folder: Path, when: int | str, orientation: str) -> tuple[dict, Frame]:
+def load_exported(folder: Path, when: int | str, orientation: str, prefix: str = "") -> tuple[dict, Frame]:
     """The same linear layers the browser gets, read back from the published files."""
-    amb = np.asarray(Image.open(folder / "amb.avif").convert("RGB"))
-    key = np.asarray(Image.open(folder / f"key-{when}.avif").convert("RGB"))
-    rows, columns = amb.shape[:2]
-    height = Image.open(folder / "height.png").resize((columns, rows), Image.Resampling.BILINEAR)
+    data = {}
+    for name, file in (("amb", "amb"), ("key", f"key-{when}"), ("glow", "glow")):
+        if name != "glow" or (folder / f"{prefix}glow.avif").exists():
+            picture = Image.open(folder / f"{prefix}{file}.avif").convert("RGB")
+            data[name] = compose.decode(np.asarray(picture), name)
+    rows, columns = data["amb"].shape[:2]
+    height = Image.open(folder / f"{prefix}height.png").resize((columns, rows), Image.Resampling.BILINEAR)
+    data["height"] = np.asarray(height, np.float32) / 255
     full = CONFIG["frames"][orientation]
-    return (
-        {
-            "amb": compose.decode(amb, "amb"),
-            "key": compose.decode(key, "key"),
-            "height": np.asarray(height, np.float32) / 255,
-        },
-        Frame(orientation, columns, rows, full["spanCm"] / columns, tuple(full["centerCm"])),
-    )
+    return data, Frame(orientation, columns, rows, full["spanCm"] / columns, tuple(full["centerCm"]))
+
+
+def _low_sheet(keys: list[np.ndarray]) -> np.ndarray:
+    """Every hour of the day on one picture, left to right and top to bottom, in the order of `keys`."""
+    small = [np.asarray(_shrink(key, LOW_SIDE)) for key in keys]
+    small += [np.zeros_like(small[0])] * (-len(small) % LOW_COLUMNS)
+    rows = [np.concatenate(small[i : i + LOW_COLUMNS], 1) for i in range(0, len(small), LOW_COLUMNS)]
+    return np.concatenate(rows)
+
+
+def _export_variant(folder: Path, target: Path, orientation: str, keys: list, prefix: str, room: float) -> dict:
+    """Writes the layers of one variant inside `room` bytes on screen, and returns the size of each file."""
+    encoded, sizes = {}, {}
+    for when in keys:
+        data, _ = layers.load(folder, orientation, when, prefix)
+        encoded[when] = compose.encode(data["key"], "key")
+    height = _shrink((np.clip(data["height"], 0, 1) * 255 + 0.5).astype(np.uint8), LOW_SIDE)
+    target.mkdir(parents=True, exist_ok=True)
+    height.save(target / f"{prefix}height.png", optimize=True)
+    sizes["height"] = (target / f"{prefix}height.png").stat().st_size
+    room -= sizes["height"]
+    # The shade is on screen at every hour and carries the stone behind the text.
+    share = 0.30 if "glow" in data else 0.40
+    for name in ("amb", "glow"):
+        if name in data:
+            sizes[name] = _write(
+                target / f"{prefix}{name}.avif", _best_avif(compose.encode(data[name], name), room * share)
+            )
+    room -= sizes["amb"] + sizes.get("glow", 0)
+    for when, key in encoded.items():
+        sizes[f"key-{when}"] = _write(target / f"{prefix}key-{when}.avif", _best_avif(key, room))
+    if len(keys) > 1:
+        sizes["low"] = _write(target / f"{prefix}low.avif", _avif(_low_sheet(list(encoded.values())), LOW_QUALITY))
+    return sizes
+
+
+def _ready_hours(scene_id: str, source: str, wanted: list) -> list:
+    """The hours whose frame shows the scene as it is now, in both orientations."""
+    old = {j["layer"] for j in jobs([scene_id], ORIENTATIONS, source == "preview", False) if not is_done(j)}
+    if missing := old & {"amb", "height", "glow"}:
+        raise NotReady(f"{scene_id}: {', '.join(sorted(missing))} older than the scene; run farm.py first")
+    hours = [k for k in wanted if f"key-{k}" not in old]
+    if not hours:
+        raise NotReady(f"{scene_id}: no hour is ready; run farm.py first")
+    if len(hours) < len(wanted):
+        print(f"{scene_id}: {len(hours)} of {len(wanted)} hours; the others are still to render")
+    return hours
 
 
 def export_scene(scene_id: str, source: str) -> dict:
+    """Builds the whole scene aside and swaps it in at the end, so no screen ever loads half of it."""
     module = load_scene(scene_id)
     scene = {"keys": [], "variants": list(getattr(module, "VARIANTS", ("base",)))}
-    problems = []
+    keys = scene["keys"] = _ready_hours(scene_id, source, list(module.KEYS))
+    problems, aside = [], RENDER / "export" / scene_id
+    shutil.rmtree(aside, ignore_errors=True)
+    limit = LIMIT["screen-with-variant" if len(scene["variants"]) > 1 else "screen"]
     for orientation in ORIENTATIONS:
-        folder, target = RENDER / source / scene_id / orientation, SCENES / scene_id / orientation
-        if target.exists():
-            for old in [*target.glob("*.*"), *target.glob("low/*.*")]:
-                old.unlink()
-        keys = [k for k in module.KEYS if (folder / f"key-{k}.exr").exists()]
-        sizes: dict[str, int] = {}
+        folder, target = RENDER / source / scene_id / orientation, aside / orientation
+        screen = 0
         for variant in scene["variants"]:
             prefix = "" if variant == "base" else f"{variant}-"
-            for when in keys:
-                data, view = layers.load(folder, orientation, when, prefix)
-                key = compose.encode(data["key"], "key")
-                sizes[f"{prefix}key-{when}"] = _avif(Image.fromarray(key), target / f"{prefix}key-{when}.avif", QUALITY)
-                if len(keys) > 1:
-                    low = _avif(_shrink(key, LOW_SIDE), target / "low" / f"{prefix}key-{when}.avif", LOW_QUALITY)
-                    if low > LIMIT["low"]:
-                        problems.append(f"{target}/low/{prefix}key-{when}.avif: {low / KB:.0f} KB")
-            sizes[f"{prefix}amb"] = _avif(
-                Image.fromarray(compose.encode(data["amb"], "amb")), target / f"{prefix}amb.avif", QUALITY
-            )
-            if "glow" in data:
-                sizes[f"{prefix}glow"] = _avif(
-                    Image.fromarray(compose.encode(data["glow"], "glow")), target / f"{prefix}glow.avif", QUALITY
-                )
-            height = _shrink((np.clip(data["height"], 0, 1) * 255 + 0.5).astype(np.uint8), LOW_SIDE)
-            height.save(target / f"{prefix}height.png", optimize=True)
-            sizes[f"{prefix}height"] = (target / f"{prefix}height.png").stat().st_size
-        first = getattr(module, "POSTER", keys[0])
-        shown, view = load_exported(target, first, orientation)
-        sizes["poster"] = _poster(compose.picture(shown, first, view), target / "poster.webp")
-
-        heaviest = max(v for k, v in sizes.items() if k.startswith("key-"))
-        screen = sum(v for k, v in sizes.items() if "key-" not in k and k != "poster") + heaviest
-        if len(scene["variants"]) > 1:
-            screen += max(v for k, v in sizes.items() if k.startswith("full-key-"))
-        limit = LIMIT["screen-with-variant" if len(scene["variants"]) > 1 else "screen"]
+            sizes = _export_variant(folder, target, orientation, keys, prefix, limit / len(scene["variants"]))
+            screen += sizes["height"] + sizes["amb"] + sizes.get("glow", 0)
+            screen += max(size for name, size in sizes.items() if name.startswith("key-"))
+            if sizes.get("low", 0) > LIMIT["low"]:
+                problems.append(f"{target}/{prefix}low.avif: {sizes['low'] / KB:.0f} KB")
         if screen > limit:
             problems.append(f"{target}: {screen / KB:.0f} KB on screen, limit {limit // KB} KB")
+        first = getattr(module, "POSTER", keys[0])
+        first = first if first in keys else keys[0]
+        shown, view = load_exported(target, first, orientation)
+        opening = getattr(module, "OPENING", 1.0)
+        poster = _poster(compose.picture(shown, first, view, opening=opening), target / "poster.webp")
         scene[orientation] = {"width": view.width, "height": view.height, "poster": first}
-        scene["keys"] = keys
         total = sum(f.stat().st_size for f in target.rglob("*.*"))
         print(
-            f"{scene_id} {orientation}: {screen / KB:.0f} KB on screen, poster {sizes['poster'] / KB:.0f} KB, folder {total / KB:.0f} KB"
+            f"{scene_id} {orientation}: {screen / KB:.0f} KB on screen, low {sizes.get('low', 0) / KB:.0f} KB, "
+            f"poster {poster / KB:.0f} KB, folder {total / KB:.0f} KB"
         )
-    if cells := getattr(module, "CELLS", None):
-        scene["cells"] = cells
-    (SCENES / scene_id / "scene.json").write_text(json.dumps(scene) + "\n")
+    if len(keys) > 1:
+        scene["low"] = {"columns": LOW_COLUMNS, "rows": -(-len(keys) // LOW_COLUMNS)}
+    for name in ("cells", "gnomon", "opening"):
+        if (value := getattr(module, name.upper(), None)) is not None:
+            scene[name] = value
+    (aside / "scene.json").write_text(json.dumps(scene) + "\n")
     if problems:
         raise TooBig("\n".join(problems))
+    shutil.rmtree(SCENES / scene_id, ignore_errors=True)
+    SCENES.mkdir(parents=True, exist_ok=True)
+    shutil.move(aside, SCENES / scene_id)
     return scene
 
 
@@ -158,18 +220,25 @@ def write_data() -> None:
     window = {
         "paneAcrossCm": compose.PANE_ACROSS_CM,
         "paneAlongCm": compose.PANE_ALONG_CM,
+        "pierCm": compose.PIER_CM,
         "barCm": compose.BAR_CM,
-        "crossingCm": compose.CROSSING_CM,
+        "anchorCm": compose.ANCHOR_CM,
+        "behind": compose.BEHIND,
         "leaves": compose.LEAVES,
-        "bendMax": compose.BEND_MAX,
+        "bend": compose.BEND,
         "textMarginCm": compose.TEXT_MARGIN_CM,
+        "fadeCm": compose.FADE_CM,
+        "holdFadeCm": compose.HOLD_FADE_CM,
+        "veilColor": compose.VEIL_COLOR,
+        "ceiling": compose.CEILING,
     }
-    camera = {k: CONFIG[k] for k in ("frames", "text", "heightMaxCm")}
+    camera = {k: CONFIG[k] for k in ("frames", "lintel", "text", "heightMaxCm")}
     film = {
         "scale": compose.SCALE,
         "gamma": compose.GAMMA,
         "contrast": compose.CONTRAST,
         "saturation": compose.SATURATION,
+        "gain": compose.GAIN,
     }
     (STAGE / "light.generated.ts").write_text(
         header
@@ -198,7 +267,8 @@ def write_references(scene_id: str, folder: Path) -> None:
                 continue
             data, view = load_exported(SCENES / scene_id / orientation, when, orientation)
             path = folder / f"{scene_id}-{orientation}-{when}.png"
-            Image.fromarray(compose.picture(data, when, view)).save(path)
+            opening = getattr(load_scene(scene_id), "OPENING", 1.0)
+            Image.fromarray(compose.picture(data, when, view, opening=opening)).save(path)
             print("reference", path)
 
 
@@ -214,9 +284,10 @@ def main() -> None:
         for scene_id in options.scenes or scene_ids():
             try:
                 export_scene(scene_id, options.source)
-            except TooBig as problem:
+            except (TooBig, NotReady) as problem:
                 failed = True
-                print(f"over the limit:\n{problem}", file=sys.stderr)
+                print(f"{type(problem).__name__}:\n{problem}", file=sys.stderr)
+                continue
             if options.references:
                 write_references(scene_id, options.references)
     write_data()

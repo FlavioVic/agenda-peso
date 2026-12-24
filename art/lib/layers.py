@@ -9,6 +9,8 @@ from . import exr
 from .camera import Frame, frame
 
 HEIGHT_BLUR_CM = 0.25
+# Up to where a layer counts as dark stone: below the first number entirely, above the second not at all.
+DARK_STONE = {"amb": (0.015, 0.05), "key": (0.12, 0.28)}
 
 
 def _glare(layer: np.ndarray, cm_per_px: float) -> np.ndarray:
@@ -23,18 +25,18 @@ def _glare(layer: np.ndarray, cm_per_px: float) -> np.ndarray:
     return layer + spill
 
 
-def _calm(amb: np.ndarray, cm_per_px: float) -> np.ndarray:
+def _calm(layer: np.ndarray, cm_per_px: float, dark_stone: tuple[float, float]) -> np.ndarray:
     """Take the faint tint out of dark stone, leaving coloured things alone.
 
     At this darkness one step of 8-bit chroma is a visible stain, and the encoder lays it down in
-    64-pixel blocks. The shade gets its colour from `sky` in `light.json` instead.
+    64-pixel blocks. The stone gets its colour from `sky` and `sun` in `light.json` instead.
     """
-    soft = cv2.GaussianBlur(amb, (0, 0), 0.15 / cm_per_px)
+    soft = cv2.GaussianBlur(layer, (0, 0), 0.15 / cm_per_px)
     brightest, darkest = soft.max(-1), soft.min(-1)
     tint = (brightest - darkest) / np.maximum(brightest, 1e-6)
-    dark, pale = 1 - _smooth(0.015, 0.05, brightest), 1 - _smooth(0.10, 0.22, tint)
-    grey = amb @ np.array([0.2126, 0.7152, 0.0722], np.float32)
-    return amb + (dark * pale)[..., None] * (grey[..., None] - amb)
+    dark, pale = 1 - _smooth(*dark_stone, brightest), 1 - _smooth(0.10, 0.22, tint)
+    grey = layer @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    return layer + (dark * pale)[..., None] * (grey[..., None] - layer)
 
 
 def _smooth(low: float, high: float, value: np.ndarray) -> np.ndarray:
@@ -53,7 +55,8 @@ def load(folder: Path, orientation: str, when: int | str, prefix: str = "") -> t
     # Softened on purpose: a hard step in height draws a dark hairline around tall objects.
     height = exr.read(folder / f"{prefix}height.exr")[..., 0]
     layers["height"] = cv2.GaussianBlur(height, (0, 0), HEIGHT_BLUR_CM / view.cm_per_px)
-    layers["amb"] = _calm(layers["amb"], view.cm_per_px)
+    for name, dark_stone in DARK_STONE.items():
+        layers[name] = _calm(layers[name], view.cm_per_px, dark_stone)
     for name in ("key", "glow"):
         if name in layers:
             layers[name] = _glare(layers[name], view.cm_per_px)

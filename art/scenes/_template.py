@@ -9,7 +9,9 @@ from objects.hard import weights
 
 KEYS = [540]  # minutes of the day, or lib.lights.LAMP
 # VARIANTS = ("base", "full")                          two pictures: before and after an answer
-# CELLS = {"portrait": {"pills": [x, y, w, h]}, ...}    in cm: the object and its whole shadow
+# CELLS = {"portrait": {"pills": [x, y, w, h]}, ...}    in cm, in the same table as LAYOUT: middle and size of a
+#                                                       rectangle with the object and its whole shadow
+# OPENING = 0.1                                          shutters almost closed: a slit of light at the anchor
 # GLOW = True                                           a candle: also call lights.place_flame
 
 # x, y in cm from the middle of the light, turn in degrees.
@@ -21,4 +23,4 @@ LAYOUT = {
 
 def build(scene, orientation: str, variant: str = "base") -> None:
     x, y, turn = LAYOUT[orientation]["weight"]
-    put(weights.build(scene.collection, grams=1000), x, y, turn_deg=turn)
+    put(weights.build(scene.collection), x, y, turn_deg=turn)

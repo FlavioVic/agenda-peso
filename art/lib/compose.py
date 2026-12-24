@@ -17,7 +17,6 @@ LIGHT = json.loads((Path(__file__).parents[1] / "light.json").read_text())
 SCALE = {"amb": 0.25, "key": 1.0, "glow": 1.0}
 GAMMA = 2.2
 EXPOSURE = 1.0
-TEXT_MARGIN_CM = 1.2
 
 
 def decode(pixels: np.ndarray, layer: str) -> np.ndarray:
@@ -58,22 +57,21 @@ def value_noise(x, y, seed: int):
 
 # ---- the window ----
 
-PANE_ACROSS_CM = 22.0
-PANE_ALONG_CM = 15.0
-BAR_CM = 0.95
-CROSSING_CM = (7.5, 5.0)
+# Tall windows side by side: a post between two of them, thin bars inside.
+PANE_ACROSS_CM = 20.0
+PANE_ALONG_CM = 14.0
+PIER_CM, BAR_CM = 2.4, 1.0
+ANCHOR_CM = {"landscape": (5.4, 5.6), "portrait": (0.4, 5.0)}
+# Share of a pane between the anchor and the bar on the sun's side: the shadow falls into the rest.
+BEHIND = 0.36
 LEAVES = 22
-BEND_MAX = 1.1
-
-
-def _bar(v, center, width, soft):
-    return 1 - smoothstep(center - width / 2 - soft, center - width / 2 + soft, v) * (
-        1 - smoothstep(center + width / 2 - soft, center + width / 2 + soft, v)
-    )
-
-
-def _between(v, low, high, soft):
-    return smoothstep(low - soft, low + soft, v) * (1 - smoothstep(high - soft, high + soft, v))
+BEND = 0.35
+TEXT_MARGIN_CM = 1.2
+FADE_CM = {"landscape": (-1.0, 5.0), "portrait": (-1.0, 4.0)}
+HOLD_FADE_CM = (0.0, 1.8)
+CEILING = (0.095, 0.163)
+# How much of the colour of the sun is left behind the text. Dim orange light on dark stone is brown.
+VEIL_COLOR = 0.5
 
 
 def leaves(x, y, light: dict, time: float):
@@ -112,7 +110,7 @@ def leaves(x, y, light: dict, time: float):
 
 
 def text_edge(light: dict, orientation: str, box: dict | None = None):
-    """The slanted line where the wall ends: unit normal towards the light, and its offset.
+    """The slanted line where the shade of the text begins: unit normal towards the light, and its offset.
 
     The offset clears the four corners of the text by `TEXT_MARGIN_CM`.
     """
@@ -131,40 +129,76 @@ def text_edge(light: dict, orientation: str, box: dict | None = None):
     return normal, max(x * normal[0] + y * normal[1] for x, y in corners) + TEXT_MARGIN_CM
 
 
-def window(x, y, height, light: dict, orientation: str, time=0.0, box=None):
-    """How much of the main light reaches a point `height` cm above the table, 0 to 1."""
+def text_side(orientation: str, box: dict | None = None):
+    """The straight side of the text that faces the objects: unit normal towards them, and its offset."""
+    f = frame(orientation)
+    box = box or CONFIG["text"][orientation]
+    if orientation == "landscape":
+        return (1.0, 0.0), f.center[0] + (box["right"] - 0.5) * f.width * f.cm_per_px
+    return (0.0, 1.0), f.center[1] - (box["top"] - 0.5) * f.height * f.cm_per_px
+
+
+def shade(x, y, light: dict, orientation: str, box=None):
+    """Two masks: how open the light is (0 behind the text, 1 on the objects) and where the ceiling holds.
+
+    The light ends on a slanted line, like any shadow. The ceiling ends with the text, so paper that is only in
+    the shade keeps the grey of paper in the shade.
+
+    Upright pictures also have the shadow of the lintel at the top, where the name of the product lives.
+    """
+    normal, offset = text_edge(light, orientation, box)
+    beyond = x * normal[0] + y * normal[1] - offset
+    lit = smoothstep(*FADE_CM[orientation], beyond)
+    side, limit = text_side(orientation, box)
+    held = 1 - smoothstep(*HOLD_FADE_CM, x * side[0] + y * side[1] - limit)
+    if orientation == "portrait" and box is None:
+        f = frame(orientation)
+        lintel = f.center[1] + (0.5 - CONFIG["lintel"]) * f.height * f.cm_per_px
+        below = lintel - y - 0.03 * x
+        lit = lit * smoothstep(-0.6, 3.0, below)
+        held = np.maximum(held, 1 - smoothstep(0.4, 2.0, below))
+    return lit, held
+
+
+def window(x, y, height, light: dict, orientation: str, time=0.0, box=None, opening=1.0):
+    """How much of the main light reaches a point `height` cm above the table, 0 to 1.
+
+    The same window crosses the whole table. Behind the text only `veil` of it is left, bars and all.
+    `opening` closes the shutters: at 0.1 only a slit of light falls on what stands at the anchor.
+    """
     azimuth, elevation = math.radians(light["azimuth"]), math.radians(light["elevation"])
     sx, sy = math.cos(azimuth), math.sin(azimuth)
     spread = 1 / math.tan(elevation)
-    # Follow the ray down to the table, so the pattern bends over plates and fruit. A very low sun
-    # would carry tall objects out of the light, so the bend stops growing at `BEND_MAX`.
-    bend = height * min(spread, BEND_MAX)
-    normal, offset = text_edge(light, orientation, box)
-    # The wall bends less than the window: its edge must not cut a tall object in half.
-    wall_x, wall_y = x - 0.3 * bend * sx, y - 0.3 * bend * sy
-    wall = smoothstep(-0.9, 1.5, wall_x * normal[0] + wall_y * normal[1] - offset)
+    lit, _ = shade(x, y, light, orientation, box)
+    veil = light["veil"][orientation]
+    # Follow the ray down to the table, only part of the way: the whole way draws a second outline
+    # around anything tall.
+    bend = height * spread * BEND
     x, y = x - bend * sx, y - bend * sy
 
     if "pool" in light:
         pool = light["pool"]
-        rx, ry = pool["radiusCm"]
-        distance = np.hypot((x - pool["centerCm"][0]) / rx, (y - pool["centerCm"][1]) / ry)
-        soft = pool["softCm"] / rx
-        return wall * (1 - smoothstep(1 - soft, 1 + soft * 0.6, distance))
+        distance = np.hypot(x - pool["centerCm"][0], y - pool["centerCm"][1])
+        inner = 1 - smoothstep(pool["innerCm"][0], pool["innerCm"][1], distance)
+        halo = 1 - smoothstep(pool["haloCm"][0], pool["haloCm"][1], distance)
+        return halo * (veil + (1 - veil) * lit * inner)
 
-    qx, qy = x - CROSSING_CM[0], y - CROSSING_CM[1]
+    qx, qy = x - ANCHOR_CM[orientation][0], y - ANCHOR_CM[orientation][1]
     facing = math.radians(light["wall"])
+    # Bars run along the ray and along the wall. The anchor sits in the middle of a pane, so the
+    # shadow of what stands there always has clear light around it.
     across = sx * qy - sy * qx
-    along = math.cos(facing) * qx + math.sin(facing) * qy
     pane = PANE_ALONG_CM * min(max(spread, 0.95), 1.5)
-    soft = 0.42 + 0.016 * np.clip(pane - along, 0, 40)
-
-    lit = _between(across, -PANE_ACROSS_CM, PANE_ACROSS_CM, soft) * _between(along, -1.6 * pane, pane, soft)
-    bars = _bar(across, 0.0, BAR_CM, soft) * _bar(along, 0.0, BAR_CM, soft)
+    along = math.cos(facing) * qx + math.sin(facing) * qy - BEHIND * pane
+    soft = 0.40 + 0.024 * np.hypot(qx, qy)
+    pier = PANE_ACROSS_CM / 2 - np.abs(np.mod(across + PANE_ACROSS_CM / 2, PANE_ACROSS_CM) - PANE_ACROSS_CM / 2)
+    rail = np.abs(np.mod(along + pane / 2, pane) - pane / 2)
+    post = PIER_CM + (PANE_ACROSS_CM - PIER_CM) * (1 - opening)
+    bars = smoothstep(-1.5 * soft, 1.5 * soft, pier - post / 2) * smoothstep(-soft, soft, rail - BAR_CM / 2)
     glass = 0.88 + 0.24 * value_noise(across * 0.30 + 40, along * 0.13 + 40, 3)
     glass = glass * (0.94 + 0.12 * value_noise(across * 1.1 + 90, along * 0.45 + 90, 4))
-    branch = 1 - light["leaves"] * (1 - leaves(x, y, light, time))
-    return wall * lit * bars * glass * branch
+    branch = 1 - light["leaves"] * lit * (1 - leaves(x, y, light, time))
+    return (veil + (1 - veil) * lit) * bars * glass * branch
 
 
 # ---- the film ----
@@ -186,6 +220,9 @@ _AGX_OUT = np.array(
     np.float32,
 )
 CONTRAST, SATURATION = 1.22, 1.08
+# Sheets of paper in the sun should come out white, not grey: the curve alone stops them at 215 of 255.
+GAIN = 1.09
+LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
 
 
 def film(color: np.ndarray) -> np.ndarray:
@@ -195,9 +232,20 @@ def film(color: np.ndarray) -> np.ndarray:
     x2 = x * x
     x4 = x2 * x2
     x = 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232
-    x = np.maximum(x, 0) ** CONTRAST
-    luma = (x @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
+    x = np.maximum(x, 0) ** CONTRAST * GAIN
+    luma = (x @ LUMA)[..., None]
     return np.clip((luma + (x - luma) * SATURATION) @ _AGX_OUT.T, 0, 1)
+
+
+def hold(display: np.ndarray, held: np.ndarray) -> np.ndarray:
+    """Soft ceiling under the text: dark stone passes untouched, anything brighter bends towards the limit."""
+    knee, top = CEILING
+    luma = np.maximum(display @ LUMA, 1e-5)
+    bent = np.where(luma > knee, knee + (top - knee) * (1 - np.exp(-(luma - knee) / (top - knee))), luma)
+    return display * (1 + held * (bent / luma - 1))[..., None]
+
+
+GRAIN_SIZE = 128
 
 
 def grain(shape, display: np.ndarray, seed: int = 0) -> np.ndarray:
@@ -205,33 +253,44 @@ def grain(shape, display: np.ndarray, seed: int = 0) -> np.ndarray:
 
     Without the dither, dark stone rounds to a slightly green or pink grey in large patches.
     """
-    y, x = np.mgrid[0 : shape[0], 0 : shape[1]]
+    y, x = np.mgrid[0 : shape[0], 0 : shape[1]] % GRAIN_SIZE
 
     def triangle(first: int):
         return hash01(x, y, first + seed) + hash01(x, y, first + 1 + seed) - 1
 
-    luma = display @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    luma = display @ LUMA
     film_grain = triangle(101) * (0.020 - 0.011 * smoothstep(0.1, 0.8, luma))
     dither = np.stack([triangle(first) for first in (201, 301, 401)], -1) / 255
     return film_grain[..., None] + dither
 
 
-def picture(layers: dict, when: int | str, view: Frame, time=0.0, box=None, with_grain=True) -> np.ndarray:
+def positions(rows: int, columns: int, view: Frame) -> tuple[np.ndarray, np.ndarray]:
+    """Centimetres on the table under each pixel."""
+    y, x = np.mgrid[0:rows, 0:columns].astype(np.float32)
+    return (
+        view.center[0] + (x + 0.5 - columns / 2) * view.cm_per_px,
+        view.center[1] - (y + 0.5 - rows / 2) * view.cm_per_px,
+    )
+
+
+def picture(layers: dict, when: int | str, view: Frame, time=0.0, box=None, with_grain=True, opening=1.0) -> np.ndarray:
     """Compose linear layers (`amb`, `key`, `height` 0..1, optional `glow`) into 8-bit sRGB."""
     from .lights import entry
 
     light = entry(when)
     rows, columns = layers["amb"].shape[:2]
-    y, x = np.mgrid[0:rows, 0:columns].astype(np.float32)
-    x = view.center[0] + (x + 0.5 - columns / 2) * view.cm_per_px
-    y = view.center[1] - (y + 0.5 - rows / 2) * view.cm_per_px
-    mask = window(x, y, layers["height"] * HEIGHT_MAX_CM, light, view.orientation, time, box)
+    x, y = positions(rows, columns, view)
+    mask = window(x, y, layers["height"] * HEIGHT_MAX_CM, light, view.orientation, time, box, opening)
+    lit, held = shade(x, y, light, view.orientation, box)
 
-    color = layers["amb"] * np.array(light["sky"], np.float32)
-    color = color + layers["key"] * np.array(light["sun"], np.float32) * mask[..., None]
+    lift = light["lift"][view.orientation]
+    color = layers["amb"] * np.array(light["sky"], np.float32) * (lift + (1 - lift) * lit)[..., None]
+    sun = np.array(light["sun"], np.float32)
+    dim = VEIL_COLOR * sun + (1 - VEIL_COLOR) * (sun @ LUMA)
+    color = color + layers["key"] * (dim + (sun - dim) * lit[..., None]) * mask[..., None]
     if "glow" in layers:
         color = color + layers["glow"] * np.array(LIGHT["flame"]["sun"], np.float32)
-    display = film(color * EXPOSURE)
+    display = hold(film(color * EXPOSURE), held)
     if with_grain:
         display = display + grain((rows, columns), display)
     return np.clip(display * 255 + 0.5, 0, 255).astype(np.uint8)

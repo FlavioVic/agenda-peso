@@ -31,7 +31,7 @@ PRIORITY = [
 ]  # fmt: skip
 ORIENTATIONS = ("portrait", "landscape")
 # Seen first: enough to judge a scene before the rest of the day is rendered.
-MAIN_HOURS = (450, 540, 720, 930, 1050, LAMP)
+MAIN_HOURS = (420, 540, 720, 930, 1050, LAMP)
 PREVIEW_SCALE = 0.25
 NOT_IN_PICTURE = {"compose.py", "preview.py", "exr.py", "layers.py"}
 
@@ -214,7 +214,7 @@ def contact_sheet(scene_id: str) -> Path:
             folder = RENDER / "preview" / scene_id / orientation
             prefix = "full-" if (folder / "full-amb.exr").exists() else ""
             data, view = layers.load(folder, orientation, when, prefix)
-            picture = Image.fromarray(compose.picture(data, when, view))
+            picture = Image.fromarray(compose.picture(data, when, view, opening=getattr(module, "OPENING", 1.0)))
             row.append(np.asarray(picture.resize((round(picture.width * 300 / picture.height), 300))))
         rows.append(np.concatenate(row, 1))
     rows += [np.zeros_like(rows[0])] * (len(rows) % 2)
