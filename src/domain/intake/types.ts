@@ -1,4 +1,4 @@
-import type { Instant } from "../scheduling/types";
+import type { Day, Instant, Mode } from "../scheduling/types";
 
 /** As telas da anamnese, na ordem em que a pessoa responde. */
 export const SCREEN_IDS = [
@@ -11,13 +11,18 @@ export const SCREEN_IDS = [
   "medication",
   "allergy",
   "pattern",
-  "bowel",
   "activity",
   "day",
   "sleep",
   "message",
 ] as const;
 export type ScreenId = (typeof SCREEN_IDS)[number];
+
+/** O que muda as telas e não vem das respostas. `measures` só existe no on-line. */
+export interface IntakeContext {
+  mode: Mode;
+  today: Day;
+}
 
 export type AnswerValue = string | string[];
 
@@ -34,6 +39,8 @@ export interface IntakeReport {
   version: number;
   submittedAt: Instant;
   age: number | null;
+  /** Vai ao lado da idade. Só em menor de 18. */
+  guardianName: string | null;
   sexAtBirth: string | null;
   figures: ReportFigure[];
   /** As críticas vêm primeiro. */
@@ -63,20 +70,23 @@ export interface ReportSection {
   id: "goal" | "health" | "routine" | "day";
   title: string;
   rows: ReportRow[];
+  /** Rótulos sem resposta, para uma linha só no fim. Em `health` fica vazio: lá a linha aparece com `value` nulo. */
+  unanswered: string[];
 }
 
 export interface ReportRow {
   fieldId: string;
   label: string;
-  /** Nulo aparece como "Não respondeu": a linha nunca some. */
+  /** Nulo aparece como "Não respondeu", e só em `health`. */
   value: string | null;
 }
 
 /** Assunto para perguntar na consulta. */
 export interface ReportTopic {
+  id: string;
   text: string;
-  /** Veio de algo que a anamnese deixou em aberto. Esses vêm primeiro. */
-  open: boolean;
+  /** Tem motivo: ficou em aberto, não foi perguntado ou uma resposta puxou. O painel mostra só estes; o PDF, todos. */
+  raised: boolean;
 }
 
 export interface ReportChange {

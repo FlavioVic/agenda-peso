@@ -49,6 +49,7 @@ export interface CalendarFile {
 
 /** Endereços que mudam entre o servidor e a demonstração, sempre prontos para abrir ou copiar. */
 export interface Links {
+  /** `/c#<token>`: o que vem depois do # não chega ao servidor. */
   privateLink(token: string): string;
   calendar(): Promise<string>;
   intakePdf(appointmentId: string): Promise<string>;

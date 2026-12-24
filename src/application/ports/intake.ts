@@ -18,6 +18,8 @@ export interface IntakeRepository {
   /** Da mais nova para a mais velha. */
   ofAppointment(appointmentId: string): Promise<IntakeVersion[]>;
   ofPatient(patientId: string): Promise<IntakeVersion[]>;
+  /** Segunda versão em diante. */
+  correctedSince(at: Instant): Promise<Pick<IntakeVersion, "appointmentId" | "version" | "submittedAt">[]>;
 }
 
 export interface Draft {

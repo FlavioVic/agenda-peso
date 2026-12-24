@@ -26,6 +26,8 @@ export interface BookingOptions {
   kinds: KindOptions[];
   changeNoticeMinutes: Minutes;
   responsible: Responsible;
+  /** WhatsApp do consultório, para quem precisa de hoje ou passou do limite. Só dígitos. */
+  practicePhone: string | null;
 }
 
 export interface BookingInput extends Slot {
@@ -45,6 +47,7 @@ export interface PatientAppointment {
   end: Minutes;
   status: AppointmentStatus;
   patientFirstName: string;
+  professionalName: string;
   /** Endereço, quando é presencial. */
   place: string | null;
   /** Endereço da chamada, quando é on-line. */
@@ -53,6 +56,8 @@ export interface PatientAppointment {
   practicePhone: string | null;
   canChange: boolean;
   changeUntil: Instant;
+  /** Aí `canChange` é verdadeiro sem prazo: remarcar traz a mesma consulta de volta. */
+  cancelledByPractice: boolean;
   /** `closed`: a consulta começou ou foi cancelada, e a anamnese não abre mais para o paciente. */
   intake: IntakeStatus | "closed";
 }

@@ -1,4 +1,4 @@
-import type { NoticeKind, NoticeStatus, StaffNoticeKind } from "@/domain/notices/types";
+import type { NoticeKind, NoticeStatus, PatientNoticeKind, StaffNoticeKind } from "@/domain/notices/types";
 import type { Instant } from "@/domain/scheduling/types";
 import type { AppointmentRecord } from "./agenda";
 
@@ -21,6 +21,7 @@ export interface NoticeRecord extends Omit<NewNotice, "appointmentId"> {
 export interface NoticeRepository {
   enqueue(notices: NewNotice[]): Promise<void>;
   find(id: string): Promise<NoticeRecord | null>;
+  findOpen(appointmentId: string, kind: PatientNoticeKind): Promise<NoticeRecord | null>;
   /** Pendentes e preparados que vão ao paciente, do mais antigo para o mais novo. */
   openForPatients(): Promise<NoticeRecord[]>;
   setStatus(id: string, status: NoticeStatus, at: Instant): Promise<void>;

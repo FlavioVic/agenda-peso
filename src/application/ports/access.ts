@@ -40,6 +40,8 @@ export interface Account {
   pendingTotpSecret: string | null;
   /** Último passo aceito, para o mesmo código não valer duas vezes. */
   lastTotpStep: number | null;
+  /** Aparelho conhecido antes disso volta a pedir o código. */
+  devicesValidFrom: Instant;
 }
 
 /** A conta do nutricionista. Os segredos do segundo fator ficam cifrados. */
@@ -56,15 +58,18 @@ export interface StaffSessionRecord {
   id: string;
   hash: string;
   device: string;
-  network: string;
   startedAt: Instant;
   expiresAt: Instant;
+  /** Nulo no aparelho que é só dele. */
+  idleUntil: Instant | null;
 }
 
 /** Sessão encerrada ou vencida deixa de valer no pedido seguinte. */
 export interface SessionRepository {
   add(session: StaffSessionRecord): Promise<void>;
+  /** Também recusa a que passou de `idleUntil`. */
   find(hash: string, now: Instant): Promise<StaffSessionRecord | null>;
+  touch(id: string, idleUntil: Instant): Promise<void>;
   active(now: Instant): Promise<StaffSessionRecord[]>;
   end(id: string, at: Instant): Promise<void>;
   endOthers(keepId: string, at: Instant): Promise<void>;
@@ -98,6 +103,8 @@ export type RateDecision = { allowed: true } | { allowed: false; retryAt: Instan
 export interface RateLimiter {
   /** Conta a tentativa antes de ela acontecer. */
   hit(key: string, limit: Limit): Promise<RateDecision>;
+  /** Só olha, sem contar. */
+  check(key: string, limit: Limit): Promise<RateDecision>;
   /** Devolve a tentativa que deu certo, para o limite contar só erros. */
   release(key: string): Promise<void>;
 }

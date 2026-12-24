@@ -25,6 +25,7 @@ export interface PatientRepository {
   /** `already_exists` quando a chave nova é de outro cadastro. */
   update(patient: Omit<NewPatient, "createdAt">): Promise<Result<null, "already_exists">>;
   find(id: string): Promise<PatientRecord | null>;
+  samePhone(phone: string): Promise<PatientRecord[]>;
   /** `text` vem sem acento e em minúsculas e procura no nome e no telefone. Vazio traz todos. */
   search(text: string, moment: Slot): Promise<PatientSummary[]>;
 }
@@ -35,11 +36,14 @@ export interface Measurement {
   measureId: string;
   day: Day;
   value: number;
+  method: string | null;
 }
 
-/** O valor fica cifrado; quem chama só vê o número. */
+/** Valor e método ficam cifrados juntos; quem chama só vê os dois abertos. */
 export interface MeasurementRepository {
-  add(measurement: Measurement): Promise<void>;
+  add(measurements: Measurement[]): Promise<void>;
+  find(id: string): Promise<Measurement | null>;
+  remove(id: string): Promise<void>;
   /** Da mais velha para a mais nova. */
   ofPatient(patientId: string): Promise<Measurement[]>;
 }

@@ -19,6 +19,8 @@ export interface FailureDetails {
   fieldId?: string;
   /** Quando vale tentar de novo, em ISO 8601. Acompanha as travas por excesso de tentativas. */
   retryAt?: string;
+  /** Cadastro que já existe com estes dados. Só no painel. */
+  existingId?: string;
 }
 
 export const ok = <T>(value: T): Success<T> => ({ ok: true, value });

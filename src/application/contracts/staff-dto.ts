@@ -12,14 +12,16 @@ import type {
   Mode,
   Period,
   Practice,
+  Slot,
   VisitKind,
 } from "@/domain/scheduling/types";
-import type { BookingInput } from "./patient-dto";
 
 export interface SignInInput {
   password: string;
   /** Do aplicativo ou de recuperação. Falta na primeira tentativa. */
   code?: string;
+  /** "Este aparelho é só meu". */
+  trustDevice: boolean;
 }
 
 // Agenda
@@ -50,16 +52,30 @@ export interface TodayView extends DayAgenda {
   next: NextVisit | null;
   /** Avisos atrasados e de hoje. */
   dueNotices: number;
+  /** Já terminaram e ninguém disse se a pessoa veio. Inclui dias anteriores, da mais velha para a mais nova. */
+  unresolved: StaffAppointment[];
+  /** O que o paciente mudou desde o começo do último dia de atendimento. Até 5, da mais nova para a mais velha. */
+  news: NewsItem[];
+}
+
+export interface NewsItem {
+  id: string;
+  at: Instant;
+  /** `intake_corrected`: corrigiu depois que o nutricionista leu. */
+  change: "booked" | "rescheduled" | "cancelled" | "intake_corrected";
+  appointment: StaffAppointment;
 }
 
 export interface NextVisit {
   appointment: StaffAppointment;
+  age: number | null;
   goal: string | null;
   /** Até 3, as mais graves primeiro. */
   alerts: ReportAlert[];
   alertCount: number;
-  /** Aviso pronto para cobrar a anamnese que não chegou. */
-  intakeNoticeId: string | null;
+  /** Dia da anamnese de onde a atenção veio, quando não é desta consulta. */
+  alertsFrom: Day | null;
+  lastNote: string | null;
 }
 
 export interface WeekView {
@@ -67,9 +83,16 @@ export interface WeekView {
   days: DayAgenda[];
   /** Para desenhar o encaixe do tamanho certo antes de gravar. */
   durations: Record<VisitKind, Minutes>;
+  /** Para avisar que o encaixe cai no intervalo. */
+  bufferMinutes: Minutes;
 }
 
-export type StaffBooking = BookingInput;
+export interface StaffBooking extends Slot {
+  kind: VisitKind;
+  mode: Mode;
+  patient: { id: string } | PatientInput;
+  idempotencyKey: string;
+}
 
 export interface BlockInput extends Period {
   fromDay: Day;
@@ -95,6 +118,19 @@ export interface VisitView {
   /** Versões anteriores, da mais nova para a mais velha. */
   olderReports: IntakeReport[];
   note: NoteView;
+  /** A última consulta feita da mesma pessoa. */
+  previous: PreviousVisit | null;
+  /** A última anamnese enviada, quando esta consulta não tem a dela. */
+  lastIntake: { day: Day; report: IntakeReport } | null;
+  /** Erraram demais os 4 números: só um link novo destrava. */
+  answersLocked: boolean;
+}
+
+export interface PreviousVisit {
+  appointmentId: string;
+  day: Day;
+  note: string | null;
+  measures: MeasuredValue[];
 }
 
 export interface NoteView {
@@ -105,7 +141,7 @@ export interface NoteView {
 
 export type NoteInput = Pick<NoteView, "text" | "revision">;
 
-/** Uma linha de "quem abriu e quando". */
+/** Uma linha de "Últimos acessos". */
 export interface AccessEntry {
   id: string;
   at: Instant;
@@ -113,6 +149,9 @@ export interface AccessEntry {
   action: AuditAction;
   outcome: "ok" | "denied";
   intakeVersion: number | null;
+  /** "Safari no iPhone". */
+  device: string | null;
+  appointment: { id: string; patientName: string } | null;
 }
 
 // Pacientes
@@ -135,6 +174,8 @@ export interface PatientView {
   /** O que mudou entre as duas últimas anamneses. */
   changes: ReportChange[];
   measures: MeasureSeries[];
+  /** Outros cadastros com o mesmo WhatsApp. */
+  samePhone: { id: string; name: string }[];
 }
 
 export type PatientInput = Pick<PatientView, "name" | "phone">;
@@ -147,13 +188,19 @@ export interface PatientVisit {
 
 export interface MeasureSeries extends Measure {
   /** Da mais velha para a mais nova. */
-  points: { id: string; day: Day; value: number }[];
+  points: { id: string; day: Day; value: number; method: string | null }[];
 }
 
-export interface MeasurementInput {
+export interface MeasuredValue {
   measureId: string;
-  day: Day;
   value: number;
+}
+
+export interface MeasurementsInput {
+  day: Day;
+  values: MeasuredValue[];
+  /** "Bioimpedância", "dobras". */
+  method: string | null;
 }
 
 // Avisos
@@ -168,6 +215,7 @@ export interface NoticeView {
 }
 
 export interface PreparedNotice {
+  noticeId: string;
   whatsappUrl: string;
   text: string;
 }
@@ -178,8 +226,6 @@ export interface SessionView {
   id: string;
   /** Como o aparelho se apresentou, já resumido: "Chrome no Windows". */
   device: string;
-  /** Rede de onde veio, cortada: "200.150.10.0/24". */
-  network: string;
   startedAt: Instant;
   expiresAt: Instant;
   current: boolean;
@@ -188,6 +234,11 @@ export interface SessionView {
 export interface SecurityView {
   totpEnabled: boolean;
   sessions: SessionView[];
+}
+
+export interface PasswordChange {
+  current: string;
+  next: string;
 }
 
 export interface TotpSetup {

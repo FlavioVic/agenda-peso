@@ -21,6 +21,7 @@ const bookingOptions: BookingOptions = {
   ],
   changeNoticeMinutes: 1440,
   responsible,
+  practicePhone: "11900000000",
 };
 
 const appointment: PatientAppointment = {
@@ -31,11 +32,13 @@ const appointment: PatientAppointment = {
   end: 690,
   status: "confirmed",
   patientFirstName: "Helena",
+  professionalName: responsible.professionalName,
   place: "Rua das Acácias, 120, sala 4",
   meetingUrl: null,
   practicePhone: "11900000000",
   canChange: true,
   changeUntil: "2027-03-14T13:30:00.000Z",
+  cancelledByPractice: false,
   intake: "not_started",
 };
 
@@ -61,8 +64,10 @@ export function createFakePatientGateway(replies: Partial<PatientGateway> = {}):
     reschedule: async ({ day, start }) => ok({ ...appointment, day, start, end: start + 60 }),
     cancel: async () => ok(null),
     privateLink: async () => new URL("#/c/exemplo", window.location.href).href,
+    replaceLink: async () => ok(new URL("#/c/outro", window.location.href).href),
     calendarHref: async () => "data:text/calendar,BEGIN:VCALENDAR%0D%0AEND:VCALENDAR%0D%0A",
     unlockAnswers: async () => ok(null),
+    lockAnswers: async () => {},
     intake: async () => ok(intake),
     acceptConsent: async () => ok({ acceptedAt: savedAt }),
     saveDraft: async ({ revision }) => ok({ revision: revision + 1, savedAt }),

@@ -1,3 +1,4 @@
+import type { PatientNoticeKind } from "@/domain/notices/types";
 import type { Result } from "@/domain/result";
 import type { AppointmentStatus, Day, DayStarts, Instant, Slot, VisitKind } from "@/domain/scheduling/types";
 import type {
@@ -7,9 +8,10 @@ import type {
   BookingOptions,
   DraftInput,
   IntakeState,
-  MeasurementInput,
+  MeasurementsInput,
   NoteInput,
   NoticeView,
+  PasswordChange,
   PatientAppointment,
   PatientInput,
   PatientListItem,
@@ -43,9 +45,13 @@ export interface PatientGateway {
   reschedule(slot: Slot): Promise<Result<PatientAppointment, PatientError<"reschedule">>>;
   cancel(): Promise<Result<null, PatientError<"cancel">>>;
   privateLink(): Promise<string>;
+  /** Cancela todos os links e devolve um novo, já guardado neste aparelho. */
+  replaceLink(): Promise<Result<string, PatientError<"replaceLink">>>;
   calendarHref(): Promise<string>;
 
   unlockAnswers(lastFourDigits: string): Promise<Result<null, PatientError<"unlockAnswers">>>;
+  /** Este aparelho volta a pedir os 4 números. */
+  lockAnswers(): Promise<void>;
   intake(): Promise<Result<IntakeState, PatientError<"intake">>>;
   acceptConsent(version: string): Promise<Result<{ acceptedAt: Instant }, PatientError<"acceptConsent">>>;
   saveDraft(input: DraftInput): Promise<Result<{ revision: number; savedAt: Instant }, PatientError<"saveDraft">>>;
@@ -62,10 +68,16 @@ export interface StaffGateway {
   week(monday: Day): Promise<WeekView>;
   /** Registra a leitura antes de devolver. */
   visit(appointmentId: string): Promise<VisitView | null>;
+  /** Ignora antecedência e janela aberta. */
   freeSlots(input: { kind: VisitKind; from: Day; days: number }): Promise<DayStarts[]>;
+  /** Aceita hora fora do expediente, no intervalo ou sobre bloqueio. Só recusa em cima de outra consulta. */
   createAppointment(
     input: StaffBooking,
   ): Promise<Result<{ id: string; privateLink: string }, StaffError<"createAppointment">>>;
+  /**
+   * Move a mesma consulta, com a mesma anamnese e o mesmo link, a partir de confirmada, falta ou cancelada.
+   * O prazo do paciente não vale aqui.
+   */
   reschedule(id: string, slot: Slot): Promise<Result<null, StaffError<"reschedule">>>;
   /** `confirmed` desfaz uma falta ou um atendimento marcado por engano. Cancelada não volta: a hora pode ter outro dono. */
   setStatus(id: string, status: AppointmentStatus): Promise<Result<null, StaffError<"setStatus">>>;
@@ -85,14 +97,19 @@ export interface StaffGateway {
   patient(id: string): Promise<PatientView | null>;
   /** Corrige nome ou WhatsApp. Trocar o número cancela os links que já saíram. */
   updatePatient(id: string, input: PatientInput): Promise<Result<null, StaffError<"updatePatient">>>;
-  addMeasurement(patientId: string, input: MeasurementInput): Promise<Result<null, StaffError<"addMeasurement">>>;
+  addMeasurements(patientId: string, input: MeasurementsInput): Promise<Result<null, StaffError<"addMeasurements">>>;
+  removeMeasurement(id: string): Promise<Result<null, StaffError<"removeMeasurement">>>;
   saveNote(appointmentId: string, input: NoteInput): Promise<Result<{ revision: number }, StaffError<"saveNote">>>;
   intakePdfHref(appointmentId: string): Promise<string>;
-  accessLog(appointmentId: string): Promise<AccessEntry[]>;
 
   notices(): Promise<NoticeView[]>;
-  /** Monta a mensagem com um link novo. Quem envia é a pessoa, no WhatsApp. */
-  prepareNotice(id: string): Promise<Result<PreparedNotice, StaffError<"prepareNotice">>>;
+  /**
+   * Usa o aviso aberto desse tipo ou cria um. Soma um link sem cancelar os outros. Quem envia é a pessoa, no WhatsApp.
+   */
+  prepareMessage(
+    appointmentId: string,
+    kind: PatientNoticeKind,
+  ): Promise<Result<PreparedNotice, StaffError<"prepareMessage">>>;
   markNotice(id: string, status: "sent" | "dismissed"): Promise<void>;
 
   security(): Promise<SecurityView>;
@@ -100,4 +117,9 @@ export interface StaffGateway {
   confirmTotp(code: string): Promise<Result<{ recoveryCodes: string[] }, StaffError<"confirmTotp">>>;
   disableTotp(code: string): Promise<Result<null, StaffError<"disableTotp">>>;
   endSession(id: string): Promise<void>;
+  endOtherSessions(): Promise<void>;
+  /** Encerra as outras sessões e zera os aparelhos que dispensam o código. */
+  changePassword(input: PasswordChange): Promise<Result<null, StaffError<"changePassword">>>;
+  /** Os 50 mais novos. */
+  recentAccess(): Promise<AccessEntry[]>;
 }

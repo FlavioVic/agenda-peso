@@ -10,5 +10,10 @@ export const AUDIT_ACTIONS = [
   "link_renewed",
   "answers_unlocked",
   "signed_in",
+  "summary_read",
+  "measurement_removed",
+  "password_changed",
+  "patient_exported",
+  "patient_erased",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

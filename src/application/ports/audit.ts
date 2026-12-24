@@ -19,4 +19,6 @@ export interface AuditRepository {
   append(entry: AuditEntry): Promise<void>;
   /** Da mais nova para a mais velha. */
   ofAppointment(appointmentId: string): Promise<AuditEntry[]>;
+  /** Da mais nova para a mais velha. */
+  recent(limit: number): Promise<(AuditEntry & { device: string | null })[]>;
 }

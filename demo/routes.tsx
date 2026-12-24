@@ -43,7 +43,7 @@ function staffScreen<Name extends ScreenName>(...args: Parameters<typeof screen<
 /** Os endereços do produto, depois do `#`. A ordem importa: o primeiro que casa vence. */
 export const routes: Route[] = [
   screen(paths.booking, "BookingScreen", () => patient.bookingOptions()),
-  { path: paths.privateLink(":id"), open: async () => <Redirect to={paths.appointment} /> },
+  { path: `${paths.privateLink}/:id`, open: async () => <Redirect to={paths.appointment} /> },
   screen(paths.appointment, "AppointmentScreen", () => patient.appointment()),
   screen(paths.reschedule, "RescheduleScreen", async () => {
     const [appointment, days] = await Promise.all([patient.appointment(), patient.rescheduleOptions()]);

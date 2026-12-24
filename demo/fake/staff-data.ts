@@ -22,7 +22,14 @@ export const appointment: StaffAppointment = {
   meetingUrl: null,
 };
 
-const laterAppointment: StaffAppointment = {
+export const unresolvedAppointment: StaffAppointment = {
+  ...appointment,
+  id: "a0",
+  patient: { id: "p3", name: "Rui Tavares", phone: "11900000003" },
+  day: "2027-03-12",
+};
+
+export const laterAppointment: StaffAppointment = {
   ...appointment,
   id: "a2",
   patient: { id: "p2", name: "Caio Menezes", phone: "11900000002" },
@@ -38,6 +45,7 @@ export const report: IntakeReport = {
   version: 1,
   submittedAt: "2027-03-12T12:00:00.000Z",
   age: 34,
+  guardianName: null,
   sexAtBirth: "Feminino",
   figures: [
     { id: "weight", label: "Peso informado", value: "74,5 kg", note: null },
@@ -45,12 +53,23 @@ export const report: IntakeReport = {
   ],
   alerts: [{ id: "allergy", severity: "critical", title: "Alergia a camarão", detail: "Relatou inchaço no rosto." }],
   sections: [
-    { id: "goal", title: "Objetivo", rows: [{ fieldId: "goals", label: "Objetivo", value: "Ter mais energia" }] },
-    { id: "health", title: "Saúde", rows: [{ fieldId: "conditions", label: "Condições", value: null }] },
+    {
+      id: "goal",
+      title: "Objetivo",
+      rows: [{ fieldId: "goals", label: "Objetivo", value: "Ter mais disposição" }],
+      unanswered: [],
+    },
+    {
+      id: "health",
+      title: "Saúde",
+      rows: [{ fieldId: "conditions", label: "Condições", value: null }],
+      unanswered: [],
+    },
+    { id: "routine", title: "Rotina", rows: [], unanswered: ["Sono"] },
   ],
   topics: [
-    { text: "Como tem dormido?", open: true },
-    { text: "Exames recentes", open: false },
+    { id: "sleep", text: "Como tem dormido?", raised: true },
+    { id: "exams", text: "Exames recentes", raised: false },
   ],
   changes: [],
 };
@@ -90,6 +109,25 @@ export const visit: VisitView = {
   report,
   olderReports: [],
   note: { text: "", revision: 0, savedAt: null },
+  previous: null,
+  lastIntake: null,
+  answersLocked: false,
+};
+
+/** Retorno sem anamnese própria: a atenção vem da última que a pessoa enviou. */
+export const returnVisit: VisitView = {
+  appointment: laterAppointment,
+  report: null,
+  olderReports: [],
+  note: { text: "", revision: 0, savedAt: null },
+  previous: {
+    appointmentId: "a4",
+    day: "2027-01-12",
+    note: "Combinamos café da manhã antes do trabalho.",
+    measures: [{ measureId: "weight", value: 81.3 }],
+  },
+  lastIntake: { day: "2027-01-12", report },
+  answersLocked: false,
 };
 
 export const patient: PatientView = {
@@ -105,15 +143,16 @@ export const patient: PatientView = {
       decimals: 1,
       min: 25,
       max: 400,
-      points: [{ id: "m1", day: "2027-02-10", value: 75.2 }],
+      points: [{ id: "m1", day: "2027-02-10", value: 75.2, method: "Bioimpedância" }],
     },
   ],
+  samePhone: [{ id: "p4", name: "Lia Prado" }],
 };
 
 export const notices: NoticeView[] = [
   {
     id: "n1",
-    kind: "intake_pending",
+    kind: "reminder",
     urgency: "today",
     dueAt: "2027-03-15T11:00:00.000Z",
     status: "pending",
@@ -151,7 +190,6 @@ export const security: SecurityView = {
     {
       id: "s1",
       device: "Chrome no Windows",
-      network: "203.0.113.0/24",
       startedAt: "2027-03-15T10:30:00.000Z",
       expiresAt: "2027-03-15T22:30:00.000Z",
       current: true,

@@ -21,5 +21,8 @@ export interface DeviceSession<Name extends string> {
 
 export type PatientSession = DeviceSession<"link" | "unlock">;
 
-/** `knownDevice` só vem preenchido quando a assinatura confere. Ele não dispensa senha nem código. */
+/**
+ * `knownDevice` só vem preenchido quando a assinatura confere. No aparelho marcado como só dele, `knownDevice`
+ * dispensa o código por 90 dias. Nunca a senha.
+ */
 export type StaffSession = DeviceSession<"session" | "knownDevice">;

@@ -23,6 +23,7 @@ export interface AppointmentRecord extends Slot {
   mode: Mode;
   end: Minutes;
   status: AppointmentStatus;
+  cancelledBy: Actor | null;
   /** Sobe a cada mudança. É o SEQUENCE do arquivo de calendário. */
   sequence: number;
   intake: IntakeStatus;
@@ -44,9 +45,16 @@ export interface Change {
   at: Instant;
 }
 
+export interface AppointmentChange extends Change {
+  id: string;
+  type: "booked" | "rescheduled" | "cancelled" | "completed" | "no_show" | "reopened";
+  appointment: AppointmentRecord;
+}
+
 /** Duas consultas não canceladas nunca se cruzam, e uma chave de tentativa marca uma vez só, com ou sem a trava. */
 export interface AppointmentRepository {
   add(appointment: NewAppointment, change: Change): Promise<Result<null, "slot_taken">>;
+  /** Também a partir de `no_show` e `cancelled`; a consulta volta a `confirmed`. */
   move(id: string, to: Slot & Period, change: Change): Promise<Result<null, "slot_taken">>;
   setStatus(id: string, status: AppointmentStatus, change: Change): Promise<void>;
   find(id: string): Promise<AppointmentRecord | null>;
@@ -56,6 +64,10 @@ export interface AppointmentRepository {
   between(from: Day, to: Day): Promise<AppointmentRecord[]>;
   /** A primeira confirmada que ainda não terminou nesse momento. */
   firstEndingAfter(moment: Slot): Promise<AppointmentRecord | null>;
+  /** Confirmadas que já terminaram, da mais velha para a mais nova. */
+  unresolved(moment: Slot): Promise<AppointmentRecord[]>;
+  /** Do histórico, da mais nova para a mais velha. */
+  changesSince(at: Instant): Promise<AppointmentChange[]>;
   /** Da mais nova para a mais velha. */
   ofPatient(patientId: string): Promise<AppointmentRecord[]>;
   /** Quantas confirmadas este número ainda tem pela frente. */

@@ -6,6 +6,7 @@ export const PATIENT_ERRORS = {
   book: ["slot_taken", "invalid_name", "invalid_phone", "invalid_visit", "too_many"],
   reschedule: ["slot_taken", "too_late", "not_found"],
   cancel: ["too_late", "not_found"],
+  replaceLink: ["needs_unlock", "not_found"],
   unlockAnswers: ["wrong", "locked"],
   intake: ["needs_unlock", "closed", "not_found"],
   acceptConsent: ["stale_version", "closed"],
@@ -15,17 +16,21 @@ export const PATIENT_ERRORS = {
 
 export const STAFF_ERRORS = {
   signIn: ["wrong", "locked"],
-  createAppointment: ["slot_taken", "invalid_name", "invalid_phone"],
+  createAppointment: ["slot_taken", "invalid_name", "invalid_phone", "not_found"],
+  /** `too_late` é só hora nova que já passou. */
   reschedule: ["slot_taken", "not_found", "too_late"],
   setStatus: ["not_found", "too_late", "too_early"],
   createBlock: ["conflicts", "invalid_period"],
   saveSettings: ["invalid"],
+  /** `already_exists` traz `existingId`. */
   updatePatient: ["not_found", "invalid_name", "invalid_phone", "already_exists"],
-  addMeasurement: ["invalid"],
+  addMeasurements: ["invalid", "not_found"],
+  removeMeasurement: ["not_found"],
   saveNote: ["conflict"],
-  prepareNotice: ["not_found", "stale"],
+  prepareMessage: ["not_found", "stale"],
   confirmTotp: ["wrong"],
   disableTotp: ["wrong"],
+  changePassword: ["wrong", "weak", "locked"],
 } as const;
 
 /** `PatientError<"cancel">` é `"too_late" | "not_found"`. */
