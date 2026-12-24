@@ -1,0 +1,18 @@
+.group {
+  position: relative;
+}
+
+.legend {
+  margin-bottom: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.unseen {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

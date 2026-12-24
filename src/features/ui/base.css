@@ -1,0 +1,104 @@
+@import "../../design/tokens.css";
+
+/* O chão de toda tela. Importe uma vez, no layout. */
+:root,
+.paper,
+[data-surface="paper"] {
+  /* Nada que se toca é menor que isto. */
+  --touch: 3rem;
+  /* O que não se toca agora. Continua legível: 3:1 ou mais. */
+  --ink-off: color-mix(in srgb, var(--ink) 48%, var(--ground));
+  /* Entalhe na pedra: onde a chapa do botão encaixa. */
+  --recess: #0c0f12;
+}
+
+.paper,
+[data-surface="paper"] {
+  --recess: #e4e1da;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  background: var(--ground);
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  color: var(--ink);
+  font: var(--weight-rest) var(--text-body) / var(--leading-body) var(--font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  font: inherit;
+}
+
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+legend {
+  padding: 0;
+}
+
+input,
+textarea,
+button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+p,
+h1,
+h2,
+h3 {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 5px;
+  border-radius: var(--corner);
+}
+
+::selection {
+  background: var(--mark);
+  color: var(--on-mark);
+}

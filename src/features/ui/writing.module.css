@@ -1,0 +1,98 @@
+/* O que a pessoa escreve também ganha peso. */
+.control {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch);
+  caret-color: var(--mark);
+  font-weight: 600;
+  font-size: var(--text-answer);
+  line-height: var(--leading-answer);
+}
+
+.control::placeholder {
+  color: var(--ink-quiet);
+  font-weight: var(--weight-rest);
+  opacity: 1;
+}
+
+/* Quem marca o foco aqui é a linha inteira, e não um contorno em volta da letra. */
+.control:focus {
+  outline: none;
+}
+
+.control:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  transition: background-color 0s 99999s;
+}
+
+.figures {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A unidade fica colada no número: o campo encolhe até o que foi escrito. */
+.measured {
+  flex: none;
+  width: auto;
+  min-width: var(--touch);
+  max-width: 7ch;
+  field-sizing: content;
+}
+
+.unit {
+  flex: 1;
+  color: var(--ink-soft);
+  font-size: var(--text-hour);
+  cursor: text;
+}
+
+/* Linhas de caderno: cada linha escrita ganha a sua. A última é a linha do campo. */
+.ruled {
+  --rule: 2.5rem;
+}
+
+.area {
+  display: block;
+  max-height: calc(6 * var(--rule));
+  padding: 0;
+  field-sizing: content;
+  background-image: linear-gradient(
+    to top,
+    var(--rule-ink, color-mix(in srgb, var(--hairline) 55%, transparent)) 1px,
+    transparent 1px
+  );
+  background-size: 100% var(--rule);
+  background-attachment: local;
+  font-weight: 500;
+  font-size: var(--text-hour);
+  line-height: var(--rule);
+  resize: none;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hairline) transparent;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  color: var(--ink-quiet);
+}
+
+.control[type="search"] {
+  appearance: none;
+  font-size: var(--text-hour);
+}
+
+.control[type="search"]::-webkit-search-cancel-button {
+  display: none;
+}
+
+.clear {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  margin-right: calc(-1 * var(--space-3));
+  color: var(--ink-soft);
+  cursor: pointer;
+}

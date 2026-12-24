@@ -1,0 +1,114 @@
+.group {
+  container-type: inline-size;
+}
+
+.frame {
+  position: relative;
+}
+
+/* No celular a faixa vai até a beira da tela e o sexto dia aparece pela metade: é ele que diz que tem mais. */
+.strip {
+  --bleed: var(--strip-bleed, 0px);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 20%;
+  overflow: auto hidden;
+  margin-inline: calc(-1 * var(--bleed));
+  padding: 0.5rem var(--bleed) 0.375rem;
+  scroll-padding-inline: var(--bleed);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sem dia para focar, também não há o que rolar. */
+.group[aria-busy] .strip {
+  overflow: hidden;
+}
+
+.day {
+  --reach: 0 var(--space-2) 0 0;
+  align-items: flex-start;
+  min-height: 3.75rem;
+  scroll-snap-align: start;
+}
+
+.date {
+  display: grid;
+  text-align: center;
+}
+
+.weekday {
+  font-size: var(--text-small);
+  line-height: 1.35;
+}
+
+.number {
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.month {
+  position: absolute;
+  top: 1.65rem;
+  left: calc(100% + 0.25rem);
+  color: var(--ink-quiet);
+  font-weight: var(--weight-rest);
+  font-size: 0.8125rem;
+}
+
+.arrow {
+  position: absolute;
+  top: 1rem;
+  display: none;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.arrow:disabled {
+  visibility: hidden;
+}
+
+.earlier {
+  right: calc(100% + 0.25rem);
+}
+
+.later {
+  left: 100%;
+  transform: scaleX(-1);
+}
+
+@container (min-width: 25rem) {
+  .strip {
+    /* O sétimo número encosta na beira da coluna, como a chapa do botão. */
+    grid-auto-columns: calc((100% - 1.8125rem) / 6);
+  }
+}
+
+@media (hover: hover) and (min-width: 44em) {
+  .arrow {
+    display: grid;
+  }
+
+  .arrow:hover {
+    color: var(--ink);
+  }
+
+  .strip {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip {
+    scroll-behavior: auto;
+  }
+}

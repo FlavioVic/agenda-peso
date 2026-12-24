@@ -1,0 +1,21 @@
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-5);
+  min-height: var(--touch);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  transition: opacity var(--time-text-in) var(--ease-out);
+}
+
+@starting-style {
+  .notice {
+    opacity: 0;
+  }
+}
+
+.alert {
+  color: var(--alert);
+}

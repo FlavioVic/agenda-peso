@@ -1,0 +1,123 @@
+/*
+ * A chapa: latão encaixado na pedra, no mesmo plano do texto, sem sombra nem contorno. Enquanto falta alguma coisa ela
+ * não está lá, e fica à vista o rebaixo onde encaixa.
+ */
+.main {
+  --tall: 3.375rem;
+  width: 100%;
+  padding: var(--space-3) clamp(1rem, 5vw, 2rem);
+  border-radius: var(--corner);
+  background: var(--recess);
+  color: var(--on-mark);
+  font-weight: var(--weight-chosen);
+  isolation: isolate;
+  transition: transform var(--time-press) var(--ease-out);
+}
+
+/* `::before` é o metal; `::after`, o risco do torno e a luz da janela, que anda quando o mouse chega. */
+.main::before,
+.main::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  content: "";
+  transition:
+    opacity var(--time-text-in) var(--ease-out),
+    background-position var(--time-step) var(--ease-light);
+}
+
+.main::before {
+  background: var(--mark);
+}
+
+.main::after {
+  background-image: var(--mark-grain);
+  background-size:
+    220% 100%,
+    auto,
+    auto;
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .main:hover:not([aria-disabled])::after {
+    background-position:
+      45% 0,
+      0 0,
+      0 0;
+    opacity: 1;
+  }
+}
+
+/* Apertado, o metal desce um nada e perde a luz. */
+.main:active:not([aria-disabled]) {
+  transform: translateY(1px);
+}
+
+.main:active:not([aria-disabled])::before {
+  opacity: 0.88;
+}
+
+.main[aria-disabled]:not([aria-busy]) {
+  color: var(--ink-soft);
+  font-weight: var(--weight-rest);
+}
+
+.main[aria-disabled]:not([aria-busy])::before,
+.main[aria-disabled]:not([aria-busy])::after {
+  opacity: 0;
+}
+
+/* Esperando, a luz atravessa o metal até a resposta chegar. */
+.main[aria-busy]::after {
+  background-image: linear-gradient(
+    100deg,
+    rgb(255 238 204 / 0) 40%,
+    rgb(255 238 204 / 0.42) 50%,
+    rgb(255 238 204 / 0) 60%
+  );
+  background-size: 300% 100%;
+  opacity: 1;
+  animation: pass 1400ms var(--ease-light) infinite;
+}
+
+@keyframes pass {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main[aria-busy]::after {
+    opacity: 0;
+    animation: none;
+  }
+}
+
+@media (min-width: 44em) and (min-aspect-ratio: 1/1) {
+  .main:not(.wide) {
+    width: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .main {
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+
+  .main[aria-disabled]:not([aria-busy]) {
+    outline: 1px solid GrayText;
+    background: Canvas;
+    color: GrayText;
+  }
+
+  .main:focus-visible {
+    outline: 3px solid CanvasText;
+  }
+}

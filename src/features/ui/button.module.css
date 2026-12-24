@@ -1,0 +1,134 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--touch);
+  min-height: var(--tall, var(--touch));
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.button[aria-disabled] {
+  cursor: default;
+}
+
+.button svg {
+  flex: none;
+}
+
+/* As palavras possíveis dividem o mesmo lugar: a mais comprida dá a largura. */
+.button .words {
+  display: grid;
+}
+
+.words > * {
+  grid-area: 1 / 1;
+}
+
+.held {
+  visibility: hidden;
+}
+
+/* Palavra com fio não estica: numa pilha, fica do lado em que se lê. */
+.quiet,
+.text {
+  --thread-gap: 0.3125rem;
+  justify-content: flex-start;
+  justify-self: start;
+  text-align: start;
+}
+
+/* O desenho acompanha a palavra, e não a palavra com o fio. */
+.quiet > svg,
+.text > svg {
+  margin-bottom: var(--thread-gap);
+}
+
+.quiet {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.text {
+  color: var(--ink-soft);
+}
+
+/* Aqui o fio aceso dura o tempo do toque: nada foi escolhido, só pedido. */
+.quiet:active:not([aria-disabled]),
+.text:active:not([aria-disabled]) {
+  --lit: 1;
+  color: var(--ink);
+}
+
+.danger {
+  --thread: var(--alert);
+  --thread-lit: var(--alert);
+  color: var(--alert);
+}
+
+.quiet[aria-disabled]:not([aria-busy]),
+.text[aria-disabled]:not([aria-busy]) {
+  --thread: transparent;
+  color: var(--ink-off);
+}
+
+@media (hover: hover) {
+  .quiet:hover:not([aria-disabled], .danger),
+  .text:hover:not([aria-disabled], .danger) {
+    --thread: var(--ink-soft);
+    color: var(--ink);
+  }
+}
+
+.quiet[aria-busy],
+.text[aria-busy] {
+  color: var(--ink-quiet);
+}
+
+.quiet[aria-busy] .words::after {
+  animation: draw 1400ms var(--ease-light) infinite;
+}
+
+@keyframes draw {
+  0% {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  50% {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+
+  50.1% {
+    transform: scaleX(1);
+    transform-origin: 100% 50%;
+  }
+
+  100% {
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiet[aria-busy] .words::after {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .quiet[aria-disabled],
+  .text[aria-disabled] {
+    color: GrayText;
+  }
+
+  .button[aria-disabled]:not([aria-busy]) .words::before {
+    border-color: Canvas;
+  }
+}

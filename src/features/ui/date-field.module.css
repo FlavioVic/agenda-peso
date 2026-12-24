@@ -1,0 +1,13 @@
+.parts {
+  display: flex;
+  gap: 1.25rem;
+  margin-top: var(--space-2);
+}
+
+.part {
+  width: 4rem;
+}
+
+.year {
+  width: 6.5rem;
+}

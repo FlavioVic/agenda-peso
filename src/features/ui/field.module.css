@@ -1,0 +1,135 @@
+.field {
+  position: relative;
+}
+
+.label {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.unseen {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A linha de escrever. O controle mora dentro; ela acende quando ele tem o foco. */
+.line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+}
+
+.line::before,
+.line::after {
+  position: absolute;
+  inset: auto 0 0;
+  content: "";
+  pointer-events: none;
+}
+
+.line::before {
+  height: 1px;
+  background: var(--thread, var(--hairline));
+}
+
+.line::after {
+  height: 2px;
+  background: var(--thread-lit, var(--mark));
+  transform: scaleX(0);
+  transform-origin: var(--from, 0%) 50%;
+  transition: transform var(--time-text-in) var(--ease-out);
+}
+
+.line:focus-within::after {
+  transform: scaleX(1);
+}
+
+.line:has([aria-invalid]) {
+  --thread: var(--alert);
+  --thread-lit: var(--alert);
+}
+
+.line:has([aria-invalid])::after {
+  transform: scaleX(1);
+}
+
+.line:has(:disabled) {
+  --thread: color-mix(in srgb, var(--hairline) 45%, transparent);
+  color: var(--ink-off);
+}
+
+.line:has([aria-busy])::after {
+  animation: pass 1400ms var(--ease-light) infinite;
+}
+
+.words {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 2rem;
+  padding-top: 0.4375rem;
+  color: var(--ink-quiet);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.problem {
+  color: var(--alert);
+}
+
+.note {
+  flex: none;
+  margin-left: auto;
+}
+
+@keyframes pass {
+  0% {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  50% {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+
+  50.1% {
+    transform: scaleX(1);
+    transform-origin: 100% 50%;
+  }
+
+  100% {
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line::after {
+    transition: none;
+  }
+
+  .line:has([aria-busy])::after {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .line::before {
+    height: 0;
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .line::after {
+    height: 0;
+    border-bottom: 3px solid Highlight;
+  }
+}

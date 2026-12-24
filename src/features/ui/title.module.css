@@ -1,0 +1,21 @@
+.title {
+  font-weight: var(--weight-question);
+  font-size: var(--text-question);
+  line-height: var(--leading-question);
+  letter-spacing: var(--tracking-question);
+  text-wrap: balance;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.title b,
+.title strong {
+  font-weight: var(--weight-chosen);
+}
+
+.hint {
+  margin-top: var(--space-3);
+  color: var(--ink-soft);
+}

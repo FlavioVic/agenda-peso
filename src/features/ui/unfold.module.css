@@ -1,0 +1,33 @@
+.fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--time-text-in) var(--ease-out),
+    opacity var(--time-text-out) var(--ease-out),
+    visibility var(--time-text-in);
+}
+
+.fold[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  opacity: 1;
+  /* À vista já no primeiro quadro: o foco não entra no que está escondido. */
+  transition-duration: var(--time-text-in), var(--time-text-in), 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold,
+  .fold[data-open] {
+    transition: opacity var(--time-text-in);
+  }
+}
+
+/* O corte tem folga dos lados, para não comer o contorno do foco. */
+.inside {
+  overflow: clip;
+  min-height: 0;
+  margin-inline: -0.5rem;
+  padding-inline: 0.5rem;
+}
