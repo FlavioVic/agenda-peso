@@ -1,0 +1,83 @@
+import type { Day, Slot } from "@/domain/scheduling/types";
+import { count, dateOf, fullDate, longSlot } from "./format";
+
+export const patients = {
+  title: "Pacientes",
+  loading: "Abrindo os pacientes",
+  search: "Nome ou WhatsApp",
+  clearSearch: "Limpar a busca",
+  amount: (found: number) => count(found, "paciente", "pacientes"),
+  empty: "Nenhum paciente ainda. Quem marcar aparece aqui.",
+  notFound: (query: string) => `Ninguém com “${query}”. Tente só o primeiro nome.`,
+  next: (slot: Slot) => `Próxima: ${longSlot(slot)}`,
+  lastVisit: (day: Day) => `Veio em ${fullDate(day)}`,
+  neverCame: "Ainda não veio",
+};
+
+export const patient = {
+  title: "Paciente",
+  loading: "Abrindo a ficha",
+  gone: "Essa ficha não existe mais.",
+  backToList: "Voltar para pacientes",
+  next: "Próxima consulta",
+  noNext: "Nenhuma consulta marcada.",
+  samePhone: (name: string) => `Mesmo WhatsApp: ${name}`,
+  duplicate: "Mesmo nome e WhatsApp de uma ficha sua",
+
+  history: {
+    heading: "Consultas",
+    empty: "Nenhuma consulta antes desta.",
+    answers: (version: number, day: Day) => `Respostas, versão ${version}, ${dateOf(day)}`,
+    noAnswers: "Sem respostas.",
+  },
+
+  changes: {
+    heading: "O que mudou nas respostas",
+    line: ({ label, before, after }: { label: string; before: string | null; after: string | null }) =>
+      `${label}: antes ${before ?? "sem resposta"}, agora ${after ?? "sem resposta"}`,
+  },
+
+  edit: {
+    open: "Corrigir nome ou WhatsApp",
+    name: "Nome",
+    phone: "WhatsApp",
+    phoneHint: "Trocar o número fecha os links que já saíram.",
+    submit: "Salvar correção",
+    keep: "Deixar como está",
+    done: "Ficha corrigida.",
+    openOther: "Abrir a outra ficha",
+    errors: {
+      not_found: "Essa ficha não existe mais. Volte para pacientes.",
+      invalid_name: "Escreva o nome do paciente.",
+      invalid_phone: "Confira o WhatsApp: DDD e número, como 11 91234-5678.",
+      already_exists: "Já existe uma ficha com esse nome e WhatsApp. Abra a outra para continuar.",
+    },
+  },
+};
+
+/** Serve à ficha e à consulta aberta. Nenhuma palavra aqui diz se o número é bom ou ruim. */
+export const measures = {
+  heading: "Medidas",
+  empty: "Nenhuma medida ainda.",
+  add: "Anotar medidas",
+  day: "Dia",
+  method: "Como mediu",
+  methodExample: "Bioimpedância",
+  submit: "Salvar medidas",
+  keep: "Voltar",
+  done: "Medidas salvas.",
+  chart: (measure: string) => `${measure} ao longo do tempo`,
+  point: (value: string, day: Day) => `${value}, ${fullDate(day)}`,
+  methodChanged: (method: string) => `Daqui em diante: ${method}`,
+  removeOpen: "Apagar",
+  removeQuestion: (value: string, day: Day) => `Apagar ${value} de ${fullDate(day)}?`,
+  removeConfirm: "Apagar medida",
+  removed: "Medida apagada.",
+  errors: {
+    add: {
+      invalid: "Confira o número: esse valor não parece possível.",
+      not_found: "Essa ficha não existe mais. Volte para pacientes.",
+    },
+    remove: { not_found: "Essa medida já tinha sido apagada. Atualize a página." },
+  },
+};
