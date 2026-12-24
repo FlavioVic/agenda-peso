@@ -1,4 +1,4 @@
-"""Procedural finishes for the hard objects. Coordinates are object space, in centimetres.
+"""Procedural coatings, plastics, ceramic, wood and fibre. Coordinates are object space, in centimetres.
 
 Every finish has a clean colour, an aged colour, uneven roughness, fine scratches and
 wear driven by the `edge` and `cavity` attributes written by `wear.mark_wear`.
@@ -7,109 +7,6 @@ wear driven by the `edge` and `cavity` attributes written by `wear.mark_wear`.
 from lib.camera import CM
 
 from .graph import cached
-
-# --- metals ----------------------------------------------------------------------------------
-
-
-@cached
-def brass(g, turned=True, age=0.5):
-    """Handled brass: bright where fingers and wood rub it, brown in the grooves."""
-    tone = g.noise(0.7, 9, 0.7, warp=0.12)
-    aged = g.remap(tone, 0.62 - age * 0.35, 0.86 - age * 0.3)
-    color = g.mix(aged, (0.78, 0.56, 0.26), (0.42, 0.285, 0.12))
-    spots = g.remap(g.noise(5.5, 5, 0.7), 0.63, 0.74)
-    color = g.mix(g.math("MULTIPLY", spots, 0.45), color, (0.20, 0.115, 0.045))
-    color = g.mix(g.math("MULTIPLY", g.worn(0.75, 1.1, "cavity"), 0.85), color, (0.085, 0.05, 0.022))
-    rub = g.worn(0.55, 2.2)
-    color = g.mix(rub, color, (0.90, 0.67, 0.33))
-    marks = g.scratches(0.45, 1.3)
-    rough = g.blend(aged, 0.17, 0.33)
-    rough = g.math("ADD", rough, g.math("MULTIPLY", g.smudges(1.1), 0.10))
-    rough = g.math("ADD", rough, g.math("MULTIPLY", marks, 0.16))
-    rough = g.blend(rub, rough, 0.17)
-    dents = g.bump(g.noise(1.4, 3, 0.5), 0.012)
-    normal = g.bump(marks, -0.0012, dents)
-    if turned:
-        x, y, z = g.separate(g.raw_point)
-        radius = g.math("SQRT", g.math("ADD", g.math("MULTIPLY", x, x), g.math("MULTIPLY", y, y)))
-        lines = g.noise(1.0, 3, 0.7, g.combine(g.math("MULTIPLY", radius, 26.0), 0.0, g.math("MULTIPLY", z, 26.0)))
-        normal = g.bump(lines, 0.0018, normal)
-        tangent = g.node("Tangent", direction_type="RADIAL", axis="Z")
-        g.set(aniso=0.45, tangent=tangent)
-    return g.set(color=color, metal=1.0, rough=rough, normal=normal)
-
-
-@cached
-def steel(g, brushed="none", shine=0.5, tint=(0.60, 0.585, 0.56)):
-    """Kitchen stainless: `brushed` is "none", "round" (concentric) or "long" (along X)."""
-    marks = g.scratches(0.55, 1.0)
-    rough = g.math("ADD", 0.37 - shine * 0.26, g.math("MULTIPLY", g.smudges(0.45), 0.065))
-    rough = g.math("ADD", rough, g.math("MULTIPLY", marks, 0.22))
-    normal = g.bump(g.noise(0.9, 2, 0.5), 0.006)
-    if brushed != "none":
-        x, y, z = g.separate(g.raw_point)
-        if brushed == "round":
-            across = g.math("SQRT", g.math("ADD", g.math("MULTIPLY", x, x), g.math("MULTIPLY", y, y)))
-            grain = g.noise(1.0, 4, 0.75, g.combine(g.math("MULTIPLY", across, 30.0), 0.0, g.math("MULTIPLY", z, 30.0)))
-            g.set(tangent=g.node("Tangent", direction_type="RADIAL", axis="Z"), aniso=0.72)
-        else:
-            grain = g.noise(1.0, 4, 0.7, g.scaled((0.5, 38.0, 38.0)))
-            along = g.node(
-                "VectorTransform", (1.0, 0.0, 0.0), vector_type="VECTOR", convert_from="OBJECT", convert_to="WORLD"
-            )
-            g.set(aniso=0.6, tangent=along)
-        normal = g.bump(grain, 0.002, normal)
-        rough = g.math("ADD", rough, g.math("MULTIPLY", grain, 0.12))
-    normal = g.bump(marks, -0.001, normal)
-    color = g.mix(g.math("MULTIPLY", g.noise(0.6, 5), 0.25), tint, tuple(c * 0.8 for c in tint))
-    color = g.mix(g.math("MULTIPLY", g.worn(0.7, 1.4, "cavity"), 0.7), color, (0.05, 0.045, 0.04))
-    return g.set(color=color, metal=1.0, rough=rough, normal=normal)
-
-
-@cached
-def chrome(g, age=0.4):
-    """Plated parts: mirror with fine pits and a dull film where it is never wiped."""
-    pits = g.remap(g.voronoi(16.0), 0.0, 0.16, 1.0, 0.0)
-    pits = g.math("MULTIPLY", pits, g.remap(g.noise(1.3, 4), 0.62, 0.74))
-    marks = g.scratches(0.4, 1.4)
-    rough = g.math("ADD", 0.075, g.math("MULTIPLY", g.smudges(0.9), 0.17 * age + 0.03))
-    rough = g.math("ADD", rough, g.math("MULTIPLY", marks, 0.2))
-    color = g.mix(g.math("MULTIPLY", pits, 0.8), (0.74, 0.73, 0.715), (0.16, 0.12, 0.09))
-    color = g.mix(g.math("MULTIPLY", g.worn(0.7, 1.3, "cavity"), 0.8), color, (0.05, 0.042, 0.035))
-    normal = g.bump(pits, -0.004, g.bump(g.noise(1.2, 2), 0.004))
-    return g.set(color=color, metal=1.0, rough=rough, normal=normal)
-
-
-@cached
-def foil(g):
-    """Blister backing: soft aluminium with the pressed grid of the sealing roller."""
-    x, y, _ = g.separate(g.raw_point)
-    grid = g.math(
-        "MULTIPLY",
-        g.math("SINE", g.math("MULTIPLY", x, 62.0)),
-        g.math("SINE", g.math("MULTIPLY", y, 62.0)),
-    )
-    crease = g.noise(1.3, 5, 0.6, warp=1.1)
-    normal = g.bump(crease, 0.09, g.bump(grid, 0.006))
-    rough = g.math("ADD", 0.20, g.math("MULTIPLY", g.noise(3.0, 4), 0.16))
-    color = g.mix(g.noise(1.7, 5), (0.44, 0.44, 0.445), (0.30, 0.30, 0.31))
-    return g.set(color=color, metal=1.0, rough=rough, normal=normal)
-
-
-@cached
-def cast_iron(g):
-    """Black hammered paint, knocked to the metal on the corners."""
-    chip = g.worn(0.42, 2.6)
-    lumps = g.voronoi(7.5, feature="SMOOTH_F1")
-    normal = g.bump(lumps, 0.011, g.bump(g.noise(3.0, 2), 0.010))
-    normal = g.bump(chip, -0.010, normal)
-    metal = g.mix(g.noise(7.0, 4), (0.20, 0.19, 0.18), (0.13, 0.075, 0.045))
-    paint = g.mix(g.smudges(0.8), (0.011, 0.0115, 0.0125), (0.022, 0.0215, 0.021))
-    rough = g.blend(chip, g.math("ADD", 0.30, g.math("MULTIPLY", g.smudges(0.8), 0.2)), 0.45)
-    return g.set(color=g.mix(chip, paint, metal), metal=g.math("MULTIPLY", chip, 0.9), rough=rough, normal=normal)
-
-
-# --- coatings and plastics -------------------------------------------------------------------
 
 
 @cached
@@ -160,20 +57,34 @@ def acetate(g):
 
 
 @cached
-def rubber(g, tone=(0.013, 0.013, 0.014)):
-    """Soft black rubber or PVC tubing, with the grey bloom it gets with age."""
+def rubber(g, tone=(0.013, 0.013, 0.014), used=0.0):
+    """Soft rubber or PVC tubing, with the grey bloom it gets with age.
+
+    `used` 1 is a hose carried for years: rubbed shiny on the bends, dusty where no cloth goes.
+    """
     bloom = g.remap(g.noise(0.9, 6, 0.65), 0.42, 0.72)
     color = g.mix(g.math("MULTIPLY", bloom, 0.4), tone, tuple(c * 1.5 + 0.006 for c in tone))
     lint = g.remap(g.noise(1.0, 2, 0.5, g.scaled((30, 2.0, 2.0), (0.4, 0.2, 0.9))), 0.74, 0.79)
     color = g.mix(g.math("MULTIPLY", lint, 0.25), color, (0.22, 0.21, 0.20))
     rough = g.blend(bloom, 0.36, 0.47)
-    return g.set(color=color, rough=rough, normal=g.bump(g.noise(20.0, 3), 0.002), ior=1.5, spec=0.36)
+    normal = g.bump(g.noise(20.0, 3), 0.002)
+    if used:
+        chalk = g.math("MULTIPLY", g.remap(g.noise(2.4, 8, 0.74), 0.40, 0.74), 0.16 * used)
+        color = g.mix(chalk, color, (0.050, 0.060, 0.055))
+        dust = g.math("MULTIPLY", g.attribute("cavity"), g.remap(g.noise(9.0, 5, 0.7), 0.36, 0.70))
+        color = g.mix(g.math("MULTIPLY", dust, 0.38 * used), color, (0.135, 0.135, 0.12))
+        rub = g.math("MULTIPLY", g.attribute("edge"), g.remap(g.noise(1.6, 5, 0.65), 0.30, 0.60))
+        rough = g.blend(g.math("MULTIPLY", rub, used), g.math("ADD", rough, chalk), 0.20)
+        marks = g.scratches(0.40, 0.9)
+        color = g.mix(g.math("MULTIPLY", marks, 0.30 * used), color, (0.10, 0.11, 0.10))
+        normal = g.bump(marks, -0.002, normal)
+    return g.set(color=color, rough=rough, normal=normal, ior=1.5, spec=0.36)
 
 
 @cached
 def paint_face(g, tone=(0.50, 0.468, 0.395)):
     """Printed dial card, yellowed towards the rim."""
-    x, y, _ = g.separate(g.raw_point)
+    _x, _y, _ = g.separate(g.raw_point)
     age = g.remap(g.noise(0.5, 5), 0.35, 0.75)
     color = g.mix(g.math("MULTIPLY", age, 0.4), tone, (tone[0] * 0.86, tone[1] * 0.78, tone[2] * 0.62))
     fox = g.remap(g.noise(3.2, 5, 0.7), 0.68, 0.78)
@@ -186,69 +97,12 @@ def ink(g, tone=(0.018, 0.017, 0.016), rough=0.5):
     return g.set(color=tone, rough=rough)
 
 
-# --- glass and liquids -----------------------------------------------------------------------
-
-
 @cached
-def glass(g, tint=(1.0, 1.0, 1.0), depth=0.0, rough=0.0, wavy=0.004, shade=(0.93, 0.94, 0.93), focus=1.0, streaks=0.0):
-    """Real thickness and IOR. With `depth` (per cm) the colour comes from absorption, so thick
-    parts such as the base read darker than the wall."""
-    film = g.math("MULTIPLY", g.smudges(0.8), 0.05)
-    g.set(color=(1.0, 1.0, 1.0) if depth else tint, clear=1.0, ior=1.5, rough=g.math("ADD", rough, film))
-    g.set(normal=g.bump(g.noise(0.9, 2), wavy))
-    if depth:
-        inside = g.node("VolumeAbsorption", tint, depth / CM)
-        g.tree.links.new(inside, g.output.inputs["Volume"])
-    return g.shadow_through(shade, focus, streaks)
-
-
-@cached
-def pane(g, tint=(0.96, 0.965, 0.95), haze=0.4, gloss=0.05):
-    """Thin flat glass (dial, spectacles): reflects by angle and lets everything else through."""
-    # The Fresnel node turns into a mirror when a ray leaves through the back of a single sheet.
-    edge_on = g.node("LayerWeight", 0.5, out="Facing")
-    fresnel = g.math("ADD", gloss, g.math("MULTIPLY", g.math("POWER", edge_on, 3.5), 0.80))
-    clear = g.node("BsdfTransparent", tint)
-    dust = g.remap(g.noise(24.0, 3, 0.7), 0.64, 0.74)
-    film = g.math("MULTIPLY", g.smudges(0.7), 0.010 * haze)
-    film = g.math("ADD", film, g.math("MULTIPLY", dust, 0.05 * haze))
-    veil = g.node("MixShader", film, clear, g.node("BsdfDiffuse", (0.8, 0.8, 0.8)))
-    shine = g.node("BsdfAnisotropic", (1.0, 1.0, 1.0), g.math("ADD", 0.02, g.math("MULTIPLY", g.smudges(0.9), 0.08)))
-    g.tree.links.new(g.node("MixShader", fresnel, veil, shine), g.output.inputs["Surface"])
-    return g
-
-
-@cached
-def water(g):
-    g.set(color=(1.0, 1.0, 1.0), clear=1.0, ior=1.33, rough=0.0)
-    return g.shadow_through((0.97, 0.98, 0.98), focus=1.35, streaks=0.5)
-
-
-@cached
-def milk(g):
-    g.set(color=(0.70, 0.675, 0.625), rough=0.16, sss=0.6, sss_scale=0.5 * CM, sss_radius=(1.0, 0.75, 0.5), ior=1.35)
-    return g
-
-
-@cached
-def gelatin(g, tone=(0.62, 0.52, 0.38), clear=0.25):
-    """Hard capsule shell: thin, glossy, a little translucent, with a trace of powder."""
-    powder = g.remap(g.noise(6.0, 5, 0.7), 0.6, 0.78)
-    color = g.mix(g.math("MULTIPLY", powder, 0.22), tone, (0.72, 0.69, 0.62))
-    rough = g.math("ADD", 0.17, g.math("MULTIPLY", powder, 0.22))
-    normal = g.bump(g.noise(2.6, 2), 0.004)
-    return g.set(color=color, rough=rough, normal=normal, sss=0.35, sss_scale=0.18 * CM, coat=0.35, coat_rough=0.08)
-
-
-# --- ceramic, wood, fibre --------------------------------------------------------------------
-
-
-@cached
-def glaze(g, tone=(0.50, 0.475, 0.43), rim=(0.19, 0.11, 0.06), used=1.25):
+def glaze(g, tone=(0.50, 0.475, 0.43), rim=(0.19, 0.11, 0.06), used=1.25, scored=None):
     """Stoneware glaze: pooled and wavy, brown where it breaks over the rim, with iron specks
-    and the grey lines that knives leave."""
+    and the grey lines that knives leave. `scored` adds the few deep ones, as in `metals.steel`."""
     pool = g.noise(0.35, 5, 0.55, warp=0.2)
-    color = g.mix(g.remap(pool, 0.35, 0.7), tone, tuple(c * 0.82 for c in tone))
+    color = g.mix(g.remap(pool, 0.30, 0.75), tone, tuple(c * 0.90 for c in tone))
     # Specks come in two sizes and in patches, never as an even dotted pattern.
     patch = g.remap(g.noise(0.55, 3), 0.40, 0.62)
     large = g.remap(g.voronoi(1.35), 0.055, 0.095, 1.0, 0.0)
@@ -261,6 +115,16 @@ def glaze(g, tone=(0.50, 0.475, 0.43), rim=(0.19, 0.11, 0.06), used=1.25):
     rough = g.math("ADD", 0.15, g.math("MULTIPLY", g.smudges(0.4), 0.10))
     rough = g.math("ADD", rough, g.math("MULTIPLY", marks, 0.2))
     normal = g.bump(g.noise(0.8, 3), 0.014, g.bump(g.noise(9.0, 2), 0.0012))
+    if scored:
+        # A knife leaves its own steel on the glaze, so the line is grey and catches the light.
+        cuts = g.scored(**dict(scored))
+        color = g.mix(g.math("MULTIPLY", cuts, 0.80), color, (0.125, 0.12, 0.115))
+        rough = g.blend(cuts, rough, 0.42)
+    raw = g.attribute("chip")
+    grit = g.noise(14.0, 4, 0.7)
+    color = g.mix(raw, color, g.mix(grit, (0.30, 0.205, 0.125), (0.155, 0.095, 0.055)))
+    rough = g.blend(raw, rough, 0.85)
+    normal = g.bump(g.math("MULTIPLY", grit, raw), 0.03, normal)
     return g.set(color=color, rough=rough, normal=normal, ior=1.54, sss=0.06, sss_scale=0.15 * CM)
 
 
@@ -282,6 +146,25 @@ def wood(g, light=(0.47, 0.29, 0.145), dark=(0.25, 0.135, 0.06), axis="x", worn=
     normal = g.bump(pores, 0.004, g.bump(rings, 0.006))
     normal = g.bump(marks, -0.003, normal)
     return g.set(color=color, rough=rough, normal=normal, ior=1.5)
+
+
+@cached
+def webbing(g, tone=(0.016, 0.017, 0.018), pitch=0.13, centre=0.0, half=1.15):
+    """Flat woven elastic along Y: cords that wander and never stretch alike, plain woven edges."""
+    x, y, _ = g.separate(g.raw_point)
+    drift = g.math("SUBTRACT", g.noise(1.0, 3, 0.6, g.scaled((2.2, 0.7, 0.7))), 0.5)
+    pull = g.math("SUBTRACT", g.noise(1.0, 4, 0.65, g.scaled((0.9, 1.6, 1.6))), 0.5)
+    cords = g.math("SINE", g.math("MULTIPLY", g.math("ADD", x, g.math("MULTIPLY", drift, 0.09)), 6.283 / pitch))
+    picks = g.math("SINE", g.math("MULTIPLY", g.math("ADD", y, g.math("MULTIPLY", pull, 0.42)), 6.283 / (pitch * 0.62)))
+    yarn = g.noise(1.0, 3, 0.7, g.scaled((9.0, 2.2, 2.2)))
+    weave = g.math("ADD", g.math("MULTIPLY", cords, 0.66), g.math("MULTIPLY", g.math("MULTIPLY", picks, yarn), 0.46))
+    rim = g.remap(g.math("ABSOLUTE", g.math("SUBTRACT", x, centre)), half - 0.19, half - 0.15)
+    weave = g.blend(rim, weave, g.math("MULTIPLY", picks, 0.35))
+    lint = g.remap(g.noise(3.0, 5, 0.7), 0.52, 0.78)
+    shade = g.math("ADD", g.remap(weave, -1.0, 1.0), g.math("MULTIPLY", g.math("SUBTRACT", yarn, 0.5), 0.9))
+    color = g.mix(shade, tuple(c * 0.45 for c in tone), tuple(c * 1.5 for c in tone))
+    color = g.mix(g.math("MULTIPLY", lint, 0.35), color, (0.10, 0.098, 0.092))
+    return g.set(color=color, rough=0.82, normal=g.bump(weave, 0.016), sheen=0.12, sheen_rough=0.5)
 
 
 @cached

@@ -1,69 +1,65 @@
-"""Turned brass weights with a knob, as used on a balance."""
+"""The one-kilo brass weight: squat turned body, thin neck and a knob that shows in the shadow."""
 
-import math
+import numpy as np
 
-from . import finish, kit, outline
+from . import kit, meshes, metals, outline, solids
 
-# grams: (diameter, height of the body, total height), in cm. The kilo is 48 x 80 mm in the
-# catalogues of laboratory brass weights; the others keep the volume of brass.
-SIZES = {
-    1000: (4.8, 5.6, 8.0),
-    500: (3.8, 4.45, 6.4),
-    200: (2.85, 3.2, 4.75),
-    100: (2.25, 2.55, 3.8),
-    50: (1.8, 2.0, 3.05),
-}
+RADIUS, BODY, HEIGHT = 2.6, 4.5, 8.0
+
+# Where it was dropped once: angle on the shoulder, width and depth of the dent.
+DENTS = [(2.30, 0.20, 0.060), (2.50, 0.10, 0.022), (5.1, 0.11, 0.024)]
 
 
-def profile(grams):
-    diameter, body, total = SIZES[grams]
-    r = diameter / 2
-    k = r / 2.4
-    knob = total - body
+def _profile():
+    r, body, total = RADIUS, BODY, HEIGHT
     return outline.rounded(
         [
-            (0, 0.06 * k),
-            (r * 0.72, 0.06 * k, 0.05 * k),
-            (r * 0.78, 0.0, 0.05 * k),
-            (r - 0.02, 0.0, 0.11 * k),
-            (r, body * 0.80, 0.02),
-            # two fine grooves left by the lathe, just under the shoulder
-            (r, body * 0.845, 0.015),
-            (r - 0.055 * k, body * 0.853, 0.012),
-            (r - 0.055 * k, body * 0.868, 0.012),
-            (r, body * 0.876, 0.015),
-            (r, body, 0.20 * k),
-            (r * 0.80, body + 0.03 * k, 0.05 * k),
-            (r * 0.775, body - 0.035 * k, 0.04 * k),
-            (r * 0.735, body - 0.035 * k, 0.04 * k),
-            (r * 0.71, body + 0.045 * k, 0.05 * k),
-            (r * 0.30, body + 0.13 * k, 0.22 * k),
-            (r * 0.21, body + knob * 0.40, 0.35 * k),
-            (r * 0.40, body + knob * 0.56, 0.16 * k),
-            (r * 0.445, body + knob * 0.76, 0.20 * k),
-            (r * 0.36, total - 0.05 * k, 0.24 * k),
-            (r * 0.17, total, 0.10 * k),
-            (0, total + 0.004),
+            (0, 0.08),
+            (r * 0.74, 0.08, 0.06),
+            (r * 0.79, 0.0, 0.06),
+            (r - 0.02, 0.0, 0.10),
+            # The foot stands out from the leaning side, so there is always a rim of brass on the page.
+            (r, 0.52, 0.14),
+            (r - 0.16, 0.66, 0.10),
+            (r - 0.30, body - 0.94, 0.03),
+            (r - 0.36, body - 0.90, 0.02),
+            (r - 0.36, body - 0.82, 0.02),
+            (r - 0.30, body - 0.78, 0.03),
+            (r - 0.32, body, 0.26),
+            (r * 0.73, body + 0.05, 0.05),
+            (r * 0.71, body - 0.03, 0.04),
+            (r * 0.665, body - 0.03, 0.04),
+            (r * 0.645, body + 0.05, 0.05),
+            (0.86, body + 0.09, 0.10),
+            (0.54, body + 0.42, 0.40),
+            (0.52, total - 1.95, 0.22),
+            (0.88, total - 1.62, 0.22),
+            (1.12, total - 0.98, 0.40),
+            (0.96, total - 0.22, 0.34),
+            (0.52, total, 0.20),
+            (0.40, total - 0.035, 0.04),
+            (0, total - 0.035),
         ],
-        steps=6,
+        steps=8,
     )
 
 
-def build(collection, grams=1000, age=0.5):
-    piece = kit.Assembly(collection, f"weight-{grams}")
-    piece.add("body", kit.lathe("weight", profile(grams), segments=224), finish.brass(age=age))
+def _dented(co):
+    angle, radius = np.arctan2(co[:, 1], co[:, 0]) % outline.TAU, np.hypot(co[:, 0], co[:, 1])
+    edge = RADIUS - 0.32
+    for where, width, depth in DENTS:
+        along = (angle - where) * edge
+        near = np.exp(
+            -((along / width) ** 2) - ((radius - edge) / (width * 0.9)) ** 2 - ((co[:, 2] - BODY) / width) ** 2
+        )
+        co[:, 0] -= np.cos(where) * depth * near
+        co[:, 1] -= np.sin(where) * depth * near
+        co[:, 2] -= 0.8 * depth * near
+    return co
+
+
+def build(collection, age=0.35):
+    piece = kit.Assembly(collection, "weight")
+    body = meshes.bend(solids.lathe("weight", _profile(), segments=320), _dented)
+    piece.add("body", body, metals.turned_brass(age=age))
     return piece.root
-
-
-def build_set(collection, gap=1.2):
-    """The five sizes in a loose row, for previews."""
-    row = kit.Assembly(collection, "weights")
-    x = 0.0
-    for i, grams in enumerate(SIZES):
-        x += SIZES[grams][0] / 2
-        one = build(collection, grams)
-        one.parent = row.root
-        one.location = (x * kit.CM, math.sin(i * 2.2) * 0.8 * kit.CM, 0)
-        one.rotation_euler.z = i * 1.3
-        x += SIZES[grams][0] / 2 + gap
-    return row.root

@@ -4,7 +4,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from . import finish, kit, outline
+from . import clear, finish, kit, metals, outline, printing, solids
 
 FACE = 3.72
 
@@ -30,7 +30,7 @@ def _hand(length, width, tail, tip=0.35):
 def _pointer(piece, name, face, length, width, tail, degrees, z, glow=True):
     turn = piece.group(name, at=(0, 0, z), turn=(0, 0, -degrees), parent=face)
     black = finish.plastic(tone=(0.016, 0.016, 0.017))
-    piece.add(name, kit.plate(name, [_hand(length, width, tail)], 0.045, 0.015, steps=2), black, parent=turn)
+    piece.add(name, solids.plate(name, [_hand(length, width, tail)], 0.045, 0.015, steps=2), black, parent=turn)
     if glow:
         strip = outline.rounded(
             [
@@ -44,14 +44,14 @@ def _pointer(piece, name, face, length, width, tail, degrees, z, glow=True):
             closed=True,
         )
         lume = finish.plastic(tone=(0.44, 0.47, 0.33), rough=0.7)
-        piece.add("lume", kit.plate("lume", [strip], 0.05, 0.02, steps=2, base=0.004), lume, parent=turn)
+        piece.add("lume", solids.plate("lume", [strip], 0.05, 0.02, steps=2, base=0.004), lume, parent=turn)
 
 
 def _bell():
     outer = [(1.80 * math.sin(a), 0.10 + 1.36 * math.cos(a) ** 0.92) for a in (math.pi / 2 * i / 28 for i in range(28))]
     inner = [(r * 0.955, z - 0.075) for r, z in outer[::-1]]
     dome = [(r, z) for r, z in outer] + [(1.84, 0.05), (1.85, 0.0), (1.80, -0.035), (1.74, -0.02)] + inner
-    return kit.lathe("bell", dome, segments=192)
+    return solids.lathe("bell", dome, segments=192)
 
 
 def build(collection, hour=22.0, alarm=6.5):
@@ -59,7 +59,7 @@ def build(collection, hour=22.0, alarm=6.5):
     piece = kit.Assembly(collection, "alarm-clock")
     case = piece.group("case", at=(0, 0, 0.62), turn=(5.0, 0, 0))
     paint = finish.enamel(tone=(0.0095, 0.0098, 0.0105), chips=0.45)
-    plated = finish.chrome(age=0.6)
+    plated = metals.chrome(age=0.6)
 
     shell = outline.rounded(
         [
@@ -73,7 +73,7 @@ def build(collection, hour=22.0, alarm=6.5):
         ],
         steps=9,
     )
-    piece.add("shell", kit.lathe("shell", shell, segments=224), paint, parent=case)
+    piece.add("shell", solids.lathe("shell", shell, segments=224), paint, parent=case)
     ring = outline.rounded(
         [
             (3.74, 3.36),
@@ -86,12 +86,12 @@ def build(collection, hour=22.0, alarm=6.5):
         ],
         steps=8,
     )
-    piece.add("bezel", kit.lathe("bezel", ring, segments=224), plated, parent=case)
+    piece.add("bezel", solids.lathe("bezel", ring, segments=224), plated, parent=case)
 
     face = piece.group("face", at=(0, 0, 3.40), parent=case)
-    piece.add("card", kit.lathe("card", [(0, 0), (2, 0), (3.8, 0)], wear=False), finish.paint_face(), parent=face)
-    marks = kit.dial_ticks(60, 3.46, major=99, short=0.20, thin=0.030)
-    piece.add("minutes", kit.ticks("minutes", marks[1:] + marks[:1], 0.03, 0.006), finish.ink(), parent=face)
+    piece.add("card", solids.lathe("card", [(0, 0), (2, 0), (3.8, 0)], wear=False), finish.paint_face(), parent=face)
+    marks = printing.dial_ticks(60, 3.46, major=99, short=0.20, thin=0.030)
+    piece.add("minutes", printing.ticks("minutes", marks[1:] + marks[:1], 0.03, 0.006), finish.ink(), parent=face)
     hours = []
     for i in range(12):
         a = math.radians(90 - 30 * i)
@@ -104,13 +104,13 @@ def build(collection, hour=22.0, alarm=6.5):
                 0.20 if quarter else 0.12,
             )
         )
-    piece.add("hours", kit.ticks("hours", hours, 0.1, 0.007), finish.ink(), parent=face)
+    piece.add("hours", printing.ticks("hours", hours, 0.1, 0.007), finish.ink(), parent=face)
 
     _pointer(piece, "alarm-hand", face, 1.55, 0.09, 0.3, alarm * 30, 0.05, glow=False)
     _pointer(piece, "hour-hand", face, 2.05, 0.30, 0.55, (hour % 12) * 30, 0.13)
     _pointer(piece, "minute-hand", face, 3.10, 0.24, 0.70, (hour % 1) * 360, 0.22)
-    hub = kit.lathe("hub", outline.rounded([(0, 0), (0.2, 0), (0.2, 0.34, 0.05), (0, 0.36)]), segments=48)
-    piece.add("hub", hub, finish.brass(age=0.4), parent=face)
+    hub = solids.lathe("hub", outline.rounded([(0, 0), (0.2, 0), (0.2, 0.34, 0.05), (0, 0.36)]), segments=48)
+    piece.add("hub", hub, metals.brass(age=0.4), parent=face)
     dome = [
         (
             3.86 * math.sin(0.30 * i / 24) / math.sin(0.30),
@@ -118,11 +118,11 @@ def build(collection, hour=22.0, alarm=6.5):
         )
         for i in range(24, -1, -1)
     ]
-    piece.add("glass", kit.lathe("glass", dome, wear=False), finish.pane(), parent=face)
+    piece.add("glass", solids.lathe("glass", dome, wear=False), clear.pane(), parent=face)
 
     bell, stem = (
         _bell(),
-        kit.lathe(
+        solids.lathe(
             "stem",
             outline.rounded(
                 [
@@ -142,21 +142,21 @@ def build(collection, hour=22.0, alarm=6.5):
         a = math.radians(90 + 33 * side)
         out = Vector((math.cos(a), math.sin(a), 0))
         aim = Matrix.Translation(out * 4.95 + Vector((0, 0, 1.95))) @ out.to_track_quat("Z", "Y").to_matrix().to_4x4()
-        piece.add("bell", bell, finish.brass(age=0.45), parent=case, matrix=aim)
+        piece.add("bell", bell, metals.brass(age=0.45), parent=case, matrix=aim)
         piece.add("stem", stem, plated, parent=case, matrix=aim)
         a = math.radians(-90 + 34 * side)
         out = Vector((math.cos(a), math.sin(a), 0))
         aim = Matrix.Translation(out * 4.2 + Vector((0, 0, 1.6))) @ out.to_track_quat("Z", "Y").to_matrix().to_4x4()
-        foot = kit.lathe(
+        foot = solids.lathe(
             "foot",
             outline.rounded([(0.20, 0), (0.24, 0.9), (0.40, 1.15, 0.15), (0.36, 1.42, 0.14), (0, 1.5)]),
             segments=48,
         )
         piece.add("foot", foot, plated, parent=case, matrix=aim)
 
-    hammer = kit.rod("hammer-arm", outline.resample([(0, 4.2, 1.95), (0, 6.15, 1.95)], 0.2), 0.075)
+    hammer = solids.rod("hammer-arm", outline.resample([(0, 4.2, 1.95), (0, 6.15, 1.95)], 0.2), 0.075)
     piece.add("hammer-arm", hammer, plated, parent=case)
-    head = kit.lathe(
+    head = solids.lathe(
         "hammer", outline.rounded([(0, -0.55), (0.30, -0.55, 0.08), (0.30, 0.55, 0.08), (0, 0.55)]), segments=48
     )
     piece.add("hammer", head, plated, parent=case, matrix=kit.pose((0, 6.0, 1.95), (0, 90, 0)))
@@ -172,8 +172,10 @@ def build(collection, hour=22.0, alarm=6.5):
         ],
         18,
     )
-    piece.add("handle", kit.rod("handle", arch, 0.15), plated, parent=case)
+    piece.add("handle", solids.rod("handle", arch, 0.15), plated, parent=case)
     for x in (-1.6, 1.6):
-        key = kit.lathe("key", outline.rounded([(0, 0.1), (0.5, 0.1), (0.5, -0.45, 0.1), (0, -0.5)][::-1]), segments=48)
-        piece.add("key", key, finish.brass(age=0.7), at=(x, -0.6, 0), parent=case)
+        key = solids.lathe(
+            "key", outline.rounded([(0, 0.1), (0.5, 0.1), (0.5, -0.45, 0.1), (0, -0.5)][::-1]), segments=48
+        )
+        piece.add("key", key, metals.brass(age=0.7), at=(x, -0.6, 0), parent=case)
     return piece.settle()

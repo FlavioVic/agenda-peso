@@ -4,7 +4,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from . import finish, kit, outline
+from . import finish, kit, metals, outline, printing, solids
 
 PITCH, WIDTH, THICK = 10.0, 1.6, 0.30
 OVERLAP = 0.95
@@ -17,7 +17,7 @@ def _link():
     """Wood strip with round ends, from joint to joint along X."""
     length = PITCH + 2 * OVERLAP
     ring = [(x + PITCH / 2, y) for x, y in outline.rounded_rect(length, WIDTH, WIDTH * 0.40, steps=10)]
-    return kit.plate("link", [ring], THICK, 0.035, grid=(0.5, None), steps=3)
+    return solids.plate("link", [ring], THICK, 0.035, grid=(0.5, None), steps=3)
 
 
 def _marks():
@@ -31,25 +31,25 @@ def _marks():
         width = 0.046 if mm % 10 == 0 else 0.034 if mm % 5 == 0 else 0.022
         spans.append(((x, top), (x, top - long), width))
         spans.append(((x, -top), (x, -top + long), width))
-    return kit.ticks("marks", spans, 0.02, THICK + 0.004)
+    return printing.ticks("marks", spans, 0.02, THICK + 0.004)
 
 
 def _joint():
     """Brass plate with a rivet, bent around the end of the link."""
     ring = [(x - 0.10, y) for x, y in outline.rounded_rect(1.66, WIDTH + 0.05, 0.80, steps=14)]
-    return kit.plate("joint", [ring], 0.045, 0.018, steps=3, grid=0.3)
+    return solids.plate("joint", [ring], 0.045, 0.018, steps=3, grid=0.3)
 
 
 def build(collection, headings=HEADINGS):
     piece = kit.Assembly(collection, "folding-rule")
     link, marks, joint = _link(), _marks(), _joint()
-    rivet = kit.lathe(
+    rivet = solids.lathe(
         "rivet",
         outline.rounded([(0.31, 0), (0.30, 0.05, 0.02), (0.19, 0.09, 0.05), (0.10, 0.075, 0.03), (0, 0.07)]),
         segments=48,
     )
     birch = finish.wood(light=(0.44, 0.285, 0.105), dark=(0.29, 0.165, 0.055), worn=0.75, shine=0.45)
-    ink, brass = finish.ink(tone=(0.022, 0.018, 0.015)), finish.brass(turned=False, age=0.6)
+    ink, brass = finish.ink(tone=(0.022, 0.018, 0.015)), metals.brass(turned=False, age=0.6)
 
     here, corners = Vector((0, 0, 0)), []
     for i, heading in enumerate(headings):

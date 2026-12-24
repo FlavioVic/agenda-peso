@@ -1,7 +1,7 @@
 """Every hard object with the sizes it must have, for the contact sheet and the checks.
 
 python3 art/objects/hard/catalog.py measure
-python3 art/objects/hard/catalog.py sheet /home/user/render/objetos/sheet.png [--full] ["--only=corda;halter"]
+python3 art/objects/hard/catalog.py sheet /home/user/render/objetos/sheet.png [--full] ["--only=corda;garfo"]
 """
 
 import importlib
@@ -17,38 +17,34 @@ from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from lib import camera, passes  # noqa: E402
-from lib.camera import CM  # noqa: E402
-from objects.hard import preview  # noqa: E402
+from lib import camera, passes
+from lib.camera import CM
+from objects.hard import preview
 
 COLUMNS, CAPTION, PAPER = 6, 30, (12, 12, 13)
 
 # label: (module, builder, options, expected longest side in cm, hour of its scene,
 #         centre of the 100% crop in cm)
 OBJECTS = {
-    "balança": ("scale", "build", {"needle": 24}, 24.7, 9, (0, -6)),
-    "pesos": ("weights", "build_set", {}, 20.0, 9, (3.5, 0)),
-    "frasco, cartela, cápsulas": ("capsules", "build", {}, 16.5, 13, (0, -3)),
-    "despertador": ("alarm_clock", "build", {}, 13.1, 9, (0, 2)),
-    "óculos": ("glasses", "build", {}, 14.0, 9, (0, 0)),
-    "estetoscópio": ("stethoscope", "build", {}, 25.4, 12, (6, -7)),
+    "balança": ("scale", "build", {}, 24.7, 7, (0, -6)),
+    "peso de 1 kg": ("weights", "build", {}, 8.0, 9, (1.5, -1)),
+    "frasco e cartela": ("capsules", "build", {}, 16.5, 13, (0, 3)),
+    "duas cápsulas": ("capsules", "daily", {}, 3.3, 13, (5.7, -4.2)),
+    "despertador": ("alarm_clock", "build", {}, 13.1, 22, (0, 2)),
+    "óculos": ("glasses", "build", {}, 14.0, 22, (0, 0)),
+    "estetoscópio": ("stethoscope", "build", {}, 25.4, 12, (-2, 4)),
     "metro": ("folding_rule", "build", {}, 25.2, 11, (-5, 0)),
     "corda": ("jump_rope", "build", {}, 21.9, 17, (-2, -5)),
-    "halter": ("dumbbell", "build", {}, 17.6, 17, (-3, 0)),
-    "garrafa": ("bottle", "build", {}, 23.2, 17, (6, 0)),
+    "garrafa": ("bottle", "build", {}, 23.2, 17, (-1, 0)),
     "chaves e moedas": ("keys_coins", "build", {}, 14.2, 10, (0, -1)),
-    "chave de latão": ("brass_key", "build", {}, 11.6, 9, (0, 0)),
-    "garfo": ("cutlery", "build", {"kind": "fork"}, 20.0, 15, (4, 0)),
-    "faca": ("cutlery", "build", {"kind": "knife"}, 21.7, 12, (4, 0)),
-    "colher": ("cutlery", "build", {"kind": "spoon"}, 19.1, 20, (4, 0)),
-    "copo de água": ("glassware", "build", {"content": "water"}, 8.8, 16, (0, 0)),
-    "copo de leite": ("glassware", "build", {"content": "milk"}, 8.8, 14, (0, 0)),
-    "copo virado": ("glassware", "build", {"upside_down": True}, 8.8, 14, (0, 0)),
-    "prato raso": ("crockery", "build", {"kind": "plate"}, 26.0, 12, (9, -8)),
-    "prato pequeno": ("crockery", "build", {"kind": "small-plate"}, 19.0, 9, (5, -4)),
-    "tigela": ("crockery", "build", {"kind": "bowl"}, 15.0, 20, (0, 0)),
+    "chave de latão": ("brass_key", "build", {}, 11.6, 7, (0, 0)),
+    "garfo": ("fork", "build", {}, 20.0, 15, (4, 0)),
+    "copo de leite": ("glassware", "build", {}, 8.8, 14, (0, 0)),
+    "prato raso": ("crockery", "build", {"kind": "plate"}, 26.0, 12, (-7, 4)),
+    "prato pequeno": ("crockery", "build", {"kind": "small-plate"}, 19.0, 20, (4, 2)),
+    "pires": ("crockery", "build", {"kind": "saucer"}, 15.0, 15, (0, 0)),
     "xícara e pires": ("crockery", "build", {"kind": "cup"}, 15.0, 7.5, (0, 0)),
-    "marmita": ("lunchbox", "build", {}, 20.5, 10, (3, 2)),
+    "marmita": ("lunchbox", "build", {}, 18.8, 10, (-3, 0)),
 }
 
 
@@ -114,10 +110,8 @@ def sheet(out, full=False, only=()):
         if not only or label in only:
             scene = passes.new_scene("landscape", samples)
             preview.light(scene, hour if full else 9)
-            # A row of pieces starts at its origin; everything else is centred on it.
-            start = -10 if builder == "build_set" else 0
-            preview.put(scene, {module: {"build": builder, "at": [start, 0], **options}})
-            camera.crop(scene, "landscape", (focus[0] + start, focus[1]) if full else (0, 0), (cell, cell))
+            preview.put(scene, {module: {"build": builder, **options}})
+            camera.crop(scene, "landscape", focus if full else (0, 0), (cell, cell))
             with tempfile.NamedTemporaryFile(suffix=".png") as shot:
                 preview.shoot(scene, shot.name)
                 page.paste(Image.open(shot.name), (x, y))

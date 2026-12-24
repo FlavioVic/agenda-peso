@@ -5,7 +5,7 @@ import random
 
 import numpy as np
 
-from . import finish, kit, outline
+from . import finish, kit, meshes, metals, outline, solids
 from .wear import mark_wear
 
 # radius, thickness, metal; the first is the two-metal coin everyone here has in a pocket
@@ -55,7 +55,7 @@ def _coin(name, r, thick, seed, inner=None):
         steps=4,
     )
     profile = (top + rim[1:])[::-1]
-    mesh = kit.lathe(name, profile, segments=240, wear=False)
+    mesh = solids.lathe(name, profile, segments=240, wear=False)
     relief = _relief(seed, r)
 
     def strike(co):
@@ -70,21 +70,21 @@ def _coin(name, r, thick, seed, inner=None):
         )
         return co
 
-    kit.bend(mesh, strike)
+    meshes.bend(mesh, strike)
     return mark_wear(mesh, passes=1)
 
 
 def coin(collection, kind="ring", seed=1):
     piece = kit.Assembly(collection, f"coin-{kind}")
     r, thick = COINS[kind]
-    gold = finish.brass(turned=False, age=0.75)
-    silver = finish.steel(shine=0.34)
+    gold = metals.brass(turned=False, age=0.75)
+    silver = metals.steel(shine=0.34)
     if kind == "ring":
         piece.add("ring", _coin("ring", r, thick, seed, inner=0.89), gold)
         core = _coin("core", 0.90, thick * 0.96, seed + 5)
         piece.add("core", core, silver)
     else:
-        metal = {"gold": gold, "steel": silver, "copper": finish.steel(shine=0.32, tint=(0.36, 0.165, 0.085))}[kind]
+        metal = {"gold": gold, "steel": silver, "copper": metals.steel(shine=0.32, tint=(0.36, 0.165, 0.085))}[kind]
         piece.add(kind, _coin(kind, r, thick, seed), metal)
     return piece.root
 
@@ -103,7 +103,7 @@ def _key(teeth, bow="round"):
         cuts += [(x + 0.13, -0.42), (x, -0.42 + depth), (x - 0.10, -0.42 + depth)]
     ring = upper + blade + cuts + [(0.55, -0.42), (0.55, -0.56), (0.15, -0.58)] + lower
     hole = outline.circle(0.24, 40, centre=(-2.05, 0))
-    body = kit.plate("key", [ring[::-1], hole], 0.21, 0.035, grid=0.25, steps=3)
+    body = solids.plate("key", [ring[::-1], hole], 0.21, 0.035, grid=0.25, steps=3)
 
     def mill(co):
         """The long groove of the blade."""
@@ -112,7 +112,7 @@ def _key(teeth, bow="round"):
         co[:, 2] -= np.where(z > 0.15, 0.07 * groove, 0)
         return co
 
-    return kit.bend(body, mill)
+    return meshes.bend(body, mill)
 
 
 def _split_ring(r=1.45):
@@ -120,13 +120,13 @@ def _split_ring(r=1.45):
     for i in range(turns * 72 + 1):
         a = outline.TAU * i / 72
         path.append((r * math.cos(a), r * math.sin(a), 0.12 + 0.145 * i / 72))
-    return kit.rod("ring", path, 0.085, sides=14)
+    return solids.rod("ring", path, 0.085, sides=14)
 
 
 def keys(collection):
     piece = kit.Assembly(collection, "keys")
-    nickel, brass = finish.steel(shine=0.66), finish.brass(turned=False, age=0.6)
-    piece.add("ring", _split_ring(), finish.chrome(age=0.6))
+    nickel, brass = metals.steel(shine=0.66), metals.brass(turned=False, age=0.6)
+    piece.add("ring", _split_ring(), metals.chrome(age=0.6))
     sets = [
         ((0.20, 0.08, 0.26, 0.14, 0.22), "round", nickel, -62, 0.05, 0),
         ((0.10, 0.24, 0.12, 0.28, 0.06), "square", brass, -22, 0.24, 3),
@@ -136,7 +136,7 @@ def keys(collection):
         a = math.radians(heading)
         turn = piece.group("hang", at=(1.45 * math.cos(a), 1.45 * math.sin(a), z), turn=(tilt, 0, heading + tilt * 4))
         piece.add("key", _key(teeth, bow), metal, at=(2.05, 0, 0), parent=turn)
-    leather = kit.plate(
+    leather = solids.plate(
         "tag",
         [
             outline.rounded(
@@ -148,7 +148,7 @@ def keys(collection):
         0.07,
         grid=0.3,
     )
-    leather = kit.bend(
+    leather = meshes.bend(
         leather, lambda co: np.stack([co[:, 0], co[:, 1], co[:, 2] + 0.10 + 0.05 * np.sin(co[:, 0] * 1.1)], axis=1)
     )
     a = math.radians(158)

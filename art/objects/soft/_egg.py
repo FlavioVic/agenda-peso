@@ -1,4 +1,5 @@
 """Fried egg laid over whatever is underneath."""
+
 import numpy as np
 from scipy.ndimage import gaussian_filter
 
@@ -16,8 +17,13 @@ def _white():
     color = s.mix(s.step(burn, 0.25, 0.7), color, (0.42, 0.2, 0.045))
     color = s.mix(s.step(burn, 0.6, 1.0), color, (0.1, 0.032, 0.008))
     rough = s.add(s.step(s.noise(16, 4), 0.35, 0.65, 0.16, 0.36), s.mul(crisp, 0.12))
-    s.set(Base_Color=color, Roughness=rough, Coat_Weight=0.5, Coat_Roughness=0.08,
-          Normal=s.bump(s.add(s.noise(45, 5, 0.6), s.mul(fine, s.mul(crisp, 1.5))), 0.16, 0.006))
+    s.set(
+        Base_Color=color,
+        Roughness=rough,
+        Coat_Weight=0.5,
+        Coat_Roughness=0.08,
+        Normal=s.bump(s.add(s.noise(45, 5, 0.6), s.mul(fine, s.mul(crisp, 1.5))), 0.16, 0.006),
+    )
     s.scatter(s.step(crisp, 0.2, 0.7, 0.6, 0.15), (1.0, 0.95, 0.85), 0.022)
     return s.mat
 
@@ -27,9 +33,18 @@ def _yolk():
     veil = s.attr("veil")
     cloud = s.noise(12, 4, 0.55, 0.5)
     color = s.mix(cloud, (0.6, 0.17, 0.01), (0.74, 0.26, 0.018))
-    color = s.mix(s.step(s.add(veil, s.math("MULTIPLY_ADD", s.noise(22, 5), 0.8, -0.4)), 0.3, 0.95, 0, 0.6), color, (0.66, 0.42, 0.2))
-    s.set(Base_Color=color, Roughness=s.step(cloud, 0.3, 0.7, 0.16, 0.3), Coat_Weight=0.6, Coat_Roughness=0.07,
-          Normal=s.bump(s.add(s.noise(34, 5, 0.6), s.mul(s.noise(9, 2), 1.2)), 0.1, 0.006))
+    color = s.mix(
+        s.step(s.add(veil, s.math("MULTIPLY_ADD", s.noise(22, 5), 0.8, -0.4)), 0.3, 0.95, 0, 0.6),
+        color,
+        (0.66, 0.42, 0.2),
+    )
+    s.set(
+        Base_Color=color,
+        Roughness=s.step(cloud, 0.3, 0.7, 0.16, 0.3),
+        Coat_Weight=0.6,
+        Coat_Roughness=0.07,
+        Normal=s.bump(s.add(s.noise(34, 5, 0.6), s.mul(s.noise(9, 2), 1.2)), 0.1, 0.006),
+    )
     s.scatter(0.8, (1.0, 0.42, 0.06), 0.05)
     return s.mat
 
@@ -67,8 +82,8 @@ def fried_egg(collection, pile, center, radius=0.46, seed=1, yolk=0.2, offset=(0
     for _ in range(190):
         g, t = rng.uniform(0, k.TAU), rng.beta(5, 1.3) * radius * 1.15
         r = rng.uniform(0.005, 0.024) * (0.6 + 0.5 * t / radius)
-        bump = np.maximum(1 - ((x - center[0] - t * np.cos(g)) ** 2 + (y - center[1] - t * np.sin(g)) ** 2) / r ** 2, 0)
-        pop = np.maximum(pop, bump ** 0.7 * r * rng.uniform(0.2, 0.7))
+        bump = np.maximum(1 - ((x - center[0] - t * np.cos(g)) ** 2 + (y - center[1] - t * np.sin(g)) ** 2) / r**2, 0)
+        pop = np.maximum(pop, bump**0.7 * r * rng.uniform(0.2, 0.7))
     thick += pop * (0.35 + 0.65 * rim)
     curl = 0.03 * k.smoothstep(0.06, 0.0, far) * np.clip(0.5 + 1.4 * ring(2.2, 7), 0, 1.4)[:, None]
     z = under + thick + curl
@@ -78,12 +93,25 @@ def fried_egg(collection, pile, center, radius=0.46, seed=1, yolk=0.2, offset=(0
     y[:, -1] -= np.sin(a) * 0.004
     ox, oy = x - center[0] - offset[0], y - center[1] - offset[1]
     yd = np.hypot(ox, oy) / yolk
-    z += 0.022 * np.exp(-((yd - 1.02) / 0.14) ** 2) * (1 + 0.8 * noise(5, 8))
+    z += 0.022 * np.exp(-(((yd - 1.02) / 0.14) ** 2)) * (1 + 0.25 * noise(3, 8))
     patchy = np.clip(0.55 + 1.6 * ring(1.4, 5), 0, 1.25)[:, None]
-    crisp = np.clip(k.smoothstep(0.055, 0.0, far) * patchy + 0.55 * rim * patchy * np.maximum(noise(18, 6), 0) + 3 * pop * rim * patchy, 0, 1)
+    crisp = np.clip(
+        k.smoothstep(0.055, 0.0, far) * patchy
+        + 0.55 * rim * patchy * np.maximum(noise(18, 6), 0)
+        + 3 * pop * rim * patchy,
+        0,
+        1,
+    )
     thin = k.smoothstep(0.045, 0.02, thick)
-    k.mesh_object(collection, "egg.white", np.stack([x, y, z], -1).reshape(-1, 3), k.grid_faces(n, rings, close_u=True), _white(),
-                  {"crisp": crisp.ravel(), "thin": thin.ravel()}, parent=parent)
+    k.mesh_object(
+        collection,
+        "egg.white",
+        np.stack([x, y, z], -1).reshape(-1, 3),
+        k.grid_faces(n, rings, close_u=True),
+        _white(),
+        {"crisp": crisp.ravel(), "thin": thin.ravel()},
+        parent=parent,
+    )
 
     v, f = k.cube_sphere(48)
     top = v[:, 2] > -0.6

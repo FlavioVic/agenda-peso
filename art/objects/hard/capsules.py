@@ -1,20 +1,20 @@
-"""Closed amber jar on its side, blister card, and the two capsules of the day landing."""
+"""Closed amber jar on its side with a blister card, and the two capsules taken today."""
 
+import itertools
 import math
 import random
 
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix
 
-from . import finish, kit, outline
+from . import clear, finish, kit, meshes, metals, outline, solids
 
 # Hard capsule, size 0, closed: 21.7 mm long, cap 7.6 mm and body 7.3 mm wide.
 LENGTH, CAP, BODY = 2.17, 0.382, 0.366
 JAR_RADIUS, JAR_LENGTH = 2.55, 9.2
-FRAMES = 20
 
-# The two capsules taken out of the card: where they rest, heading, drift before stopping.
-DAILY = [(-0.75, 0.55, 28, (-0.6, 1.3)), (0.95, -0.60, 71, (0.5, -1.2))]
+# The two capsules missing from the card: where they rest next to it, heading, turn on their axis.
+DAILY = [(4.85, -3.65, 28, 40), (6.55, -4.80, 71, 205)]
 
 
 def _shell(radius, length, end):
@@ -29,7 +29,7 @@ def _half(name, radius, length, lip):
     if lip:
         wall += [(radius * 0.985, 0.16), (radius * 0.972, 0.13), (radius * 0.985, 0.10)]
     wall += [(radius, 0.012), (radius - 0.010, 0.0), (radius - 0.03, 0.0)]
-    mesh = kit.lathe(name, (dome + wall)[::-1], segments=56)
+    mesh = solids.lathe(name, (dome + wall)[::-1], segments=56)
     mesh.transform(Matrix.Rotation(math.pi / 2, 4, "Y"))
     return mesh
 
@@ -40,53 +40,17 @@ def capsule_mesh():
     cap.transform(Matrix.Translation((-0.02, 0, 0)))
     body = _half("body", BODY, LENGTH * 0.50, False)
     body.transform(Matrix.Rotation(math.pi, 4, "Z"))
-    cap.materials.append(finish.gelatin(tone=(0.36, 0.115, 0.045)))
-    body.materials.append(finish.gelatin(tone=(0.62, 0.55, 0.44)))
-    return kit.join("capsule", [cap, body])
+    cap.materials.append(clear.gelatin(tone=(0.27, 0.115, 0.042)))
+    body.materials.append(clear.gelatin(tone=(0.62, 0.55, 0.44)))
+    return meshes.join("capsule", [cap, body])
 
 
-def landing(frame, index):
-    """Pose at `frame` (0 to 19): dropped from the hand, one small bounce, then a short roll
-    with the spin that matches the distance. The last frame is the resting picture."""
-    x, y, heading, (dx, dy) = DAILY[index]
-    begin = 0.16 * index
-
-    def place(t):
-        s = max(0.0, min(1.0, (t - begin) / (1 - begin)))
-        fall, bounce = 0.30, 0.56
-        if s < fall:
-            z = 5.5 * (1 - (s / fall) ** 2)
-        elif s < bounce:
-            u = (s - fall) / (bounce - fall)
-            z = 0.75 * 4 * u * (1 - u)
-        else:
-            z = 0.0
-        left = (1 - s) ** 2.4
-        yaw = math.radians(heading + 46 * left * (1 if index else -1))
-        tilt = 0.5 * left if s < bounce else 0.0
-        lean = (LENGTH / 2 - CAP) * math.sin(tilt)
-        return Vector((x - dx * left, y - dy * left, CAP + max(z, lean))), yaw, tilt
-
-    spin, steps = 0.0, 80
-    here, yaw, tilt = place(0.0)
-    for k in range(1, steps + 1):
-        there, turned, tilt = place(frame / (FRAMES - 1) * k / steps)
-        spin -= (there - here).dot(Vector((-math.sin(yaw), math.cos(yaw), 0))) / CAP
-        here, yaw = there, turned
-    return (
-        Matrix.Translation(here)
-        @ Matrix.Rotation(yaw, 4, "Z")
-        @ Matrix.Rotation(tilt, 4, "Y")
-        @ Matrix.Rotation(spin, 4, "X")
-    )
-
-
-def daily(collection, frame=FRAMES - 1):
-    """The two capsules of the day. Origin between them."""
+def daily(collection):
+    """The two capsules of the day, in place beside the card. Same origin as `build`."""
     piece = kit.Assembly(collection, "capsules")
     mesh = capsule_mesh()
-    for i in range(len(DAILY)):
-        piece.add(f"capsule-{i}", mesh, matrix=landing(frame, i))
+    for x, y, heading, spin in DAILY:
+        piece.add("capsule", mesh, at=(x, y, CAP), turn=(spin, 0, heading))
     return piece.root
 
 
@@ -113,7 +77,7 @@ def _jar():
         (1.80, n, 0.09),
     ]
     inside = [(1.58, n, 0.09), (1.58, 7.7, 0.4), (r - wall, 6.9, 0.7), (r - wall, 0.42, 0.42), (0, 0.46)]
-    return kit.lathe("jar", outline.rounded(outside + inside, steps=7), segments=192, wear=False)
+    return solids.lathe("jar", outline.rounded(outside + inside, steps=7), segments=192, wear=False)
 
 
 def _lid():
@@ -139,15 +103,16 @@ def _lid():
         ],
         steps=6,
     )
-    return kit.lathe("lid", shape, segments=600, warp=ribs)
+    return solids.lathe("lid", shape, segments=600, warp=ribs)
 
 
 def jar(collection, count=16, seed=4):
     """Closed, lying along +X, with the lid towards the origin."""
     piece = kit.Assembly(collection, "jar")
     along = Matrix.Translation((-JAR_LENGTH, 0, JAR_RADIUS)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
-    amber = finish.glass(
-        tint=(0.82, 0.40, 0.065), depth=4.0, shade=(0.62, 0.29, 0.075), wavy=0.012, focus=1.2, streaks=0.3
+    # The shade is met four times on the way to the table: red here would end as a pool of blood.
+    amber = clear.glass(
+        tint=(0.68, 0.47, 0.15), depth=6.0, shade=(0.77, 0.64, 0.49), wavy=0.012, focus=1.05, streaks=0.2
     )
     piece.add("glass", _jar(), amber, matrix=along)
     white = finish.plastic(tone=(0.56, 0.545, 0.51), rough=0.34)
@@ -198,9 +163,9 @@ def _bubble(burst=False):
             ring.append(len(verts))
             verts.append((x, y, max(h, 0.02 if z > 0.02 else 0)))
         rings.append(ring)
-    for a, b in zip(rings, rings[1:]):
+    for a, b in itertools.pairwise(rings):
         faces += [(a[i], b[i], b[(i + 1) % count], a[(i + 1) % count]) for i in range(count)]
-    return kit._mesh("bubble", verts, faces, 180)
+    return meshes.from_data("bubble", verts, faces, 180)
 
 
 def blister(collection, columns=5, used=(4, 9)):
@@ -217,14 +182,14 @@ def blister(collection, columns=5, used=(4, 9)):
         for i in range(columns * 2)
     ]
     torn = [_tear(i, *places[i]) for i in used]
-    sheet = kit.plate("sheet", [outline.rounded_rect(width, depth, 0.42), *torn], 0.035, 0.012, grid=0.25, steps=2)
-    piece.add("sheet", kit.bend(sheet, curl), finish.foil())
-    film = kit.plate(
+    sheet = solids.plate("sheet", [outline.rounded_rect(width, depth, 0.42), *torn], 0.035, 0.012, grid=0.25, steps=2)
+    piece.add("sheet", meshes.bend(sheet, curl), metals.foil())
+    film = solids.plate(
         "film", [outline.rounded_rect(width, depth, 0.42)], 0.02, 0.006, grid=0.25, steps=2, base=0.036, wear=False
     )
-    clear = finish.pane(tint=(0.955, 0.96, 0.96), haze=0.10, gloss=0.03)
-    pocket = finish.pane(tint=(0.95, 0.955, 0.955), haze=0.25, gloss=0.10)
-    piece.add("film", kit.bend(film, curl), clear)
+    cover = clear.pane(tint=(0.955, 0.96, 0.96), haze=0.10, gloss=0.03)
+    pocket = clear.pane(tint=(0.95, 0.955, 0.955), haze=0.25, gloss=0.10)
+    piece.add("film", meshes.bend(film, curl), cover)
     mesh, whole, crushed = capsule_mesh(), _bubble(), _bubble(burst=True)
     rng = random.Random(8)
     for i, (x, y) in enumerate(places):
@@ -256,13 +221,10 @@ def _tear(seed, x, y):
     return ring[::-1]
 
 
-def build(collection, answered=True, frame=FRAMES - 1):
-    """Jar and blister; when `answered`, also the two capsules missing from the card."""
+def build(collection):
+    """Jar and blister card. The loose capsules are `daily`, a cell of their own."""
     piece = kit.Assembly(collection, "medication")
-    parts = [(jar(collection), (3.2, 4.6), -14), (blister(collection), (-3.2, -3.6), 8)]
-    if answered:
-        parts.append((daily(collection, frame), (5.6, -4.2), 0))
-    for part, (x, y), turn in parts:
+    for part, (x, y), turn in ((jar(collection), (3.2, 4.6), -14), (blister(collection), (-3.2, -3.6), 8)):
         part.parent = piece.root
         part.location = (x * kit.CM, y * kit.CM, 0)
         part.rotation_euler.z = math.radians(turn)

@@ -1,5 +1,6 @@
 """Cotton skipping rope wound in loose loops, with turned wooden handles."""
 
+import itertools
 import math
 
 import numpy as np
@@ -7,7 +8,7 @@ from mathutils import Matrix, Vector
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 from scipy.spatial import cKDTree
 
-from . import finish, kit, outline
+from . import finish, kit, outline, solids
 
 ROPE = 0.40
 
@@ -47,13 +48,13 @@ def _handle():
     ]
     shape = [(0.0, 0.0), (0.35, 0.0)] + [tuple(p) for p in outline.spline(curve, 8)]
     dense = []
-    for (r1, z1), (r2, z2) in zip(shape, shape[1:]):
+    for (r1, z1), (r2, z2) in itertools.pairwise(shape):
         steps = max(1, int(abs(z2 - z1) / 0.12))
         dense += [(r1 + (r2 - r1) * k / steps, z1 + (z2 - z1) * k / steps) for k in range(steps)]
     dense.append(shape[-1])
     # two turned grooves near the front
     grooved = [(r - 0.05 * sum(math.exp(-(((z - g) / 0.05) ** 2)) for g in (8.55, 8.85)), z) for r, z in dense]
-    return kit.lathe("handle", grooved, segments=128)
+    return solids.lathe("handle", grooved, segments=128)
 
 
 def build(collection, loops=4):
@@ -91,7 +92,7 @@ def build(collection, loops=4):
     path = outline.resample(outline.spline(points, 14), 0.16)
     path = _pile(path, ROPE)
     turns = len(path) * 0.16 / 2.3
-    piece.add("rope", kit.tube("rope", path, ROPE, section=_strands(), twist=outline.TAU * turns), rope)
+    piece.add("rope", solids.tube("rope", path, ROPE, section=_strands(), twist=outline.TAU * turns), rope)
     piece.body.location = (0, 1.0 * kit.CM, 0)
     return piece.settle()
 

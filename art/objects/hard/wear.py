@@ -35,6 +35,13 @@ def mark_wear(mesh, passes=2):
             np.add.at(spread, a, value[b])
             np.add.at(spread, b, value[a])
             value = spread / weight
+        mark(mesh, **{name: np.clip(value, 0, 1)})
+    return mesh
+
+
+def mark(mesh, **layers):
+    """Stores one number per vertex under each name, for the finish to read."""
+    for name, value in layers.items():
         layer = mesh.attributes.get(name) or mesh.attributes.new(name, "FLOAT", "POINT")
-        layer.data.foreach_set("value", np.clip(value, 0, 1).astype(np.float32))
+        layer.data.foreach_set("value", np.asarray(value, np.float32))
     return mesh

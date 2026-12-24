@@ -4,7 +4,7 @@ import math
 
 import numpy as np
 
-from . import finish, kit, outline
+from . import clear, finish, kit, meshes, metals, outline, solids
 
 LENS_X = 3.32  # centre of each lens
 
@@ -67,18 +67,18 @@ def _wrap(co):
 def build(collection):
     piece = kit.Assembly(collection, "glasses")
     acetate = finish.acetate()
-    metal = finish.chrome(age=0.5)
+    metal = metals.chrome(age=0.5)
     height = 1.30
     front = piece.group("front", at=(0, 0, height), turn=(-3.5, 0, 0))
     holes = [_lens() + np.array((LENS_X, 0)), _lens()[::-1] * np.array((-1, 1)) - np.array((LENS_X, 0))]
-    rim = kit.bend(kit.plate("rim", [_front(), *holes], 0.42, 0.17, grid=(0.35, None), steps=7), _wrap)
-    piece.add("rim", kit.smooth(rim, 45), acetate, parent=front)
+    rim = meshes.bend(solids.plate("rim", [_front(), *holes], 0.42, 0.17, grid=(0.35, None), steps=7), _wrap)
+    piece.add("rim", meshes.smooth(rim, 45), acetate, parent=front)
     for side in (1, -1):
         shape = _lens(-0.03) * np.array((side, 1)) + np.array((LENS_X * side, 0))
-        lens = kit.plate("lens", [shape[::side]], 0.16, 0.02, grid=0.4, base=0.10, wear=False)
-        lens = kit.bend(lens, lambda co: _bulge(_wrap(co), LENS_X * side))
-        piece.add("lens", kit.smooth(lens, 60), finish.pane(tint=(0.955, 0.965, 0.955), haze=0.8), parent=front)
-        pin = kit.lathe("pin", outline.rounded([(0, 0), (0.10, 0), (0.10, 0.03, 0.02), (0, 0.035)]), segments=24)
+        lens = solids.plate("lens", [shape[::side]], 0.16, 0.02, grid=0.4, base=0.10, wear=False)
+        lens = meshes.bend(lens, lambda co, middle=LENS_X * side: _bulge(_wrap(co), middle))
+        piece.add("lens", meshes.smooth(lens, 60), clear.pane(tint=(0.955, 0.965, 0.955), haze=0.8), parent=front)
+        pin = solids.lathe("pin", outline.rounded([(0, 0), (0.10, 0), (0.10, 0.03, 0.02), (0, 0.035)]), segments=24)
         for dx in (0.0, 0.30):
             piece.add(
                 "pin", pin, metal, at=(side * (6.28 + dx), 1.36 - dx * 0.25, 0.425 - 0.0085 * 6.4**2), parent=front
@@ -108,8 +108,8 @@ def _temple(piece, acetate, metal, side, z, slope):
         end = min(1, max(0.12, math.sqrt(max(0.0, 1 - max(0, (t - 0.975) / 0.025) ** 2))))
         return base * end
 
-    piece.add("temple", kit.tube("temple", path, width, section=section, up=(0, 0, 1)), acetate)
-    knuckle = kit.rod(
+    piece.add("temple", solids.tube("temple", path, width, section=section, up=(0, 0, 1)), acetate)
+    knuckle = solids.rod(
         "hinge",
         outline.resample([(start + 0.12 * side, 1.05, z + 0.1), (start + 0.12 * side, 1.62, z + 0.1)], 0.1),
         0.17,

@@ -1,5 +1,8 @@
 """Small language to write a shader tree as expressions, with the marks every finish shares."""
 
+import math
+import random
+
 import bpy
 
 from lib.camera import CM
@@ -156,6 +159,41 @@ class Graph:
             lines = self.math("MULTIPLY", lines, self.remap(faint, 0.45, 0.72))
             total = lines if total is None else self.math("MAXIMUM", total, lines)
         return total
+
+    def scored(self, seed, count, reach, width=0.02, heading=None, wrap=0.0):
+        """`count` separate marks, no two alike: each has its own length, weight and gap.
+
+        Drawn over the plan of the piece, within `reach` (half length, half width) in cm. With
+        `wrap`, the radius of a round body along Z, they are drawn on its unrolled side instead.
+        `heading` is (degrees, spread); without it they cross in every direction.
+        """
+        rng = random.Random(seed)
+        x, y, z = self.separate(self.raw_point)
+        if wrap:
+            x, y = z, self.math("MULTIPLY", self.math("ARCTAN2", y, x), wrap)
+        crooked = self.math("MULTIPLY", self.math("SUBTRACT", self.noise(0.5, 2), 0.5), 0.30)
+        point = self.combine(x, self.math("ADD", y, crooked), 0.0)
+        skip = self.remap(self.noise(1.3, 4, 0.65), 0.34, 0.60)
+        total = None
+        for _ in range(count):
+            angle = math.radians(rng.gauss(*heading) if heading else rng.uniform(0, 180))
+            length = max(reach) * rng.uniform(0.10, 0.34) * (2.2 if rng.random() < 0.25 else 1)
+            start = (rng.uniform(-reach[0], reach[0]), rng.uniform(-reach[1], reach[1]), 0.0)
+            along = (math.cos(angle) * length, math.sin(angle) * length, 0.0)
+            away = self.node("VectorMath", point, start, operation="SUBTRACT")
+            t = self.node("VectorMath", away, tuple(c / length**2 for c in along), out=1, operation="DOT_PRODUCT")
+            t = self.math("MULTIPLY", t, 1.0, clamp=True)
+            foot = self.node("VectorMath", None, None, None, operation="SCALE", out=None)
+            foot.inputs[0].default_value = along
+            self.put(foot.inputs["Scale"], t)
+            off = self.node("VectorMath", away, foot.outputs[0], operation="SUBTRACT")
+            off = self.node("VectorMath", off, out=1, operation="LENGTH")
+            thick = width * rng.uniform(0.5, 1.5)
+            line = self.remap(off, thick * 0.3, thick, rng.uniform(0.35, 1.0), 0.0)
+            # A blade lands hard and lifts slowly.
+            line = self.math("MULTIPLY", line, self.remap(t, 0.25, 1.0, 1.0, 0.15))
+            total = line if total is None else self.math("MAXIMUM", total, line)
+        return self.math("MULTIPLY", total, skip)
 
     def smudges(self, scale=0.7):
         return self.remap(self.noise(scale, 7, 0.68, warp=0.15), 0.34, 0.70)

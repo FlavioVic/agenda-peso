@@ -1,5 +1,6 @@
 """Lines the objects are drawn from: profiles, plans and paths, in centimetres."""
 
+import itertools
 import math
 
 import numpy as np
@@ -83,7 +84,7 @@ def spline(points, per_span=16, closed=False):
     for i in range(spans):
         quad = [p[(i + k - 1) % n] for k in range(4)] if closed else [p[i + k] for k in range(4)]
         t = [0.0]
-        for a, b in zip(quad, quad[1:]):
+        for a, b in itertools.pairwise(quad):
             t.append(t[-1] + max(np.linalg.norm(b - a), 1e-9) ** 0.5)
         for s in np.linspace(t[1], t[2], per_span, endpoint=False):
             a1 = (t[1] - s) / (t[1] - t[0]) * quad[0] + (s - t[0]) / (t[1] - t[0]) * quad[1]
@@ -100,6 +101,6 @@ def spline(points, per_span=16, closed=False):
 def resample(path, step):
     path = np.asarray(path, float)
     lengths = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))])
-    count = max(2, int(math.ceil(lengths[-1] / step)) + 1)
+    count = max(2, math.ceil(lengths[-1] / step) + 1)
     at = np.linspace(0, lengths[-1], count)
     return np.stack([np.interp(at, lengths, path[:, k]) for k in range(path.shape[1])], axis=1)

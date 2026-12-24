@@ -22,7 +22,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from lib import camera, compose, lights, passes  # noqa: E402
+from lib import camera, compose, lights, passes
 
 CM = camera.CM
 

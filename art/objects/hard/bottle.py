@@ -4,7 +4,7 @@ import math
 
 from mathutils import Matrix
 
-from . import finish, kit, outline
+from . import finish, kit, metals, outline, solids
 
 
 def build(collection):
@@ -31,8 +31,12 @@ def build(collection):
         ],
         steps=16,
     )
-    lay = Matrix.Translation((-10.4, 0, r)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
-    piece.add("shell", kit.lathe("shell", shape, segments=256), finish.steel(brushed="round", shine=0.68), matrix=lay)
+    # Half a turn on its own axis first: the marks are drawn where the unrolled side has no seam.
+    lay = Matrix.Translation((-10.4, 0, r)) @ Matrix.Rotation(math.pi / 2, 4, "Y") @ Matrix.Rotation(math.pi, 4, "Z")
+    # A bag and a gym floor: a few long rubs around the belly, none of them alike.
+    marks = (("seed", 11), ("count", 9), ("reach", (13.0, 3.6)), ("width", 0.020), ("heading", (72, 34)), ("wrap", r))
+    steel = metals.steel(brushed="round", shine=0.58, uneven=0.3, scored=marks)
+    piece.add("shell", solids.lathe("shell", shape, segments=256), steel, matrix=lay)
 
     def ribs(angle, z):
         return 1 + 0.014 * max(-0.5, math.cos(angle * 40)) if 0.25 < z < 2.0 else 1
@@ -54,12 +58,12 @@ def build(collection):
         steps=8,
     )
     piece.add(
-        "lid", kit.lathe("lid", lid, segments=480, warp=ribs), black, matrix=lay @ Matrix.Translation((0, 0, 17.95))
+        "lid", solids.lathe("lid", lid, segments=480, warp=ribs), black, matrix=lay @ Matrix.Translation((0, 0, 17.95))
     )
-    ring = kit.lathe(
+    ring = solids.lathe(
         "collar", outline.rounded([(1.9, 0), (2.30, 0, 0.05), (2.30, 0.16, 0.05), (1.9, 0.16)]), segments=192
     )
-    piece.add("collar", ring, finish.steel(shine=0.6), matrix=lay @ Matrix.Translation((0, 0, 17.76)))
+    piece.add("collar", ring, metals.steel(shine=0.6), matrix=lay @ Matrix.Translation((0, 0, 17.76)))
 
     loop = outline.spline(
         [
@@ -73,11 +77,13 @@ def build(collection):
         ],
         20,
     )
-    strap = kit.tube("loop", outline.resample(loop, 0.15), 1.0, section=outline.rounded_rect(0.34, 0.95, 0.13, steps=4))
+    strap = solids.tube(
+        "loop", outline.resample(loop, 0.15), 1.0, section=outline.rounded_rect(0.34, 0.95, 0.13, steps=4)
+    )
     piece.add("loop", strap, black)
     for side in (-1, 1):
-        pin = kit.lathe(
+        pin = solids.lathe(
             "pin", outline.rounded([(0, 0), (0.42, 0), (0.42, 0.16, 0.05), (0.2, 0.22, 0.05), (0, 0.2)]), segments=48
         )
-        piece.add("pin", pin, finish.steel(shine=0.6), matrix=kit.pose((8.9, 2.42 * side, r), (-90 * side, 0, 0)))
+        piece.add("pin", pin, metals.steel(shine=0.6), matrix=kit.pose((8.9, 2.42 * side, r), (-90 * side, 0, 0)))
     return piece.root

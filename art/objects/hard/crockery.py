@@ -1,20 +1,27 @@
-"""Everyday stoneware: dinner plate, small plate, bowl, cup with saucer."""
+"""Everyday stoneware: dinner plate, small plate, cup with saucer."""
 
+import itertools
 import math
 
 import numpy as np
 
-from . import finish, kit, outline
-from .wear import mark_wear
+from . import finish, kit, meshes, outline, solids
+from .wear import mark, mark_wear
 
 # Height, in cm, at which food or liquid sits in each piece, and the usable radius there.
 FLOOR = {
     "plate": (0.72, 8.6),
     "small-plate": (0.62, 6.0),
-    "bowl": (0.75, 3.2),
     "cup": (0.85, 2.4),
     "saucer": (0.55, 2.9),
 }
+
+# Where the lip was knocked, in degrees, and half the width of the chip.
+CHIPS = {"plate": (152, 0.50), "small-plate": (28, 0.38)}
+CROWDED = 0.86  # how far the points of the round are drawn towards the chip, where the edge is broken
+
+# Marks of cutlery on the well: how far they reach, and how many show at reading distance.
+CUTS = {"plate": (7.6, 26), "small-plate": (5.4, 15), "saucer": (2.6, 4)}
 
 SHAPES = {
     "plate": [
@@ -46,21 +53,6 @@ SHAPES = {
         (6.3, 0.66, 0.7),
         (4.0, 0.62),
         (0, 0.61),
-    ],
-    "bowl": [
-        (0, 0.35),
-        (2.9, 0.35, 0.1),
-        (3.1, 0.0, 0.1),
-        (3.55, 0.0, 0.12),
-        (3.75, 0.42, 0.25),
-        (6.2, 2.2, 2.6),
-        (7.4, 5.6, 1.5),
-        (7.5, 6.1, 0.14),
-        (7.2, 6.14, 0.13),
-        (6.95, 5.4, 1.2),
-        (5.75, 2.5, 2.4),
-        (3.2, 0.80, 1.6),
-        (0, 0.72),
     ],
     "cup": [
         (0, 0.35),
@@ -107,7 +99,45 @@ def _thrown(seed, amount=0.0035):
 
 
 def _turned(name, seed):
-    return kit.lathe(name, outline.rounded(SHAPES[name], steps=9), segments=288, warp=_thrown(seed))
+    line = outline.rounded(SHAPES[name], steps=9)
+    if name not in CHIPS:
+        return solids.lathe(name, line, segments=288, warp=_thrown(seed))
+    lip = max(r for r, _ in line)
+    near = [
+        outline.resample([a, b], 0.045 if min(a[0], b[0]) > lip - 1.6 else 9.0) for a, b in itertools.pairwise(line)
+    ]
+    # Long faces beside the broken edge would drag its shading across the whole rim.
+    line = [tuple(p) for part in near for p in part[:-1]] + [line[-1]]
+    where = math.radians(CHIPS[name][0])
+
+    def crowd(co):
+        angle, radius = np.arctan2(co[:, 1], co[:, 0]), np.hypot(co[:, 0], co[:, 1])
+        angle = angle - CROWDED * np.sin(angle - where)
+        return np.stack([radius * np.cos(angle), radius * np.sin(angle), co[:, 2]], axis=1)
+
+    return _chipped(meshes.bend(solids.lathe(name, line, segments=720, warp=_thrown(seed)), crowd), name)
+
+
+def _chipped(mesh, name):
+    """A shell-shaped bite out of the lip, as a tap on the sink takes: raw clay inside."""
+    where, size = CHIPS[name]
+    co = np.array([v.co for v in mesh.vertices])
+    angle, radius = np.arctan2(co[:, 1], co[:, 0]), np.hypot(co[:, 0], co[:, 1])
+    lip, rim = co[:, 2].max(), radius.max()
+    along = (np.remainder(angle - math.radians(where) + math.pi, outline.TAU) - math.pi) * rim
+    # Everything inside a flat ball that hangs over the lip is pushed back onto its skin.
+    across, up = radius - rim - 0.34 * size, co[:, 2] - lip - 0.42 * size
+    reach = np.array([size * 1.06, size * 1.05, size * 0.98])
+    ragged = 1 + 0.07 * np.sin(along * 8 / size + 0.6) + 0.045 * np.sin(along * 17 / size + across * 9 / size)
+    away = np.sqrt((along / reach[0]) ** 2 + (across / reach[1]) ** 2 + (up / reach[2]) ** 2) / ragged
+    push = np.where(away < 1, 1 / np.maximum(away, 0.2) - 1, 0)
+    along, across, up = along * push, across * push, up * push
+    out, side = np.stack([np.cos(angle), np.sin(angle)]), np.stack([-np.sin(angle), np.cos(angle)])
+    co[:, :2] += (out * across + side * along).T
+    co[:, 2] += up
+    mesh.vertices.foreach_set("co", co.reshape(-1))
+    mesh.update()
+    return mark(meshes.smooth(mesh, 32), chip=np.clip((1.0 - away) * 40, 0, 1))
 
 
 def _handle():
@@ -126,8 +156,8 @@ def _handle():
         return 1 + 0.42 * math.exp(-t / 0.055) + 0.36 * math.exp(-(1 - t) / 0.055)
 
     sides = 40
-    strap = kit.tube("handle", path, width, section=outline.superellipse(0.62, 1.12, 2.5, sides), up=(0, 1, 0))
-    return kit.bend(strap, lambda co: _seat(co, sides))
+    strap = solids.tube("handle", path, width, section=outline.superellipse(0.62, 1.12, 2.5, sides), up=(0, 1, 0))
+    return meshes.bend(strap, lambda co: _seat(co, sides))
 
 
 def _seat(co, sides):
@@ -142,13 +172,21 @@ def _seat(co, sides):
     return co
 
 
+def _glaze(kind):
+    reach, count = CUTS[kind]
+    side = reach * 0.7
+    return finish.glaze(
+        scored=(("seed", 7), ("count", count), ("reach", (side, side)), ("width", 0.030), ("heading", (62, 38)))
+    )
+
+
 def build(collection, kind="plate", seed=1):
-    """`kind`: "plate" (26 cm), "small-plate" (19), "bowl" (15), "cup" (with saucer) or "saucer"."""
+    """`kind`: "plate" (26 cm), "small-plate" (19), "cup" (with saucer) or "saucer"."""
     piece = kit.Assembly(collection, kind)
-    clay = finish.glaze()
     if kind != "cup":
-        piece.add(kind, _turned(kind, seed), clay)
+        piece.add(kind, _turned(kind, seed), _glaze(kind))
         return piece.root
+    clay = finish.glaze()
     piece.add("saucer", _turned("saucer", seed + 3), clay)
     cup = piece.group("cup", at=(0, 0, 0.42), turn=(0, 0, -28))
     piece.add("cup", _turned("cup", seed), clay, parent=cup)

@@ -4,14 +4,14 @@ import math
 
 from mathutils import Matrix
 
-from . import finish, kit, outline
+from . import kit, meshes, metals, outline, solids
 from .wear import mark_wear
 
 
 def build(collection, length=8.4):
     """Lies along X, bow to the left. The bit lies flat on the table side."""
     piece = kit.Assembly(collection, "brass-key")
-    brass = finish.brass(turned=False, age=0.62)
+    brass = metals.brass(turned=False, age=0.62)
     z = 0.50
 
     # Bow: a flattened ring pinched at the stem, as cast keys have.
@@ -23,8 +23,8 @@ def build(collection, length=8.4):
         )
         for a in (outline.TAU * i / 144 for i in range(144))
     ]
-    bow = kit.tube("bow", ring, 1.0, closed=True, section=outline.superellipse(0.50, 0.62, 2.6, 28))
-    piece.add("bow", mark_wear(kit.smooth(bow, 180)), brass)
+    bow = solids.tube("bow", ring, 1.0, closed=True, section=outline.superellipse(0.50, 0.62, 2.6, 28))
+    piece.add("bow", mark_wear(meshes.smooth(bow, 180)), brass)
 
     r = 0.36
     stem = outline.rounded(
@@ -55,7 +55,7 @@ def build(collection, length=8.4):
     )
     piece.add(
         "stem",
-        kit.lathe("stem", stem, segments=96),
+        solids.lathe("stem", stem, segments=96),
         brass,
         matrix=Matrix.Translation((-length / 2 + 0.52, 0, z)) @ Matrix.Rotation(math.pi / 2, 4, "Y"),
     )
@@ -80,6 +80,8 @@ def build(collection, length=8.4):
         (s + 1.62, -0.78, 0.03),
         (s + 1.62, -0.1),
     ]
-    plate = kit.plate("bit", [outline.rounded(bit, closed=True, steps=4)], 0.30, 0.05, grid=0.2, steps=3, base=z - 0.15)
+    plate = solids.plate(
+        "bit", [outline.rounded(bit, closed=True, steps=4)], 0.30, 0.05, grid=0.2, steps=3, base=z - 0.15
+    )
     piece.add("bit", plate, brass)
     return piece.settle()
