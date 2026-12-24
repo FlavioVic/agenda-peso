@@ -1,0 +1,54 @@
+.whole {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.outcome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--space-5);
+}
+
+/* A pergunta do "Faltou" ocupa a linha de baixo inteira. */
+.outcome:has([aria-expanded="true"]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.settled {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: var(--touch);
+  font-weight: var(--weight-rest);
+  font-size: var(--text-hour);
+}
+
+.settled b {
+  font-weight: var(--weight-chosen);
+}
+
+.settled button {
+  font-size: var(--text-body);
+}
+
+.done {
+  padding-block: var(--space-1);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.done:focus {
+  outline: none;
+}
+
+.problem {
+  color: var(--alert);
+  font-size: var(--text-small);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  padding-block: var(--space-3) var(--space-4);
+}

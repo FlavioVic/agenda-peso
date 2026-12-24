@@ -1,0 +1,142 @@
+.frame {
+  --side: 1.25rem;
+  --bar: 3.75rem;
+  --head: 3.75rem;
+  position: relative;
+  min-height: 100dvh;
+  /* O fundo é da moldura: na demo ela vive dentro da mesa do paciente, que é de outro cinza. */
+  background: var(--ground);
+}
+
+/* O alto fica por cima da mesa de Hoje, na sombra da travessa da janela. Quem é liso não percebe. */
+.head {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--head);
+  padding-inline: max(var(--side), env(safe-area-inset-left)) max(var(--side), env(safe-area-inset-right));
+}
+
+.main {
+  padding-top: var(--head);
+  padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom) + var(--space-6));
+}
+
+.name {
+  display: block;
+  height: 1.5rem;
+}
+
+.name > svg {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+
+.places {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 3;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--ground);
+}
+
+.places::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--hairline) 45%, transparent);
+  content: "";
+}
+
+.places ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: var(--bar);
+}
+
+.aside {
+  display: flex;
+  gap: var(--space-4);
+}
+
+/* A última palavra encosta na margem, como o resto da página. */
+.aside > * {
+  justify-content: flex-end;
+}
+
+.count {
+  margin-left: 0.375rem;
+  color: var(--ink);
+  font-weight: var(--weight-chosen);
+  font-variant-numeric: tabular-nums;
+}
+
+.unseen {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Quem chega pelo teclado para acima da barra, e não atrás dela. */
+html:has(.places) {
+  scroll-padding-block: 1rem 5rem;
+}
+
+@media (min-width: 48em) {
+  .frame {
+    --side: var(--edge);
+    --head: 5rem;
+  }
+
+  .head {
+    justify-content: flex-start;
+    gap: clamp(1.75rem, 3.4vw, 4rem);
+  }
+
+  .name {
+    height: 1.875rem;
+  }
+
+  .main {
+    padding-bottom: var(--space-8);
+  }
+
+  .places {
+    position: static;
+    padding: 0;
+    background: none;
+  }
+
+  .places::before {
+    display: none;
+  }
+
+  .places ul {
+    display: flex;
+    gap: clamp(1rem, 1.9vw, 2.25rem);
+    height: auto;
+  }
+
+  .aside {
+    gap: clamp(1rem, 1.9vw, 2.25rem);
+    margin-left: auto;
+  }
+
+  html:has(.places) {
+    scroll-padding-block: 1rem;
+  }
+}
+
+/* Zoom alto ou celular deitado: uma barra presa comeria a lista. Ela vai para o fim da página. */
+@media (max-width: 47.99em) and (max-height: 30em) {
+  .places {
+    position: absolute;
+  }
+}

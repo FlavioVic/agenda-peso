@@ -1,0 +1,40 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-5);
+}
+
+.question,
+.sent {
+  min-height: var(--touch);
+  align-content: center;
+  color: var(--ink-soft);
+}
+
+.question:focus,
+.sent:focus {
+  outline: none;
+}
+
+.note,
+.problem {
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.note {
+  color: var(--ink-soft);
+}
+
+.problem {
+  color: var(--alert);
+}
+
+.text {
+  max-width: var(--measure);
+  margin-block: var(--space-2);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

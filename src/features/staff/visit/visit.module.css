@@ -1,0 +1,161 @@
+.screen {
+  max-width: 120rem;
+  padding: var(--space-2) var(--side) 0;
+}
+
+.head {
+  --text-question: clamp(1.75rem, 1.45rem + 1.4vw, 2.75rem);
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+.long {
+  --text-question: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem);
+}
+
+.when {
+  margin-top: var(--space-1);
+}
+
+.when b {
+  font-weight: var(--weight-chosen);
+}
+
+.when span {
+  color: var(--ink-soft);
+}
+
+@media (min-width: 40em) {
+  .when span {
+    margin-left: var(--space-3);
+  }
+}
+
+.soft {
+  color: var(--ink-soft);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin-top: var(--space-2);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+  margin-top: var(--space-5);
+}
+
+.reading {
+  container-type: inline-size;
+}
+
+.reading > * + * {
+  margin-top: var(--space-6);
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  min-width: 0;
+  scroll-margin-top: var(--space-4);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Lado a lado enquanto são palavras; o que abre toma a linha inteira. */
+.pair,
+.minor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}
+
+.pair > :has([aria-expanded="true"], [role="status"]),
+.minor > :has([aria-expanded="true"], [role="status"]) {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.situation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-5);
+  min-height: var(--touch);
+  color: var(--ink-soft);
+}
+
+.note {
+  max-width: 40rem;
+  white-space: pre-line;
+}
+
+.note + .soft {
+  margin-top: var(--space-1);
+  font-size: var(--text-small);
+}
+
+.from {
+  color: var(--ink-soft);
+}
+
+.version {
+  padding-block: var(--space-4) var(--space-5);
+}
+
+@media (min-width: 64em) {
+  .screen {
+    padding-top: var(--space-3);
+  }
+
+  .head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: var(--space-7);
+  }
+
+  .head > * {
+    grid-column: 1;
+  }
+
+  .links {
+    grid-row: 1;
+    grid-column: 2;
+    margin-top: 0;
+  }
+
+  /* No computador as anotações já estão à vista. */
+  .jump {
+    display: none;
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 27rem);
+    column-gap: clamp(3rem, 5.5vw, 6rem);
+  }
+
+  /* Quem lê o relatório até o fim não perde a folha de vista. */
+  .panel {
+    position: sticky;
+    top: var(--space-5);
+    align-self: start;
+    max-height: calc(100dvh - 2 * var(--space-5));
+    overflow: hidden auto;
+    scroll-padding-block: 4rem 1rem;
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+    scrollbar-color: var(--hairline) transparent;
+    scrollbar-width: thin;
+  }
+}

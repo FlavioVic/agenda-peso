@@ -1,0 +1,60 @@
+.screen {
+  --gap: var(--space-6);
+}
+
+/* No celular, na ordem em que se resolve: a próxima, o que ficou para trás, o dia, as novidades. */
+.table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  max-width: 120rem;
+  padding: var(--space-4) var(--side) 0;
+}
+
+@media (min-width: 64em) {
+  .screen {
+    --gap: var(--space-7);
+  }
+
+  /* À esquerda o que é desta pessoa; à direita o dia, que pode ser comprido sem empurrar nada. */
+  .table {
+    grid-template-columns: minmax(22rem, 5fr) minmax(0, 8fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(3rem, 6vw, 6rem);
+    padding-top: var(--space-6);
+  }
+
+  .table > * {
+    grid-column: 1;
+  }
+
+  .table > [data-place="day"] {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+
+  /* Sem próxima e sem pendência, o dia fica logo embaixo da frase, e não ao lado de um vazio. */
+  .table > [data-place="day"]:first-child {
+    grid-column: 1 / 3;
+    grid-row: auto;
+    max-width: 52rem;
+  }
+}
+
+/* Monitor largo: as pendências ganham a coluna delas. */
+@media (min-width: 108em) {
+  .table {
+    grid-template-columns: 28rem minmax(0, 1fr) 24rem;
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(3.5rem, 4vw, 5.5rem);
+  }
+
+  .table > * {
+    grid-row: 1 / -1;
+  }
+
+  .table > [data-place="side"] {
+    grid-column: 3;
+    grid-row: auto;
+  }
+}

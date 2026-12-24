@@ -1,0 +1,59 @@
+.notes {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.label {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.none {
+  color: var(--ink-soft);
+}
+
+.alerts {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+}
+
+/* O que é grave se distingue em três coisas: vem primeiro, é maior e tem peso. A cor é a quarta. */
+.critical .title {
+  color: var(--alert);
+  font-weight: var(--weight-chosen);
+  font-size: 1.3125rem;
+  line-height: 1.25;
+}
+
+.watch .title {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.detail {
+  display: none;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.more {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.note {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (min-width: 64em) {
+  .detail {
+    display: block;
+  }
+}

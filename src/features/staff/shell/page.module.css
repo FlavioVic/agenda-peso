@@ -1,0 +1,27 @@
+/* A letra do painel é de trabalho: o título diz onde se está e sai da frente. */
+.page {
+  --text-question: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  max-width: 110rem;
+  padding: var(--space-3) var(--side) 0;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-5);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+@media (min-width: 48em) {
+  .page {
+    padding-top: var(--space-4);
+  }
+}

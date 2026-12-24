@@ -1,0 +1,35 @@
+/* O fio anda por baixo da linha de agora conforme o tempo dela passa, com o peso na ponta. */
+.running {
+  --done: 1;
+}
+
+li.running::before {
+  height: 2px;
+  background:
+    linear-gradient(var(--mark) 0 0) 0 0 / calc(var(--done) * 100%) 100% no-repeat,
+    linear-gradient(var(--hairline) 0 0) 0 100% / 100% 1px no-repeat;
+}
+
+li.running::after {
+  bottom: -0.25rem;
+  left: calc(var(--done) * 100%);
+  display: block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-left: -0.3125rem;
+  border-radius: 50%;
+  background: var(--mark);
+}
+
+@media (forced-colors: active) {
+  li.running::before,
+  li.running::after {
+    --mark: Highlight;
+    --hairline: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .running span {
+    color: CanvasText;
+  }
+}

@@ -1,0 +1,78 @@
+.place {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch);
+  min-height: var(--touch);
+  height: 100%;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* A palavra guarda a largura que teria com peso: trocar de lugar não empurra as vizinhas. */
+.word {
+  position: relative;
+  padding-block: 0.375rem;
+  white-space: nowrap;
+}
+
+.word::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--mark);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--time-text-in) var(--ease-out);
+  content: "";
+}
+
+.place[aria-current] {
+  color: var(--ink);
+  font-weight: var(--weight-chosen);
+}
+
+.place[aria-current] .word::after {
+  transform: scaleX(1);
+}
+
+.place:active {
+  color: var(--ink);
+}
+
+.place:focus-visible {
+  outline: none;
+}
+
+.place:focus-visible .word {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: var(--corner);
+}
+
+@media (hover: hover) {
+  .place:hover {
+    color: var(--ink);
+  }
+}
+
+@media (min-width: 48em) {
+  .place {
+    font-size: var(--text-body);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .place[aria-current] .word::after {
+    background: Highlight;
+  }
+}

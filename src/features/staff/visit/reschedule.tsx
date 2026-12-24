@@ -1,0 +1,99 @@
+"use client";
+
+import { useId, useState } from "react";
+import type { Slot, StaffAppointment } from "@/application/contracts";
+import { agenda } from "@/content/agenda";
+import { booking } from "@/content/booking";
+import { system } from "@/content/system";
+import { slotAt } from "@/domain/scheduling/time";
+import { useGateway, useNow } from "@/features/shell";
+import { SendMessage } from "@/features/staff/shell";
+import { Button, Unfold } from "@/features/ui";
+import styles from "./actions.module.css";
+import { Done } from "./done";
+import { nearestStart } from "./pick-slot";
+import { SlotPicker } from "./slot-picker";
+import { useFreeSlots } from "./use-free-slots";
+import { useShown } from "./use-shown";
+
+const DAYS_AHEAD = 21;
+const words = agenda.reschedule;
+
+interface RescheduleProps {
+  appointment: StaffAppointment;
+  isMain: boolean;
+  isOpen: boolean;
+  onToggle: (isOpen: boolean) => void;
+  onDone: () => void;
+}
+
+/** Move a mesma consulta, com as mesmas respostas e o mesmo link. Depois de uma falta, é a ação principal. */
+export function Reschedule({ appointment, isMain, isOpen, onToggle, onDone }: RescheduleProps) {
+  const gateway = useGateway("staff");
+  const today = slotAt(useNow()).day;
+  const id = useId();
+  const [moved, setMoved] = useState<Slot | null>(null);
+  const panel = useShown(isOpen);
+  const { days, slot, setSlot, search, run, isWorking, problem, setProblem } = useFreeSlots();
+  const { kind, day, start } = appointment;
+
+  const open = () => {
+    onToggle(!isOpen);
+    if (isOpen) return;
+    setMoved(null);
+    void search({ kind, from: today, days: DAYS_AHEAD }, (found) => {
+      const first = found.find(({ starts }) => starts.length > 0);
+      const nearest = first ? nearestStart(first.starts, start) : null;
+      return first && nearest !== null ? { day: first.day, start: nearest } : null;
+    });
+  };
+
+  const move = () =>
+    run(async () => {
+      if (!slot) return;
+      const result = await gateway.reschedule(appointment.id, slot);
+      if (!result.ok) return setProblem(words.errors[result.error]);
+      setMoved(slot);
+      onToggle(false);
+      onDone();
+    });
+
+  return (
+    <div className={isMain ? styles.whole : undefined}>
+      {moved ? (
+        <>
+          <Done>{words.done(moved)}</Done>
+          <SendMessage look="main" wide appointmentId={appointment.id} kind="rescheduled" onSent={onDone} />
+        </>
+      ) : (
+        <Button
+          look={isMain && !isOpen ? "main" : "quiet"}
+          wide
+          aria-expanded={isOpen}
+          aria-controls={id}
+          onClick={open}
+        >
+          {words.open}
+        </Button>
+      )}
+      <Unfold id={id} isOpen={isOpen}>
+        <div ref={panel} className={styles.panel}>
+          <SlotPicker
+            days={days ?? []}
+            value={slot}
+            same={{ day, start }}
+            isLoading={days === null}
+            problem={days?.length === 0 ? (problem ?? booking.time.empty) : problem}
+            onChange={setSlot}
+          />
+          <Button wide disabled={!slot} waiting={isWorking ? system.working : null} onClick={() => void move()}>
+            {slot ? words.submit(slot) : booking.time.pickTime}
+          </Button>
+          <Button look="text" onClick={() => onToggle(false)}>
+            {words.keep}
+          </Button>
+        </div>
+      </Unfold>
+    </div>
+  );
+}
