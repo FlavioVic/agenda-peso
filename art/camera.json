@@ -1,0 +1,17 @@
+{
+  "unitCm": 10,
+  "distanceCm": 112,
+  "sensorMm": 36,
+  "fStop": 16,
+  "focusCm": 4,
+  "heightMaxCm": 12.8,
+  "anchor": "0,0 is the middle of the lit part of the table; every scene is arranged around it",
+  "frames": {
+    "landscape": { "width": 1920, "height": 1200, "spanCm": 56, "centerCm": [-11.2, 0] },
+    "portrait": { "width": 1080, "height": 1920, "spanCm": 34, "centerCm": [0, -15.5] }
+  },
+  "text": {
+    "landscape": { "left": 0.06, "right": 0.46, "top": 0.14, "bottom": 0.86 },
+    "portrait": { "left": 0.06, "right": 0.94, "top": 0.4, "bottom": 1.0 }
+  }
+}
