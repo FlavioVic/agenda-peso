@@ -1,0 +1,159 @@
+@import "./font.css";
+
+/*
+ * Nomes pelo papel. Uma superfície é "ground"; o que se lê nela é "ink"; o que a pessoa decidiu é "mark".
+ * Os mesmos valores, para quem não lê CSS (cena, PDF, movimento), estão em tokens.ts. Um teste compara os dois.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Pedra na sombra. O texto mora aqui. */
+  --ground: #13171b;
+  /* Uma lasca mais clara: linha tocada, faixa de hoje. Nunca com borda nem sombra. */
+  --ground-near: #1c2126;
+  /* Pedra no sol, para o degradê de quando não há cena. Nenhum texto em cima. */
+  --ground-lit: #908780;
+
+  --ink: #f2ece2;
+  --ink-soft: #c4bdb1;
+  --ink-quiet: #a29c92;
+  --hairline: rgb(242 236 226 / 0.16);
+
+  /* Latão: o que foi escolhido, a hora de agora e a ação principal. Nada mais. */
+  --mark: #d9a441;
+  --mark-text: #d9a441;
+  --on-mark: #14181c;
+
+  --alert: #f2977e;
+  --focus: #f2ece2;
+
+  /* Letra */
+  --font: "Asap", "Asap Fallback", system-ui, sans-serif;
+  --text-question: clamp(1.875rem, 1.19rem + 2.8vw, 3.25rem);
+  --text-title: clamp(1.5rem, 1.32rem + 0.75vw, 2rem);
+  --text-answer: clamp(1.375rem, 1.23rem + 0.6vw, 1.75rem);
+  --text-hour: 1.25rem;
+  --text-body: 1.0625rem;
+  --text-small: 0.9375rem;
+  --leading-question: 1.08;
+  --leading-answer: 1.25;
+  --leading-body: 1.5;
+  --tracking-question: -0.012em;
+  /* Tudo começa leve. O que a pessoa escolhe ganha peso. */
+  --weight-question: 350;
+  --weight-rest: 400;
+  --weight-chosen: 700;
+
+  /* Espaço */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 7rem;
+  --measure: 35rem;
+  --edge: clamp(1.5rem, 6vw, 7rem);
+
+  /* Canto de peça torneada: quase vivo. */
+  --corner: 0.1875rem;
+
+  /* Toque */
+  --target: 2.75rem;
+  --target-answer: 3.25rem;
+  --target-gap: 0.5rem;
+
+  /* Tempo: a veneziana fecha, a cena troca no escuro, a luz volta na hora nova. */
+  --time-press: 120ms;
+  --time-choose: 180ms;
+  --time-text-out: 120ms;
+  --time-text-in: 240ms;
+  --time-step: 40ms;
+  --time-light-out: 260ms;
+  --time-swap-at: 180ms;
+  --time-swap: 240ms;
+  --time-light-in-at: 340ms;
+  --time-light-in: 480ms;
+  --time-hour: 700ms;
+  --time-settle: 900ms;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-light: cubic-bezier(0.65, 0, 0.2, 1);
+  /* Ponteiro de balança: passa um pouco do lugar e volta. */
+  --ease-settle: linear(
+    0,
+    0.171,
+    0.496,
+    0.792,
+    0.987,
+    1.077,
+    1.094,
+    1.073,
+    1.042,
+    1.016,
+    0.999,
+    0.992,
+    0.991,
+    0.994,
+    0.997,
+    0.999,
+    1,
+    1.001,
+    1.001,
+    1.001,
+    1
+  );
+}
+
+@media (min-width: 48rem) {
+  :root {
+    /* Letra grande aguenta traço mais fino. */
+    --weight-question: 300;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --ink-soft: #f2ece2;
+    --ink-quiet: #d5cfc4;
+    --hairline: rgb(242 236 226 / 0.5);
+    --weight-question: 500;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --time-press: 1ms;
+    --time-choose: 1ms;
+    --time-text-out: 120ms;
+    --time-text-in: 120ms;
+    --time-step: 0ms;
+    --time-light-out: 1ms;
+    --time-swap-at: 0ms;
+    --time-swap: 1ms;
+    --time-light-in-at: 0ms;
+    --time-light-in: 1ms;
+    --time-hour: 1ms;
+    --time-settle: 1ms;
+    --ease-settle: linear;
+  }
+}
+
+/* Papel: impressão do painel e prévia do PDF. */
+[data-surface="paper"],
+.paper {
+  color-scheme: light;
+  --ground: #ffffff;
+  --ground-near: #f3f2ef;
+  --ink: #14181c;
+  --ink-soft: #4c4a46;
+  --ink-quiet: #6a665f;
+  --hairline: rgb(20 24 28 / 0.18);
+  --mark: #b27d1e;
+  --mark-text: #8c6114;
+  --on-mark: #14181c;
+  --alert: #a6301c;
+  --focus: #14181c;
+}
