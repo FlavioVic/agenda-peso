@@ -15,3 +15,6 @@ export const NOTICE_STATUSES = ["pending", "prepared", "sent", "dismissed", "fai
 export type NoticeStatus = (typeof NOTICE_STATUSES)[number];
 
 export type NoticeUrgency = "overdue" | "today" | "later";
+
+/** O que aconteceu com a consulta. */
+export type AgendaFact = "booked" | "rescheduled" | "cancelled" | "completed" | "no_show" | "reopened";
