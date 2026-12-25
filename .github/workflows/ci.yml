@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Um push novo na mesma branch cancela a rodada que ficou velha.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  codigo:
+    name: Tipos, lint, camadas e unidade
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Um passo que falha não esconde os outros: a rodada mostra tudo o que há para consertar.
+      - run: npm run typecheck
+      - run: npm run lint
+        if: ${{ !cancelled() }}
+      - run: npm run lint:layers
+        if: ${{ !cancelled() }}
+      - run: npm run format:check
+        if: ${{ !cancelled() }}
+      - run: npm test
+        if: ${{ !cancelled() }}
+
+  banco:
+    name: Banco
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # A mesma porta, os mesmos papéis e o mesmo banco do docker-compose.yml.
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: agenda_peso
+          POSTGRES_PASSWORD: agenda_peso
+          POSTGRES_DB: ap_dev
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U agenda_peso -d ap_dev"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # O serviço começa antes do checkout, então o arquivo não pode entrar como volume.
+      - run: psql postgres://agenda_peso:agenda_peso@127.0.0.1:5433/ap_dev -v ON_ERROR_STOP=1 -f docker/create-roles.sql
+      - run: npm run test:db
+
+  navegador:
+    name: Build, peso e ponta a ponta
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: agenda_peso
+          POSTGRES_PASSWORD: agenda_peso
+          POSTGRES_DB: ap_dev
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U agenda_peso -d ap_dev"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: psql postgres://agenda_peso:agenda_peso@127.0.0.1:5433/ap_dev -v ON_ERROR_STOP=1 -f docker/create-roles.sql
+      - uses: actions/cache@v6
+        with:
+          path: |
+            .next/cache
+            node_modules/.cache/scenes
+          key: build-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'public/**') }}
+          restore-keys: build-${{ hashFiles('package-lock.json') }}-
+      - run: npm run build
+      - run: npm run demo:build
+      - run: node .github/scripts/weigh.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          E2E_DATABASE_URL: postgres://agenda_peso:agenda_peso@127.0.0.1:5433/postgres
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: ponta-a-ponta
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7

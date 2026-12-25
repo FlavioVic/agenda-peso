@@ -1,0 +1,70 @@
+# Privacidade
+
+O produto guarda dado de saúde, que a LGPD trata como sensível. Este documento diz o que fica guardado, por quanto tempo, quem consegue ler e o que continua arriscado. Ninguém da área jurídica revisou este texto, nem o do aceite.
+
+## O que fica guardado
+
+| Dado                                 | Como                                                                    | Por quanto tempo                                                         |
+| ------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Nome e WhatsApp                      | legível, a agenda precisa                                               | sem prontuário, 12 meses depois da última consulta                       |
+| Dia, hora e tipo da consulta         | legível                                                                 | igual ao cadastro; depois de apagar, sobra o horário sem dizer de quem   |
+| Rascunho da anamnese                 | cifrado                                                                 | some no envio, ou 7 dias depois do horário da consulta                   |
+| Respostas enviadas, todas as versões | cifrado                                                                 | consulta cancelada ou falta: 30 dias. Consulta atendida: vira prontuário |
+| Medidas e anotações                  | valor, método e texto cifrados; o tipo da medida e o dia ficam legíveis | prontuário                                                               |
+| Aceite                               | versão, data e hash do texto lido                                       | junto com as respostas                                                   |
+| Link do paciente                     | só o hash                                                               | 30 dias depois de vencer                                                 |
+| Senha do painel                      | scrypt, N=131072                                                        | enquanto a conta existir                                                 |
+| Trilha de acesso                     | ids, sem nome                                                           | não se apaga                                                             |
+
+Prontuário nunca é apagado sozinho. Vinte anos depois do último registro, o sistema passa a listar o cadastro para uma pessoa decidir. Os prazos moram em [`0003_expire_and_erase.sql`](../drizzle/0003_expire_and_erase.sql) e são testados em [`purge.test.ts`](../tests/db/schema/purge.test.ts), [`retention.test.ts`](../tests/db/schema/retention.test.ts) e [`erase.test.ts`](../tests/db/schema/erase.test.ts). A limpeza roda uma vez por dia, quando o agendador do servidor chama `POST /api/avisos/despachar`. Sem o agendador, nada vence.
+
+## A cifra
+
+Respostas, rascunho, anotações, medidas e o segredo do segundo fator passam por AES-256-GCM antes de chegar ao banco. O nome da tabela, o id da linha e a versão entram na autenticação, então um texto cifrado levado para outra linha não abre. [`privacy.test.ts`](../tests/db/repositories/privacy.test.ts) planta respostas, copia o banco inteiro e procura por elas.
+
+A chave tem nome e pode ser trocada com o produto no ar. O passo a passo está no começo de [`rotate-key.ts`](../scripts/rotate-key.ts). Perder a chave é perder as anamneses: guarde uma cópia fora do servidor.
+
+## Quem entra
+
+**Paciente.** Não tem senha. O link traz 32 bytes sorteados depois do `#`, que o navegador não manda no pedido. A página troca esse pedaço por um cookie e limpa o endereço. O link abre a consulta. As respostas pedem também os 4 últimos números do WhatsApp em cada aparelho novo, com 5 erros em 15 minutos e 15 no total. O link vence 7 dias depois da consulta, e as respostas fecham na hora em que ela começa.
+
+**Nutricionista.** Senha de 15 letras ou mais e segundo fator por aplicativo, que a instalação pode exigir. A sessão dura 12 horas, e o aparelho que não foi marcado como próprio sai depois de 30 minutos parado. Todo método do painel passa por [`guard.ts`](../src/application/access/guard.ts), e método novo que não esteja na lista não compila.
+
+**Trilha.** Cada leitura de anamnese grava uma linha antes de o dado sair. Se a gravação falhar, a leitura falha junto.
+
+## O que sai do servidor
+
+- **WhatsApp:** nada é enviado sozinho. O painel deixa a mensagem pronta e o nutricionista aperta enviar. Ela leva primeiro nome, dia, hora e link.
+- **E-mail:** só para o nutricionista, quando um paciente mexe em consulta de hoje ou de amanhã. Sem nome e sem resposta.
+- **Log:** hora, rota, código e número do pedido. Erro do banco perde os valores antes de ser escrito.
+
+## O que continua arriscado
+
+- Quem copia os cookies de um celular liberado entra como aquele celular até a hora da consulta.
+- Um parente que tem o link e sabe o número do WhatsApp lê as respostas.
+- Quem tem acesso ao servidor e à chave lê tudo, e isso não aparece na trilha.
+- Com `TRUSTED_PROXY=0`, todas as visitas dividem o mesmo contador: cinco senhas erradas de um estranho travam por 15 minutos a entrada em aparelho novo. O aparelho que já entrou não é afetado.
+- O limite geral é de 40 marcações por dia. Alguém com quatro redes diferentes consegue enchê-lo e fechar a agenda pública até o dia seguinte.
+- A anotação que ainda não foi salva fica legível no aparelho do nutricionista por até 12 horas, ou até o servidor confirmar.
+- Nada aqui substitui um teste de invasão feito por alguém de fora.
+
+## Pedidos do paciente
+
+Cópia e exclusão são scripts, sem botão no painel. O id está no endereço da ficha.
+
+```bash
+npx tsx --env-file-if-exists=.env scripts/export-patient.ts <id> [pasta]
+npx tsx --env-file-if-exists=.env scripts/erase-patient.ts <id>
+```
+
+O primeiro grava os dados em JSON e os PDFs numa pasta que só o dono lê. Apague a pasta depois de entregar. O segundo recusa quando há prontuário com menos de 20 anos, e o pedido fica na trilha. `--motivo legal_order` é só para ordem da Justiça.
+
+Conferir se quem pede é mesmo o paciente continua sendo tarefa de gente. Depois de restaurar uma cópia de segurança, repita as exclusões feitas desde então.
+
+## O que só um advogado resolve
+
+- Se a base legal é o consentimento, a tutela da saúde ou as duas em momentos diferentes.
+- Se a anamnese enviada antes da consulta já é prontuário, e o que fazer depois dos 20 anos.
+- Atendimento a menor de idade.
+- Contrato com a hospedagem e servidor fora do Brasil.
+- Se o consultório entra nas regras mais leves da ANPD para negócio pequeno, ou se o dado de saúde o tira delas.
