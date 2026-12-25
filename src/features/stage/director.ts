@@ -1,6 +1,6 @@
 import { Answers } from "./answers";
-import { hasWholeDay, keyPosition, layerPath, nearestKey, sceneInfo } from "./catalog";
-import { DARK_AT, DURATION, lookAt, type ChangeKind, type Look } from "./change";
+import { hasWholeDay, keyPosition, layerPath, nearestKey, orEmpty, posterKey, sceneInfo } from "./catalog";
+import { AT_REST, DARK_AT, DURATION, lookAt, type ChangeKind, type Look } from "./change";
 import { Day } from "./day";
 import type { Orientation } from "./framing";
 import { daylight, hourPosition, LAMP_AT, SUNSET } from "./light";
@@ -36,11 +36,8 @@ export interface Frame {
   moving: boolean;
 }
 
-const PATIENCE = 120;
-const QUICK = 1000;
+const [PATIENCE, QUICK, KINDLE, SETTLE] = [120, 1000, 240, 900];
 const HURRY = 2.5;
-const KINDLE = 240;
-const SETTLE = 900;
 
 const other = (slot: SceneSlot): SceneSlot => (slot === 0 ? 1 : 0);
 
@@ -72,9 +69,10 @@ export class Director {
     this.sweepUntil = deadline;
   }
 
-  show(state: StageState, next: StageState | null, now: number): void {
+  show(asked: StageState, next: StageState | null, now: number): void {
     const before = this.wanted;
-    this.next = next;
+    const state = orEmpty(asked);
+    this.next = next && orEmpty(next);
     if (before && JSON.stringify(before) === JSON.stringify(state)) return;
     this.wanted = state;
     this.wind.blow(now);
@@ -115,7 +113,7 @@ export class Director {
     const opening = info && hasWholeDay(info) && this.sweepUntil > now && !this.calm;
     // A folha de horas vem junto: sem ela em dois segundos, o sol não corre.
     if (opening) void this.options.shelf.fetch(layerPath(wanted.scene, this.orientation, "sheet"));
-    const place = placeFor(wanted, { key: opening ? info[this.orientation].poster : null, slot: 0, keySlot: 0 });
+    const place = placeFor(wanted, { key: opening ? posterKey(info) : null, slot: 0, keySlot: 0 });
     if (place && this.load(place)) this.land(place, now);
   }
 
@@ -135,8 +133,7 @@ export class Director {
   }
 
   private kindFor(from: Placed, to: Placed, wanted: StageState, now: number): ChangeKind {
-    if (this.calm) return from.scene === to.scene ? "cut" : "fade";
-    if (from.scene === to.scene || now - this.lastChange < QUICK) return "repeat";
+    if (this.calm || from.scene === to.scene || now - this.lastChange < QUICK) return "repeat";
     if (wanted.direction === "back") return "back";
     const lampOn = to.key === "lamp" && from.key !== "lamp";
     return lampOn || to.scene === "consent" || to.scene === "done" ? "turn" : "step";
@@ -252,7 +249,7 @@ export class Director {
   // ---- o quadro ----
 
   private side(place: Placed, look: Look, now: number): Side {
-    const walking = place === this.table && hasWholeDay(place.info) && !this.calm;
+    const walking = place === this.table && hasWholeDay(place.info);
     const { light, power } = daylight(walking ? this.day.position(now) : keyPosition(place.key));
     const landing = place === this.table ? now - this.settleFrom : 0;
     const weight = this.wanted?.play === "settle" && place.scene === this.wanted.scene && !this.calm;
@@ -270,8 +267,9 @@ export class Director {
 
   private compose(table: Placed, now: number): Shot {
     const { change } = this;
-    const look = change ? lookAt(change.kind, change.elapsed) : lookAt("cut", 0);
-    const walking = hasWholeDay(table.info) && !this.calm && this.day.resting(now) === null;
+    const look = change ? lookAt(change.kind, change.elapsed) : AT_REST;
+    // Também sem movimento: quando o aparelho não acompanha e o palco desiste no meio, a luz sai de onde está.
+    const walking = hasWholeDay(table.info) && this.day.resting(now) === null;
     const position = this.day.position(now);
     const strength = this.calm ? 0 : this.wind.strength(now);
     return {

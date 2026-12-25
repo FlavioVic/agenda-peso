@@ -3,6 +3,9 @@ import type { Slot } from "./shot";
 /** Cada imagem grande sobe em quatro pedaços, um por quadro, para o upload nunca custar um quadro inteiro. */
 const STRIPS = 4;
 const SMALL_ROWS = 512;
+/** Quanto esperar para pedir de novo o que falhou. Depois da última, só quando a mesa mudar, e com um minuto entre pedidos. */
+const RETRY = [1000, 4000, 16_000];
+const LAST_RETRY = 60_000;
 
 interface Content {
   path: string;
@@ -32,7 +35,7 @@ export class Shelf {
   bytes = 0;
   private readonly files = new Map<string, Promise<Blob>>();
   private readonly contents = new Map<Slot, Content>();
-  private readonly missing = new Set<string>();
+  private readonly missing = new Map<string, { times: number; until: number }>();
 
   constructor(private readonly options: ShelfOptions) {}
 
@@ -50,8 +53,7 @@ export class Shelf {
   }
 
   put(slot: Slot, path: string): void {
-    if (this.contents.get(slot)?.path === path) return;
-    this.missing.delete(path);
+    if (this.contents.get(slot)?.path === path || (this.missing.get(path)?.until ?? 0) > performance.now()) return;
     this.contents.get(slot)?.image?.close();
     const content: Content = { path, row: 0, done: false };
     this.contents.set(slot, content);
@@ -59,16 +61,26 @@ export class Shelf {
       .then(decode)
       .then(
         (image) => {
+          this.missing.delete(path);
           if (this.contents.get(slot) !== content) return image.close();
           content.image = image;
           this.options.wake();
         },
         () => {
           if (this.contents.get(slot) === content) this.contents.delete(slot);
-          this.missing.add(path);
-          this.options.wake();
+          this.miss(path);
         },
       );
+  }
+
+  private miss(path: string): void {
+    const { times, until } = this.missing.get(path) ?? { times: 0, until: 0 };
+    // Dois lugares esperavam o mesmo arquivo: é uma falha só.
+    if (until > performance.now()) return this.options.wake();
+    const pause = RETRY[times];
+    this.missing.set(path, { times: times + 1, until: performance.now() + (pause ?? LAST_RETRY) });
+    this.options.wake();
+    if (pause !== undefined) setTimeout(this.options.wake, pause + 1);
   }
 
   has(slot: Slot, path: string): boolean {

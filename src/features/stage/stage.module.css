@@ -4,7 +4,7 @@
  */
 .root {
   /* A pedra na sombra, a mesma cor em que a cena dissolve no retrato. */
-  --stage-shade: #17191b;
+  --stage-shade: var(--ground);
   /* Onde a sombra do texto começa, para a coluna de texto começar junto. */
   --stage-text-top: 0px;
 
@@ -104,7 +104,7 @@
 .band {
   position: relative;
   overflow: hidden;
-  background: #17191b;
+  background: var(--ground);
 }
 
 .band canvas {

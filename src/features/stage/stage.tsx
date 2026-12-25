@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { layerPath, nearestKey, sceneInfo, type Layer, type SceneInfo } from "./catalog";
+import { layerPath, nearestKey, orEmpty, posterKey, sceneInfo, type Layer, type SceneInfo } from "./catalog";
 import { FRAMING_QUERY, type Orientation } from "./framing";
 import { useStageEngine, useStageView } from "./stage-root";
 import styles from "./stage.module.css";
@@ -32,7 +32,7 @@ export function Stage({ state, next, children }: StageProps) {
   return (
     <>
       {(view === "loading" || view === "poster") && (
-        <Poster state={state} assets={engine.assets} first={view === "loading"} />
+        <Poster state={orEmpty(state)} assets={engine.assets} first={view === "loading"} />
       )}
       {children}
     </>
@@ -73,6 +73,6 @@ function Poster({ state, assets, first }: { state: StageState; assets: string; f
 
 /** O que a mesa precisa para acender: a hora da tela e a do pôster, de onde o sol sai na primeira visita. */
 function firstLayers(info: SceneInfo, orientation: Orientation, minutes: number): Layer[] {
-  const keys = new Set([info[orientation].poster, nearestKey(info, minutes)]);
+  const keys = new Set([posterKey(info), nearestKey(info, minutes)]);
   return ["amb", "height", ...[...keys].map((key) => ({ key }))];
 }

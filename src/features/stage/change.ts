@@ -4,18 +4,16 @@ import type { Blade } from "./shot";
 
 /**
  * Troca de cena. `turn`: a luz se recolhe, uma sombra larga passa trocando a mesa e a luz entra na hora nova. `step` e
- * `back`: uma lâmina de sombra atravessa. `repeat` e `fade`: uma imagem dissolve na outra, sem escurecer, para quem vai e volta
- * depressa não ver a tela piscar. `cut`: sem movimento.
+ * `back`: uma lâmina de sombra atravessa. `repeat`: uma imagem dissolve na outra, sem escurecer, para quem vai e volta
+ * depressa não ver a tela piscar e para quem pediu menos movimento.
  */
-export type ChangeKind = "turn" | "step" | "back" | "repeat" | "fade" | "cut";
+export type ChangeKind = "turn" | "step" | "back" | "repeat";
 
 export const DURATION: Record<ChangeKind, number> = {
   turn: TIME.turn,
   step: TIME.step,
   back: TIME.back,
   repeat: TIME.repeat,
-  fade: TIME.textOut,
-  cut: 0,
 };
 
 /** Até onde a troca pode ir sem a cena nova: a luz já se recolheu e a mesa espera na sombra. */
@@ -40,8 +38,11 @@ const RETREAT = 34;
 /** O que sobra do ambiente enquanto a luz está fora. A mesa escurece, mas nunca some: tela preta parece defeito. */
 const DIM = 0.42;
 
+/** Nenhuma troca acontecendo. */
+export const AT_REST: ChangeLook = { shown: 0, blade: null, leaving: FULL, arriving: FULL };
+
 export function lookAt(kind: ChangeKind, elapsed: number): ChangeLook {
-  const progress = DURATION[kind] ? Math.min(1, Math.max(0, elapsed / DURATION[kind])) : 1;
+  const progress = Math.min(1, Math.max(0, elapsed / DURATION[kind]));
   switch (kind) {
     case "turn": {
       const out = easeLight(elapsed / TIME.lightOut);

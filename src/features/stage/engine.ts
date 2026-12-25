@@ -50,6 +50,8 @@ export class StageEngine {
   private request = 0;
   private moving = false;
   private dirty = true;
+  /** O quadro que está na tela, quando nada se move. */
+  private still = "";
   private drawn = false;
   private quality: "full" | "light" | "still" = "full";
   private pace = new Pace();
@@ -244,7 +246,9 @@ export class StageEngine {
     this.gap = this.clock.tick();
     const uploading = this.shelf.pump(this.drawn ? 2 : Infinity);
     const { shot, moving } = director.frame(this.clock.now());
-    if (shot && (moving || this.moving || this.dirty)) {
+    // Sem movimento a mesa muda de uma vez só: a fruta da resposta que acabou de chegar é um quadro novo, e único.
+    const still = shot && !moving ? JSON.stringify(shot) : "";
+    if (shot && (moving || this.moving || this.dirty || still !== this.still)) {
       const visible = crop(framing, canvas.clientWidth, canvas.clientHeight);
       painter.draw(shot, visible, canvas.width, canvas.height);
       this.frames += 1;
@@ -253,6 +257,7 @@ export class StageEngine {
     }
     if (moving && this.moving && stageSwitch() !== "full" && this.pace.isSlow(this.gap)) this.slowDown();
     this.moving = moving;
+    this.still = still;
     this.mark(shot ? (moving ? "moving" : "ready") : "loading");
     if (moving || uploading) this.wake();
     else this.clock.rest();

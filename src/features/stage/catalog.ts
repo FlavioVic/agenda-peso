@@ -2,16 +2,14 @@ import type { Orientation } from "./framing";
 import { hourPosition, LAMP_AT, SUNSET } from "./light";
 import { SUN } from "./light.generated";
 import { MANIFEST } from "./manifest.generated";
-import type { CellId, SceneId } from "./types";
+import type { CellId, SceneId, StageState } from "./types";
 
 export type KeyHour = number | "lamp";
 export type Rect = readonly [number, number, number, number];
 
 export interface SceneInfo {
+  /** As horas prontas. A primeira é a do pôster. */
   keys: readonly KeyHour[];
-  variants: readonly string[];
-  portrait: { poster: KeyHour };
-  landscape: { poster: KeyHour };
   /** Centro e tamanho de cada objeto que uma resposta põe na mesa, com a sombra dele inteira, em cm. */
   cells?: Record<Orientation, Partial<Record<CellId, Rect>>>;
   /** O pé do peso: x, y, raio e altura, em cm. A sombra gira em volta dele. */
@@ -25,8 +23,14 @@ const scenes: Partial<Record<string, SceneInfo>> = MANIFEST;
 
 export const sceneInfo = (id: SceneId): SceneInfo | undefined => scenes[id];
 
+/** Cena que ainda não foi publicada mostra a pedra vazia: a mesa de outra pergunta diria a coisa errada. */
+export const orEmpty = (state: StageState): StageState =>
+  scenes[state.scene] || !scenes.empty ? state : { ...state, scene: "empty" };
+
 /** A cena que tem o dia inteiro anda de uma hora para outra. As outras têm só as horas em que aparecem. */
 export const hasWholeDay = (info: SceneInfo) => info.keys.length > SUNSET;
+
+export const posterKey = (info: SceneInfo): KeyHour => info.keys[0] ?? "lamp";
 
 /** Lugar de um quadro na linha do dia, e o caminho de volta. */
 export const keyPosition = (key: KeyHour) => (key === "lamp" ? LAMP_AT : hourPosition(key));
