@@ -268,8 +268,10 @@ def write_data() -> None:
         "ceiling": compose.CEILING,
     }
     camera = {k: CONFIG[k] for k in ("frames", "lintel", "text", "heightMaxCm")}
+    # The flame is far brighter than white. Its scale goes inside the colour, so the browser multiplies once.
+    flame = {name: [round(v * compose.SCALE["glow"], 3) for v in color] for name, color in LIGHT["flame"].items()}
     film = {
-        "scale": compose.SCALE,
+        "scale": {name: value for name, value in compose.SCALE.items() if name != "glow"},
         "gamma": compose.GAMMA,
         "contrast": compose.CONTRAST,
         "saturation": compose.SATURATION,
@@ -281,7 +283,7 @@ def write_data() -> None:
             [
                 _typescript("SUN", LIGHT["sun"], "Light of each half hour. Angles in degrees, colours linear."),
                 _typescript("LAMP", LIGHT["lamp"], "The lamp, from `fromMinutes` on."),
-                _typescript("FLAME", LIGHT["flame"], "A candle, multiplied by the `glow` layer."),
+                _typescript("FLAME", flame, "A candle, multiplied by the `glow` layer."),
                 _typescript("CAMERA", camera, "Which centimetres of the table each picture covers."),
                 _typescript("WINDOW", window, "Shape of the window in lib/compose.py."),
                 _typescript("FILM", film, "How the layers were encoded and how the picture is graded."),

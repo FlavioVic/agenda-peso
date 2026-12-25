@@ -215,6 +215,7 @@ def build(collection, seed=2, lit=True, sprinkles=1500):
         collection, "cake.crumbs", pts, ((0.42, 0.22, 0.07), (0.56, 0.34, 0.12)), 0.036, seed, flake=0, parent=root
     )
 
-    foot = np.array([0.52 * math.cos(WEDGE) + 0.02, LAYERS[4] - 0.06, 0.52 * math.sin(WEDGE)]) - center
-    root["flame"] = candle(collection, foot, (-0.42, 0.16), lit=lit, parent=root)
+    # In the frosting, where a candle goes: the slice fell on its side and the candle still points out of its top.
+    foot = np.array([0.56 * math.cos(WEDGE / 2), TALL - 0.04, 0.56 * math.sin(WEDGE / 2)]) - center
+    root["flame"] = candle(collection, foot, (-0.12, 0.84, 0.52), height=0.6, lit=lit, parent=root)
     return root

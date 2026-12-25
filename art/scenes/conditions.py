@@ -8,7 +8,7 @@ KEYS = [720]
 
 LAYOUT = {
     "landscape": {"envelope": (10.5, -4.0, 8), "stethoscope": (1.6, 1.4, -8, 1.0)},
-    "portrait": {"envelope": (12.0, -1.6, 97), "stethoscope": (-3.4, 0.6, 80, 0.8)},
+    "portrait": {"envelope": (12.0, -0.3, 97), "stethoscope": (-2.5, 1.0, 80, 0.8)},
 }
 
 

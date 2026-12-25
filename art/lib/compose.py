@@ -14,7 +14,7 @@ import numpy as np
 from .camera import CONFIG, HEIGHT_MAX_CM, Frame, frame
 
 LIGHT = json.loads((Path(__file__).parents[1] / "light.json").read_text())
-SCALE = {"amb": 0.25, "key": 1.0, "glow": 1.0}
+SCALE = {"amb": 0.25, "key": 1.0, "glow": 5.0}
 GAMMA = 2.2
 EXPOSURE = 1.0
 

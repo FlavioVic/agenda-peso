@@ -133,7 +133,7 @@ def foil(g):
         g.math("SINE", g.math("MULTIPLY", y, 62.0)),
     )
     crease = g.noise(1.3, 5, 0.6, warp=1.1)
-    normal = g.bump(crease, 0.09, g.bump(grid, 0.006))
+    normal = g.bump(crease, 0.09, g.bump(grid, 0.0014))
     rough = g.math("ADD", 0.20, g.math("MULTIPLY", g.noise(3.0, 4), 0.16))
     color = g.mix(g.noise(1.7, 5), (0.44, 0.44, 0.445), (0.30, 0.30, 0.31))
     return g.set(color=color, metal=1.0, rough=rough, normal=normal)

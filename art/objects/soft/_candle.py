@@ -1,7 +1,5 @@
 """A thin birthday candle, lit or just blown out. The flame is a separate glowing object, "cake.flame"."""
 
-import math
-
 import numpy as np
 
 from . import _kit as k
@@ -24,20 +22,17 @@ def _wax_material():
 def _flame_material():
     s = k.Shader("candle.flame")
     t = s.attr("rise")
-    color = s.ramp(
-        t,
-        [
-            (0.0, (0.02, 0.05, 0.5)),
-            (0.14, (0.5, 0.2, 0.06)),
-            (0.4, (1.0, 0.5, 0.12)),
-            (0.75, (1.0, 0.62, 0.2)),
-            (1.0, (1.0, 0.34, 0.05)),
-        ],
-    )
-    power = s.ramp(t, [(0.0, (0.05,) * 3), (0.2, (0.35,) * 3), (0.5, (1.0,) * 3), (1.0, (0.45,) * 3)])
-    glow = s.node("Emission", {"Color": color, "Strength": s.mul(power, 9)})
-    clear = s.node("BsdfTransparent")
     facing = s.node("LayerWeight", {"Blend": 0.35}).outputs["Facing"]
+    # White hot inside, amber where it thins out: over a white plate a yellow flame turns green.
+    core = s.ramp(
+        t, [(0.0, (0.1, 0.12, 0.5)), (0.12, (1.0, 0.6, 0.3)), (0.3, (1.0, 0.92, 0.75)), (1.0, (1.0, 0.5, 0.16))]
+    )
+    color = s.mix(s.step(facing, 0.1, 0.75), core, (1.0, 0.36, 0.08))
+    power = s.ramp(
+        t, [(0.0, (0.02,) * 3), (0.12, (0.3,) * 3), (0.35, (1.0,) * 3), (0.7, (0.5,) * 3), (1.0, (0.16,) * 3)]
+    )
+    glow = s.node("Emission", {"Color": color, "Strength": s.mul(power, s.step(facing, 0.0, 0.7, 7, 1.1))})
+    clear = s.node("BsdfTransparent")
     s.plug(
         s.output.inputs[0],
         s.node("MixShader", {0: s.step(facing, 0.35, 1.0, 0.0, 0.95), 1: glow.outputs[0], 2: clear.outputs[0]}).outputs[
@@ -55,15 +50,15 @@ def _wick_material(lit):
     return s.mat
 
 
-def candle(collection, foot, lean, height=0.62, lit=True, parent=None):
-    """Thin twisted candle from `foot`, leaning along the (x, y) of `lean` (radians per axis)."""
-    axis = np.array([math.sin(lean[0]), math.sin(lean[1]), 0.0])
-    axis[2] = math.sqrt(1 - axis @ axis)
+def candle(collection, foot, towards, height=0.62, lit=True, parent=None):
+    """Thin twisted candle from `foot`, pointing `towards` (x, y, z). A draught blows the flame the same way."""
+    axis = np.asarray(towards) / np.linalg.norm(towards)
+    along = np.array([axis[0], axis[1], 0.0]) / max(np.hypot(axis[0], axis[1]), 1e-6)
     n, sides = 170, 40
     t = np.linspace(-0.12, height, n)
     path = np.asarray(foot) + t[:, None] * axis
-    r = np.full(n, 0.0262)
-    r[-1], r[-2], r[-3], r[-4] = 0.004, 0.0165, 0.021, 0.0245
+    r = np.full(n, 0.031)
+    r[-1], r[-2], r[-3], r[-4] = 0.004, 0.0195, 0.025, 0.029
     path[-1] -= axis * 0.017
     path[-2] -= axis * 0.011
     v, f = k.tube(path, r, sides, caps=False)
@@ -84,7 +79,7 @@ def candle(collection, foot, lean, height=0.62, lit=True, parent=None):
     )
     top = np.asarray(foot) + axis * (height - 0.012)
     u = np.linspace(0, 1, 16)
-    wick = top + np.stack([0.022 * u**2, -0.012 * u**2, 0.062 * u - 0.008 * u**3], 1) + axis * 0.0
+    wick = top + axis * (0.045 * u)[:, None] + np.stack([0 * u, 0 * u, 0.03 * u**2], 1)
     v, f = k.tube(wick, 0.0052 - 0.0012 * u, 8)
     k.mesh_object(
         collection, "candle.wick", v, f, _wick_material(lit), {"tip": np.repeat(np.r_[0, u, 1], 8)}, parent=parent
@@ -92,15 +87,16 @@ def candle(collection, foot, lean, height=0.62, lit=True, parent=None):
     if lit:
         u = np.linspace(0, 1, 60)
         shape = k.spline(
-            [(0, 0.004), (0.08, 0.02), (0.25, 0.037), (0.42, 0.036), (0.65, 0.022), (0.85, 0.008), (1, 0.0006)], u
+            [(0, 0.006), (0.08, 0.028), (0.25, 0.05), (0.42, 0.049), (0.65, 0.031), (0.85, 0.012), (1, 0.0008)], u
         )
         base = wick[6] + np.array([0, 0, -0.012])
-        # A draught bends it, otherwise from above it is only a dot.
-        bent = u**1.4
-        spine = base + np.stack([-0.13 * bent + 0.005 * np.sin(u * 6), 0.085 * bent, 0.2 * u - 0.03 * u * u], 1)
+        # Straight up it would be a dot for a camera that looks straight down.
+        side = np.array([-along[1], along[0], 0.0])
+        spine = base + (0.25 * u**1.15)[:, None] * along + (0.012 * np.sin(u * 5))[:, None] * side
+        spine = spine + np.stack([0 * u, 0 * u, 0.15 * u - 0.03 * u * u], 1)
         v, f = k.tube(spine, shape, 32)
         flame = k.mesh_object(
             collection, "cake.flame", v, f, _flame_material(), {"rise": np.repeat(np.r_[0, u, 1], 32)}, parent=parent
         )
         flame.visible_shadow = False
-    return [float(c) for c in top + (-0.03, 0.02, 0.12)]
+    return [float(c) for c in top + along * 0.11 + (0, 0, 0.1)]

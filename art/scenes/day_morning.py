@@ -6,7 +6,7 @@ from scenes._served import cup_of_coffee, rest
 KEYS = [450]
 
 LAYOUT = {
-    "landscape": {"cup": (6.6, 5.0, -20, 1.15), "roll": (1.6, -8.4, 18, 1.15)},
+    "landscape": {"cup": (6.6, 5.0, -20, 1.15), "roll": (1.4, -9.5, 18, 1.15)},
     "portrait": {"cup": (6.4, 1.6, -20), "roll": (-6.6, -0.4, 52)},
 }
 

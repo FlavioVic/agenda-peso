@@ -32,7 +32,7 @@ def _crust_material():
     wide = s.step(s.voronoi(17, where, feature="DISTANCE_TO_EDGE"), 0.045, 0.012)
     thin = s.mul(s.step(s.voronoi(44, where, feature="DISTANCE_TO_EDGE"), 0.075, 0.015), 0.55)
     crack = s.mul(s.math("MAXIMUM", wide, thin), s.step(s.noise(6, 4, 0.6), 0.42, 0.60))
-    crust = s.mix(s.mul(crack, 0.30), crust, (0.66, 0.41, 0.165))
+    crust = s.mix(s.mul(crack, 0.09), crust, (0.66, 0.41, 0.165))
     fibre = s.noise(20, 7, 0.7, 0.7, vector=s.stretch((1.6, 0.55, 1)))
     crumb = s.ramp(
         s.add(s.mul(fibre, 0.9), s.math("MULTIPLY_ADD", bake, 0.5, -0.12)),
@@ -47,7 +47,9 @@ def _crust_material():
     rough = s.mix(torn, s.step(s.noise(11, 6, 0.6), 0.35, 0.65, 0.34, 0.54), (0.78,) * 3)
     rough = s.mix(s.step(bake, 0.6, 0.95), rough, (0.66,) * 3)
     pits = s.step(s.noise(34, 3, 0.5), 0.3, 0.42)
-    height = s.add(s.add(s.mul(fine, 0.3), s.mul(pits, 0.5)), s.add(s.mul(torn, s.mul(fibre, 1.6)), s.mul(crack, -0.9)))
+    height = s.add(
+        s.add(s.mul(fine, 0.3), s.mul(pits, 0.5)), s.add(s.mul(torn, s.mul(fibre, 1.6)), s.mul(crack, -0.35))
+    )
     s.set(
         Base_Color=color,
         Roughness=rough,

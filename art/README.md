@@ -42,12 +42,14 @@ from lib import preview
 from lib.shapes import put
 from objects.hard import weights
 
+
 def table(scene):
     put(weights.build(scene.collection), 0, 0, turn_deg=20)
 
-preview.picture(table, "/home/user/render/objetos/weights.png", when=540)                    # quadro inteiro, 480 px
-preview.picture(table, "...", when=1050, crop=((0, 0), (600, 600)), samples=32)              # pedaço em 100%
-preview.picture(table, "...", windowed=False)                                                # sol sem janela
+
+preview.picture(table, "/home/user/render/objetos/weights.png", when=540)  # quadro inteiro, 480 px
+preview.picture(table, "...", when=1050, crop=((0, 0), (600, 600)), samples=32)  # pedaço em 100%
+preview.picture(table, "...", windowed=False)  # sol sem janela
 ```
 `when` é a hora em minutos (540 = 9h) ou `"lamp"`.
 
@@ -112,3 +114,5 @@ O que `compose.picture` faz com as camadas, ponto por ponto, em luz linear. O sh
 - **Papel na sombra é cinza, não preto.** O teto do texto não pode chegar no papel que está fora da coluna: ele vira cartolina.
 - **Luz laranja fraca em pedra escura é marrom.** Atrás do texto o resto de janela perde metade da cor.
 - **Um valor acima de 1 espalha.** `lib/layers.py` põe em volta do brilho forte o clarão que uma lente de verdade põe.
+- **Vela vista de cima é um ponto.** Ela sai da cobertura da fatia tombada, quase deitada, e um sopro leva a chama para o mesmo lado: assim a silhueta é a de um bolo de aniversário. A chama fica abaixo da sombra da verga, senão o teto do nome a deixa verde.
+- **Chama mais clara que branco.** A camada `glow` guarda valores até 5 (`SCALE`, em `lib/compose.py`), e o exportador embute essa escala na cor de `FLAME`. Com o limite em 1 ela virava um recorte cor de pêssego.
