@@ -1,0 +1,165 @@
+/* A altura de uma hora sai do que sobra da janela, para o dia inteiro caber sem rolar. Nunca menos que uma linha. */
+.week {
+  --slab: #2b3036;
+  --slab-near: #353b42;
+  --slab-past: #1b2025;
+  --hatch: color-mix(in srgb, var(--hairline) 42%, transparent);
+  --letter: 0.9375rem;
+  --head: 3.25rem;
+  --hour: clamp(var(--least), (100dvh - 15rem - var(--head)) / var(--hours), 5.5rem);
+  display: grid;
+  grid-template-columns: 2.75rem repeat(var(--days), minmax(0, 1fr));
+  column-gap: 0.625rem;
+  transition: opacity var(--time-text-in) var(--ease-out);
+}
+
+/* No dedo, meia hora tem que caber embaixo dele. */
+@media (pointer: coarse) {
+  .week {
+    --hour: clamp(max(var(--least), 5.75rem), (100dvh - 15rem - var(--head)) / var(--hours), 6.25rem);
+  }
+}
+
+.loading {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.scale {
+  position: relative;
+  height: calc(var(--hours) * var(--hour));
+  margin-top: var(--head);
+}
+
+.tick,
+.nowTime {
+  position: absolute;
+  top: calc(var(--at) * var(--hour));
+  right: 0.25rem;
+  color: var(--ink-quiet);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.nowTime {
+  --at: var(--now);
+  color: var(--mark-text);
+  font-weight: var(--weight-chosen);
+}
+
+.column {
+  container-type: inline-size;
+  position: relative;
+  min-width: 0;
+}
+
+/* Os dias acompanham quem rola. */
+.day {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: var(--head);
+  padding: 0.5rem 0.125rem 0;
+  background: var(--ground);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.date b {
+  color: var(--ink);
+  font-weight: var(--weight-question);
+  font-size: 1.625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.amount {
+  color: var(--ink-quiet);
+  font-size: 0.8125rem;
+}
+
+/* Contagem pela metade não informa: em coluna estreita fica só para quem ouve a tela. */
+@container (max-width: 9.25rem) {
+  .amount {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+.today .day,
+.today .date b {
+  color: var(--ink);
+  font-weight: var(--weight-chosen);
+}
+
+.today .amount {
+  font-weight: var(--weight-rest);
+}
+
+.past .day,
+.past .date b {
+  color: var(--ink-quiet);
+}
+
+.cells {
+  container-type: inline-size;
+  position: relative;
+  height: calc(var(--hours) * var(--hour));
+  /* A hora cheia, só um risco na pedra. */
+  background-image: linear-gradient(to bottom, var(--hour-line) 1px, transparent 1px);
+  background-size: 100% var(--hour);
+  --hour-line: color-mix(in srgb, var(--hairline) 16%, transparent);
+  --below: color-mix(in srgb, var(--recess) 62%, var(--ground));
+}
+
+/* O fio de agora atravessa o vazio e passa por trás das peças, para não riscar nome nenhum. O peso fica à vista. */
+.now {
+  position: absolute;
+  inset: calc(var(--head) + var(--now) * var(--hour) - 1px) 0 auto;
+  height: 2px;
+  background: var(--mark);
+  pointer-events: none;
+}
+
+.now::before {
+  position: absolute;
+  z-index: 3;
+  top: -0.25rem;
+  left: -0.3125rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--mark);
+  content: "";
+}
+
+.now span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (forced-colors: active) {
+  .now,
+  .now::before {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .week {
+    transition: none;
+  }
+}

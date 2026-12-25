@@ -1,0 +1,185 @@
+/* A letra dos títulos de parte fica entre o da página e o das linhas. */
+.parts {
+  --text-answer: 1.1875rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+}
+
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+}
+
+.heading {
+  margin-bottom: var(--space-3);
+  font-weight: var(--weight-question);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.security {
+  margin-top: var(--space-3);
+}
+
+/* Sete campos em fila: a linha da dica, quase sempre vazia, encosta no nome do seguinte. */
+.fields > * + * {
+  margin-top: -0.625rem;
+}
+
+.period {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 6.5rem)) auto;
+  align-items: start;
+  gap: 0 var(--space-5);
+}
+
+/* O botão fica na altura da hora, e não na do rótulo. */
+.period + .period {
+  margin-top: calc(-1 * var(--space-4));
+}
+
+.period > button {
+  margin-top: 1.4375rem;
+}
+
+/* A frase do problema é do período inteiro, e uma coluna de hora não a comporta. */
+.period:has([aria-invalid]) {
+  padding-bottom: 2.75rem;
+}
+
+.period:has([aria-invalid]) > :first-child p {
+  position: absolute;
+  width: min(22rem, 78vw);
+}
+
+.holidays {
+  padding-block: var(--space-2);
+}
+
+.soft {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+.problem {
+  color: var(--alert);
+}
+
+.topic,
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.topic > *,
+.form > * {
+  max-width: 100%;
+}
+
+.topic > :is(ul, div, form),
+.form > div {
+  width: 100%;
+}
+
+.part > .topic:not(:first-child),
+.part > .soft {
+  margin-top: var(--space-6);
+}
+
+.name {
+  padding-top: 0.8125rem;
+  font-weight: var(--weight-chosen);
+}
+
+.scan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+
+.scan > p {
+  flex: 1 1 9rem;
+}
+
+.qr {
+  display: block;
+  flex: none;
+  width: 11rem;
+  border-radius: var(--corner);
+}
+
+.key {
+  display: block;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 3.5rem;
+  padding-block: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--hairline) 45%, transparent);
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  padding-block: 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--hairline) 35%, transparent);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.time {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.alone {
+  --side: 1.25rem;
+  min-height: 100dvh;
+  background: var(--ground);
+}
+
+.only {
+  max-width: 34rem;
+}
+
+@media (min-width: 48em) {
+  .alone {
+    --side: var(--edge);
+  }
+
+  .parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(2.5rem, 4.5vw, 5.5rem);
+  }
+}
+
+@media (min-width: 75em) {
+  .parts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.told:focus {
+  outline: none;
+}

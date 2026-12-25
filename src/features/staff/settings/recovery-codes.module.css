@@ -1,0 +1,58 @@
+.codes {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.title {
+  font-weight: var(--weight-chosen);
+  font-size: var(--text-hour);
+}
+
+.title:focus {
+  outline: none;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: var(--space-2) var(--space-6);
+  font-weight: 600;
+  font-size: var(--text-hour);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+.status {
+  min-height: 1.5rem;
+  color: var(--ink-soft);
+}
+
+/* No papel saem só os códigos: o resto da tela não interessa a quem vai guardar a folha. */
+@media print {
+  :global(*):has(.codes) {
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    background: #fff;
+  }
+
+  :global(body):has(.codes) *:not(.codes, .codes *, :has(.codes)) {
+    display: none;
+  }
+
+  .codes {
+    padding: 1.5cm;
+    color: #000;
+  }
+
+  .actions,
+  .status {
+    display: none;
+  }
+}

@@ -1,0 +1,125 @@
+/* No celular: a semana em miniatura, e embaixo o dia ou o que se abriu no lugar dele. */
+.table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.grid {
+  display: none;
+}
+
+.table[data-open] .pages {
+  display: none;
+}
+
+.panel {
+  min-width: 0;
+  animation: arrive var(--time-text-in) var(--ease-out);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.problem {
+  color: var(--alert);
+}
+
+.turns {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.turn {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.turns > :first-child:is(.turn) {
+  margin-left: -0.75rem;
+}
+
+.forward {
+  transform: scaleX(-1);
+}
+
+@media (hover: hover) {
+  .turn:hover {
+    color: var(--ink);
+  }
+}
+
+@media (min-width: 48em) {
+  .strip,
+  .pages {
+    display: none;
+  }
+
+  .grid {
+    display: block;
+    min-width: 0;
+  }
+
+  /* No tablet o painel fica em cima: ao lado, as colunas não teriam letra. */
+  .panel {
+    grid-row: 1;
+    max-width: 34rem;
+  }
+}
+
+@media (min-width: 68em) {
+  .table {
+    gap: 0;
+    transition:
+      grid-template-columns var(--time-text-in) var(--ease-out),
+      column-gap var(--time-text-in) var(--ease-out);
+    grid-template-columns: minmax(0, 1fr) 0;
+  }
+
+  .table[data-open] {
+    grid-template-columns: minmax(0, 1fr) clamp(20rem, 24vw, 26rem);
+    column-gap: clamp(2rem, 3vw, 3.5rem);
+  }
+
+  .panel {
+    position: sticky;
+    top: var(--space-4);
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    overflow: clip auto;
+    max-width: none;
+    max-height: calc(100dvh - 2 * var(--space-4));
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--hairline) transparent;
+    animation-name: arrive-side;
+  }
+}
+
+@keyframes arrive-side {
+  from {
+    opacity: 0;
+    transform: translateX(1rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table {
+    transition: none;
+  }
+
+  .panel {
+    animation: none;
+  }
+}

@@ -1,0 +1,44 @@
+/* Vai até a beira da tela, para o dia sair por inteiro. A altura é a do dia à vista: os outros não empurram o fim. */
+.pages {
+  display: flex;
+  align-items: flex-start;
+  overflow: auto hidden;
+  margin-inline: calc(-1 * var(--side));
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.pages[hidden] {
+  display: none;
+}
+
+.pages::-webkit-scrollbar {
+  display: none;
+}
+
+.pages[aria-busy] {
+  opacity: 0.45;
+}
+
+.page {
+  flex: 0 0 100%;
+  min-width: 0;
+  height: 0;
+  padding: 0 var(--side);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.page[data-current] {
+  height: auto;
+  padding-bottom: 0.5rem;
+  scroll-initial-target: nearest;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pages {
+    scroll-behavior: auto;
+  }
+}

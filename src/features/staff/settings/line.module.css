@@ -1,0 +1,88 @@
+.line {
+  position: relative;
+}
+
+/* O fio mora na linha, e não no botão: aberta, ele fecha embaixo do que se abriu. */
+.line::before,
+.line::after {
+  position: absolute;
+  inset: auto 0 0;
+  content: "";
+  pointer-events: none;
+}
+
+.line::before {
+  height: 1px;
+  background: color-mix(in srgb, var(--hairline) 60%, transparent);
+}
+
+.line::after {
+  height: 2px;
+  background: var(--mark);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--time-text-in) var(--ease-out);
+}
+
+.line[data-open]::after {
+  transform: scaleX(1);
+}
+
+.face {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+  width: 100%;
+  min-height: 3.25rem;
+  padding-block: 0.8125rem;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.value {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.line[data-open] .face {
+  color: var(--ink);
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-block: var(--space-2) var(--space-5);
+}
+
+@media (hover: hover) {
+  .face:hover {
+    color: var(--ink);
+  }
+
+  .line:not([data-open]):hover::before {
+    background: var(--ink-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .line {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .line[data-open] {
+    border-bottom: 3px solid Highlight;
+  }
+}

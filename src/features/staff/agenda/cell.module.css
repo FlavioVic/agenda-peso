@@ -1,0 +1,254 @@
+/* Uma peça por coisa que ocupa tempo. A altura é o tempo: `--at` e `--lasts` em horas, `--hour` em rem. */
+.cell {
+  position: absolute;
+  inset: calc(var(--at) * var(--hour)) 0 auto;
+  height: calc(var(--lasts) * var(--hour));
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.face:focus-visible {
+  z-index: 2;
+  outline-offset: 1px;
+}
+
+/* Consulta: uma lasca de pedra mais clara, com um vão embaixo para não grudar na seguinte. */
+.visit {
+  z-index: 1;
+}
+
+.visit .face,
+.sketch .face {
+  inset-block-end: 2px;
+  height: auto;
+  padding: 0 0.625rem;
+  border-radius: var(--corner);
+  background: var(--slab);
+  color: var(--ink);
+  font-size: var(--letter);
+  line-height: 1.25;
+}
+
+/* O fio do que se toca. Aberta, ele acende. */
+.visit .face::before,
+.visit .face::after,
+.sketch .face::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--hairline);
+  content: "";
+}
+
+.visit .face::after,
+.sketch .face::after {
+  height: 2px;
+  background: var(--mark);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--time-text-in) var(--ease-out);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: min(1.625rem, calc(var(--lasts) * var(--hour) - 2px));
+}
+
+.hour {
+  flex: none;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mark {
+  flex: none;
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.type {
+  display: block;
+  overflow: hidden;
+  margin-top: -0.125rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.opened .face,
+.running .face,
+.sketch .face {
+  font-weight: var(--weight-chosen);
+}
+
+/* A que está acontecendo: o fio anda com o tempo dela, como em Hoje. */
+.running .face::after {
+  transform: scaleX(var(--done));
+}
+
+.opened .face::after,
+.sketch .face::after {
+  transform: scaleX(1);
+}
+
+.opened .hour,
+.sketch .hour {
+  color: var(--ink);
+}
+
+.opened .type,
+.opened .mark,
+.running .type,
+.running .mark {
+  font-weight: var(--weight-rest);
+}
+
+.past.visit .face {
+  background: var(--slab-past);
+  color: var(--ink-quiet);
+}
+
+.past.visit .hour,
+.past.visit .type,
+.past.visit .mark {
+  color: var(--ink-quiet);
+}
+
+.past.visit .face::before {
+  background: color-mix(in srgb, var(--hairline) 40%, transparent);
+}
+
+/* Bloqueio: hachura discreta, da beira à beira. */
+.block {
+  background: repeating-linear-gradient(-52deg, var(--hatch) 0 1px, transparent 1px 7px);
+}
+
+.reason {
+  position: absolute;
+  inset: 0 0.625rem auto;
+  overflow: hidden;
+  padding-top: 0.25rem;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.block .face:hover .reason {
+  color: var(--ink);
+}
+
+/* Bloqueada, a peça encolhe: a hachura aparece ao lado dela, e a hora muda de cor. */
+.visit .blocked {
+  inset-inline-start: 0.875rem;
+  width: auto;
+}
+
+.visit .blocked::before {
+  background: var(--alert);
+}
+
+.blocked .hour,
+.blocked .type {
+  color: var(--alert);
+}
+
+/* Fora do expediente a pedra é rebaixada. Livre não se desenha: é o vazio. */
+.closed {
+  background: var(--below);
+}
+
+.near {
+  position: absolute;
+  inset: calc(var(--at) * var(--hour)) 0 auto;
+  height: calc(var(--lasts) * var(--hour) - 2px);
+  padding: 0.1875rem 0.625rem;
+  border-radius: var(--corner);
+  background: color-mix(in srgb, var(--slab) 55%, transparent);
+  color: var(--ink-soft);
+  font-size: var(--letter);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.sketch {
+  z-index: 2;
+  pointer-events: none;
+}
+
+.sketch.block {
+  z-index: 0;
+  --hatch: color-mix(in srgb, var(--mark) 70%, transparent);
+}
+
+.collides .face {
+  background: color-mix(in srgb, var(--alert) 22%, var(--ground));
+}
+
+.collides .face::after {
+  background: var(--alert);
+}
+
+/* Coluna estreita: a hora já está na régua, e o nome fica com a linha inteira. */
+@container (max-width: 12rem) {
+  .visit .hour,
+  .visit .mode {
+    display: none;
+  }
+
+  .visit .face,
+  .sketch .face {
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (hover: hover) {
+  .visit .face:hover {
+    background: var(--slab-near);
+  }
+
+  .visit .face:hover::before {
+    background: var(--ink-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visit .face::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .visit .face,
+  .block {
+    border: 1px solid CanvasText;
+  }
+
+  .opened .face {
+    border: 2px solid Highlight;
+  }
+
+  .closed {
+    border-block: 1px dashed GrayText;
+  }
+}

@@ -1,0 +1,128 @@
+.date {
+  font-weight: var(--weight-question);
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+
+.empty {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+}
+
+.lines {
+  margin-top: var(--space-2);
+}
+
+.line {
+  position: relative;
+}
+
+/* Todas as linhas se tocam: o fio é o inteiro. */
+.line::before {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--hairline);
+  content: "";
+  pointer-events: none;
+}
+
+.line::after {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  background: var(--mark);
+  content: "";
+}
+
+.face {
+  display: grid;
+  grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+  gap: 0 var(--space-3);
+  align-items: baseline;
+  width: 100%;
+  min-height: var(--touch);
+  padding-block: 0.6875rem;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.hour {
+  color: var(--ink-soft);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+}
+
+.name {
+  grid-column: 2 / -1;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  grid-column: 2;
+}
+
+.detail,
+.aside {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+.aside {
+  grid-column: 3;
+  text-align: end;
+}
+
+.blocked {
+  grid-column: 2 / -1;
+  color: var(--alert);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+.quiet {
+  grid-column: 2;
+  color: var(--ink-quiet);
+  font-size: var(--text-small);
+}
+
+.block {
+  background: repeating-linear-gradient(-52deg, var(--hatch) 0 1px, transparent 1px 7px);
+  --hatch: color-mix(in srgb, var(--hairline) 32%, transparent);
+}
+
+.block .quiet {
+  grid-column: 2 / -1;
+  color: var(--ink-soft);
+}
+
+.past .hour,
+.past .name,
+.past .detail,
+.past .aside {
+  color: var(--ink-quiet);
+}
+
+.between {
+  display: grid;
+  align-items: center;
+  justify-items: end;
+  min-height: 2.25rem;
+}
+
+.time {
+  color: var(--mark-text);
+  font-weight: var(--weight-chosen);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.face:active .name,
+.face:active .quiet {
+  color: var(--ink);
+}
