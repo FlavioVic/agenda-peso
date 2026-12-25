@@ -17,6 +17,9 @@ function versionOfScenes(): string {
 
 const config: NextConfig = {
   poweredByHeader: false,
+  agentRules: false,
+  // Em desenvolvimento o Next imprime os argumentos das ações: senha e link do paciente entre eles.
+  logging: { serverFunctions: false },
   // O teto de verdade é o do proxy.ts, que responde 413. Este pega quem não declara o tamanho.
   experimental: { serverActions: { bodySizeLimit: "128kb" } },
   env: { SCENES_VERSION: versionOfScenes() },

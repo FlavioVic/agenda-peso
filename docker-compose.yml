@@ -12,7 +12,7 @@ services:
       - db:/var/lib/postgresql/data
       - ./docker/create-roles.sql:/docker-entrypoint-initdb.d/create-roles.sql:ro
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "agenda_peso", "-d", "ap_dev"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "agenda_peso", "-d", "ap_dev"]
       interval: 3s
       retries: 10
 
