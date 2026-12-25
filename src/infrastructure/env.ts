@@ -12,7 +12,10 @@ export interface Environment {
   mail: MailEnvironment;
   /** `REQUIRE_TOTP=1`: o painel só abre com o segundo fator ligado. */
   requireTotp: boolean;
-  /** `TRUSTED_PROXY=1`: há um proxy nosso na frente, e o último endereço de `X-Forwarded-For` foi ele que escreveu. */
+  /**
+   * `TRUSTED_PROXY=1`: há um proxy nosso na frente, e o último endereço de `X-Forwarded-For` foi ele que escreveu. Em
+   * produção a resposta é obrigatória, seja qual for.
+   */
   trustsProxy: boolean;
 }
 
@@ -46,6 +49,11 @@ export function readEnvironment(env: Variables): Environment {
   attempt(() => createMailer(mail));
   const requireTotp = attempt(() => readSwitch(env, "REQUIRE_TOTP"));
   const trustsProxy = attempt(() => readSwitch(env, "TRUSTED_PROXY"));
+
+  // Sem saber, todas as visitas dividem um limite, e cinco senhas erradas de qualquer lugar trancam a entrada.
+  if (isProduction && site?.protocol === "https:" && !env["TRUSTED_PROXY"]) {
+    problems.push("Falta TRUSTED_PROXY: 1 com um proxy seu na frente, 0 sem nenhum.");
+  }
 
   if (!databaseUrl || !site || !keys || requireTotp === null || trustsProxy === null || problems.length > 0) {
     throw new EnvironmentError(problems);

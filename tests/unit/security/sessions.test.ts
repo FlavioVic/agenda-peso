@@ -86,7 +86,7 @@ describe("sessões abertas", () => {
     const stranger = open("estranho");
     const attempts = [
       stranger.security(),
-      stranger.beginTotp(),
+      stranger.beginTotp(PASSWORD),
       stranger.confirmTotp("000000"),
       stranger.disableTotp("000000"),
       stranger.endSession("x"),

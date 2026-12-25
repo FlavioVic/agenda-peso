@@ -2,6 +2,7 @@ import { changeStatus, moveVisit } from "@/application/agenda/change-visit";
 import { loadAgenda } from "@/application/agenda/load-agenda";
 import type { PatientGateway } from "@/application/contracts";
 import type { Dependencies, PatientSession } from "@/application/ports";
+import { parseRequest } from "@/application/shared/request";
 import { slot } from "@/application/shared/schemas";
 import { fail, ok } from "@/domain/result";
 import { canPatientCancel, canPatientReschedule, startsAt } from "@/domain/scheduling/appointment";
@@ -27,10 +28,8 @@ export const appointment =
 export const reschedule =
   (deps: Deps, session: PatientSession): PatientGateway["reschedule"] =>
   async (input) => {
-    const wanted = slot.safeParse(input);
-    if (!wanted.success) return fail("slot_taken");
+    const { day, start } = parseRequest(slot, input);
     await limitLink(deps, session, "reschedule");
-    const { day, start } = wanted.data;
 
     const moved = await deps.unitOfWork.changeAgenda(async (repositories) => {
       const linked = await findLinkedVisit(repositories, deps, session);
@@ -39,7 +38,7 @@ export const reschedule =
       const agenda = await loadAgenda(repositories, deps, { from: day, to: day });
       const now = deps.clock.now();
 
-      const isSameHour = compareSlots(appointment, wanted.data) === 0;
+      const isSameHour = compareSlots(appointment, { day, start }) === 0;
       if (isSameHour && appointment.status === "confirmed") {
         return ok({ ...linked, view: toPatientAppointment(appointment, agenda, now) });
       }

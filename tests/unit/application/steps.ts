@@ -1,4 +1,4 @@
-import type { BlockInput, BookingInput, PatientGateway, StaffBooking } from "@/application/contracts";
+import type { BookingInput, NewBlockInput, PatientGateway, StaffBooking } from "@/application/contracts";
 import type { Answers } from "@/domain/intake/types";
 import type { Result } from "@/domain/result";
 import { at, MONDAY, type World } from "./world";
@@ -34,13 +34,14 @@ export const staffBooking = (change: Partial<StaffBooking> = {}): StaffBooking =
 });
 
 /** Segunda de manhã, por cima da consulta das 10h. */
-export const block = (change: Partial<BlockInput> = {}): BlockInput => ({
+export const block = (change: Partial<NewBlockInput> = {}): NewBlockInput => ({
   fromDay: MONDAY,
   toDay: MONDAY,
   start: at(8),
   end: at(12),
   reason: "Curso",
   keepAppointments: false,
+  idempotencyKey: newKey(),
   ...change,
 });
 

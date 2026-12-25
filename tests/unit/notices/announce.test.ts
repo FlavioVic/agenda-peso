@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { announce, replanReminders } from "@/application/notices";
 import { openOffice } from "./office";
-import { at, block, LAST_FRIDAY, moment, MONDAY, rules, TUESDAY, WEDNESDAY } from "./sample";
+import { keyed, at, block, LAST_FRIDAY, moment, MONDAY, rules, TUESDAY, WEDNESDAY } from "./sample";
 
 const THURSDAY = "2027-03-11";
 const NOW = moment("2027-03-04", 10);
@@ -90,7 +90,7 @@ describe("mudou a regra ou o bloqueio", () => {
     const office = await openOffice(NOW);
     await office.book(slot);
     const course = block(LAST_FRIDAY);
-    await office.read(({ blocks }) => blocks.add(course));
+    await office.read(({ blocks }) => blocks.add(keyed(course)));
     await replan(office);
     expect((await office.open()).reminder).toBe(moment(THURSDAY, 8));
     await office.read(({ blocks }) => blocks.remove(course.id));
@@ -114,7 +114,7 @@ describe("mudou a regra ou o bloqueio", () => {
     const office = await openOffice(NOW);
     await office.book(slot);
     office.at(moment(THURSDAY, 16));
-    await office.read(({ blocks }) => blocks.add(block(LAST_FRIDAY)));
+    await office.read(({ blocks }) => blocks.add(keyed(block(LAST_FRIDAY))));
     await replan(office);
     expect((await office.open()).reminder).toBe(moment(THURSDAY, 8));
   });
@@ -123,7 +123,7 @@ describe("mudou a regra ou o bloqueio", () => {
     const office = await openOffice(moment(THURSDAY, 14));
     await office.book(slot);
     expect(await office.open()).toHaveProperty("reminder");
-    await office.read(({ blocks }) => blocks.add(block(LAST_FRIDAY)));
+    await office.read(({ blocks }) => blocks.add(keyed(block(LAST_FRIDAY))));
     await replan(office);
     expect(await office.open()).toEqual({ booked: moment(THURSDAY, 14) });
   });

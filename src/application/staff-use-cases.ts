@@ -1,4 +1,6 @@
 import { type AccessPolicy, createAccessUseCases, guardStaff, requireStaff } from "./access";
+import { recordRefusedReads } from "./access/refused-reads";
+import type { Reader } from "./access/trail";
 import { createBlock, previewBlock, removeBlock } from "./agenda/blocks";
 import { renewPrivateLink, reschedule, setStatus } from "./agenda/change-appointment";
 import { createAppointment } from "./agenda/create-appointment";
@@ -16,8 +18,8 @@ import { patient } from "./patients/patient";
 import { saveNote } from "./patients/save-note";
 import { updatePatient } from "./patients/update-patient";
 import type { Dependencies, StaffSession } from "./ports";
-import { recordRefusedReads } from "./shared/refused-reads";
-import type { Reader } from "./shared/trail";
+import { parseRequest } from "./shared/request";
+import { id as idSchema } from "./shared/schemas";
 
 /** O que o painel pode fazer. O mesmo código responde no servidor e na demonstração. */
 export function createStaffUseCases(deps: Dependencies, session: StaffSession, policy: AccessPolicy): StaffGateway {
@@ -44,7 +46,7 @@ export function createStaffUseCases(deps: Dependencies, session: StaffSession, p
       addMeasurements: addMeasurements(deps),
       removeMeasurement: removeMeasurement(deps, reader),
       saveNote: saveNote(deps),
-      intakePdfHref: (appointmentId) => deps.links.intakePdf(appointmentId),
+      intakePdfHref: async (appointmentId) => deps.links.intakePdf(parseRequest(idSchema, appointmentId)),
       notices: notices(deps),
       prepareMessage: prepareMessage(deps),
       markNotice: markNotice(deps),

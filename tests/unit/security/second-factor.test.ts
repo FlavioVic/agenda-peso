@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { valueOf } from "../application/steps";
 import { codeFrom, denial, openStaff, type Staff, STRICT, turnTotpOn } from "./staff";
 import { createWorld, HOUR, PASSWORD, type World } from "./world";
 
@@ -12,6 +13,8 @@ const enter = async (name: string, own = false) => {
   return staff;
 };
 
+const trail = () => world.deps.unitOfWork.run(({ audit }) => audit.recent(50));
+
 beforeEach(async () => {
   world = await createWorld();
 });
@@ -19,7 +22,7 @@ beforeEach(async () => {
 describe("segundo fator", () => {
   it("só liga com o primeiro código certo, e entrega 8 códigos de recuperação uma vez", async () => {
     const [desk, phone] = [await enter("recepção"), await enter("celular", true)];
-    const { secret, otpauthUrl } = await phone.beginTotp();
+    const { secret, otpauthUrl } = valueOf(await phone.beginTotp(PASSWORD));
     expect(otpauthUrl).toContain(secret);
     expect(await phone.confirmTotp("000000")).toEqual({ ok: false, error: "wrong" });
     expect((await phone.security()).totpEnabled).toBe(false);
@@ -31,6 +34,39 @@ describe("segundo fator", () => {
     expect([await desk.isIn(), await phone.isIn()]).toEqual([false, true]);
   });
 
+  it("quem acha o painel aberto não liga o código no próprio celular nem tranca a dona", async () => {
+    const reception = await enter("recepção");
+    expect(await reception.beginTotp("chute")).toEqual({ ok: false, error: "wrong" });
+    expect(await reception.beginTotp(undefined as never)).toEqual({ ok: false, error: "wrong" });
+    expect(await reception.confirmTotp("000000")).toEqual({ ok: false, error: "wrong" });
+    expect(await open("celular").enter()).toEqual({ ok: true, value: "signed_in" });
+    const denied = (await trail()).filter(({ action }) => action === "second_factor_on");
+    expect(denied).toMatchObject([{ outcome: "denied" }, { outcome: "denied" }]);
+  });
+
+  it("senha errada para ligar trava com hora para voltar", async () => {
+    const phone = await enter("celular", true);
+    for (let time = 0; time < 5; time++) await phone.beginTotp("chute");
+    expect(await phone.beginTotp(PASSWORD)).toMatchObject({ error: "locked", retryAt: expect.any(String) });
+  });
+
+  it("a resposta de ligar se perdeu: o mesmo código e o seguinte trazem códigos novos, até ele abrir algo", async () => {
+    const phone = await enter("celular", true);
+    const { secret } = valueOf(await phone.beginTotp(PASSWORD));
+    const code = () => codeFrom(secret, world.clock.now());
+    const lost = valueOf(await phone.confirmTotp(code()));
+    const again = valueOf(await phone.confirmTotp(code()));
+    expect(again.recoveryCodes).not.toEqual(lost.recoveryCodes);
+    world.clock.advance(30_000);
+    const last = valueOf(await phone.confirmTotp(code()));
+    expect(await open("notebook").enter({ code: lost.recoveryCodes[0]! })).toMatchObject({ error: "wrong" });
+    expect(await open("notebook").enter({ code: last.recoveryCodes[0]! })).toMatchObject({ ok: true });
+    world.clock.advance(30_000);
+    expect(await open("tablet").enter({ code: code() })).toMatchObject({ ok: true });
+    world.clock.advance(30_000);
+    expect(await phone.confirmTotp(code())).toMatchObject({ error: "wrong" });
+  });
+
   it("confirmar sem ter começado é recusado", async () => {
     expect(await (await enter("celular")).confirmTotp("000000")).toEqual({ ok: false, error: "wrong" });
   });
@@ -38,7 +74,7 @@ describe("segundo fator", () => {
   it("quem pega a sessão aberta não troca o segredo de um segundo fator já ligado", async () => {
     const phone = await enter("celular", true);
     const { code } = await turnTotpOn(world, phone);
-    await expect(phone.beginTotp()).rejects.toThrow();
+    await expect(phone.beginTotp(PASSWORD)).rejects.toThrow();
     expect(await open("notebook").enter({ code: code() })).toMatchObject({ ok: true });
   });
 
@@ -80,7 +116,7 @@ describe("segundo fator", () => {
     const phone = await enter("celular", true);
     const { code } = await turnTotpOn(world, phone);
     for (let time = 0; time < 5; time++) await phone.disableTotp("000000");
-    expect(await phone.disableTotp(code())).toMatchObject({ ok: false, error: "wrong", retryAt: expect.any(String) });
+    expect(await phone.disableTotp(code())).toMatchObject({ ok: false, error: "locked", retryAt: expect.any(String) });
     expect((await phone.security()).totpEnabled).toBe(true);
   });
 

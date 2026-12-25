@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { StaffGateway } from "@/application/contracts";
 import { InvalidRequest } from "@/application/shared/request";
 import { addDays } from "@/domain/scheduling/time";
-import { ANSWERS, book, CAIO, LIA, send, staffBooking, valueOf, NOBODY } from "../steps";
+import { newKey, ANSWERS, book, CAIO, LIA, send, staffBooking, valueOf, NOBODY } from "../steps";
 import { at, MONDAY, type OpenWorld, TODAY, type World } from "../world";
 
 export function patientsCases(open: OpenWorld) {
@@ -120,7 +120,14 @@ export function patientsCases(open: OpenWorld) {
     it("entram várias de uma vez, com método, e uma se apaga", async () => {
       await book(world);
       const id = await idOf("lia");
-      valueOf(await staff.addMeasurements(id, { day: TODAY, values: three, method: " Bioimpedância " }));
+      valueOf(
+        await staff.addMeasurements(id, {
+          day: TODAY,
+          values: three,
+          method: " Bioimpedância ",
+          idempotencyKey: newKey(),
+        }),
+      );
       const [weight] = (await staff.patient(id))!.measures;
       expect(weight).toMatchObject({ id: "weight", unit: "kg", points: [{ value: 71.4, method: "Bioimpedância" }] });
       expect(await pointsOf(id)).toHaveLength(3);
@@ -141,13 +148,24 @@ export function patientsCases(open: OpenWorld) {
     ])("%s é `invalid`, e não entra nem a parte certa", async (_what, change, fieldId) => {
       await book(world);
       const id = await idOf("lia");
-      const input = { day: TODAY, values: three, method: null, ...change };
+      const input = { day: TODAY, values: three, method: null, idempotencyKey: newKey(), ...change };
       expect(await staff.addMeasurements(id, input)).toEqual({ ok: false, error: "invalid", fieldId });
       expect(await pointsOf(id)).toEqual([]);
     });
 
+    it("mandada de novo com a mesma chave, vale a última e conta uma vez", async () => {
+      await book(world);
+      const id = await idOf("lia");
+      const input = { day: TODAY, values: three, method: null, idempotencyKey: newKey() };
+      valueOf(await staff.addMeasurements(id, input));
+      valueOf(await staff.addMeasurements(id, { ...input, values: [{ measureId: "weight", value: 72 }] }));
+      expect(await pointsOf(id)).toEqual([["weight", 72]]);
+      valueOf(await staff.addMeasurements(id, { ...input, idempotencyKey: newKey() }));
+      expect(await pointsOf(id)).toHaveLength(4);
+    });
+
     it("de quem não existe: `not_found`", async () => {
-      const input = { day: TODAY, values: three, method: null };
+      const input = { day: TODAY, values: three, method: null, idempotencyKey: newKey() };
       expect(await staff.addMeasurements(NOBODY, input)).toEqual({ ok: false, error: "not_found" });
       expect(await staff.removeMeasurement("torto")).toEqual({ ok: false, error: "not_found" });
     });

@@ -12,9 +12,10 @@ import type {
   NewPatient,
   Note,
   Sealed,
-  Settings,
   StaffSessionRecord,
+  StoredSettings,
 } from "@/application/ports";
+import { initialSettings } from "@/application/shared/initial-settings";
 import type { Actor } from "@/domain/audit";
 import type { NoticeStatus } from "@/domain/notices/types";
 import type { AppointmentStatus, Block, Instant } from "@/domain/scheduling/types";
@@ -24,8 +25,8 @@ export interface MemoryState {
   account: AccountRow;
   recoveryCodes: { hash: string; usedAt: Instant | null }[];
   sessions: SessionRow[];
-  settings: Settings;
-  blocks: Block[];
+  settings: StoredSettings;
+  blocks: BlockRow[];
   holidayYears: number[];
   patients: NewPatient[];
   appointments: AppointmentRow[];
@@ -35,7 +36,7 @@ export interface MemoryState {
   intakes: SealedRow<IntakeVersion, "answers">[];
   drafts: SealedRow<Draft, "answers">[];
   notes: SealedRow<Note, "text">[];
-  measurements: SealedRow<Measurement, "value" | "method">[];
+  measurements: MeasurementRow[];
   notices: NoticeRow[];
   audit: AuditEntry[];
 }
@@ -51,6 +52,13 @@ export interface AccountRow extends Omit<Account, "totpSecret" | "pendingTotpSec
 export interface SessionRow extends StaffSessionRecord {
   endedAt: Instant | null;
 }
+
+export interface BlockRow extends Block {
+  /** Nula nos feriados, que ninguém cria tocando num botão. */
+  idempotencyKey: string | null;
+}
+
+export type MeasurementRow = SealedRow<Measurement, "value" | "method"> & { idempotencyKey: string };
 
 export interface AppointmentRow extends NewAppointment {
   status: AppointmentStatus;
@@ -87,29 +95,7 @@ export const emptyState = (): MemoryState => ({
   },
   recoveryCodes: [],
   sessions: [],
-  settings: {
-    rules: {
-      weekHours: [[], [], [], [], [], [], []],
-      kinds: {
-        first: { durationMinutes: 60, modes: ["in_person", "online"] },
-        return: { durationMinutes: 30, modes: ["in_person", "online"] },
-      },
-      bufferMinutes: 0,
-      noticeMinutes: 1440,
-      changeNoticeMinutes: 1440,
-      horizonDays: 60,
-      closesOnHolidays: true,
-    },
-    practice: {
-      professionalName: "",
-      professionalCrn: "",
-      privacyContact: "",
-      city: "",
-      address: null,
-      meetingUrl: null,
-      phone: null,
-    },
-  },
+  settings: { ...initialSettings(), revision: 0 },
   blocks: [],
   holidayYears: [],
   patients: [],

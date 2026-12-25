@@ -1,7 +1,7 @@
-import { AccessDenied } from "@/application/access";
 import type { Dependencies, StaffSession } from "@/application/ports";
+import { id as idSchema } from "@/application/shared/schemas";
 import type { AuditAction } from "@/domain/audit";
-import { id as idSchema } from "./schemas";
+import { AccessDenied } from "./sessions";
 import { trailEntry } from "./trail";
 
 /** A trilha não se apaga, e quem está do lado de fora não pode enchê-la. Cinco linhas já contam a história. */

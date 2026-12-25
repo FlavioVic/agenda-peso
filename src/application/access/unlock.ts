@@ -1,6 +1,6 @@
 import type { AccessToken, AppointmentRecord, Dependencies, Repositories } from "@/application/ports";
 import { type Failure, fail, ok, type Result } from "@/domain/result";
-import { attempt, isExhausted } from "./limits";
+import { attempt, isExhausted } from "@/application/shared/limits";
 import { createToken, type IssuedToken, unlockExpiry } from "./links";
 
 /*

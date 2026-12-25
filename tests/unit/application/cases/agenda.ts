@@ -83,8 +83,11 @@ export function agendaCases(open: OpenWorld) {
       expect((await staff.patients("lia")).length).toBe(0);
     });
 
-    it("que não cabe no dia é `slot_taken`", async () => {
-      expect(await staff.createAppointment(staffBooking({ start: at(23, 30) }))).toMatchObject({ error: "slot_taken" });
+    it("que não cabe no dia é `past_midnight`, e remarcar para lá também", async () => {
+      const late = { day: MONDAY, start: at(23, 30) };
+      expect(await staff.createAppointment(staffBooking(late))).toMatchObject({ error: "past_midnight" });
+      const { id } = await book(world);
+      expect(await staff.reschedule(id, late)).toMatchObject({ error: "past_midnight" });
     });
 
     it("pelo cadastro não digita nome nem cria outra ficha, e o que não existe é `not_found`", async () => {

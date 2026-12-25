@@ -1,5 +1,5 @@
 import { factsFrom } from "./facts";
-import { type ChoiceField, type ChoiceId, FIELDS, type OptionOf, optionsOf } from "./fields";
+import { type ChoiceField, type ChoiceId, FIELDS, optionsOf } from "./fields";
 import { type Question, type Screen, SCREENS } from "./questions";
 import type { Answers, IntakeContext, ScreenId } from "./types";
 
@@ -19,9 +19,9 @@ export function progressAt(id: ScreenId, context: IntakeContext) {
 }
 
 /** O toque numa opção de várias escolhas: a exclusiva fica sozinha, e qualquer outra a desmarca. */
-export function toggleOption<Id extends ChoiceId>(id: Id, chosen: readonly string[], option: OptionOf<Id>) {
+export function toggleOption(id: ChoiceId, chosen: readonly string[], option: string) {
   const { exclusive }: ChoiceField = FIELDS[id];
   if (chosen.includes(option)) return optionsOf(id).filter((item) => item !== option && chosen.includes(item));
-  if (option === exclusive) return [option];
+  if (option === exclusive) return optionsOf(id).filter((item) => item === option);
   return optionsOf(id).filter((item) => item === option || (item !== exclusive && chosen.includes(item)));
 }

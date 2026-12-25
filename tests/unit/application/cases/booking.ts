@@ -3,7 +3,7 @@ import type { BookingInput, PatientGateway } from "@/application/contracts";
 import { calendarFile } from "@/application/patient-use-cases";
 import { TooManyRequests } from "@/application/shared/request";
 import { addDays, instantOf } from "@/domain/scheduling/time";
-import { book, booking, CAIO, LIA, valueOf } from "../steps";
+import { block, book, booking, CAIO, LIA, valueOf } from "../steps";
 import { at, MONDAY, type OpenWorld, settings, TODAY, type World } from "../world";
 
 export function bookingCases(open: OpenWorld) {
@@ -39,8 +39,7 @@ export function bookingCases(open: OpenWorld) {
     it("fecha a hora marcada, o bloqueio e o feriado", async () => {
       await book(world);
       const { gateway } = await world.staff();
-      const block = { fromDay: MONDAY, toDay: MONDAY, start: at(14), end: at(18), reason: "", keepAppointments: false };
-      valueOf(await gateway.createBlock(block));
+      valueOf(await gateway.createBlock(block({ start: at(14), end: at(18), reason: "" })));
       const { kinds } = await world.patient("outro").gateway.bookingOptions();
       const days = new Map(kinds[0]!.days.map(({ day, starts }) => [day, starts]));
       expect(days.get(MONDAY)).toEqual([at(8), at(8, 30), at(9), at(11)]);

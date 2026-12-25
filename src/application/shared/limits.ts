@@ -35,8 +35,6 @@ export const LIMITS = {
   signInKnown: { max: 5, windowSeconds: 15 * MINUTE },
   /** Sessão. */
   pdf: { max: 60, windowSeconds: HOUR },
-  /** Endereço que errou o segredo da tarefa agendada. */
-  dispatch: { max: 5, windowSeconds: 15 * MINUTE },
 } satisfies Record<string, Limit>;
 
 export type LimitName = keyof typeof LIMITS;

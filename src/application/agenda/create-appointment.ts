@@ -8,8 +8,8 @@ import { InvalidRequest, parseRequest } from "@/application/shared/request";
 import { id, kind, mode, person, slot } from "@/application/shared/schemas";
 import { patientKey } from "@/domain/patient/name";
 import { fail, ok, type Result } from "@/domain/result";
-import { DAY_MINUTES } from "@/domain/scheduling/time";
-import { addVisit } from "./change-visit";
+import { compareSlots, DAY_MINUTES } from "@/domain/scheduling/time";
+import { addVisit, moveVisit } from "./change-visit";
 
 const bookingSchema = z.object({
   ...slot.shape,
@@ -50,13 +50,17 @@ async function createOnce(
   if (!patient.ok) return patient;
   const repeated = await repositories.appointments.findByKey(idempotencyKey);
   if (repeated) {
-    if (repeated.patient.id !== patient.value.id) throw new InvalidRequest("Chave de tentativa de outra consulta.");
-    return ok(repeated);
+    const isSame = repeated.patient.id === patient.value.id && repeated.kind === kind && repeated.mode === mode;
+    if (!isSame) throw new InvalidRequest("Chave de tentativa de outra consulta.");
+    if (compareSlots(repeated, { day, start }) === 0) return ok(repeated);
+    // A resposta se perdeu e a pessoa escolheu outra hora: a consulta é uma só, e vale a última escolha.
+    if (start + repeated.end - repeated.start > DAY_MINUTES) return fail("past_midnight");
+    return moveVisit(repositories, deps, repeated, { day, start }, "professional");
   }
   const { rules } = await repositories.settings.read();
   const end = start + rules.kinds[kind].durationMinutes;
   // Não cabe no dia. A tela não oferece, e o dia seguinte é outra agenda.
-  if (end > DAY_MINUTES) return fail("slot_taken");
+  if (end > DAY_MINUTES) return fail("past_midnight");
   const visit = { patientId: patient.value.id, kind, mode, day, start, end, idempotencyKey };
   return addVisit(repositories, deps, visit, "professional");
 }

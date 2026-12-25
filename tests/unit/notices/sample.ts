@@ -40,4 +40,6 @@ export const block = (fromDay: Day, change: Partial<Block> = {}): Block => ({
   source: "manual",
   ...change,
 });
+/** Como os casos de uso gravam: cada bloqueio com a chave da tentativa. */
+export const keyed = (made: Block) => ({ ...made, idempotencyKey: `chave de ${made.id}` });
 export const holiday = (day: Day) => block(day, { source: "holiday", reason: "Feriado" });

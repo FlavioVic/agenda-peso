@@ -4,7 +4,7 @@ import { isFailure } from "@/domain/result";
 import type { AgendaRules, AppointmentStatus, Block, Instant, Slot, VisitKind } from "@/domain/scheduling/types";
 import type { Actor } from "@/domain/audit";
 import { createMemoryBackend } from "@/infrastructure/memory";
-import { at, rules } from "./sample";
+import { keyed, at, rules } from "./sample";
 
 type OfficeDependencies = Pick<Dependencies, "unitOfWork" | "clock" | "ids" | "tokens" | "mailer" | "links">;
 
@@ -32,7 +32,7 @@ export async function openOffice(now: Instant, changes: { rules?: Partial<Agenda
       rules: { ...rules, ...changes.rules },
       practice: { ...practice, professionalName: "Bernardo Vasconcelos" },
     });
-    for (const block of changes.blocks ?? []) await blocks.add(block);
+    for (const block of changes.blocks ?? []) await blocks.add(keyed(block));
   });
 
   const change = async (

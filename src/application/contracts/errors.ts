@@ -16,20 +16,21 @@ export const PATIENT_ERRORS = {
 
 export const STAFF_ERRORS = {
   signIn: ["wrong", "locked"],
-  createAppointment: ["slot_taken", "invalid_name", "invalid_phone", "not_found"],
+  createAppointment: ["slot_taken", "past_midnight", "invalid_name", "invalid_phone", "not_found"],
   /** `too_late` é só hora nova que já passou. */
-  reschedule: ["slot_taken", "not_found", "too_late"],
+  reschedule: ["slot_taken", "past_midnight", "not_found", "too_late"],
   setStatus: ["not_found", "too_late", "too_early"],
   createBlock: ["conflicts", "invalid_period"],
-  saveSettings: ["invalid"],
+  saveSettings: ["invalid", "conflict"],
   /** `already_exists` traz `existingId`. */
   updatePatient: ["not_found", "invalid_name", "invalid_phone", "already_exists"],
   addMeasurements: ["invalid", "not_found"],
   removeMeasurement: ["not_found"],
   saveNote: ["conflict"],
   prepareMessage: ["not_found", "stale"],
-  confirmTotp: ["wrong"],
-  disableTotp: ["wrong"],
+  beginTotp: ["wrong", "locked"],
+  confirmTotp: ["wrong", "locked"],
+  disableTotp: ["wrong", "locked"],
   changePassword: ["wrong", "weak", "locked"],
 } as const;
 

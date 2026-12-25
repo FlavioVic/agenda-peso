@@ -13,6 +13,8 @@ export const AUDIT_ACTIONS = [
   "summary_read",
   "measurement_removed",
   "password_changed",
+  "second_factor_on",
+  "second_factor_off",
   "patient_exported",
   "patient_erased",
 ] as const;

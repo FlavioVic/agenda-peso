@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { isDue } from "@/domain/notices/queue";
 import { createPatientUseCases, openPrivateLink } from "@/application/patient-use-cases";
 import { createStaffUseCases } from "@/application/staff-use-cases";
 import { slotAt, instantOf } from "@/domain/scheduling/time";
@@ -44,7 +45,7 @@ describe.each(MOMENTS)("consultório plantado: %s", (_label, now) => {
     expect(view.next).not.toBeNull();
     expect(view.unresolved).toHaveLength(2);
     expect(view.news.map(({ change }) => change).sort()).toEqual(["booked", "intake_corrected", "rescheduled"]);
-    expect(view.dueNotices).toBeGreaterThan(0);
+    expect((await staff.notices()).filter(isDue).length).toBeGreaterThan(0);
     const { appointment } = view.next!;
     expect((await staff.visit(appointment.id))?.appointment.id).toBe(appointment.id);
     expect(slotAt(now).day <= appointment.day).toBe(true);

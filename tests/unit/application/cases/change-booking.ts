@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { InvalidRequest } from "@/application/shared/request";
 import { addDays, addMinutes, instantOf } from "@/domain/scheduling/time";
 import { book, booking, CAIO, staffBooking, tokenIn, valueOf } from "../steps";
 import { at, MONDAY, NOW, type OpenWorld, settings, TODAY, type World } from "../world";
@@ -28,17 +29,17 @@ export function changeCases(open: OpenWorld) {
       expect(await everyAppointment()).toMatchObject([{ sequence: 0 }]);
     });
 
-    it("em cima de outra, fora do expediente ou com pedido torto: `slot_taken`", async () => {
+    it("em cima de outra ou fora do expediente: `slot_taken`. Pedido torto não é hora ocupada", async () => {
       await book(world, { ...CAIO, start: at(14) }, "outro");
       const { gateway } = await book(world);
       for (const slot of [
         { day: MONDAY, start: at(14) },
         { day: MONDAY, start: at(13, 30) },
         { day: MONDAY, start: at(20) },
-        { day: "amanhã", start: 1 },
       ]) {
         expect(await gateway.reschedule(slot)).toEqual({ ok: false, error: "slot_taken" });
       }
+      await expect(gateway.reschedule({ day: "amanhã", start: 1 })).rejects.toThrow(InvalidRequest);
     });
 
     it("até 24 h antes, com esse minuto; um segundo depois, não", async () => {

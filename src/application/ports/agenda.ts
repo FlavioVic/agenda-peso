@@ -58,6 +58,8 @@ export interface AppointmentRepository {
   move(id: string, to: Slot & Period, change: Change): Promise<Result<null, "slot_taken">>;
   setStatus(id: string, status: AppointmentStatus, change: Change): Promise<void>;
   find(id: string): Promise<AppointmentRecord | null>;
+  /** Ninguém mais grava nesta consulta até o fim da transação: o que se ler dela daqui em diante é o que vale. */
+  hold(id: string): Promise<void>;
   /** A consulta que uma tentativa anterior com esta chave já marcou. */
   findByKey(idempotencyKey: string): Promise<AppointmentRecord | null>;
   /** Todas as situações, com os dois dias incluídos, em ordem de horário. */
@@ -74,10 +76,16 @@ export interface AppointmentRepository {
   countUpcoming(phone: string, moment: Slot): Promise<number>;
 }
 
+export interface NewBlock extends Block {
+  idempotencyKey: string;
+}
+
 /** Feriado liberado pelo nutricionista não volta: cada ano entra uma vez só. */
 export interface BlockRepository {
   between(from: Day, to: Day): Promise<Block[]>;
-  add(block: Block): Promise<void>;
+  /** O que uma tentativa anterior com esta chave já criou. */
+  findByKey(idempotencyKey: string): Promise<Block | null>;
+  add(block: NewBlock): Promise<void>;
   remove(id: string): Promise<void>;
   addHolidays(year: number, holidays: Block[]): Promise<void>;
 }
@@ -87,8 +95,13 @@ export interface Settings {
   practice: Practice;
 }
 
+export interface StoredSettings extends Settings {
+  /** Sobe a cada gravação. */
+  revision: number;
+}
+
 /** Sempre existe uma configuração, e ela é gravada inteira. */
 export interface SettingsRepository {
-  read(): Promise<Settings>;
+  read(): Promise<StoredSettings>;
   save(settings: Settings): Promise<void>;
 }

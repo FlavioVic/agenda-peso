@@ -32,6 +32,15 @@ export function settingsCases(open: OpenWorld) {
       expect((await dayOf(MONDAY)).blocks).toMatchObject([{ reason: "Curso de fotografia" }]);
     });
 
+    it("mandado de novo com a mesma chave é o mesmo bloqueio, com o período de agora", async () => {
+      const first = block({ reason: "Dentista" });
+      const { id } = valueOf(await staff.createBlock(first));
+      expect(valueOf(await staff.createBlock({ ...first, end: at(11) }))).toEqual({ id });
+      expect((await dayOf(MONDAY)).blocks).toMatchObject([{ id, start: at(8), end: at(11) }]);
+      await staff.removeBlock(id);
+      expect((await dayOf(MONDAY)).blocks).toEqual([]);
+    });
+
     it("não conta cancelada, vizinha nem a que já terminou", async () => {
       const { gateway } = await book(world);
       valueOf(await gateway.cancel());
@@ -77,9 +86,13 @@ export function settingsCases(open: OpenWorld) {
     });
     const mornings = settings.rules.weekHours.map((periods) => periods.slice(0, 1));
 
+    const save = async (input: SettingsInput) =>
+      staff.saveSettings({ ...input, revision: (await staff.settings()).revision });
+
     it("grava inteiro e normaliza o telefone", async () => {
       const input = changed({ practice: { phone: "(11) 90000-0098", address: "  " }, rules: { horizonDays: 30 } });
-      expect(await staff.saveSettings(input)).toEqual({ ok: true, value: null });
+      const { revision } = await staff.settings();
+      expect(await save(input)).toEqual({ ok: true, value: { revision: revision + 1 } });
       expect(await staff.settings()).toMatchObject({
         rules: { horizonDays: 30 },
         practice: { phone: "11900000098", address: null, professionalName: "Helena Prado" },
@@ -88,12 +101,12 @@ export function settingsCases(open: OpenWorld) {
 
     it("os textos ficam em uma linha, e o que só tem caractere invisível está vazio", async () => {
       const practice = { address: "Rua das Laranjeiras,\n100\u0000", city: "São\u0007 Paulo" };
-      valueOf(await staff.saveSettings(changed({ practice })));
+      valueOf(await save(changed({ practice })));
       expect((await staff.settings()).practice).toMatchObject({
         address: "Rua das Laranjeiras, 100",
         city: "São Paulo",
       });
-      const blank = await staff.saveSettings(changed({ practice: { city: "\u0000" } }));
+      const blank = await save(changed({ practice: { city: "\u0000" } }));
       expect(blank).toEqual({ ok: false, error: "invalid", fieldId: "city" });
     });
 
@@ -104,9 +117,35 @@ export function settingsCases(open: OpenWorld) {
       ["meetingUrl", { practice: { meetingUrl: "javascript:alert(1)" } }],
       ["phone", { practice: { phone: "123" } }],
     ])("aponta %s e não grava nada", async (fieldId, change) => {
-      expect(await staff.saveSettings(changed(change))).toEqual({ ok: false, error: "invalid", fieldId });
-      expect(await staff.settings()).toEqual(settings);
+      expect(await save(changed(change))).toEqual({ ok: false, error: "invalid", fieldId });
+      expect(await staff.settings()).toMatchObject(settings);
       expect(await staff.previewSettings(changed(change))).toEqual([]);
+    });
+
+    it("quem salva por cima do que não viu recebe `conflict`, e o de lá continua valendo", async () => {
+      const { revision } = await staff.settings();
+      valueOf(await staff.saveSettings({ ...changed({ practice: { city: "Campinas" } }), revision }));
+      const late = { ...changed({ rules: { horizonDays: 30 } }), revision };
+      expect(await staff.saveSettings(late)).toEqual({ ok: false, error: "conflict" });
+      expect(await staff.settings()).toMatchObject({
+        rules: { horizonDays: settings.rules.horizonDays },
+        practice: { city: "Campinas" },
+      });
+    });
+
+    it("a mesma gravação de novo não é conflito: a resposta da primeira se perdeu", async () => {
+      const { revision } = await staff.settings();
+      const input = { ...changed({ rules: { horizonDays: 30 } }), revision };
+      const first = await staff.saveSettings(input);
+      expect(first).toEqual({ ok: true, value: { revision: revision + 1 } });
+      expect(await staff.saveSettings(input)).toEqual(first);
+    });
+
+    it("pedido torto é `invalid`, e não derruba o servidor", async () => {
+      for (const input of [undefined, null, 42, "texto"]) {
+        expect(await staff.saveSettings(input as never)).toMatchObject({ ok: false, error: "invalid" });
+        expect(await staff.previewSettings(input as never)).toEqual([]);
+      }
     });
 
     it("mostra antes quem ficaria fora do novo expediente, sem os encaixes que já estavam fora", async () => {
@@ -120,7 +159,7 @@ export function settingsCases(open: OpenWorld) {
 
     it("passar a fechar nos feriados mostra também quem já estava marcado num deles", async () => {
       const open = changed({ rules: { closesOnHolidays: false } });
-      valueOf(await staff.saveSettings(open));
+      valueOf(await save(open));
       const { id } = await book(world, { day: "2027-03-26" }); // Sexta-feira Santa
       expect((await staff.previewSettings(settings)).map((visit) => visit.id)).toEqual([id]);
       expect(await staff.previewSettings(open)).toEqual([]);
@@ -129,7 +168,7 @@ export function settingsCases(open: OpenWorld) {
     it("o prazo novo do paciente refaz os lembretes", async () => {
       const { id } = await book(world, { day: addDays(MONDAY, 3) });
       const [before] = await remindersOf(world, id);
-      valueOf(await staff.saveSettings(changed({ rules: { changeNoticeMinutes: 2880 } })));
+      valueOf(await save(changed({ rules: { changeNoticeMinutes: 2880 } })));
       expect((await remindersOf(world, id))[0]!.dueAt < before!.dueAt).toBe(true);
     });
   });

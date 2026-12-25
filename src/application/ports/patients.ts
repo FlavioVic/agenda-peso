@@ -41,7 +41,8 @@ export interface Measurement {
 
 /** Valor e método ficam cifrados juntos; quem chama só vê os dois abertos. */
 export interface MeasurementRepository {
-  add(measurements: Measurement[]): Promise<void>;
+  /** A mesma chave de novo, no mesmo paciente, troca o que ela tinha gravado. */
+  add(measurements: Measurement[], idempotencyKey: string): Promise<void>;
   find(id: string): Promise<Measurement | null>;
   remove(id: string): Promise<void>;
   /** Da mais velha para a mais nova. */

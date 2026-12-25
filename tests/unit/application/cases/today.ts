@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { StaffGateway } from "@/application/contracts";
 import { addDays, instantOf } from "@/domain/scheduling/time";
-import { ANSWERS, book, CAIO, send, SHRIMP, staffBooking, valueOf } from "../steps";
+import { newKey, ANSWERS, book, CAIO, send, SHRIMP, staffBooking, valueOf } from "../steps";
 import { at, MONDAY, type OpenWorld, TODAY, type World } from "../world";
 
 export function todayCases(open: OpenWorld) {
@@ -24,7 +24,7 @@ export function todayCases(open: OpenWorld) {
     valueOf(await staff.saveNote(first.id, { text: "Voltar em 30 dias", revision: 0 }));
     const patientId = (await staff.visit(first.id))!.appointment.patient.id;
     const values = [{ measureId: "weight", value: 71.4 }];
-    valueOf(await staff.addMeasurements(patientId, { day: MONDAY, values, method: null }));
+    valueOf(await staff.addMeasurements(patientId, { day: MONDAY, values, method: null, idempotencyKey: newKey() }));
     const slot = { day: addDays(MONDAY, 1), start: at(15), kind: "return" as const };
     const { id } = valueOf(await staff.createAppointment(staffBooking({ ...slot, patient: { id: patientId } })));
     return { first, id, patientId };
@@ -32,7 +32,7 @@ export function todayCases(open: OpenWorld) {
 
   describe("a próxima consulta", () => {
     it("sem nada marcado, é nula", async () => {
-      expect(await staff.today()).toMatchObject({ day: TODAY, next: null, unresolved: [], news: [], dueNotices: 0 });
+      expect(await staff.today()).toMatchObject({ day: TODAY, next: null, unresolved: [], news: [] });
     });
 
     it("traz idade, objetivo e a atenção da anamnese desta consulta", async () => {
@@ -121,13 +121,6 @@ export function todayCases(open: OpenWorld) {
     expect((await staff.today()).unresolved.map(({ id }) => id)).toEqual([first.id, second.id]);
     valueOf(await staff.setStatus(first.id, "completed"));
     expect((await staff.today()).unresolved.map(({ id }) => id)).toEqual([second.id]);
-  });
-
-  it("conta os avisos que a tela de Avisos mostra como atrasados ou de hoje", async () => {
-    await book(world);
-    const waiting = (await staff.notices()).filter(({ urgency }) => urgency !== "later");
-    expect(waiting.length).toBeGreaterThan(0);
-    expect((await staff.today()).dueNotices).toBe(waiting.length);
   });
 
   describe("novidades", () => {

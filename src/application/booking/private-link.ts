@@ -3,7 +3,7 @@ import { carryUnlock, checkLastDigits, grantUnlock } from "@/application/access/
 import type { PatientGateway } from "@/application/contracts";
 import type { Dependencies, PatientSession } from "@/application/ports";
 import { InvalidRequest, limitRequests } from "@/application/shared/request";
-import { type Reader, trailEntry } from "@/application/shared/trail";
+import { type Reader, trailEntry } from "@/application/access/trail";
 import { fail, ok } from "@/domain/result";
 import { findLinkedVisit, findVisitByToken, isDeviceUnlocked } from "./linked-visit";
 

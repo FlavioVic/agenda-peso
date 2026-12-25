@@ -3,9 +3,10 @@ import type { StaffGateway } from "@/application/contracts";
 import type { Dependencies } from "@/application/ports";
 import { findVisitToChange } from "@/application/shared/find";
 import { InvalidRequest, parseRequest } from "@/application/shared/request";
+import { revision } from "@/application/shared/schemas";
 import { ok } from "@/domain/result";
 
-const input = z.object({ text: z.string().max(20_000), revision: z.int().min(0) });
+const input = z.object({ text: z.string().max(20_000), revision });
 
 /** Dois aparelhos nunca se sobrescrevem: quem está atrás recebe `conflict` e a tela mostra os dois textos. */
 export const saveNote =

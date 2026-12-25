@@ -1,5 +1,5 @@
 import type { Dependencies } from "@/application/ports";
-import { trailEntry } from "@/application/shared/trail";
+import { trailEntry } from "./trail";
 import { fail, ok, type Result } from "@/domain/result";
 import { isAcceptablePassword } from "./password-rules";
 import { forgetOtherDevices } from "./sessions";

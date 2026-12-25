@@ -152,6 +152,21 @@ export function describeRecords(open: OpenPractice) {
       expect(await run(({ notes }) => notes.find(uuid()))).toBeNull();
     });
 
+    test("a mesma tentativa de medidas troca as linhas dela, e não as das outras", async () => {
+      const { run } = await open();
+      const { id: patientId } = await run(({ patients }) => patients.findOrAdd(patient()));
+      const weight = (value: number): Measurement => {
+        return { id: uuid(), patientId, measureId: "weight", day: DAY, value, method: null };
+      };
+      const [other, first, second] = [weight(70), weight(71), weight(72)];
+      const key = uuid();
+      await run(({ measurements }) => measurements.add([other], uuid()));
+      await run(({ measurements }) => measurements.add([first], key));
+      await run(({ measurements }) => measurements.add([second], key));
+      const kept = await run(({ measurements }) => measurements.ofPatient(patientId));
+      expect(kept.map(({ value }) => value).sort()).toEqual([70, 72]);
+    });
+
     test("medidas entram juntas, saem da mais velha para a mais nova e se apagam uma a uma", async () => {
       const { run } = await open();
       const { id: patientId } = await run(({ patients }) => patients.findOrAdd(patient()));
@@ -160,8 +175,8 @@ export function describeRecords(open: OpenPractice) {
       };
       const newer = [measure(DAY, "weight", 71.4), measure(DAY, "bodyFat", 28.9, "Bioimpedância")];
       const older = measure("2027-02-01", "weight", 73.05);
-      await run(({ measurements }) => measurements.add(newer));
-      await run(({ measurements }) => measurements.add([older]));
+      await run(({ measurements }) => measurements.add(newer, uuid()));
+      await run(({ measurements }) => measurements.add([older], uuid()));
       expect(await run(({ measurements }) => measurements.ofPatient(patientId))).toEqual([older, ...newer]);
       expect(await run(({ measurements }) => measurements.find(newer[1]!.id))).toEqual(newer[1]);
       await run(({ measurements }) => measurements.remove(newer[0]!.id));

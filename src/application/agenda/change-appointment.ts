@@ -5,7 +5,7 @@ import type { Dependencies } from "@/application/ports";
 import { findVisit, findVisitToChange } from "@/application/shared/find";
 import { InvalidRequest, parseRequest } from "@/application/shared/request";
 import { slot } from "@/application/shared/schemas";
-import { type Reader, trailEntry } from "@/application/shared/trail";
+import { type Reader, trailEntry } from "@/application/access/trail";
 import { fail, ok } from "@/domain/result";
 import { canStaffReschedule, checkStatusChange, startsAt } from "@/domain/scheduling/appointment";
 import { compareSlots, DAY_MINUTES } from "@/domain/scheduling/time";
@@ -24,7 +24,7 @@ export const reschedule =
       if (appointment.status === "confirmed" && compareSlots(appointment, to) === 0) return ok(null);
       if (startsAt(to) <= deps.clock.now()) return fail("too_late");
       const duration = appointment.end - appointment.start;
-      if (to.start + duration > DAY_MINUTES) return fail("slot_taken");
+      if (to.start + duration > DAY_MINUTES) return fail("past_midnight");
       const moved = await moveVisit(repositories, deps, appointment, to, "professional");
       return moved.ok ? ok(null) : moved;
     });

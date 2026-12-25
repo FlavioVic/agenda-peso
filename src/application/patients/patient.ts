@@ -1,8 +1,8 @@
-import { toStaffAppointment } from "@/application/agenda/staff-appointment";
+import { toStaffAppointment } from "@/application/shared/staff-appointment";
 import type { MeasureSeries, PatientView, StaffGateway } from "@/application/contracts";
 import type { AppointmentRecord, Dependencies, IntakeVersion, Measurement, Repositories } from "@/application/ports";
 import { findPatient } from "@/application/shared/find";
-import { type Reader, trailEntry } from "@/application/shared/trail";
+import { type Reader, trailEntry } from "@/application/access/trail";
 import { compareAnswers } from "@/domain/intake/changes";
 import { MEASURES } from "@/domain/patient/measures";
 import { endsAt } from "@/domain/scheduling/appointment";

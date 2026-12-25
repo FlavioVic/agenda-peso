@@ -1,9 +1,9 @@
 import type { Dependencies } from "@/application/ports";
 import { findVisit } from "@/application/shared/find";
 import { limitRequests } from "@/application/shared/request";
-import { type Reader, trailEntry } from "@/application/shared/trail";
+import { type Reader, trailEntry } from "@/application/access/trail";
 import type { Slot } from "@/domain/scheduling/types";
-import { readIntake } from "./read-intake";
+import { readIntake } from "@/application/shared/read-intake";
 
 export interface IntakePdf extends Slot {
   bytes: Uint8Array;

@@ -1,7 +1,7 @@
 import type { NextVisit, StaffAppointment } from "@/application/contracts";
-import { readIntake } from "@/application/intake/read-intake";
+import { readIntake } from "@/application/shared/read-intake";
 import type { AppointmentRecord, Dependencies, Repositories } from "@/application/ports";
-import { type Reader, trailEntry } from "@/application/shared/trail";
+import { type Reader, trailEntry } from "@/application/access/trail";
 import { startsAt } from "@/domain/scheduling/appointment";
 import { findPrevious } from "./previous-visit";
 

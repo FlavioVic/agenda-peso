@@ -10,7 +10,7 @@ import { fail, ok } from "@/domain/result";
 import { isConfirmed, notOver, requireRow, toPatientRecord } from "./appointments";
 import { bySlot, oldestFirst } from "./order";
 import { openRow, sealRow } from "./sealed-rows";
-import type { MemoryState, SealedRow } from "./state";
+import type { MeasurementRow, MemoryState, SealedRow } from "./state";
 
 export const createPatientRepository = (state: MemoryState): PatientRepository => ({
   async findOrAdd(patient) {
@@ -48,14 +48,18 @@ export const createPatientRepository = (state: MemoryState): PatientRepository =
 const measurementContext = ({ id }: { id: string }) => ({ table: "measurements", id, version: 1 });
 
 export function createMeasurementRepository(state: MemoryState, cipher: Cipher): MeasurementRepository {
-  const open = (row: SealedRow<Measurement, "value" | "method">) =>
+  const open = ({ idempotencyKey: _key, ...row }: MeasurementRow) =>
     openRow<Measurement, "value" | "method">(cipher, row, measurementContext(row));
 
   return {
-    async add(measurements) {
+    async add(measurements, idempotencyKey) {
+      const isRepeated = (row: MeasurementRow) =>
+        row.idempotencyKey === idempotencyKey && measurements.some(({ patientId }) => patientId === row.patientId);
+      state.measurements = state.measurements.filter((row) => !isRepeated(row));
       for (const item of measurements) {
         requireRow(state.patients, item.patientId);
-        state.measurements.push(await sealRow(cipher, item, ["value", "method"], measurementContext(item)));
+        const row = await sealRow(cipher, item, ["value", "method"], measurementContext(item));
+        state.measurements.push({ ...row, idempotencyKey });
       }
     },
     async find(id) {

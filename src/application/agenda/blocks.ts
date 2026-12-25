@@ -7,18 +7,18 @@ import { fail, ok } from "@/domain/result";
 import { endsAt } from "@/domain/scheduling/appointment";
 import { overlaps } from "@/domain/scheduling/periods";
 import { checkBlock } from "@/domain/scheduling/rules";
-import { toStaffAppointment } from "./staff-appointment";
+import { toStaffAppointment } from "@/application/shared/staff-appointment";
 
-const blockSchema = z
-  .object({
-    fromDay: z.string(),
-    toDay: z.string(),
-    start: z.number(),
-    end: z.number(),
-    reason: line(120),
-    keepAppointments: z.boolean(),
-  })
-  .refine(checkBlock);
+const blockShape = z.object({
+  fromDay: z.string(),
+  toDay: z.string(),
+  start: z.number(),
+  end: z.number(),
+  reason: line(120),
+  keepAppointments: z.boolean(),
+});
+const blockSchema = blockShape.refine(checkBlock);
+const newBlockSchema = blockShape.extend({ idempotencyKey: idSchema }).refine(checkBlock);
 
 type Deps = Pick<Dependencies, "unitOfWork" | "clock" | "ids">;
 
@@ -49,13 +49,16 @@ export const previewBlock =
 export const createBlock =
   (deps: Deps): StaffGateway["createBlock"] =>
   async (input) => {
-    const parsed = blockSchema.safeParse(input);
+    const parsed = newBlockSchema.safeParse(input);
     if (!parsed.success) return fail("invalid_period");
     const { keepAppointments, ...period } = parsed.data;
     return deps.unitOfWork.changeAgenda(async (repositories) => {
       if (!keepAppointments && (await findReached(repositories, deps, parsed.data)).length > 0)
         return fail("conflicts");
-      const id = deps.ids.next();
+      // A resposta anterior se perdeu. O período pode ter mudado de lá para cá: vale o de agora, e um só.
+      const repeated = await repositories.blocks.findByKey(period.idempotencyKey);
+      if (repeated) await repositories.blocks.remove(repeated.id);
+      const id = repeated?.id ?? deps.ids.next();
       await repositories.blocks.add({ ...period, id, source: "manual" });
       await replanReminders(repositories, deps);
       return ok({ id });

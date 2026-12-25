@@ -50,8 +50,6 @@ export interface DayAgenda {
 export interface TodayView extends DayAgenda {
   /** Em andamento ou a primeira que vem. Depois da última do dia, é a primeira do próximo dia com consulta. */
   next: NextVisit | null;
-  /** Avisos atrasados e de hoje. */
-  dueNotices: number;
   /** Já terminaram e ninguém disse se a pessoa veio. Inclui dias anteriores, da mais velha para a mais nova. */
   unresolved: StaffAppointment[];
   /** O que o paciente mudou desde o começo do último dia de atendimento. Até 5, da mais nova para a mais velha. */
@@ -102,12 +100,20 @@ export interface BlockInput extends Period {
   keepAppointments: boolean;
 }
 
-export interface SettingsView {
+export interface NewBlockInput extends BlockInput {
+  /** A mesma chave de novo troca o bloqueio que ela já tinha criado, em vez de criar outro por cima. */
+  idempotencyKey: string;
+}
+
+export interface SettingsInput {
   rules: AgendaRules;
   practice: Practice;
 }
 
-export type SettingsInput = SettingsView;
+export interface SettingsView extends SettingsInput {
+  /** Sobe a cada gravação. Quem grava devolve o que leu, para uma aba antiga não desfazer o que a outra mudou. */
+  revision: number;
+}
 
 // Consulta aberta
 
@@ -208,6 +214,8 @@ export interface MeasurementsInput {
   values: MeasuredValue[];
   /** "Bioimpedância", "dobras". */
   method: string | null;
+  /** A mesma chave de novo troca as medidas que ela já tinha gravado, em vez de somar. */
+  idempotencyKey: string;
 }
 
 // Avisos

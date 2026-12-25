@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { countDue, markNotice, notices, prepareMessage } from "@/application/notices";
+import { markNotice, notices, prepareMessage } from "@/application/notices";
 import type { AppointmentRecord } from "@/application/ports";
 import { patientMessages } from "@/content/notices";
+import { isDue } from "@/domain/notices/queue";
 import type { PatientNoticeKind } from "@/domain/notices/types";
 import type { VisitKind } from "@/domain/scheduling/types";
 import { openOffice } from "./office";
@@ -154,9 +155,9 @@ describe("a tela de Avisos", () => {
     expect((await queue()).map(({ kind }) => kind)).toEqual(["cancelled"]);
   });
 
-  it("o número de Hoje é o que a tela mostra como atrasado ou de hoje", async () => {
-    const { office } = await setUp();
-    const due = () => office.read((repositories) => countDue(repositories, office.deps.clock.now()));
+  it("o número do menu conta os atrasados e os de hoje", async () => {
+    const { office, queue } = await setUp();
+    const due = async () => (await queue()).filter(isDue).length;
     expect(await due()).toBe(1);
     office.at(moment(LAST_FRIDAY, 7, 30));
     expect(await due()).toBe(1);

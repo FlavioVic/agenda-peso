@@ -1,12 +1,12 @@
 import { answersLocked } from "@/application/access/unlock";
 import type { StaffGateway } from "@/application/contracts";
-import { type IntakeReading, readIntake } from "@/application/intake/read-intake";
+import { type IntakeReading, readIntake } from "@/application/shared/read-intake";
 import type { AppointmentRecord, Dependencies, Repositories } from "@/application/ports";
 import { findVisit } from "@/application/shared/find";
 import { id as idSchema } from "@/application/shared/schemas";
-import { type Reader, trailEntry } from "@/application/shared/trail";
+import { type Reader, trailEntry } from "@/application/access/trail";
 import { findPrevious } from "./previous-visit";
-import { toStaffAppointment } from "./staff-appointment";
+import { toStaffAppointment } from "@/application/shared/staff-appointment";
 
 type Tools = Pick<Dependencies, "clock" | "ids">;
 

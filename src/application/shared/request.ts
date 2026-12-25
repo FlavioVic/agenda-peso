@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { attempt, type Counter } from "@/application/access/limits";
+import { attempt, type Counter } from "./limits";
 import type { RateLimiter } from "@/application/ports";
 import type { Instant } from "@/domain/scheduling/types";
 

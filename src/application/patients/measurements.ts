@@ -3,7 +3,7 @@ import type { MeasuredValue, StaffGateway } from "@/application/contracts";
 import type { Dependencies } from "@/application/ports";
 import { findPatient } from "@/application/shared/find";
 import { day, id as idSchema, optionalLine } from "@/application/shared/schemas";
-import { type Reader, trailEntry } from "@/application/shared/trail";
+import { type Reader, trailEntry } from "@/application/access/trail";
 import { normalizeMeasure } from "@/domain/patient/measures";
 import { fail, ok } from "@/domain/result";
 import { slotAt } from "@/domain/scheduling/time";
@@ -12,6 +12,7 @@ const input = z.object({
   day,
   values: z.array(z.object({ measureId: z.string(), value: z.number() })).min(1),
   method: optionalLine(60),
+  idempotencyKey: idSchema,
 });
 
 type Deps = Pick<Dependencies, "unitOfWork" | "clock" | "ids">;
@@ -22,7 +23,7 @@ export const addMeasurements =
   async (patientId, typed) => {
     const parsed = input.safeParse(typed);
     if (!parsed.success) return fail("invalid", { fieldId: String(parsed.error.issues[0]!.path[0]) });
-    const { day, values, method } = parsed.data;
+    const { day, values, method, idempotencyKey } = parsed.data;
     if (day > slotAt(clock.now()).day) return fail("invalid", { fieldId: "day" });
     const measured: MeasuredValue[] = [];
     for (const item of values) {
@@ -35,7 +36,7 @@ export const addMeasurements =
       const patient = await findPatient(repositories, patientId);
       if (!patient) return fail("not_found");
       const added = measured.map((item) => ({ ...item, id: ids.next(), patientId, day, method }));
-      await repositories.measurements.add(added);
+      await repositories.measurements.add(added, idempotencyKey);
       return ok(null);
     });
   };

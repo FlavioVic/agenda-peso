@@ -41,6 +41,19 @@ export function describeNotices(open: OpenPractice) {
       });
     });
 
+    test("só o que está pendente se pega para mandar", async () => {
+      const { run } = await open();
+      const claimed = await run(async (repositories) => {
+        const { id } = await book(repositories);
+        const [waiting, prepared] = [1, 2].map(() => notice(id, { kind: "near_change", dueAt: at("08:00") }));
+        await repositories.notices.enqueue([waiting!, prepared!]);
+        await repositories.notices.setStatus(prepared!.id, "prepared", at("08:10"));
+        const asked = { kinds: ["near_change" as const], now: at("09:00"), leaseUntil: at("09:05"), limit: 5 };
+        return { found: await repositories.notices.claim(asked), waiting: waiting!.id };
+      });
+      expect(claimed.found.map(({ id }) => id)).toEqual([claimed.waiting]);
+    });
+
     test("dois despachantes juntos nunca pegam o mesmo aviso", async () => {
       const { run } = await open();
       const ids = await run(async (repositories) => {

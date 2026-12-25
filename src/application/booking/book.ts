@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { attempt } from "@/application/access/limits";
+import { attempt } from "@/application/shared/limits";
 import { type IssuedToken, issueLink } from "@/application/access/links";
 import { grantUnlock } from "@/application/access/unlock";
 import { addVisit } from "@/application/agenda/change-visit";

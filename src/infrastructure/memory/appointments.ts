@@ -97,6 +97,8 @@ export function createAppointmentRepository(state: MemoryState): AppointmentRepo
       record(id, CHANGE_TYPES[status], change);
     },
     find: async (id) => readOrNull(state.appointments.find((row) => row.id === id)),
+    // Aqui as transações já entram uma por vez.
+    hold: async () => {},
     findByKey: async (key) => readOrNull(state.appointments.find((row) => row.idempotencyKey === key)),
     between: async (from, to) =>
       state.appointments

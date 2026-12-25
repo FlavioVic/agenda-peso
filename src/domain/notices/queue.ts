@@ -31,6 +31,9 @@ export function makesSense(kind: PatientNoticeKind, appointment: Booked, now: In
 }
 
 /** Contado em dias: às 7h40, o que vence às 8h já é de hoje. */
+/** Atrasado ou de hoje: é o que o menu conta e o que entra na vez. */
+export const isDue = ({ urgency }: { urgency: NoticeUrgency }) => urgency !== "later";
+
 export function urgencyOf(dueAt: Instant, now: Instant): NoticeUrgency {
   const due = slotAt(dueAt).day;
   const today = slotAt(now).day;

@@ -9,6 +9,7 @@ import type {
   DraftInput,
   IntakeState,
   MeasurementsInput,
+  NewBlockInput,
   NoteInput,
   NoticeView,
   PasswordChange,
@@ -70,7 +71,10 @@ export interface StaffGateway {
   visit(appointmentId: string): Promise<VisitView | null>;
   /** Ignora antecedência e janela aberta. */
   freeSlots(input: { kind: VisitKind; from: Day; days: number }): Promise<DayStarts[]>;
-  /** Aceita hora fora do expediente, no intervalo ou sobre bloqueio. Só recusa em cima de outra consulta. */
+  /**
+   * Aceita hora fora do expediente, no intervalo ou sobre bloqueio. Só recusa em cima de outra consulta. A mesma chave
+   * com outra hora muda a consulta que ela já marcou, e não marca duas.
+   */
   createAppointment(
     input: StaffBooking,
   ): Promise<Result<{ id: string; privateLink: string }, StaffError<"createAppointment">>>;
@@ -86,12 +90,16 @@ export interface StaffGateway {
 
   /** As consultas marcadas que o bloqueio pegaria. Não grava nada. */
   previewBlock(input: BlockInput): Promise<StaffAppointment[]>;
-  createBlock(input: BlockInput): Promise<Result<{ id: string }, StaffError<"createBlock">>>;
+  createBlock(input: NewBlockInput): Promise<Result<{ id: string }, StaffError<"createBlock">>>;
   removeBlock(id: string): Promise<void>;
   settings(): Promise<SettingsView>;
-  /** As consultas futuras que ficariam fora do novo expediente. Não grava nada. */
+  /**
+   * As consultas futuras que ficariam fora do novo expediente. Não grava nada. Ajuste inválido volta sem ninguém: quem
+   * recusa, com o nome do campo, é `saveSettings`.
+   */
   previewSettings(input: SettingsInput): Promise<StaffAppointment[]>;
-  saveSettings(input: SettingsInput): Promise<Result<null, StaffError<"saveSettings">>>;
+  /** `conflict` quando outra aba gravou depois que esta leu. */
+  saveSettings(input: SettingsView): Promise<Result<{ revision: number }, StaffError<"saveSettings">>>;
 
   patients(query: string): Promise<PatientListItem[]>;
   patient(id: string): Promise<PatientView | null>;
@@ -113,7 +121,9 @@ export interface StaffGateway {
   markNotice(id: string, status: "sent" | "dismissed"): Promise<void>;
 
   security(): Promise<SecurityView>;
-  beginTotp(): Promise<TotpSetup>;
+  /** Pede a senha: com o painel aberto na recepção, outra pessoa ligaria no celular dela e trancaria a dona do lado de fora. */
+  beginTotp(password: string): Promise<Result<TotpSetup, StaffError<"beginTotp">>>;
+  /** Se a resposta se perder, chamar de novo com um código certo devolve códigos de recuperação novos. */
   confirmTotp(code: string): Promise<Result<{ recoveryCodes: string[] }, StaffError<"confirmTotp">>>;
   disableTotp(code: string): Promise<Result<null, StaffError<"disableTotp">>>;
   endSession(id: string): Promise<void>;

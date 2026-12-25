@@ -4,6 +4,7 @@ import type { PatientGateway } from "@/application/contracts";
 import type { Dependencies, PatientSession } from "@/application/ports";
 import { parseRequest } from "@/application/shared/request";
 import { responsibleOf } from "@/application/shared/responsible";
+import { revision } from "@/application/shared/schemas";
 import { CONSENT_VERSION } from "@/content/consent";
 import { compareAnswers } from "@/domain/intake/changes";
 import { type Answers, SCREEN_IDS } from "@/domain/intake/types";
@@ -16,7 +17,7 @@ import { contextOf, openIntake, readStored } from "./open-intake";
 /** Só a forma. O que cada resposta pode ser é regra do domínio, que apaga o que não conhece. */
 const submission = z.object({
   answers: z.record(z.string(), z.unknown()),
-  revision: z.int().min(0),
+  revision,
 });
 const draftInput = submission.extend({ screenId: z.enum(SCREEN_IDS) });
 
@@ -55,6 +56,7 @@ export const saveDraft =
       const opened = await openIntake(repositories, deps, session);
       if (!opened.ok) return fail("closed");
       const { appointment } = opened.value;
+      await repositories.appointments.hold(appointment.id);
       if (!(await findConsent(repositories, appointment.id))) return fail("consent_missing");
 
       const now = deps.clock.now();
@@ -91,6 +93,7 @@ export const submitIntake =
       const opened = await openIntake(repositories, deps, session);
       if (!opened.ok) return fail("closed");
       const { appointment } = opened.value;
+      await repositories.appointments.hold(appointment.id);
       const consent = await findConsent(repositories, appointment.id);
       if (!consent) return fail("consent_missing");
 

@@ -47,7 +47,7 @@ describe("guardar no aparelho", () => {
       await repositories.drafts.save({ appointmentId, answers, screenId: "day", revision: 1, savedAt: submittedAt });
       await repositories.account.update({ totpSecret: secret });
       const measured = { id: "m1", patientId, measureId: "weight", day: "2027-03-15" };
-      await repositories.measurements.add([{ ...measured, value: 71.375, method: secret }]);
+      await repositories.measurements.add([{ ...measured, value: 71.375, method: secret }], "a1");
     });
     const stored = [...items.values()].join();
     expect(stored).toContain("Ana Prado");

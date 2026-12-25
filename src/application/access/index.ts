@@ -6,7 +6,6 @@ import { type AccessDependencies, type AccessPolicy, createSessionMethods } from
 import { signIn } from "./sign-in";
 
 export { type AccessGateway, type GuardedGateway, guardStaff } from "./guard";
-export { LIMITS } from "./limits";
 export { findLink, issueLink, moveLinks, revokeLinks } from "./links";
 export { isAcceptablePassword } from "./password-rules";
 export { type AccessDependencies, AccessDenied, type AccessPolicy, requireStaff } from "./sessions";

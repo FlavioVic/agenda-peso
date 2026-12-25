@@ -2,16 +2,18 @@ import { z } from "zod";
 import type { SettingsInput, StaffGateway } from "@/application/contracts";
 import { replanReminders } from "@/application/notices";
 import type { Dependencies } from "@/application/ports";
-import { line, mode, optionalLine } from "@/application/shared/schemas";
+import { parseRequest } from "@/application/shared/request";
+import { line, mode, optionalLine, revision as revisionSchema } from "@/application/shared/schemas";
 import { parsePhone } from "@/domain/patient/phone";
 import { fail, ok, type Result } from "@/domain/result";
+import { isSame } from "@/domain/same";
 import { blocksOn, type Calendar, hoursOn } from "@/domain/scheduling/agenda";
 import { subtract } from "@/domain/scheduling/periods";
 import { checkRules } from "@/domain/scheduling/rules";
 import { addDays, slotAt } from "@/domain/scheduling/time";
 import type { Day, Period } from "@/domain/scheduling/types";
 import { loadAgenda } from "./load-agenda";
-import { toStaffAppointment } from "./staff-appointment";
+import { toStaffAppointment } from "@/application/shared/staff-appointment";
 
 const required = line(200).refine((text) => text !== "");
 const optional = optionalLine(500);
@@ -40,7 +42,12 @@ const practiceSchema = z.object({
   phone: optional.refine((phone) => phone === null || parsePhone(phone) !== null),
 });
 
-function check({ rules, practice }: SettingsInput): Result<SettingsInput, "invalid"> {
+const inputSchema = z.object({ rules: z.unknown(), practice: z.unknown() });
+
+function check(input: unknown): Result<SettingsInput, "invalid"> {
+  const parsed = inputSchema.safeParse(input);
+  if (!parsed.success) return invalidAt(parsed.error);
+  const { rules, practice } = parsed.data;
   const shape = rulesSchema.safeParse(rules);
   if (!shape.success) return invalidAt(shape.error);
   const checked = checkRules(shape.data);
@@ -89,9 +96,14 @@ export const saveSettings =
   async (input) => {
     const checked = check(input);
     if (!checked.ok) return checked;
+    const { revision } = parseRequest(z.object({ revision: revisionSchema }), input);
     return unitOfWork.changeAgenda(async (repositories) => {
+      const { revision: current, ...stored } = await repositories.settings.read();
+      // Já está assim: a gravação anterior chegou e a resposta dela se perdeu.
+      if (isSame(stored, checked.value)) return ok({ revision: current });
+      if (revision !== current) return fail("conflict");
       await repositories.settings.save(checked.value);
       await replanReminders(repositories, { clock });
-      return ok(null);
+      return ok({ revision: current + 1 });
     });
   };

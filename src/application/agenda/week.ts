@@ -8,7 +8,7 @@ import { staffDays } from "@/domain/scheduling/availability";
 import { addDays, mondayOf } from "@/domain/scheduling/time";
 import type { Day } from "@/domain/scheduling/types";
 import { loadAgenda } from "./load-agenda";
-import { toStaffAppointment } from "./staff-appointment";
+import { toStaffAppointment } from "@/application/shared/staff-appointment";
 
 type Deps = Pick<Dependencies, "unitOfWork" | "clock" | "ids">;
 

@@ -16,7 +16,7 @@ export async function checkInstallation(env: Record<string, string | undefined>)
   if (!environment.isProduction) return;
   if (environment.isSecure && !environment.trustsProxy) {
     // Sem o endereço de cada um, todos dividem o mesmo contador, e uma pessoa trancaria as outras.
-    log({ level: "warn", route: "start", code: "TRUSTED_PROXY_missing" });
+    log({ level: "warn", route: "start", code: "TRUSTED_PROXY_off" });
   }
   const db = openDatabase(environment.databaseUrl, { max: 1 });
   try {

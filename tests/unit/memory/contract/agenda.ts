@@ -209,10 +209,22 @@ export function describeAgenda(open: OpenPractice) {
         const holidays = block("2027-03-10", "2027-03-15");
         const afternoon = block(DAY, DAY, { start: 780, end: 900 });
         const outside = block("2027-03-20", "2027-03-21");
-        for (const item of [outside, afternoon, holidays]) await blocks.add(item);
+        for (const item of [outside, afternoon, holidays]) await blocks.add({ ...item, idempotencyKey: uuid() });
         expect(await blocks.between(DAY, NEXT_DAY)).toEqual([holidays, afternoon]);
         await blocks.remove(holidays.id);
         expect(await blocks.between(DAY, NEXT_DAY)).toEqual([afternoon]);
+      });
+    });
+
+    test("o bloqueio se acha pela chave da tentativa, e só enquanto existe", async () => {
+      const { run } = await open();
+      const [made, idempotencyKey] = [block(DAY, DAY), uuid()];
+      await run(async ({ blocks }) => {
+        await blocks.add({ ...made, idempotencyKey });
+        expect(await blocks.findByKey(idempotencyKey)).toEqual(made);
+        expect(await blocks.findByKey(uuid())).toBeNull();
+        await blocks.remove(made.id);
+        expect(await blocks.findByKey(idempotencyKey)).toBeNull();
       });
     });
 
@@ -265,9 +277,11 @@ export function describeAgenda(open: OpenPractice) {
           phone: "11900000000",
         },
       };
+      const { revision } = await run((repositories) => repositories.settings.read());
       await run((repositories) => repositories.settings.save(settings));
       await run((repositories) => repositories.settings.save(settings));
-      expect(await run((repositories) => repositories.settings.read())).toEqual(settings);
+      const stored = await run((repositories) => repositories.settings.read());
+      expect(stored).toEqual({ ...settings, revision: revision + 2 });
     });
   });
 }

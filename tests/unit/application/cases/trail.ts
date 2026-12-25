@@ -4,7 +4,7 @@ import type { StaffGateway } from "@/application/contracts";
 import { TooManyRequests } from "@/application/shared/request";
 import { createIntakePdf, createStaffUseCases } from "@/application/staff-use-cases";
 import { addDays } from "@/domain/scheduling/time";
-import { book, LIA, send, SHRIMP, staffBooking, valueOf, NOBODY } from "../steps";
+import { newKey, book, LIA, send, SHRIMP, staffBooking, valueOf, NOBODY } from "../steps";
 import { at, MONDAY, type OpenWorld, TODAY, type World } from "../world";
 
 const POLICY = { requireTotp: false };
@@ -134,6 +134,7 @@ export function trailCases(open: OpenWorld) {
         day: TODAY,
         values: [{ measureId: "weight", value: 70 }],
         method: null,
+        idempotencyKey: newKey(),
       }),
     );
     const { measures } = (await staff.patient(person!.id))!;
