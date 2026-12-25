@@ -9,30 +9,29 @@ import { slotAt } from "@/domain/scheduling/time";
 import { BODY, MARGIN } from "./styles";
 import { Signature } from "./signature";
 
-const LONG_NAME = 26;
+const LONG_NAME = 24;
 /** O rodapé tem uma linha só, e o nome inteiro já está no alto da primeira folha. */
 const FOOTER_NAME = 70;
 
 const header = StyleSheet.create({
-  strip: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 26 },
+  strip: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 16 },
   small: { fontSize: 9, color: PAPER.inkQuiet },
   main: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
     gap: 24,
-    marginBottom: 8,
     ...BODY,
   },
   person: { flex: 1 },
-  name: { fontWeight: WEIGHT.question, fontSize: 31, lineHeight: 1.08, marginBottom: 9 },
+  name: { fontWeight: WEIGHT.question, fontSize: 34, lineHeight: 1.08, marginBottom: 9 },
   longName: { fontSize: 22 },
-  facts: { marginBottom: 2 },
+  facts: { marginBottom: 3 },
   age: { fontWeight: WEIGHT.chosen, fontSize: 14 },
   visit: { alignItems: "flex-end" },
   hour: {
     fontWeight: WEIGHT.chosen,
-    fontSize: 31,
+    fontSize: 34,
     lineHeight: 1.08,
     paddingBottom: 3,
     marginBottom: 7,

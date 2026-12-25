@@ -15,7 +15,7 @@ const RULE_COLOR = "#c4c0b8";
 const local = StyleSheet.create({
   box: { width: 9, height: 9, marginTop: 2, marginRight: 10, borderWidth: 0.9, borderColor: PAPER.ink },
   /** O ponto de margem embaixo evita que uma sobra de arredondamento empurre a folha inteira para a seguinte. */
-  notes: { ...BODY, flexGrow: 1, minHeight: RULING * 4, marginTop: 14, marginBottom: 1, overflow: "hidden" },
+  notes: { ...BODY, flexGrow: 4, minHeight: RULING * 4, marginTop: 14, marginBottom: 1, overflow: "hidden" },
   rule: { position: "absolute", left: 0, right: 0, height: 0.5, backgroundColor: RULE_COLOR },
 });
 

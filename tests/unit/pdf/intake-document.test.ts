@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { IntakeDocumentInput } from "@/application/ports";
 import { fullDate } from "@/content/format";
 import { pdf } from "@/content/pdf";
+import { type FieldId, FIELDS } from "@/domain/intake/fields";
 import { intakeDocument } from "@/infrastructure/pdf";
 import { readPdf } from "./read-pdf";
 import { samples } from "./samples";
@@ -24,17 +25,40 @@ function expectedOrder({ report }: IntakeDocumentInput): string[] {
         ...rows.filter(({ value }) => value !== "Sim").map(({ value }) => value ?? pdf.notAnswered),
         ...(unanswered.length > 0 ? [pdf.unanswered(unanswered)] : []),
       ]);
+  const goal = report.sections
+    .filter(({ id }) => id === "goal")
+    .flatMap(({ rows, unanswered }) => [
+      ...rows
+        // A opção "outro" dá lugar ao que a pessoa escreveu, na mesma frase.
+        .filter(({ fieldId }) => fieldId !== "otherGoal")
+        .flatMap(({ label, value }) => [label, value?.replace(/outro$/i, "") ?? pdf.notAnswered]),
+      ...(unanswered.length > 0 ? [pdf.unanswered(unanswered)] : []),
+    ]);
   return [
     ...report.alerts.flatMap(({ title, detail }) => [title, detail]),
-    ...section("goal"),
+    ...goal,
     ...section("health"),
     ...report.figures.flatMap(({ label, value }) => [label, value ?? ""]),
-    ...section("routine"),
     ...section("day"),
+    ...section("routine"),
     ...report.topics.map(({ text }) => text),
     ...report.changes.map(({ label }) => label),
     pdf.notes,
   ];
+}
+
+/** A completa, com uma resposta trocada. */
+async function rendered(
+  fieldId: FieldId,
+  change: (value: string | null) => string,
+  visit: Partial<IntakeDocumentInput> = {},
+) {
+  const input = { ...samples.completa, ...visit };
+  const sections = input.report.sections.map((section) => ({
+    ...section,
+    rows: section.rows.map((row) => (row.fieldId === fieldId ? { ...row, value: change(row.value) } : row)),
+  }));
+  return readPdf(await intakeDocument.render({ ...input, report: { ...input.report, sections } }));
 }
 
 beforeAll(async () => {
@@ -93,10 +117,27 @@ describe("folhas", () => {
     }
   });
 
-  it("a segunda começa pelo dia comum: a primeira é a leitura de um minuto", () => {
-    const [first = "", second = ""] = opened("completa").pages;
-    expect(letters(first)).not.toContain(letters("Um dia comum"));
-    expect(letters(second).startsWith(letters("Um dia comum"))).toBe(true);
+  it("a primeira se lê e a segunda se escreve", () => {
+    for (const name of ["completa", "retorno", "menor", "corrigida", "sem-atencao"] as const) {
+      const [first = "", second = ""] = opened(name).pages;
+      expect(letters(first), name).toContain(letters("Um dia comum"));
+      expect(letters(first), name).toContain("Rotina");
+      expect(letters(second).startsWith(letters(pdf.topics)), name).toBe(true);
+    }
+  });
+
+  it("sem espaço para tudo, o dia comum fica na primeira e a rotina passa inteira", async () => {
+    const more = "\nVitamina D 2.000 UI por semana\nMagnésio à noite";
+    const { pages } = await rendered("medications", (value) => value + more);
+    const [first = "", second = ""] = pages.map(letters);
+    expect(pages).toHaveLength(2);
+    expect(first).toContain(letters("Lanche ou o que sobrou do almoço"));
+    expect(second.startsWith(letters("Rotina O que atrapalha"))).toBe(true);
+  });
+
+  it("dia comum comprido passa para a lista, sem perder nada", async () => {
+    const { text } = await rendered("lunch", () => `${"Arroz e feijão. ".repeat(20)}Goiabada`);
+    expect(letters(text)).toContain("Goiabada");
   });
 
   it("texto no limite não deixa folha quase vazia no meio", () => {
@@ -108,7 +149,10 @@ describe("folhas", () => {
 describe("folha que começa no meio de um assunto", () => {
   it("diz de novo qual é", () => {
     const { report } = samples["textos-longos"];
-    const subjects = [...report.sections.map(({ title }) => title), pdf.figures, pdf.topics, pdf.changes].map(letters);
+    const goal = [FIELDS.goals.label, FIELDS.message.label];
+    const subjects = [...goal, ...report.sections.map(({ title }) => title), pdf.figures, pdf.topics, pdf.changes].map(
+      letters,
+    );
     const [, ...following] = opened("textos-longos").pages;
     for (const page of following) {
       const start = letters(page);
@@ -118,7 +162,7 @@ describe("folha que começa no meio de um assunto", () => {
 
   it("não repete na folha em que o assunto começou", () => {
     const { text } = opened("corrigida");
-    const subjects = samples.corrigida.report.sections.map(({ title }) => title);
+    const subjects = samples.corrigida.report.sections.filter(({ id }) => id !== "goal").map(({ title }) => title);
     // Os dois últimos ocupam duas linhas na margem: nenhuma pode sumir.
     for (const subject of [...subjects, pdf.topics, pdf.changes])
       expect(letters(text).split(letters(subject)), subject).toHaveLength(2);
@@ -136,6 +180,17 @@ describe("o que não pode se perder", () => {
     expect(opened("sem-atencao").text).toContain(pdf.noAlerts);
   });
 
+  it("o outro objetivo vem na mesma frase", () => {
+    const { text } = opened("completa");
+    expect(letters(text)).toContain(letters("ter mais disposição e “aprender a montar marmita”"));
+    expect(letters(text)).not.toContain(letters(FIELDS.otherGoal.label));
+  });
+
+  it("só o outro objetivo aparece com as palavras da pessoa", async () => {
+    const { text } = await rendered("goals", () => "Outro");
+    expect(letters(text)).toContain(letters("Objetivo “Aprender a montar marmita”"));
+  });
+
   it("o que mudou diz antes e agora", () => {
     const text = letters(opened("corrigida").text);
     expect(text).toContain(letters("antes não, agora não sabe"));
@@ -143,24 +198,15 @@ describe("o que não pode se perder", () => {
   });
 
   it("palavra sem fim e nome no limite não quebram a folha", async () => {
-    const input = { ...samples.completa, patientName: "Mariana ".repeat(15).trim() };
-    const sections = input.report.sections.map((section) => ({
-      ...section,
-      rows: section.rows.map((row) => (row.fieldId === "message" ? { ...row, value: "a".repeat(1000) } : row)),
-    }));
-    const { text } = readPdf(await intakeDocument.render({ ...input, report: { ...input.report, sections } }));
+    const patientName = "Mariana ".repeat(15).trim();
+    const { text } = await rendered("message", () => "a".repeat(1000), { patientName });
     expect(letters(text).match(/a{6,}/g)?.join("").length).toBe(1000);
-    expect(letters(text)).toContain("Página1de3");
+    expect(letters(text)).toContain("Página1de2");
   });
 
   it("mil quebras de linha viram folhas, e não um corte", async () => {
-    const input = samples.completa;
     const value = Array.from({ length: 250 }, (_, index) => `x${index}`).join("\n");
-    const sections = input.report.sections.map((section) => ({
-      ...section,
-      rows: section.rows.map((row) => (row.fieldId === "medications" ? { ...row, value } : row)),
-    }));
-    const { text } = readPdf(await intakeDocument.render({ ...input, report: { ...input.report, sections } }));
+    const { text } = await rendered("medications", () => value);
     expect(letters(text)).toContain("x249");
   });
 

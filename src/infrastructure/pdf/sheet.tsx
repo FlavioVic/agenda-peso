@@ -1,25 +1,32 @@
-import { Document, Page } from "@react-pdf/renderer";
+import { Document, Page, View } from "@react-pdf/renderer";
 import type { IntakeDocumentInput } from "@/application/ports";
 import { pdf } from "@/content/pdf";
 import type { ReportSection } from "@/domain/intake/types";
-import { Alerts } from "./alerts";
-import { Changes, Notes, Topics } from "./follow-up";
+import { Care, only, Watch } from "./alerts";
 import { CommonDay } from "./common-day";
+import { Changes, Notes, Topics } from "./follow-up";
+import { Goal } from "./goal";
 import { Footer, Header } from "./header";
+import { Breath } from "./line";
 import { Figures, Section } from "./sections";
 import { styles } from "./styles";
 
 const PRODUCT = "Agenda Peso";
 
+/** Onde a segunda folha começa, quando é a gente que decide. */
+export type Turn = "routine" | "topics" | null;
+/** Em que folha cada parte terminou. */
+export type Landing = Record<"day" | "routine" | "notes", number>;
+
 interface IntakeSheetProps extends IntakeDocumentInput {
-  /** O dia comum, as perguntas e as anotações ficam na mesma folha, se couberem em uma. */
-  keepTogether: boolean;
-  onDayPage: (page: number) => void;
+  turn: Turn;
+  onLand: (part: keyof Landing, page: number) => void;
 }
 
-export function IntakeSheet({ keepTogether, onDayPage, ...input }: IntakeSheetProps) {
+export function IntakeSheet({ turn, onLand, ...input }: IntakeSheetProps) {
   const { report } = input;
   const section = (id: ReportSection["id"]) => report.sections.filter((candidate) => candidate.id === id);
+  const landed = (part: keyof Landing) => <View render={({ pageNumber }) => (onLand(part, pageNumber), null)} />;
   return (
     <Document
       title={pdf.title}
@@ -30,20 +37,39 @@ export function IntakeSheet({ keepTogether, onDayPage, ...input }: IntakeSheetPr
     >
       <Page size="A4" style={styles.page}>
         <Header {...input} />
-        <Alerts alerts={report.alerts} />
-        {[...section("goal"), ...section("health")].map((part) => (
+        <Breath />
+        <Care alerts={report.alerts} />
+        <Watch alerts={report.alerts} />
+        <Breath />
+        {section("goal").map((part) => (
+          <Goal
+            key={part.id}
+            section={part}
+            unruled={report.alerts.length > 0 && only(report.alerts, "watch").length === 0}
+          />
+        ))}
+        <Breath />
+        {section("health").map((part) => (
           <Section key={part.id} section={part} />
         ))}
+        {report.figures.length > 0 && <Breath />}
         <Figures figures={report.figures} />
+        <Breath />
+        {section("day").map((part) => (
+          <CommonDay key={part.id} section={part} />
+        ))}
+        {landed("day")}
+        <Breath />
+        <View break={turn === "routine"} />
         {section("routine").map((part) => (
           <Section key={part.id} section={part} />
         ))}
-        {section("day").map((part) => (
-          <CommonDay key={part.id} section={part} keepTogether={keepTogether} onPage={onDayPage} />
-        ))}
+        {landed("routine")}
+        <View break={turn === "topics"} />
         <Topics topics={report.topics} />
         <Changes changes={report.changes} />
         <Notes />
+        {landed("notes")}
         <Footer {...input} />
       </Page>
     </Document>
