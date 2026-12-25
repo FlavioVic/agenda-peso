@@ -3,7 +3,7 @@ import { ray, textSide, wallEdge } from "./light";
 import { CAMERA, WINDOW } from "./light.generated";
 import type { Uniforms } from "./program";
 import { MAX_CELLS } from "./shader";
-import type { Blade, SceneSlot, Shot, Side, WalkStep } from "./shot";
+import { type Blade, other, type SceneSlot, type Shot, type Side, type WalkStep } from "./shot";
 
 /** A folha de horas: seis colunas e quatro linhas, na ordem do dia, o abajur por último. */
 export const SHEET = [6, 4] as const;
@@ -16,8 +16,6 @@ const BLADE_TILT = { landscape: -0.24, portrait: -0.13 };
 /** Meia largura, em partes da mesa à vista: a lâmina do passo e a sombra da virada. */
 const BLADE_WIDTH = 0.15;
 const TURN_WIDTH = 0.45;
-
-export const other = (slot: SceneSlot): SceneSlot => (slot === 0 ? 1 : 0);
 
 /** Pontos do quadro inteiro e de uma célula da folha de horas. */
 export function frameSize(orientation: Orientation) {

@@ -45,4 +45,4 @@ export const useStageView = (engine: StageEngine): StageView =>
 
 /** O sol vai correr nesta visita? O servidor não sabe se é a primeira: responde que sim. */
 export const useOpening = (engine: StageEngine): boolean =>
-  useSyncExternalStore(engine.subscribe, engine.getOpening, () => engine.sweeps);
+  useSyncExternalStore(engine.subscribe, engine.getOpening, () => engine.options.sweeps);

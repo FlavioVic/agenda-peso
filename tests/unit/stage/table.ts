@@ -12,12 +12,16 @@ export interface Network {
 export function table({ arrives = () => true, fails = () => false }: Network = {}) {
   const held = new Map<Slot, string>();
   const baked: CellPatch[][] = [];
+  const fetched: string[] = [];
   const director = new Director("portrait", {
     shelf: {
       put: (slot, path) => void held.set(slot, path),
       has: (slot, path) => held.get(slot) === path && arrives(path),
       failed: fails,
-      fetch: () => Promise.resolve(new Blob()),
+      fetch: (path) => {
+        fetched.push(path);
+        return Promise.resolve(new Blob());
+      },
     },
     shrink: () => undefined,
     bake: (cells) => void baked.push([...cells]),
@@ -33,7 +37,7 @@ export function table({ arrives = () => true, fails = () => false }: Network = {
     return frames.flatMap(({ shot, moving }) => (shot ? [{ ...shot, moving }] : []));
   };
   const show = (state: StageState, next: StageState | null = null) => director.show(state, next, now);
-  return { director, held, baked, run, show };
+  return { director, held, baked, fetched, run, show };
 }
 
 export const last = <T>(items: T[]): T => {

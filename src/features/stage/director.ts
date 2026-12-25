@@ -9,7 +9,7 @@ import {
   emptyFor,
   flameAt,
   flickering,
-  keepEmptyNear,
+  keepNear,
   kindOf,
   lacks,
   load,
@@ -18,7 +18,7 @@ import {
   type Placed,
 } from "./placed";
 import type { Shelf } from "./shelf";
-import type { BakeSlots, CellPatch, SceneSlot, Shot, Side } from "./shot";
+import { type BakeSlots, type CellPatch, other, type SceneSlot, type Shot, type Side } from "./shot";
 import { Swap } from "./swap";
 import type { StageState } from "./types";
 
@@ -36,8 +36,6 @@ export interface Frame {
 }
 
 const [QUICK, KINDLE, BLOW, SETTLE] = [1000, 240, 180, 900];
-
-const other = (slot: SceneSlot): SceneSlot => (slot === 0 ? 1 : 0);
 
 /** Decide o que cada quadro mostra. Não toca em tela, em rede nem em relógio: recebe a hora e devolve um `Shot`. */
 export class Director {
@@ -132,7 +130,9 @@ export class Director {
     this.change = null;
     this.answers.clear();
     if (hasWholeDay(place.info)) this.day.land(keyPosition(place.key), place.keySlot);
-    else if (place.scene !== "empty") keepEmptyNear(this.options.shelf, this.orientation);
+    else if (place.scene !== "empty") keepNear(this.options.shelf, this.orientation, { scene: "empty", minutes: 0 });
+    // Os objetos das respostas ocupam o lugar da próxima mesa: ela espera ao lado, ainda comprimida.
+    if (place.info.cells && this.next) keepNear(this.options.shelf, this.orientation, this.next);
     if (this.wanted?.scene === place.scene && this.wanted.play === "settle") this.settleFrom = now;
   }
 
@@ -145,7 +145,9 @@ export class Director {
 
   private begin(from: Placed, wanted: StageState, now: number): void {
     const { shelf } = this.options;
-    const to = placeFor(wanted, { slot: other(from.slot), keySlot: other(from.keySlot) });
+    // Outra hora da mesma mesa: ambiente e altura já estão lá, e só o sol é aberto de novo.
+    const slot = from.scene === wanted.scene ? from.slot : other(from.slot);
+    const to = placeFor(wanted, { slot, keySlot: other(from.keySlot) });
     if (!to) return;
     this.day.release(to.keySlot);
     // Com a pedra vazia na tela não há pressa nem sombra: ela espera acesa até a cena estar inteira.

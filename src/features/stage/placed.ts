@@ -1,4 +1,4 @@
-import { inEmpty, layerPath, nearestKey, sceneInfo, type KeyHour, type SceneInfo } from "./catalog";
+import { inEmpty, layerPath, layersOf, nearestKey, sceneInfo, type KeyHour, type SceneInfo } from "./catalog";
 import type { ChangeKind } from "./change";
 import type { Orientation } from "./framing";
 import { LAMP } from "./light.generated";
@@ -74,12 +74,9 @@ export function emptyFor(
   return placeFor(inEmpty({ scene, minutes: hour === "lamp" ? LAMP.fromMinutes : hour }), { slot, keySlot });
 }
 
-/** Deixa a pedra vazia por perto, ainda comprimida, para o caso de a rede cair no meio das perguntas. */
-export function keepEmptyNear(shelf: Pick<Shelf, "fetch">, orientation: Orientation): void {
-  const key = sceneInfo("empty")?.keys[0];
-  if (!key) return;
-  for (const layer of ["amb", "height", { key }] as const)
-    shelf.fetch(layerPath("empty", orientation, layer)).catch(() => undefined);
+/** Traz a mesa para perto, ainda comprimida: a próxima, ou a pedra vazia para o caso de a rede cair. */
+export function keepNear(shelf: Pick<Shelf, "fetch">, orientation: Orientation, state: StageState): void {
+  for (const path of layersOf(state, orientation)) shelf.fetch(path).catch(() => undefined);
 }
 
 /** Como uma mesa dá lugar a outra. */

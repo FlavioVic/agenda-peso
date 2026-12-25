@@ -28,6 +28,13 @@ export class Program {
     gl.linkProgram(this.program);
   }
 
+  /** Pergunta sem esperar. Onde o navegador não sabe responder, diz que sim, e `finish` espera. */
+  isReady(): boolean {
+    const { gl, program } = this;
+    const parallel = gl.getExtension("KHR_parallel_shader_compile");
+    return !parallel || Boolean(gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR));
+  }
+
   /** Perguntar pelo resultado trava até ele existir: chame uma vez, perto do primeiro uso. */
   finish(): void {
     const { gl, program } = this;

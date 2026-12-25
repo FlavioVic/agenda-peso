@@ -2,7 +2,7 @@ import { bandCrop, bandFraming } from "./band";
 import { keyAt, layerPath, sceneInfo } from "./catalog";
 import { density } from "./framing";
 import { daylight, hourPosition, SUNSET } from "./light";
-import { Painter } from "./painter";
+import { openContext, Painter } from "./painter";
 import { readFrom, Shelf } from "./shelf";
 import type { SceneSlot, Shot, Slot, WalkStep } from "./shot";
 
@@ -31,14 +31,8 @@ function dissolve(canvas: HTMLCanvasElement): void {
 
 /** A mesa de marcar em um canvas próprio, na luz do minuto. Desenha só quando o minuto ou o tamanho mudam. */
 export function drawStill(canvas: HTMLCanvasElement, assets: string): Still | null {
-  const gl = canvas.getContext("webgl2", {
-    alpha: false,
-    antialias: false,
-    depth: false,
-    powerPreference: "low-power",
-    // O quadro continua legível depois de pintado, para o próximo poder dissolver nele.
-    preserveDrawingBuffer: true,
-  });
+  // O quadro continua legível depois de pintado, para o próximo poder dissolver nele.
+  const gl = openContext(canvas, { preserveDrawingBuffer: true });
   const info = sceneInfo(SCENE);
   if (!gl || !info) return null;
   const painter = new Painter(gl);
@@ -49,6 +43,7 @@ export function drawStill(canvas: HTMLCanvasElement, assets: string): Still | nu
   const shelf = new Shelf({
     read: readFrom(assets),
     upload: (slot, image, row, rows) => painter.upload(slot, image, row, rows),
+    canDraw: () => painter.isReady(),
     wake: () => schedule(),
   });
 
@@ -71,7 +66,7 @@ export function drawStill(canvas: HTMLCanvasElement, assets: string): Still | nu
     if (minutes === null || !canvas.clientWidth) return;
     const { clientWidth, clientHeight } = canvas;
     const framing = bandFraming(clientWidth, clientHeight);
-    if (painter.allocate(framing)) shelf.forget();
+    if (painter.allocate(framing, true)) shelf.forget();
     const time = Math.max(minutes, EARLIEST[framing]);
     const shown = steps(time);
     const files: (readonly [Slot, string])[] = [
@@ -80,7 +75,7 @@ export function drawStill(canvas: HTMLCanvasElement, assets: string): Still | nu
       ...shown.map(({ cell }) => [`key${slotOf(cell)}`, layerPath(SCENE, framing, { key: keyAt(cell) })] as const),
     ];
     for (const [slot, path] of files) shelf.put(slot, path);
-    shelf.pump(Infinity);
+    if (shelf.pump(Infinity)) schedule();
     if (!files.every(([slot, path]) => shelf.has(slot, path))) return;
 
     if (drawn !== null && Math.abs(minutes - drawn) > JUMP) dissolve(canvas);

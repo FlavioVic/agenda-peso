@@ -95,6 +95,9 @@ float window(int i,vec2 p,float height,float lit){
  * parada (o céu entra pelo alto da imagem); `sky` diz quanto céu sobra em cada ponto, para ela não girar junto. E o papel
  * nunca fica mais claro do que está nas duas meias horas vizinhas.
  *
+ * Isto roda por ponto e por quadro enquanto o sol anda. No que não gira, luz e ambiente vêm do mesmo ponto e a razão se
+ * cancela: `parked` lê metade das imagens. E longe do peso `turned` nem faz a conta.
+ *
  * - `uStep`: peso da meia hora, parte que vem do quadro grande, canto da célula na folha
  * - `uStepRay`: o raio de luz daquela meia hora
  * - `uGnomon`: o peso, com x, y, raio e altura
@@ -113,20 +116,28 @@ float sky(vec2 d){
 }
 vec2 turned(int j,vec2 p){
   vec2 now=-uRay[0].xy,then=-uStepRay[j].xy,d=p-uGnomon.xy;
-  float r=uGnomon.z,along=dot(d,now),across=now.x*d.y-now.y*d.x;
+  float r=uGnomon.z,reach=.9*uGnomon.w*max(uRay[0].z,uStepRay[j].z)+r+1.8;
+  if(dot(d,d)>=reach*reach) return p;
+  float along=dot(d,now),across=now.x*d.y-now.y*d.x;
   float amount=1.-sm(.4,1.8,min(shadow(d,now,uRay[0].z),shadow(d,then,uStepRay[j].z)));
   along*=mix(1.,uStepRay[j].z/uRay[0].z,sm(r*.5,r*1.5,along));
   return mix(p,uGnomon.xy+then*along+vec2(-then.y,then.x)*across,amount);
 }
+vec3 smallKey(int j,vec2 at){ return texture(tExtra,uStep[j].zw+clamp(at*uSheet.xy,uSheet.zw,uSheet.xy-uSheet.zw)).rgb; }
+vec3 bigKey(int j,vec2 at){ return j==0?texture(tKey0,at).rgb:texture(tKey1,at).rgb; }
 vec3 keyOf(int j,vec2 at,vec3 shade){
   vec3 low=vec3(0.),high=vec3(0.);
-  if(uStep[j].y<1.) low=carried(texture(tExtra,uStep[j].zw+clamp(at*uSheet.xy,uSheet.zw,uSheet.xy-uSheet.zw)).rgb,texture(tSmall,at).rgb,shade);
-  if(uStep[j].y>0.) high=carried(j==0?texture(tKey0,at).rgb:texture(tKey1,at).rgb,texture(tAmb0,at).rgb,shade);
+  if(uStep[j].y<1.) low=carried(smallKey(j,at),texture(tSmall,at).rgb,shade);
+  if(uStep[j].y>0.) high=carried(bigKey(j,at),texture(tAmb0,at).rgb,shade);
   return mix(low,high,uStep[j].y);
 }
 vec3 walkingKey(vec2 uv,vec2 p,float height,vec3 shade){
   vec3 parked[2]=vec3[2](vec3(0.),vec3(0.)),sum=vec3(0.);
-  for(int j=0;j<2;j++) if(uStep[j].x>0.) parked[j]=keyOf(j,uv,shade);
+  vec3 fit=uStep[0].y*uStep[1].y<1.?(shade+.012)/(decode(texture(tSmall,uv).rgb)+.012):vec3(1.);
+  for(int j=0;j<2;j++) if(uStep[j].x>0.){
+    vec3 low=uStep[j].y<1.?decode(smallKey(j,uv))*fit:vec3(0.);
+    parked[j]=uStep[j].y>0.?mix(low,decode(bigKey(j,uv)),uStep[j].y):low;
+  }
   float paper=1.-sm(1.,2.,height*${float(CAMERA.heightMaxCm)});
   for(int j=0;j<2;j++){
     vec3 key=parked[j]; vec2 from=uStep[j].x>0.&&uGnomon.z>0.?turned(j,p):p;

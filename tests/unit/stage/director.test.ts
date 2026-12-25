@@ -132,6 +132,15 @@ describe("a resposta mexe na mesa", () => {
     expect(last(run(300)).cells.map(({ on }) => on)).toEqual([1, 1]);
   });
 
+  it("com os objetos das respostas no lugar da próxima mesa, ela é chamada para perto uma vez só", () => {
+    const { run, show, fetched } = table();
+    show({ scene: "goals", minutes: 480 }, { scene: "birth", minutes: 540 });
+    run(1000);
+    expect(fetched.filter((path) => path.includes("birth"))).toEqual(
+      ["amb.avif", "height.png", "key-540.avif"].map((file) => `scenes/birth/portrait/${file}`),
+    );
+  });
+
   it("ao sair, o que foi respondido fica fixo na cena que está saindo", () => {
     const { run, show, baked } = table();
     show({ scene: "goals", minutes: 480, cells: ["goals-2"] });
@@ -169,6 +178,18 @@ describe("parar", () => {
     expect(frames.every(({ walk, wind }) => !walk && wind.strength === 0)).toBe(true);
     expect(last(frames).table.light.azimuth).toBeCloseTo(daylight(21).light.azimuth, 6);
     expect(last(frames).moving).toBe(false);
+  });
+
+  it("sem o sol andar, outra hora da mesma mesa abre só a imagem do sol", () => {
+    const { director, held, run, show } = table();
+    director.calm = true;
+    show({ scene: "booking", minutes: 480 });
+    run(50);
+    show({ scene: "booking", minutes: 1050 });
+    run(300);
+    const [ambient, sun] = ["amb", "key"].map((layer) => [...held].filter(([slot]) => slot.startsWith(layer)));
+    expect(ambient).toHaveLength(1);
+    expect(sun).toHaveLength(2);
   });
 
   it("com movimento reduzido, a hora de antes fica na tela até a nova estar inteira", () => {

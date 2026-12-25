@@ -4,6 +4,7 @@ import type { Light } from "./light";
 /** Lugares fixos na memória de vídeo. Trocar de cena reaproveita, nunca cria. */
 export type Slot = "amb0" | "amb1" | "key0" | "key1" | "height0" | "height1" | "extra";
 export type SceneSlot = 0 | 1;
+export const other = (slot: SceneSlot): SceneSlot => (slot === 0 ? 1 : 0);
 
 /** Onde fixar os objetos das respostas. */
 export interface BakeSlots {

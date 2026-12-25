@@ -48,7 +48,15 @@ describe("Pace", () => {
     const pace = new Pace();
     const frames = (gap: number, count: number) => Array.from({ length: count }, () => pace.isSlow(gap)).some(Boolean);
     expect(frames(17, 90)).toBe(false);
-    expect(frames(40, 29)).toBe(false);
+    expect(frames(40, 18)).toBe(false);
     expect(frames(40, 1)).toBe(true);
+  });
+
+  it("a 110 ms por quadro desiste antes de um segundo, e não perdoa nem condena por um tranco só", () => {
+    const pace = new Pace();
+    const frames = (gap: number, count: number) => Array.from({ length: count }, () => pace.isSlow(gap)).some(Boolean);
+    expect(frames(110, 8)).toBe(true);
+    expect(frames(800, 1)).toBe(false);
+    expect(frames(17, 29)).toBe(false);
   });
 });

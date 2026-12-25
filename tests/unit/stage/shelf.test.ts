@@ -12,12 +12,14 @@ function setUp(height = 1920) {
     path === "falta" ? Promise.reject(new Error("404")) : Promise.resolve(new Blob(["1234"])),
   );
   const wake = vi.fn();
+  const canDraw = vi.fn(() => true);
   const shelf = new Shelf({
     read,
     wake,
+    canDraw,
     upload: (slot, _image, row, rows) => uploads.push({ slot, row, rows }),
   });
-  return { shelf, uploads, read, closed, wake };
+  return { shelf, uploads, read, closed, wake, canDraw };
 }
 
 beforeEach(() => vi.unstubAllGlobals());
@@ -27,6 +29,40 @@ afterEach(() => {
 });
 
 describe("Shelf", () => {
+  it("imagem aberta antes de haver mesa serve ao primeiro lugar que a pedir, sem ir à rede de novo", async () => {
+    const { shelf, read } = setUp(256);
+    shelf.open("a");
+    shelf.open("a");
+    await flush();
+    shelf.put("amb0", "a");
+    await flush();
+    shelf.pump();
+    expect(shelf.has("amb0", "a")).toBe(true);
+    expect(read).toHaveBeenCalledOnce();
+  });
+
+  it("imagem aberta que nenhum lugar pediu é devolvida", async () => {
+    vi.useFakeTimers();
+    const { shelf, closed } = setUp();
+    shelf.open("a");
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(closed).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(closed).toHaveBeenCalledOnce();
+  });
+
+  it("enquanto o desenho compila nada conta como pronto, e o laço continua", async () => {
+    const { shelf, canDraw } = setUp(256);
+    canDraw.mockReturnValue(false);
+    shelf.put("amb0", "a");
+    await flush();
+    expect(shelf.pump()).toBe(true);
+    expect(shelf.has("amb0", "a")).toBe(false);
+    canDraw.mockReturnValue(true);
+    expect(shelf.pump()).toBe(false);
+    expect(shelf.has("amb0", "a")).toBe(true);
+  });
+
   it("sobe uma imagem grande em quatro faixas, uma por chamada", async () => {
     const { shelf, uploads, closed } = setUp();
     shelf.put("amb0", "a");

@@ -10,6 +10,13 @@ export const FRAMING_QUERY: Record<Orientation, string> = {
   portrait: "(min-height: 30em) and (max-aspect-ratio: 9999/10000)",
 };
 
+export const matches = (query: string) => matchMedia(query).matches;
+
+export const framingNow = (): Framing =>
+  (!matches("(forced-colors: active)") &&
+    (["landscape", "portrait"] as const).find((name) => matches(FRAMING_QUERY[name]))) ||
+  "none";
+
 /** Parte do quadro que a tela mostra, de 0 a 1, com y para baixo. */
 export interface Crop {
   x: number;

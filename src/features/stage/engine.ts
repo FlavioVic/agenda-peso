@@ -1,9 +1,10 @@
+import { layersOf } from "./catalog";
 import { StageClock } from "./clock";
 import { Director } from "./director";
 import { isFirstVisit } from "./first-visit";
-import { crop, density, FRAMING_QUERY, type Framing, type Orientation } from "./framing";
+import { crop, density, type Framing, FRAMING_QUERY, framingNow, matches, type Orientation } from "./framing";
 import { Pace } from "./pace";
-import { Painter } from "./painter";
+import { openContext, Painter } from "./painter";
 import { readFrom, Shelf } from "./shelf";
 import type { Shot } from "./shot";
 import { stageSwitch } from "./switches";
@@ -12,16 +13,11 @@ import type { StageState } from "./types";
 /** O que está na tela: o desenho vivo, o pôster do HTML ou só a cor da sombra. */
 export type StageView = "loading" | "canvas" | "poster" | "none";
 
-const CONTEXT: WebGLContextAttributes = {
-  alpha: false,
-  antialias: false,
-  depth: false,
-  stencil: false,
-  powerPreference: "low-power",
-};
 /** A varredura de abertura só vale se tudo chegar neste tempo, contado desde o começo da página. */
 const SWEEP_DEADLINE = 2000;
 const HANDOVER = 100;
+/** Em tela de 120 Hz a mesa anda a 60: o dobro de quadros só esquentaria o aparelho. A de 90 fica nos 90 dela. */
+const SHORTEST_FRAME = 10;
 
 interface EngineOptions {
   /** Endereço da pasta que tem `scenes/`. */
@@ -49,6 +45,7 @@ export class StageEngine {
   private opening: boolean | null = null;
   private declared = 0;
   private request = 0;
+  private ticked = 0;
   private moving = false;
   private dirty = true;
   /** O quadro que está na tela, quando nada se move. */
@@ -60,10 +57,11 @@ export class StageEngine {
   private readonly listeners = new Set<() => void>();
   private readonly shelf: Shelf;
 
-  constructor(private readonly options: EngineOptions) {
+  constructor(readonly options: EngineOptions) {
     this.shelf = new Shelf({
       read: readFrom(options.assets),
       upload: (slot, image, row, rows) => this.painter?.upload(slot, image, row, rows),
+      canDraw: () => this.painter?.isReady() ?? false,
       wake: () => this.wake(),
     });
   }
@@ -76,10 +74,16 @@ export class StageEngine {
   };
   readonly getView = () => this.view;
   readonly getOpening = () =>
-    (this.opening ??= this.options.sweeps && !matchMedia("(prefers-reduced-motion: reduce)").matches && isFirstVisit());
+    (this.opening ??= this.options.sweeps && !matches("(prefers-reduced-motion: reduce)") && isFirstVisit());
 
-  get sweeps(): boolean {
-    return this.options.sweeps;
+  /**
+   * Abre as imagens da primeira mesa enquanto o React monta a página: em celular lento, o canvas passaria cem
+   * milissegundos esperando por elas. Chamar de novo não faz nada.
+   */
+  warm(state: StageState): void {
+    const orientation = framingNow();
+    if (this.canvas || orientation === "none") return;
+    for (const path of layersOf(state, orientation, this.getOpening())) this.shelf.open(path);
   }
 
   attach(canvas: HTMLCanvasElement): () => void {
@@ -128,10 +132,6 @@ export class StageEngine {
     }, HANDOVER);
   }
 
-  get assets(): string {
-    return this.options.assets;
-  }
-
   /** Quem fotografa anda no tempo à mão, com `clock.speed = 0`. */
   step(milliseconds: number): void {
     this.clock.advance(milliseconds);
@@ -148,15 +148,12 @@ export class StageEngine {
   private measure(): void {
     const { canvas } = this;
     if (!canvas) return;
-    const matches = (query: string) => matchMedia(query).matches;
-    const fits = (["landscape", "portrait"] as const).find((name) => matches(FRAMING_QUERY[name]));
-    const framing: Framing = fits && !matches("(forced-colors: active)") ? fits : "none";
-    const calm = matches("(prefers-reduced-motion: reduce)");
+    const framing = framingNow();
     if (framing !== this.framing) {
       this.framing = framing;
       this.start();
     }
-    if (this.director) this.director.calm = calm || this.quality === "still" || stageSwitch() === "still";
+    if (this.director) this.director.calm = this.isCalm();
     this.resize();
   }
 
@@ -183,7 +180,7 @@ export class StageEngine {
     this.director = null;
     this.drawn = false;
     if (!canvas || !framing || framing === "none") return this.publish("none");
-    this.gl ??= canvas.getContext("webgl2", CONTEXT);
+    this.gl ??= openContext(canvas);
     if (!this.gl) return this.publish("poster");
     if (this.gl.isContextLost()) return;
     this.painter ??= new Painter(this.gl);
@@ -193,14 +190,17 @@ export class StageEngine {
     this.wake();
   }
 
+  private isCalm(): boolean {
+    return this.quality === "still" || stageSwitch() === "still" || matches("(prefers-reduced-motion: reduce)");
+  }
+
   private direct(painter: Painter, orientation: Orientation): Director {
     const director = new Director(orientation, {
       shelf: this.shelf,
       shrink: (slot) => painter.shrink(slot),
       bake: (cells, into) => painter.bake(orientation, cells, into),
     });
-    director.calm =
-      this.quality === "still" || stageSwitch() === "still" || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    director.calm = this.isCalm();
     if (this.view === "loading" && this.getOpening()) {
       const left = SWEEP_DEADLINE - performance.now();
       director.sweep(this.clock.now() + left);
@@ -257,11 +257,13 @@ export class StageEngine {
 
   private wake(): void {
     if (this.request || !this.director || document.hidden) return;
-    this.request = requestAnimationFrame(() => this.tick());
+    this.request = requestAnimationFrame((time) => this.tick(time));
   }
 
-  private tick(): void {
+  private tick(time: number): void {
     this.request = 0;
+    if (this.moving && time - this.ticked < SHORTEST_FRAME) return this.wake();
+    this.ticked = time;
     const { director, painter, canvas, framing } = this;
     if (!director || !painter || !canvas || !framing || framing === "none" || document.hidden) return this.clock.rest();
     this.gap = this.clock.tick();
@@ -274,7 +276,8 @@ export class StageEngine {
       this.dirty = false;
       if (!this.drawn) this.reveal();
     }
-    if (moving && this.moving && stageSwitch() !== "full" && this.pace.isSlow(this.gap)) this.slowDown();
+    const isJudged = moving && this.moving && !director.calm && stageSwitch() !== "full";
+    if (isJudged && this.pace.isSlow(this.gap)) this.slowDown();
     this.moving = moving;
     this.still = still;
     this.mark(shot ? (moving ? "moving" : "ready") : "loading");
@@ -285,15 +288,13 @@ export class StageEngine {
   private paint(shot: Shot): void {
     const { painter, canvas } = this;
     if (!painter || !canvas) return;
-    const visible = crop(shot.orientation, canvas.clientWidth, canvas.clientHeight);
-    painter.draw(shot, visible, canvas.width, canvas.height);
+    painter.draw(shot, crop(shot.orientation, canvas.clientWidth, canvas.clientHeight), canvas.width, canvas.height);
     this.last = shot;
     this.frames += 1;
   }
 
   private slowDown(): void {
     this.quality = this.quality === "full" ? "light" : "still";
-    if (this.quality === "still") this.measure();
-    this.resize();
+    this.measure();
   }
 }

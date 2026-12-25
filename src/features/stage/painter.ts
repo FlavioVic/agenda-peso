@@ -1,10 +1,10 @@
 import { foliage, hash01 } from "./foliage";
 import type { Crop, Orientation } from "./framing";
-import { Memory, type Texture } from "./memory";
+import { Memory, type Size, type Texture } from "./memory";
 import { Program, type Uniforms } from "./program";
 import { COPY, GLASS_SIZE, LEAVES, NOISE_SIZE, PICTURE, VERTEX } from "./shader";
-import type { BakeSlots, CellPatch, SceneSlot, Shot, Slot } from "./shot";
-import { frameOnTable, frameSize, keySlots, leafPull, other, SHEET, uniformsOf } from "./uniforms";
+import { type BakeSlots, type CellPatch, other, type SceneSlot, type Shot, type Slot } from "./shot";
+import { frameOnTable, frameSize, keySlots, leafPull, SHEET, uniformsOf } from "./uniforms";
 
 /** Cada textura do desenho fica na unidade do lugar dela nesta lista. */
 const SAMPLERS = "tAmb0 tAmb1 tKey0 tKey1 tHeight0 tHeight1 tExtra tSmall tLeaves tNoise tGlass".split(" ");
@@ -12,6 +12,17 @@ const SPARE_UNIT = SAMPLERS.length;
 
 const LEAF_SIZE = 256;
 const FEATHER_CM = 0.72;
+
+/** A mesa cobre tudo e não tem profundidade: o que não se usa não ocupa memória, e a placa econômica dá conta. */
+export const openContext = (canvas: HTMLCanvasElement, more: WebGLContextAttributes = {}) =>
+  canvas.getContext("webgl2", {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    stencil: false,
+    powerPreference: "low-power",
+    ...more,
+  });
 
 /** Desenha um `Shot`. Não sabe de tempo, de cena nem de React. */
 export class Painter {
@@ -21,6 +32,7 @@ export class Painter {
   private readonly copy: Program;
   private orientation: Orientation | null = null;
   private wind = "";
+  private ready = false;
   private compiled = false;
 
   constructor(private readonly gl: WebGL2RenderingContext) {
@@ -44,19 +56,28 @@ export class Painter {
     return this.memory.count;
   }
 
-  /** Reserva a memória do enquadramento. Só virar o aparelho faz isto acontecer de novo. Devolve se refez. */
-  allocate(orientation: Orientation): boolean {
+  /** O desenho já compilou? Pedir um quadro antes disso prenderia a página até ele ficar pronto. */
+  isReady(): boolean {
+    return (this.ready ||= [this.picture, this.leaves, this.copy].every((program) => program.isReady()));
+  }
+
+  /**
+   * Reserva a memória do enquadramento. Só virar o aparelho faz isto acontecer de novo. Devolve se refez. `isBand`: a
+   * faixa do painel nunca troca de mesa, e o que é da segunda mesa fica com um ponto só: 23 MB a menos.
+   */
+  allocate(orientation: Orientation, isBand = false): boolean {
     if (this.orientation === orientation) return false;
     this.orientation = orientation;
     const { RGBA8 } = this.gl;
     const { width, height, smallWidth, smallHeight } = frameSize(orientation);
-    for (const slot of [0, 1] as const) {
-      this.memory.create(`amb${slot}`, RGBA8, [width, height], true);
-      this.memory.create(`key${slot}`, RGBA8, [width, height], true);
-      this.memory.create(`height${slot}`, RGBA8, [smallWidth, smallHeight], true);
-    }
-    this.memory.create("extra", RGBA8, [smallWidth * SHEET[0], smallHeight * SHEET[1]]);
-    this.memory.create("small", RGBA8, [smallWidth, smallHeight], true);
+    const swapped = (across: number, down: number): Size => (isBand ? [1, 1] : [across, down]);
+    this.memory.create("amb0", RGBA8, [width, height], true);
+    this.memory.create("amb1", RGBA8, swapped(width, height), true);
+    for (const slot of [0, 1] as const) this.memory.create(`key${slot}`, RGBA8, [width, height], true);
+    this.memory.create("height0", RGBA8, [smallWidth, smallHeight], true);
+    this.memory.create("height1", RGBA8, swapped(smallWidth, smallHeight), true);
+    this.memory.create("extra", RGBA8, swapped(smallWidth * SHEET[0], smallHeight * SHEET[1]));
+    this.memory.create("small", RGBA8, swapped(smallWidth, smallHeight), true);
     return true;
   }
 
@@ -107,7 +128,7 @@ export class Painter {
     this.drawLeaves(shot, values);
     const { slot } = shot.table;
     const [first, second] = keySlots(shot);
-    const back = other(slot);
+    const back = shot.arriving?.slot ?? other(slot);
     const read: Texture[] = [
       `amb${slot}`,
       `amb${back}`,

@@ -55,7 +55,21 @@ const FILES = { amb: "amb.avif", height: "height.png", sheet: "low.avif", glow: 
 export function layerPath(scene: SceneId, orientation: Orientation, layer: Layer, variant: "base" | "full" = "base") {
   const file =
     typeof layer === "string" ? FILES[layer] : "key" in layer ? `key-${layer.key}.avif` : poster(scene, layer);
-  return `scenes/${scene}/${orientation}/${variant === "full" ? "full-" : ""}${file}`;
+  return `scenes/${scene}/${orientation}/${variant === "full" ? "full-" : ""}${file}${VERSION}`;
+}
+
+/**
+ * Muda quando alguma cena muda: o navegador guarda para sempre, e nunca junta o céu de uma versão com o sol de outra.
+ * Quem define é o `next.config.ts`. Na demonstração não há `process`, e vale o cache de quem hospeda.
+ */
+const VERSION = typeof process !== "undefined" && process.env.SCENES_VERSION ? `?v=${process.env.SCENES_VERSION}` : "";
+
+/** Os três arquivos de uma mesa, na hora pedida ou, para o sol sair do amanhecer, na primeira. */
+export function layersOf({ scene, minutes }: StageState, orientation: Orientation, fromDawn = false): string[] {
+  const info = sceneInfo(scene);
+  if (!info) return [];
+  const key = fromDawn && hasWholeDay(info) ? posterKey(info) : nearestKey(info, minutes);
+  return (["amb", "height", { key }] as const).map((layer) => layerPath(scene, orientation, layer));
 }
 
 /** O pôster da primeira hora não leva a hora no nome. */
