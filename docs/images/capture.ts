@@ -10,7 +10,7 @@ import { stat } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import sharp from "sharp";
-import { DESKTOP, go, openStudio, PHONE, settle, type Studio } from "./browser";
+import { DESKTOP, openStudio, PHONE, settle, type Studio } from "./browser";
 import { filmHours } from "./film";
 import { sceneLayers } from "./layers";
 import { answerUntilLunch, answerUntilMedication, book, chooseTime, tap } from "./walk";
@@ -43,10 +43,9 @@ const JOBS: Record<string, (studio: Studio) => Promise<void>> = {
 
   async celular(studio) {
     const page = await studio.open("/", PHONE);
-    await chooseTime(page, DAY, "17h30");
+    await chooseTime(page, DAY, "10h30");
     await shoot(page, "celular-marcar");
     await book(page);
-    await shoot(page, "celular-marcada");
     await answerUntilMedication(page);
     await shoot(page, "celular-remedio");
     await answerUntilLunch(page);
@@ -54,15 +53,7 @@ const JOBS: Record<string, (studio: Studio) => Promise<void>> = {
   },
 
   async computador(studio) {
-    const page = await studio.open("/", DESKTOP);
-    await chooseTime(page, DAY, "10h30");
-    await book(page);
-    await answerUntilMedication(page);
-    await shoot(page, "computador-remedio");
-    await go(page, "/painel");
-    await shoot(page, "computador-hoje");
-    await go(page, "/painel/semana");
-    await shoot(page, "computador-semana");
+    await shoot(await studio.open("/painel", DESKTOP), "computador-hoje");
   },
 
   async camadas() {

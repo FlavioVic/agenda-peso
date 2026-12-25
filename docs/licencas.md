@@ -6,12 +6,13 @@
 
 ## Pacotes que vão para produção
 
-| Licença                    | Pacotes                                                                         |
-| -------------------------- | ------------------------------------------------------------------------------- |
-| MIT, MIT-0, ISC, Unlicense | quase todos, entre eles Next.js, React, Zod, React-PDF, Nodemailer e `postgres` |
-| Apache-2.0                 | `drizzle-orm`, `@swc/helpers`, `baseline-browser-mapping`                       |
-| BSD-3-Clause               | `source-map-js`                                                                 |
-| CC-BY-4.0                  | `caniuse-lite`, com dados de [caniuse.com](https://caniuse.com)                 |
+| Licença                   | Pacotes                                                                           |
+| ------------------------- | --------------------------------------------------------------------------------- |
+| MIT, ISC, 0BSD, Unlicense | quase todos, entre eles Next.js, React, Zod, React-PDF, Nodemailer e `postgres`   |
+| Apache-2.0                | `drizzle-orm`, `sharp`, `detect-libc`, `@swc/helpers`, `baseline-browser-mapping` |
+| BSD-3-Clause              | `source-map-js`                                                                   |
+| LGPL-3.0                  | `libvips`, que vem compilada dentro do `sharp`, dependência opcional do Next.js   |
+| CC-BY-4.0                 | `caniuse-lite`, com dados de [caniuse.com](https://caniuse.com)                   |
 
 A lista inteira sai do `package-lock.json`:
 

@@ -40,7 +40,7 @@ flowchart LR
 | `src/app`            | rotas, Server Actions, cookies e cabeçalhos                     |                                                          |
 | `demo`               | as mesmas telas sobre a memória                                 | tocar em Node, Postgres ou Next, nem de forma indireta   |
 
-A lista completa está em [`.dependency-cruiser.cjs`](../.dependency-cruiser.cjs), uma regra por limite, com o porquê ao lado. `npm run lint:layers` falha se alguém pegar um atalho, e [`layers.test.ts`](../tests/unit/architecture/layers.test.ts) planta cada atalho proibido e confere que o comando acusa.
+A lista completa está em [`.dependency-cruiser.cjs`](../.dependency-cruiser.cjs), uma regra por limite, com o porquê ao lado. `npm run lint:layers` falha se alguém pegar um atalho, e [`layers.test.ts`](../tests/unit/architecture/layers.test.ts) planta um atalho para 14 das 19 regras e confere que o comando acusa.
 
 ## Três convenções
 
@@ -66,7 +66,7 @@ Para entender o repositório, siga esta sequência.
 
 | Comando            | O que cobre                                                                              |
 | ------------------ | ---------------------------------------------------------------------------------------- |
-| `npm test`         | domínio, casos de uso sobre a memória, textos, palco e camadas                           |
+| `npm test`         | domínio, casos de uso sobre a memória, textos, telas, palco e camadas                    |
 | `npm run test:db`  | as mesmas portas sobre o Postgres, garantias do banco, concorrência, permissões          |
 | `npm run test:e2e` | o produto montado, no navegador, em tamanho de celular e de computador, e a demonstração |
 

@@ -75,12 +75,12 @@ src/app  ·  demo     quem monta: Next com servidor, Vite sem
 art                  a mesa e os objetos, em Blender por código
 ```
 
-O domínio não importa nenhum pacote e não lê o relógio. `npm run lint:layers` falha se alguém furar uma camada. Para seguir uma marcação da tela até o banco, em sete arquivos, comece por [`docs/arquitetura.md`](docs/arquitetura.md#o-caminho-de-uma-marcação).
+O domínio não importa nenhum pacote e não lê o relógio. `npm run lint:layers` falha se alguém furar uma camada. Para seguir uma marcação da tela até o banco, em sete passos, comece por [`docs/arquitetura.md`](docs/arquitetura.md#o-caminho-de-uma-marcação).
 
 ```bash
-npm run check        # tipos, lint, camadas e @UNIT@ testes de unidade
-npm run test:db      # @DB@ testes num Postgres de verdade: concorrência, permissões, prazos
-npm run test:e2e     # @E2E@ histórias no navegador, em celular e computador
+npm run check        # tipos, lint, camadas e 1.848 testes de unidade
+npm run test:db      # 572 testes num Postgres de verdade: concorrência, permissões, prazos
+npm run test:e2e     # 30 histórias no navegador, em celular e computador
 ```
 
 O último pede `npx playwright install chromium` na primeira vez.
@@ -90,7 +90,7 @@ O último pede `npx playwright install chromium` na primeira vez.
 - **Segundo fator obrigatório.** Ele existe, mas vem opcional para a demonstração abrir. Com paciente de verdade, use `REQUIRE_TOTP=1`: sem isso, uma senha só separa a internet de todas as anamneses.
 - **Advogado.** O texto do aceite, a guarda do prontuário e o atendimento a menor ainda não foram revisados. [O que perguntar](docs/privacidade.md#o-que-só-um-advogado-resolve).
 - **Nutricionista formado.** As opções das perguntas e os pontos de atenção são rascunho. São lembretes de leitura, não diagnóstico.
-- **Hospedagem.** Falta escolher onde roda, com HTTPS, os segredos fora do repositório e um agendador que chame `/api/avisos/despachar` a cada minuto. É essa chamada que manda os e-mails e apaga o que venceu.
+- **Hospedagem.** Falta escolher onde roda, com HTTPS, os segredos fora do repositório e um agendador que chame `/api/avisos/despachar` a cada minuto. O servidor não sobe sem o nome e o CRN de quem atende, um contato para privacidade e `TRUSTED_PROXY`, que diz se há um proxy na frente. É essa chamada que manda os e-mails e apaga o que venceu.
 - **Cópia de segurança.** Não há nenhuma pronta. Precisa ser diária, cifrada, fora do servidor e com a restauração testada. A chave das respostas fica guardada em outro lugar: sem ela, a cópia não abre.
 - **Teste fora daqui.** Ninguém de fora tentou invadir, e o link ainda não foi aberto dentro do WhatsApp num celular de verdade.
 

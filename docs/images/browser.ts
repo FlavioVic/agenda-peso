@@ -49,7 +49,7 @@ export async function openStudio(): Promise<Studio> {
   };
 }
 
-export async function go(page: Page, path: string): Promise<void> {
+async function go(page: Page, path: string): Promise<void> {
   await page.goto(`http://127.0.0.1:${PORT}/?stage=full#${path}`);
   const title = page.getByRole("heading", { level: 1 }).first();
   for (let tries = 0; !(await title.isVisible()); tries += 1) {

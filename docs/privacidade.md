@@ -16,7 +16,7 @@ O produto guarda dado de saúde, que a LGPD trata como sensível. Este documento
 | Senha do painel                      | scrypt, N=131072                                                        | enquanto a conta existir                                                 |
 | Trilha de acesso                     | ids, sem nome                                                           | não se apaga                                                             |
 
-Prontuário nunca é apagado sozinho. Vinte anos depois do último registro, o sistema passa a listar o cadastro para uma pessoa decidir. Os prazos moram em [`0003_expire_and_erase.sql`](../drizzle/0003_expire_and_erase.sql) e são testados em [`purge.test.ts`](../tests/db/schema/purge.test.ts), [`retention.test.ts`](../tests/db/schema/retention.test.ts) e [`erase.test.ts`](../tests/db/schema/erase.test.ts). A limpeza roda uma vez por dia, quando o agendador do servidor chama `POST /api/avisos/despachar`. Sem o agendador, nada vence.
+Prontuário nunca é apagado sozinho. Vinte anos depois do último registro, quem decide é uma pessoa: a limpeza já calcula quais cadastros passaram do prazo, mas nenhuma tela mostra essa lista ainda. Os prazos moram em [`0003_expire_and_erase.sql`](../drizzle/0003_expire_and_erase.sql) e são testados em [`purge.test.ts`](../tests/db/schema/purge.test.ts), [`retention.test.ts`](../tests/db/schema/retention.test.ts) e [`erase.test.ts`](../tests/db/schema/erase.test.ts). A limpeza roda uma vez por dia, quando o agendador do servidor chama `POST /api/avisos/despachar`. Sem o agendador, nada vence.
 
 ## A cifra
 
@@ -28,7 +28,7 @@ A chave tem nome e pode ser trocada com o produto no ar. O passo a passo está n
 
 **Paciente.** Não tem senha. O link traz 32 bytes sorteados depois do `#`, que o navegador não manda no pedido. A página troca esse pedaço por um cookie e limpa o endereço. O link abre a consulta. As respostas pedem também os 4 últimos números do WhatsApp em cada aparelho novo, com 5 erros em 15 minutos e 15 no total. O link vence 7 dias depois da consulta, e as respostas fecham na hora em que ela começa.
 
-**Nutricionista.** Senha de 15 letras ou mais e segundo fator por aplicativo, que a instalação pode exigir. A sessão dura 12 horas, e o aparelho que não foi marcado como próprio sai depois de 30 minutos parado. Todo método do painel passa por [`guard.ts`](../src/application/access/guard.ts), e método novo que não esteja na lista não compila.
+**Nutricionista.** Senha de 15 letras ou mais e segundo fator por aplicativo, que a instalação pode exigir. Ligar o segundo fator pede a senha de novo, para uma sessão esquecida aberta não virar dona da conta. A sessão dura 12 horas, e o aparelho que não foi marcado como próprio sai depois de 30 minutos parado. Todo método do painel passa por [`guard.ts`](../src/application/access/guard.ts), e método novo que não esteja na lista não compila.
 
 **Trilha.** Cada leitura de anamnese grava uma linha antes de o dado sair. Se a gravação falhar, a leitura falha junto.
 
@@ -43,9 +43,9 @@ A chave tem nome e pode ser trocada com o produto no ar. O passo a passo está n
 - Quem copia os cookies de um celular liberado entra como aquele celular até a hora da consulta.
 - Um parente que tem o link e sabe o número do WhatsApp lê as respostas.
 - Quem tem acesso ao servidor e à chave lê tudo, e isso não aparece na trilha.
-- Com `TRUSTED_PROXY=0`, todas as visitas dividem o mesmo contador: cinco senhas erradas de um estranho travam por 15 minutos a entrada em aparelho novo. O aparelho que já entrou não é afetado.
-- O limite geral é de 40 marcações por dia. Alguém com quatro redes diferentes consegue enchê-lo e fechar a agenda pública até o dia seguinte.
-- A anotação que ainda não foi salva fica legível no aparelho do nutricionista por até 12 horas, ou até o servidor confirmar.
+- Com `TRUSTED_PROXY=0`, todas as visitas dividem o mesmo contador: cinco senhas erradas de um estranho travam por 15 minutos a entrada em aparelho novo. O aparelho que já entrou não é afetado. Com `TRUSTED_PROXY=1` cada endereço tem a sua conta, e ainda assim 30 erros por hora, somados, fecham a entrada em aparelho novo por até uma hora.
+- O limite geral é de 40 marcações por dia. Cada endereço marca 10 por hora, então uma pessoa só, com nomes e números inventados, enche a conta em umas quatro horas e fecha a agenda pública até o dia seguinte.
+- A anotação que ainda não foi salva fica legível no aparelho do nutricionista até o servidor confirmar. Depois de 12 horas ela não vale mais, mas só é apagada quando alguém abre o painel ou a tela de entrada naquele aparelho.
 - Nada aqui substitui um teste de invasão feito por alguém de fora.
 
 ## Pedidos do paciente
@@ -57,7 +57,7 @@ npx tsx --env-file-if-exists=.env scripts/export-patient.ts <id> [pasta]
 npx tsx --env-file-if-exists=.env scripts/erase-patient.ts <id>
 ```
 
-O primeiro grava os dados em JSON e os PDFs numa pasta que só o dono lê. Apague a pasta depois de entregar. O segundo recusa quando há prontuário com menos de 20 anos, e o pedido fica na trilha. `--motivo legal_order` é só para ordem da Justiça.
+O primeiro grava os dados em JSON e os PDFs numa pasta que só o dono lê. Escolha uma pasta fora do repositório, porque ali nada está cifrado, e apague-a depois de entregar. O segundo recusa quando há prontuário com menos de 20 anos, e o pedido fica na trilha. `--motivo legal_order` é só para ordem da Justiça.
 
 Conferir se quem pede é mesmo o paciente continua sendo tarefa de gente. Depois de restaurar uma cópia de segurança, repita as exclusões feitas desde então.
 

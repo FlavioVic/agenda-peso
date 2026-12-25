@@ -47,12 +47,11 @@ export async function answerUntilMedication(page: Page): Promise<void> {
   await tap(page, "button", "Continuar");
   await tap(page, "checkbox", "Nenhum destes");
   await tap(page, "button", "Continuar");
-  await tap(page, "radio", "Sim");
+  await tap(page, "radio", "Não");
 }
 
 /** Dos remédios até o almoço de um dia comum. */
 export async function answerUntilLunch(page: Page): Promise<void> {
-  await tap(page, "radio", "Não");
   await tap(page, "button", "Continuar");
   const title = page.getByRole("heading", { level: 1 });
   while (!(await title.innerText()).includes("num dia comum")) {
@@ -60,7 +59,8 @@ export async function answerUntilLunch(page: Page): Promise<void> {
     if (await answer.count()) await answer.dispatchEvent("click");
     await tap(page, "button", /^(Continuar|Falar na consulta)$/);
   }
-  const lunch = page.getByRole("textbox", { name: "Almoço" });
-  await lunch.fill("Arroz, feijão, couve e ovo");
+  await page.getByRole("textbox", { name: "Manhã" }).fill("Café com leite e pão");
+  // Por último: a mesa mostra a refeição que está sendo escrita.
+  await page.getByRole("textbox", { name: "Almoço" }).fill("Arroz, feijão, couve e ovo");
   await breathe(page);
 }
