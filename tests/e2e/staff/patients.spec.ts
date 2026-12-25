@@ -1,0 +1,52 @@
+import { ANA, anaBooked, NEXT_WEEK } from "../support/people";
+import { reads } from "../support/reading";
+import { signsIn } from "../support/staff-steps";
+import { expect, test } from "../support/test";
+
+test("acha a ficha pelo nome, anota três medidas de uma vez e apaga a que errou", async ({ page, clinic }) => {
+  await anaBooked(clinic, NEXT_WEEK);
+  await signsIn(page, "/painel/pacientes");
+  await page.getByLabel("Nome ou WhatsApp").fill("ana sou");
+  await page.getByRole("link", { name: "Ana Souza" }).click();
+  await reads(page, ANA.name);
+
+  await page.getByRole("button", { name: "Anotar medidas" }).click();
+  await page.getByRole("textbox", { name: "Peso" }).fill("68,4");
+  await page.getByRole("textbox", { name: "Altura" }).fill("165");
+  await page.getByRole("textbox", { name: "Cintura" }).fill("80");
+  await page.getByRole("button", { name: "Salvar medidas" }).click();
+  await expect(page.getByText("Medidas salvas.")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Peso" })).toContainText("68,4 kg");
+
+  await page.getByRole("button", { name: "Apagar" }).click();
+  await page.getByRole("button", { name: "Apagar medida" }).click();
+  await expect(page.getByText("Medida apagada.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Medidas" })).toContainText("80,0 cm");
+  await expect(page.getByRole("region", { name: "Medidas" })).not.toContainText("68,4");
+});
+
+test("abre a conversa com a mensagem pronta, e só some da fila quando diz que mandou", async ({
+  page,
+  context,
+  clinic,
+}) => {
+  await context.route("https://wa.me/**", (route) => route.fulfill({ body: "WhatsApp" }));
+  await anaBooked(clinic, NEXT_WEEK);
+  await signsIn(page, "/painel/avisos");
+  await reads(page, "Avisos");
+  const opening = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Abrir no WhatsApp a mensagem para Ana Souza" }).click();
+  const chat = await opening;
+  await chat.waitForURL("https://wa.me/**");
+  const { pathname, searchParams } = new URL(chat.url());
+  expect(pathname).toBe("/5511912345678");
+  expect(searchParams.get("text")).toContain("Oi, Ana. Aqui é Marina Lopes. Sua consulta está marcada");
+  expect(searchParams.get("text")).toContain(`${clinic.url}/c#`);
+
+  await expect(page.getByRole("button", { name: "Mandei" })).toBeVisible();
+  // Logo depois de abrir, a fila não aceita toque: seria o segundo de um toque duplo.
+  await page.clock.runFor(600);
+  await page.getByRole("button", { name: "Mandei" }).click();
+  await expect(page.getByText("Confirmar que está marcado")).toHaveCount(0);
+});
