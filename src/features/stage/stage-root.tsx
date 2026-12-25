@@ -42,3 +42,7 @@ export function useStageEngine(): StageEngine {
 
 export const useStageView = (engine: StageEngine): StageView =>
   useSyncExternalStore(engine.subscribe, engine.getView, () => "loading");
+
+/** O sol vai correr nesta visita? O servidor não sabe se é a primeira: responde que sim. */
+export const useOpening = (engine: StageEngine): boolean =>
+  useSyncExternalStore(engine.subscribe, engine.getOpening, () => engine.sweeps);

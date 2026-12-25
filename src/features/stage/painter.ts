@@ -3,7 +3,7 @@ import type { Crop, Orientation } from "./framing";
 import { Memory, type Texture } from "./memory";
 import { Program, type Uniforms } from "./program";
 import { COPY, GLASS_SIZE, LEAVES, NOISE_SIZE, PICTURE, VERTEX } from "./shader";
-import type { CellPatch, SceneSlot, Shot, Slot } from "./shot";
+import type { BakeSlots, CellPatch, SceneSlot, Shot, Slot } from "./shot";
 import { frameOnTable, frameSize, keySlots, leafPull, other, SHEET, uniformsOf } from "./uniforms";
 
 /** Cada textura do desenho fica na unidade do lugar dela nesta lista. */
@@ -74,7 +74,7 @@ export class Painter {
   }
 
   /** Fixa na cena os objetos que as respostas puseram, para liberar o lugar da segunda versão. */
-  bake(orientation: Orientation, cells: readonly CellPatch[], into: { scene: SceneSlot; key: SceneSlot }): void {
+  bake(orientation: Orientation, cells: readonly CellPatch[], into: BakeSlots): void {
     const { gl, memory } = this;
     const [centerX, centerY, spanX, spanY] = frameOnTable(orientation);
     this.compile();

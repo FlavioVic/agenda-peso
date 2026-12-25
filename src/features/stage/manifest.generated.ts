@@ -2,6 +2,11 @@
 
 /** Scenes ready in public/scenes: hours (the poster is the first) and objects of the answers. */
 export const MANIFEST = {
+  "birth": {
+    "keys": [540],
+    "opening": 0.3,
+    "glow": true
+  },
   "booked": {
     "keys": [540, 630, 720, 930, 1050, "lamp"]
   },
@@ -11,5 +16,65 @@ export const MANIFEST = {
       "landscape": [5.37, 5.59, 2.6, 8.0],
       "portrait": [0.45, 5.04, 2.6, 8.0]
     }
+  },
+  "day-afternoon": {
+    "keys": [960]
+  },
+  "day-evening": {
+    "keys": ["lamp"]
+  },
+  "day-lunch": {
+    "keys": [720]
+  },
+  "day-morning": {
+    "keys": [450]
+  },
+  "done": {
+    "keys": [630, 930, "lamp"],
+    "cells": {
+      "landscape": {
+        "cup": [-2.4, 7.1, 15.0, 14.9],
+        "rope": [11.4, -8.5, 13.4, 14.5],
+        "clock": [11.1, 7.4, 11.7, 13.7]
+      },
+      "portrait": {
+        "cup": [-10.1, 3.8, 11.2, 10.9],
+        "rope": [0.1, -8.4, 14.6, 11.8],
+        "clock": [9.9, 4.3, 9.5, 11.3]
+      }
+    }
+  },
+  "empty": {
+    "keys": [1020]
+  },
+  "goals": {
+    "keys": [480],
+    "cells": {
+      "landscape": {
+        "goals-1": [3.6, -6.6, 23.3, 10.2],
+        "goals-2": [14.6, 5.1, 15.5, 11.9]
+      },
+      "portrait": {
+        "goals-1": [-8.3, -0.4, 12.9, 19.9],
+        "goals-2": [13.2, 0.7, 15.9, 12.3]
+      }
+    }
+  },
+  "medication": {
+    "keys": [780],
+    "cells": {
+      "landscape": {
+        "capsules": [11.5, -10.1, 6.2, 5.8]
+      },
+      "portrait": {
+        "capsules": [6.2, -5.0, 5.6, 5.4]
+      }
+    }
+  },
+  "sign-in": {
+    "keys": [420]
+  },
+  "sleep": {
+    "keys": ["lamp"]
   }
 } as const;

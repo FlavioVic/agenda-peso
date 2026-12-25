@@ -5,28 +5,31 @@ import type { Minutes } from "@/application/contracts";
 import styles from "./stage.module.css";
 import type { Still } from "./still";
 
-/** No celular o painel não tem imagem: abaixo disto nada é pedido à rede. */
-const DESKTOP = "(min-width: 64em) and (forced-colors: none)";
+/** Quem força as cores não tem imagem: nada é pedido à rede. */
+const PICTURES = "(forced-colors: none)";
 
 interface StillLightProps {
-  /** A hora de agora, em minutos do dia. Mudou o minuto, a sombra anda um pouco. */
+  /** A hora da luz, em minutos do dia. Mudou pouco, a sombra anda; mudou muito, uma mesa dissolve na outra. */
   minutes: Minutes;
   /** Endereço da pasta que tem `scenes/`, terminado em barra. */
   assets?: string;
   className?: string;
 }
 
-/** A mesa de marcar na luz de agora, para o painel no computador. Um quadro por minuto. */
+/**
+ * A mesa de marcar parada, para o painel. A altura vem de `className`. O peso cabe com a sombra inteira em qualquer hora se
+ * a faixa tiver 140 px de altura no celular ou um quinto da largura no computador.
+ */
 export function StillLight({ minutes, assets = "/", className = "" }: StillLightProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [still, setStill] = useState<Still | null>(null);
 
   useEffect(() => {
-    const desktop = matchMedia(DESKTOP);
+    const pictures = matchMedia(PICTURES);
     let current: Still | null = null;
     let gone = false;
     const update = async () => {
-      if (!desktop.matches || current) return;
+      if (!pictures.matches || current) return;
       const { drawStill } = await import("./still");
       if (gone || current || !canvas.current) return;
       current = drawStill(canvas.current, assets);
@@ -34,10 +37,10 @@ export function StillLight({ minutes, assets = "/", className = "" }: StillLight
     };
     const start = () => void update();
     start();
-    desktop.addEventListener("change", start);
+    pictures.addEventListener("change", start);
     return () => {
       gone = true;
-      desktop.removeEventListener("change", start);
+      pictures.removeEventListener("change", start);
       current?.stop();
     };
   }, [assets]);

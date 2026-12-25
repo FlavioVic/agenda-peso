@@ -21,7 +21,7 @@ export interface Crop {
 /** Onde o corte se prende: na paisagem ele sai do lado do texto, no retrato sai de baixo. */
 const ANCHOR = { landscape: [0.7, 0.5], portrait: [0.5, 0] } as const;
 
-/** `down` troca a altura em que o corte se prende: a faixa do painel é baixa e tem que mostrar o peso inteiro. */
+/** `down` troca a altura em que o corte se prende, de 0, em cima, a 1. */
 export function crop(orientation: Orientation, width: number, height: number, down?: number): Crop {
   const frame = CAMERA.frames[orientation];
   const ratio = width / height / (frame.width / frame.height);

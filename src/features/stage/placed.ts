@@ -1,5 +1,7 @@
-import { layerPath, nearestKey, sceneInfo, type KeyHour, type SceneInfo } from "./catalog";
+import { inEmpty, layerPath, nearestKey, sceneInfo, type KeyHour, type SceneInfo } from "./catalog";
+import type { ChangeKind } from "./change";
 import type { Orientation } from "./framing";
+import { LAMP } from "./light.generated";
 import { smooth, Tween } from "./motion";
 import type { Shelf } from "./shelf";
 import type { SceneSlot, Slot } from "./shot";
@@ -57,6 +59,36 @@ export function load(
   ];
   for (const [place, path] of files) shelf.put(place, path);
   return files.every(([place, path]) => shelf.has(place, path));
+}
+
+/** Algum arquivo desta mesa falhou, e a tentativa seguinte ainda não deu certo. */
+export const lacks = (shelf: Pick<Shelf, "failed">, orientation: Orientation, { scene, key }: Placed) =>
+  (["amb", "height", { key }] as const).some((layer) => shelf.failed(layerPath(scene, orientation, layer)));
+
+/** A pedra vazia, para ocupar o lugar desta cena. */
+export function emptyFor(
+  { scene, key: hour }: Placed,
+  { slot, keySlot }: { slot: SceneSlot; keySlot: SceneSlot },
+): Placed | null {
+  if (scene === "empty") return null;
+  return placeFor(inEmpty({ scene, minutes: hour === "lamp" ? LAMP.fromMinutes : hour }), { slot, keySlot });
+}
+
+/** Deixa a pedra vazia por perto, ainda comprimida, para o caso de a rede cair no meio das perguntas. */
+export function keepEmptyNear(shelf: Pick<Shelf, "fetch">, orientation: Orientation): void {
+  const key = sceneInfo("empty")?.keys[0];
+  if (!key) return;
+  for (const layer of ["amb", "height", { key }] as const)
+    shelf.fetch(layerPath("empty", orientation, layer)).catch(() => undefined);
+}
+
+/** Como uma mesa dá lugar a outra. */
+export function kindOf(from: Placed, to: Placed, direction: StageState["direction"]): ChangeKind {
+  // Os objetos de quem demorou entram na pedra que já está na tela: não há mesa para trocar.
+  if (from.scene === to.scene || from.scene === "empty") return "repeat";
+  if (direction === "back") return "back";
+  const lampOn = to.key === "lamp" && from.key !== "lamp";
+  return lampOn || to.scene === "consent" || to.scene === "done" ? "turn" : "step";
 }
 
 export const flickering = (place: Placed, now: number) => now < place.litAt + FLICKER;

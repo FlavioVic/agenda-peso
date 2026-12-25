@@ -23,9 +23,12 @@ const scenes: Partial<Record<string, SceneInfo>> = MANIFEST;
 
 export const sceneInfo = (id: SceneId): SceneInfo | undefined => scenes[id];
 
+/** A pedra e a luz, sem objeto. É o que se vê no lugar de uma cena que não existe, demora ou falhou. */
+export const inEmpty = (state: StageState): StageState => ({ ...state, scene: "empty" });
+
 /** Cena que ainda não foi publicada mostra a pedra vazia: a mesa de outra pergunta diria a coisa errada. */
 export const orEmpty = (state: StageState): StageState =>
-  scenes[state.scene] || !scenes.empty ? state : { ...state, scene: "empty" };
+  scenes[state.scene] || !scenes.empty ? state : inEmpty(state);
 
 /** A cena que tem o dia inteiro anda de uma hora para outra. As outras têm só as horas em que aparecem. */
 export const hasWholeDay = (info: SceneInfo) => info.keys.length > SUNSET;
@@ -45,11 +48,16 @@ export function nearestKey(info: SceneInfo, minutes: number): KeyHour {
   return rest.reduce((best, key) => (distance(key) < distance(best) ? key : best), first);
 }
 
-export type Layer = "amb" | "height" | "sheet" | "glow" | "poster" | { key: KeyHour };
+export type Layer = "amb" | "height" | "sheet" | "glow" | { key: KeyHour } | { poster: KeyHour };
 
-const FILES = { amb: "amb.avif", height: "height.png", sheet: "low.avif", glow: "glow.avif", poster: "poster.webp" };
+const FILES = { amb: "amb.avif", height: "height.png", sheet: "low.avif", glow: "glow.avif" };
 
 export function layerPath(scene: SceneId, orientation: Orientation, layer: Layer, variant: "base" | "full" = "base") {
-  const file = typeof layer === "string" ? FILES[layer] : `key-${layer.key}.avif`;
+  const file =
+    typeof layer === "string" ? FILES[layer] : "key" in layer ? `key-${layer.key}.avif` : poster(scene, layer);
   return `scenes/${scene}/${orientation}/${variant === "full" ? "full-" : ""}${file}`;
 }
+
+/** O pôster da primeira hora não leva a hora no nome. */
+const poster = (scene: SceneId, { poster: key }: { poster: KeyHour }) =>
+  key === scenes[scene]?.keys[0] ? "poster.webp" : `poster-${key}.webp`;

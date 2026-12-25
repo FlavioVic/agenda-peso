@@ -72,12 +72,14 @@ O retrato e a paisagem são arranjos diferentes, não o mesmo cortado. Um ponto 
 python3 art/farm.py --status booking      # o que falta ou ficou velho
 python3 art/farm.py --main booking        # tamanho final, só as horas principais
 python3 art/farm.py --recheck booking     # mudou um objeto ou a lib: refaz um quadro por orientação e, se nenhum pixel mexeu, mantém os outros
+python3 art/export.py --posters           # mudou uma cor em light.json: refaz todos os pôsteres, sem EXR
 python3 art/export.py --data              # só os *.generated.ts, sem tocar em imagem
 ```
 - Um quadro só é refeito se mudar algo que aparece nele: cena, objetos, pedra, câmera ou ângulo da hora. Comentário e formatação não contam.
 - **Quadro velho não é publicado.** Mudou a cena e só parte das horas foi refeita: o exportador grava as prontas e diz quantas faltam. Se a camada `amb` ou `height` está velha, ele para com `NotReady` e o que estava publicado fica como estava. O mesmo vale quando passa do teto (`TooBig`).
 - A pasta é montada em `render/export` e trocada de uma vez no fim: nenhuma tela lê meia cena.
-- Cor e força da luz ficam em `light.json` e entram depois do render: mudar o tom do fim da tarde não custa nenhum quadro.
+- Cor e força da luz ficam em `light.json` e entram depois do render: mudar o tom do fim da tarde não custa nenhum quadro. Só o pôster leva a cor gravada: rode `--posters` e `check.py`.
+- Há um pôster por hora. O da primeira hora da lista é `poster.webp`; os outros, `poster-<hora>.webp`.
 - `booked` é a mesma mesa de `booking`: chama `booking.set_table` e só muda o lugar do peso e a fita. Mexeu na agenda ou no lápis de uma, mexeu nas duas.
 - `GNOMON` só existe em cena com o dia inteiro: é ele que faz o palco girar a sombra entre dois quadros.
 - O peso é o relógio: `ANCHOR_CM`, em `lib/compose.py`, fica no pé dele em `booking`, e a grade da janela sai de lá. Mudou o peso de lugar, mude os dois.
@@ -102,6 +104,7 @@ O que `compose.picture` faz com as camadas, ponto por ponto, em luz linear. O sh
 `python3 art/export.py booking --references <pasta>` grava as horas principais como o navegador tem que mostrar.
 
 ## O que aprendemos
+- **Meio-dia branco parece foto em preto e branco.** O sol das 12h é tão alto quanto o de verdade, mas a cor é a de uma mesa que também existe às 17h: o papel tem 28 pontos entre vermelho e azul, contra 48 às 17h.
 - **Relevo é o inimigo.** Pedra polida é quase plana. O que se lê como pedra é cor, brilho desigual e risco fino. Com relevo ela vira reboco no sol rasante e couro no reflexo do abajur.
 - **Branco puro no sol vale 1,0 na camada `key`.** A exposição está em `light.json`, com o sol baixo mais forte para compensar o ângulo.
 - **O metal reflete o quarto.** O ambiente vem de uma janela de seis vidros e de um teto fraco. Luz igual por todos os lados deixa latão e aço com cara de computação gráfica.

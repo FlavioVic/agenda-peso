@@ -1,0 +1,1 @@
+{"keys": [480], "variants": ["base", "full"], "portrait": {"width": 1080, "height": 1920, "poster": 480}, "landscape": {"width": 1920, "height": 1200, "poster": 480}, "cells": {"landscape": {"goals-1": [3.6, -6.6, 23.3, 10.2], "goals-2": [14.6, 5.1, 15.5, 11.9]}, "portrait": {"goals-1": [-8.3, -0.4, 12.9, 19.9], "goals-2": [13.2, 0.7, 15.9, 12.3]}}}

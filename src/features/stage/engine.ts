@@ -1,9 +1,11 @@
 import { StageClock } from "./clock";
 import { Director } from "./director";
+import { isFirstVisit } from "./first-visit";
 import { crop, density, FRAMING_QUERY, type Framing, type Orientation } from "./framing";
 import { Pace } from "./pace";
 import { Painter } from "./painter";
 import { readFrom, Shelf } from "./shelf";
+import type { Shot } from "./shot";
 import { stageSwitch } from "./switches";
 import type { StageState } from "./types";
 
@@ -19,8 +21,6 @@ const CONTEXT: WebGLContextAttributes = {
 };
 /** A varredura de abertura só vale se tudo chegar neste tempo, contado desde o começo da página. */
 const SWEEP_DEADLINE = 2000;
-const SWEPT = "agenda-peso:sol";
-const COVER = 260;
 const HANDOVER = 100;
 
 interface EngineOptions {
@@ -46,12 +46,14 @@ export class StageEngine {
   private state: StageState | null = null;
   private next: StageState | null = null;
   private view: StageView = "loading";
+  private opening: boolean | null = null;
   private declared = 0;
   private request = 0;
   private moving = false;
   private dirty = true;
   /** O quadro que está na tela, quando nada se move. */
   private still = "";
+  private last: Shot | null = null;
   private drawn = false;
   private quality: "full" | "light" | "still" = "full";
   private pace = new Pace();
@@ -73,6 +75,12 @@ export class StageEngine {
     return () => void this.listeners.delete(listener);
   };
   readonly getView = () => this.view;
+  readonly getOpening = () =>
+    (this.opening ??= this.options.sweeps && !matchMedia("(prefers-reduced-motion: reduce)").matches && isFirstVisit());
+
+  get sweeps(): boolean {
+    return this.options.sweeps;
+  }
 
   attach(canvas: HTMLCanvasElement): () => void {
     this.canvas = canvas;
@@ -156,12 +164,15 @@ export class StageEngine {
     const { canvas, framing } = this;
     if (!canvas || !framing || framing === "none" || !canvas.clientWidth) return;
     const { clientWidth, clientHeight } = canvas;
-    const screen = this.quality === "full" ? devicePixelRatio : 1;
+    // Sem movimento não há quadro a economizar: a mesa parada volta a ter a definição toda.
+    const screen = this.quality === "light" ? 1 : devicePixelRatio;
     const scale = density(framing, clientWidth, clientHeight, screen);
     const [width, height] = [Math.round(clientWidth * scale), Math.round(clientHeight * scale)];
     if (canvas.width === width && canvas.height === height) return;
     canvas.width = width;
     canvas.height = height;
+    // Mudar o tamanho limpa o canvas, e limpo ele é preto. O quadro que estava ali volta antes de a tela ser pintada.
+    if (this.drawn && this.last) this.paint(this.last);
     this.dirty = true;
     this.wake();
   }
@@ -190,13 +201,21 @@ export class StageEngine {
     });
     director.calm =
       this.quality === "still" || stageSwitch() === "still" || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (this.options.sweeps && this.view === "loading" && firstTime()) {
+    if (this.view === "loading" && this.getOpening()) {
       const left = SWEEP_DEADLINE - performance.now();
       director.sweep(this.clock.now() + left);
-      if (left > 0) setTimeout(() => this.wake(), left + 1);
+      setTimeout(() => this.closeOpening(), Math.max(0, left) + 1);
     }
     if (this.state) director.show(this.state, this.next, this.clock.now());
     return director;
+  }
+
+  /** Não deu tempo de o sol correr: o pôster passa para a hora da tela, e a mesa já abre nela. */
+  private closeOpening(): void {
+    this.wake();
+    if (this.drawn) return;
+    this.opening = false;
+    for (const listener of this.listeners) listener();
   }
 
   private lose(event: Event): void {
@@ -212,7 +231,9 @@ export class StageEngine {
   private reveal(): void {
     this.drawn = true;
     if (this.canvas) this.canvas.dataset.drawn = "";
-    setTimeout(() => this.drawn && this.publish("canvas"), COVER);
+    // Pelo relógio não dá: em aparelho lento a transição começa tarde, e sem o pôster atrás ela sai do escuro.
+    const fades = this.canvas?.getAnimations().map(({ finished }) => finished) ?? [];
+    void Promise.allSettled(fades).then(() => this.drawn && this.publish("canvas"));
   }
 
   private publish(view: StageView): void {
@@ -249,9 +270,7 @@ export class StageEngine {
     // Sem movimento a mesa muda de uma vez só: a fruta da resposta que acabou de chegar é um quadro novo, e único.
     const still = shot && !moving ? JSON.stringify(shot) : "";
     if (shot && (moving || this.moving || this.dirty || still !== this.still)) {
-      const visible = crop(framing, canvas.clientWidth, canvas.clientHeight);
-      painter.draw(shot, visible, canvas.width, canvas.height);
-      this.frames += 1;
+      this.paint(shot);
       this.dirty = false;
       if (!this.drawn) this.reveal();
     }
@@ -263,20 +282,18 @@ export class StageEngine {
     else this.clock.rest();
   }
 
+  private paint(shot: Shot): void {
+    const { painter, canvas } = this;
+    if (!painter || !canvas) return;
+    const visible = crop(shot.orientation, canvas.clientWidth, canvas.clientHeight);
+    painter.draw(shot, visible, canvas.width, canvas.height);
+    this.last = shot;
+    this.frames += 1;
+  }
+
   private slowDown(): void {
     this.quality = this.quality === "full" ? "light" : "still";
     if (this.quality === "still") this.measure();
     this.resize();
-  }
-}
-
-function firstTime(): boolean {
-  try {
-    if (localStorage.getItem(SWEPT)) return false;
-    localStorage.setItem(SWEPT, "1");
-    return true;
-  } catch {
-    // Navegação privada pode negar o armazenamento. Sem memória, a mesa abre direto na hora.
-    return false;
   }
 }

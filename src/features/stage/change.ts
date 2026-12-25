@@ -16,8 +16,8 @@ export const DURATION: Record<ChangeKind, number> = {
   repeat: TIME.repeat,
 };
 
-/** Até onde a troca pode ir sem a cena nova: a luz já se recolheu e a mesa espera na sombra. */
-export const DARK_AT = 220;
+/** A mesa espera na sombra enquanto a larga passa. */
+const DARK_AT = 220;
 
 export interface Look {
   power: number;

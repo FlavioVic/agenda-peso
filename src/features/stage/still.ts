@@ -1,13 +1,17 @@
+import { bandCrop, bandFraming } from "./band";
 import { keyAt, layerPath, sceneInfo } from "./catalog";
-import { crop, density } from "./framing";
+import { density } from "./framing";
 import { daylight, hourPosition, SUNSET } from "./light";
 import { Painter } from "./painter";
 import { readFrom, Shelf } from "./shelf";
 import type { SceneSlot, Shot, Slot, WalkStep } from "./shot";
 
 const SCENE = "booking";
-/** Onde a faixa corta a mesa, de cima para baixo: o peso e a sombra dele ficam inteiros. */
-const DOWN = 0.31;
+/** Do minuto para o seguinte a sombra anda sem se notar. Uma hora diferente dissolve. */
+const JUMP = 5;
+const DISSOLVE = 200;
+/** Às 7h, no quadro do computador, a ponta da sombra passa da beirada da imagem: antes das 8h vale a luz das 8h. */
+const EARLIEST = { landscape: 480, portrait: 420 };
 
 /** Meias horas vizinhas nunca caem no mesmo lugar. */
 const slotOf = (cell: number): SceneSlot => (cell % 2 === 0 ? 0 : 1);
@@ -17,6 +21,14 @@ export interface Still {
   stop: () => void;
 }
 
+/** A foto do quadro de agora fica por cima do novo e some. */
+function dissolve(canvas: HTMLCanvasElement): void {
+  const before = canvas.cloneNode() as HTMLCanvasElement;
+  before.getContext("2d")?.drawImage(canvas, 0, 0);
+  canvas.after(before);
+  before.animate({ opacity: [1, 0] }, { duration: DISSOLVE, easing: "ease-out" }).onfinish = () => before.remove();
+}
+
 /** A mesa de marcar em um canvas próprio, na luz do minuto. Desenha só quando o minuto ou o tamanho mudam. */
 export function drawStill(canvas: HTMLCanvasElement, assets: string): Still | null {
   const gl = canvas.getContext("webgl2", {
@@ -24,12 +36,14 @@ export function drawStill(canvas: HTMLCanvasElement, assets: string): Still | nu
     antialias: false,
     depth: false,
     powerPreference: "low-power",
+    // O quadro continua legível depois de pintado, para o próximo poder dissolver nele.
+    preserveDrawingBuffer: true,
   });
   const info = sceneInfo(SCENE);
   if (!gl || !info) return null;
   const painter = new Painter(gl);
-  painter.allocate("landscape");
   let minutes: number | null = null;
+  let drawn: number | null = null;
   let frame = 0;
 
   const shelf = new Shelf({
@@ -55,25 +69,30 @@ export function drawStill(canvas: HTMLCanvasElement, assets: string): Still | nu
   const draw = () => {
     frame = 0;
     if (minutes === null || !canvas.clientWidth) return;
-    const shown = steps(minutes);
+    const { clientWidth, clientHeight } = canvas;
+    const framing = bandFraming(clientWidth, clientHeight);
+    if (painter.allocate(framing)) shelf.forget();
+    const time = Math.max(minutes, EARLIEST[framing]);
+    const shown = steps(time);
     const files: (readonly [Slot, string])[] = [
-      ["amb0", layerPath(SCENE, "landscape", "amb")],
-      ["height0", layerPath(SCENE, "landscape", "height")],
-      ...shown.map(({ cell }) => [`key${slotOf(cell)}`, layerPath(SCENE, "landscape", { key: keyAt(cell) })] as const),
+      ["amb0", layerPath(SCENE, framing, "amb")],
+      ["height0", layerPath(SCENE, framing, "height")],
+      ...shown.map(({ cell }) => [`key${slotOf(cell)}`, layerPath(SCENE, framing, { key: keyAt(cell) })] as const),
     ];
     for (const [slot, path] of files) shelf.put(slot, path);
     shelf.pump(Infinity);
     if (!files.every(([slot, path]) => shelf.has(slot, path))) return;
 
-    const { clientWidth, clientHeight } = canvas;
-    const scale = density("landscape", clientWidth, clientHeight, devicePixelRatio);
+    if (drawn !== null && Math.abs(minutes - drawn) > JUMP) dissolve(canvas);
+    drawn = minutes;
+    const scale = density(framing, clientWidth, clientHeight, devicePixelRatio);
     canvas.width = Math.round(clientWidth * scale);
     canvas.height = Math.round(clientHeight * scale);
     const [first, second] = shown;
     if (!first) return;
-    const position = hourPosition(minutes);
+    const position = hourPosition(time);
     const shot: Shot = {
-      orientation: "landscape",
+      orientation: framing,
       table: {
         slot: 0,
         key: first.key ?? 0,
@@ -88,11 +107,11 @@ export function drawStill(canvas: HTMLCanvasElement, assets: string): Still | nu
       shown: 0,
       blade: null,
       walk: second ? [first, second] : null,
-      gnomon: position <= SUNSET ? (info.gnomon?.landscape ?? null) : null,
+      gnomon: position <= SUNSET ? (info.gnomon?.[framing] ?? null) : null,
       cells: [],
       wind: { strength: 0, seconds: 0 },
     };
-    painter.draw(shot, crop("landscape", clientWidth, clientHeight, DOWN), canvas.width, canvas.height);
+    painter.draw(shot, bandCrop(framing, clientWidth, clientHeight), canvas.width, canvas.height);
     canvas.dataset.drawn = "";
   };
 

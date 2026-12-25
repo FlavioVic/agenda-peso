@@ -5,6 +5,12 @@ import type { Light } from "./light";
 export type Slot = "amb0" | "amb1" | "key0" | "key1" | "height0" | "height1" | "extra";
 export type SceneSlot = 0 | 1;
 
+/** Onde fixar os objetos das respostas. */
+export interface BakeSlots {
+  scene: SceneSlot;
+  key: SceneSlot;
+}
+
 /** Uma cena na luz de agora, como um dos lados do desenho. */
 export interface Side {
   slot: SceneSlot;

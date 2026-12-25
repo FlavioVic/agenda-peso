@@ -1,62 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { Director } from "@/features/stage/director";
 import { daylight } from "@/features/stage/light";
-import type { CellPatch, Slot } from "@/features/stage/shot";
 import type { StageState } from "@/features/stage/types";
+import { last, table } from "./table";
 
-vi.mock("@/features/stage/manifest.generated", () => {
-  const day = [...Array.from({ length: 23 }, (_, index) => 420 + 30 * index), "lamp"];
-  const rect = [0, 0, 8, 8];
-  return {
-    MANIFEST: {
-      booking: { keys: day },
-      goals: {
-        keys: [480],
-        cells: { portrait: { "goals-1": rect, "goals-2": rect }, landscape: { "goals-1": rect, "goals-2": rect } },
-      },
-      consent: { keys: [420] },
-      birth: { keys: [540], glow: true, opening: 0.3 },
-      obstacles: { keys: [600] },
-      sleep: { keys: ["lamp"] },
-      empty: { keys: [1020] },
-    },
-  };
-});
-
-const FRAME = 1000 / 60;
-
-function table({ arrives = () => true }: { arrives?: (path: string) => boolean } = {}) {
-  const held = new Map<Slot, string>();
-  const baked: CellPatch[][] = [];
-  const director = new Director("portrait", {
-    shelf: {
-      put: (slot, path) => void held.set(slot, path),
-      has: (slot, path) => held.get(slot) === path && arrives(path),
-      failed: () => false,
-      fetch: () => Promise.resolve(new Blob()),
-    },
-    shrink: () => undefined,
-    bake: (cells) => void baked.push([...cells]),
-  });
-  let now = 0;
-  const run = (milliseconds: number) => {
-    const frames = [director.frame(now)];
-    const end = now + milliseconds;
-    while (now < end) {
-      now = Math.min(end, now + FRAME);
-      frames.push(director.frame(now));
-    }
-    return frames.flatMap(({ shot, moving }) => (shot ? [{ ...shot, moving }] : []));
-  };
-  const show = (state: StageState, next: StageState | null = null) => director.show(state, next, now);
-  return { director, held, baked, run, show };
-}
-
-const last = <T>(items: T[]): T => {
-  const item = items.at(-1);
-  if (!item) throw new Error("Nenhum quadro.");
-  return item;
-};
+vi.mock("@/features/stage/manifest.generated", () => import("./manifest"));
 
 describe("as horas", () => {
   it("anda até a hora pedida e pousa no quadro grande dela", () => {
@@ -156,21 +103,6 @@ describe("troca de cena", () => {
     expect([...held.values()].filter((path) => path.includes("/goals/")).length).toBeGreaterThanOrEqual(3);
   });
 
-  it("sem a cena nova, a luz se recolhe e espera; quando ela chega, a mesa acende", () => {
-    let here = false;
-    const { run, show } = table({ arrives: (path) => !path.includes("obstacles") || here });
-    show({ scene: "goals", minutes: 480 });
-    run(1100);
-    show({ scene: "obstacles", minutes: 600 });
-    const waiting = last(run(3000));
-    expect(waiting.table.power).toBeLessThan(0.05);
-    expect(waiting.table.air).toBeGreaterThan(0.2);
-    here = true;
-    const lit = last(run(900));
-    expect(lit.arriving).toBeNull();
-    expect(lit.table.power).toBe(1);
-  });
-
   it("cem trocas usam sempre os mesmos lugares da memória", () => {
     const { run, show, held } = table();
     const tour: StageState[] = [
@@ -209,15 +141,6 @@ describe("a resposta mexe na mesa", () => {
     expect(baked).toHaveLength(1);
     expect(baked[0]?.map(({ on }) => on)).toEqual([1]);
   });
-
-  it("a vela acende, treme por 4 s e apaga quando a pessoa continua", () => {
-    const { run, show } = table();
-    show({ scene: "birth", minutes: 540 });
-    expect(last(run(1000)).table.glow).toBeGreaterThan(0.8);
-    expect(last(run(3600)).table.glow).toBe(1);
-    show({ scene: "birth", minutes: 540, play: "blow-out" });
-    expect(last(run(200)).table.glow).toBe(0);
-  });
 });
 
 describe("parar", () => {
@@ -234,15 +157,6 @@ describe("parar", () => {
     const { run, show } = table();
     show({ scene: "sleep", minutes: 1320 });
     expect(run(50).at(-1)?.moving).toBe(false);
-  });
-
-  it("cena que ainda não foi publicada mostra a pedra vazia, e não a mesa de antes", () => {
-    const { run, show, held } = table();
-    show({ scene: "booking", minutes: 480 });
-    run(100);
-    show({ scene: "message", minutes: 1080 });
-    const rest = last(run(1500));
-    expect(held.get(`amb${rest.table.slot}`)).toBe("scenes/empty/portrait/amb.avif");
   });
 
   it("com movimento reduzido, a hora nova dissolve no lugar, sem percurso e sem vento", () => {

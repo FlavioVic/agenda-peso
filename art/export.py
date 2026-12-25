@@ -2,6 +2,7 @@
 
 python3 art/export.py booking               final renders -> public/scenes/booking
 python3 art/export.py booking --from preview    small stand-ins while the final ones are not ready
+python3 art/export.py --posters             a colour changed in light.json: grades every poster again
 python3 art/export.py --data                only the generated TypeScript
 
 Every file gets the best quality that fits the limit of the screen. When even `QUALITY[0]` does not
@@ -32,11 +33,17 @@ from lib.lights import LIGHT
 REPOSITORY = ART.parent
 SCENES = REPOSITORY / "public" / "scenes"
 STAGE = REPOSITORY / "src" / "features" / "stage"
-QUALITY = (55, 84)
+QUALITY = (50, 84)
 # The small hours only pass by in motion. All of them fit in one picture, row by row.
 LOW_SIDE, LOW_COLUMNS, LOW_QUALITY = 480, 6, 52
 KB = 1024
-LIMIT = {"low": 160 * KB, "poster": 90 * KB, "screen": 150 * KB, "screen-with-variant": 260 * KB}
+LIMIT = {
+    "low": 160 * KB,
+    "poster": 90 * KB,
+    "poster-hour": 56 * KB,
+    "screen": 150 * KB,
+    "screen-with-variant": 260 * KB,
+}
 
 
 class TooBig(Exception):
@@ -79,15 +86,39 @@ def _write(path: Path, data: bytes) -> int:
     return len(data)
 
 
-def _poster(pixels: np.ndarray, path: Path) -> int:
+def _poster(pixels: np.ndarray, path: Path, limit: int) -> int:
     """The first thing on screen: as good as the limit allows."""
-    for quality in range(82, 40, -4):
+    for quality in range(82, 24, -4):
         buffer = io.BytesIO()
         Image.fromarray(pixels).save(buffer, "WEBP", quality=quality, method=6)
-        if buffer.tell() <= LIMIT["poster"]:
+        if buffer.tell() <= limit:
             path.write_bytes(buffer.getvalue())
             return buffer.tell()
     raise TooBig(f"{path}: {buffer.tell() // KB} KB")
+
+
+def _posters(target: Path, keys: list, orientation: str, opening: float) -> int:
+    """One graded picture per hour, from the published layers: nobody waits in front of an hour that was not asked.
+
+    The stage opens on the first hour of the list, so that one is `poster.webp`. Returns its size.
+    """
+    first = 0
+    for when in keys:
+        shown, view = load_exported(target, when, orientation)
+        picture = compose.picture(shown, when, view, opening=opening)
+        if when == keys[0]:
+            first = _poster(picture, target / "poster.webp", LIMIT["poster"])
+        else:
+            _poster(picture, target / f"poster-{when}.webp", LIMIT["poster-hour"])
+    return first
+
+
+def regrade(scene_id: str) -> None:
+    """The colour of the light enters after the render, and only the posters carry it: no layer is touched."""
+    scene = json.loads((SCENES / scene_id / "scene.json").read_text())
+    for orientation in ORIENTATIONS:
+        size = _posters(SCENES / scene_id / orientation, scene["keys"], orientation, scene.get("opening", 1.0))
+        print(f"{scene_id} {orientation}: {len(scene['keys'])} posters, the first with {size / KB:.0f} KB")
 
 
 def load_exported(folder: Path, when: int | str, orientation: str, prefix: str = "") -> tuple[dict, Frame]:
@@ -171,12 +202,9 @@ def export_scene(scene_id: str, source: str) -> dict:
                 problems.append(f"{target}/{prefix}low.avif: {sizes['low'] / KB:.0f} KB")
         if screen > limit:
             problems.append(f"{target}: {screen / KB:.0f} KB on screen, limit {limit // KB} KB")
-        # The stage opens on the first hour of the list, so the poster is always that one.
-        first = keys[0]
-        shown, view = load_exported(target, first, orientation)
-        opening = getattr(module, "OPENING", 1.0)
-        poster = _poster(compose.picture(shown, first, view, opening=opening), target / "poster.webp")
-        scene[orientation] = {"width": view.width, "height": view.height, "poster": first}
+        poster = _posters(target, keys, orientation, getattr(module, "OPENING", 1.0))
+        frame = CONFIG["frames"][orientation]
+        scene[orientation] = {"width": frame["width"], "height": frame["height"], "poster": keys[0]}
         total = sum(f.stat().st_size for f in target.rglob("*.*"))
         print(
             f"{scene_id} {orientation}: {screen / KB:.0f} KB on screen, low {sizes.get('low', 0) / KB:.0f} KB, "
@@ -219,7 +247,9 @@ def write_data() -> None:
     (STAGE / "manifest.generated.ts").write_text(
         header
         + _typescript(
-            "MANIFEST", scenes, "Scenes ready in public/scenes: hours (the poster is the first) and objects of the answers."
+            "MANIFEST",
+            scenes,
+            "Scenes ready in public/scenes: hours (the poster is the first) and objects of the answers.",
         )
     )
     window = {
@@ -282,10 +312,14 @@ def main() -> None:
     parser.add_argument("scenes", nargs="*")
     parser.add_argument("--from", dest="source", choices=("final", "preview"), default="final")
     parser.add_argument("--data", action="store_true", help="only the generated TypeScript")
+    parser.add_argument("--posters", action="store_true", help="only the posters, from the published layers")
     parser.add_argument("--references", type=Path, help="also write the graded main hours here")
     options = parser.parse_args()
     failed = False
-    if not options.data:
+    if options.posters:
+        for scene_id in options.scenes or sorted(p.parent.name for p in SCENES.glob("*/scene.json")):
+            regrade(scene_id)
+    elif not options.data:
         for scene_id in options.scenes or scene_ids():
             try:
                 export_scene(scene_id, options.source)

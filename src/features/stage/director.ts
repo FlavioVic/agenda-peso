@@ -1,27 +1,26 @@
 import { Answers } from "./answers";
 import { hasWholeDay, keyPosition, layerPath, nearestKey, orEmpty, posterKey, sceneInfo } from "./catalog";
-import { AT_REST, DARK_AT, DURATION, lookAt, type ChangeKind, type Look } from "./change";
+import { AT_REST, type Look } from "./change";
 import { Day } from "./day";
 import type { Orientation } from "./framing";
 import { daylight, hourPosition, LAMP_AT, SUNSET } from "./light";
 import { openingTime, settle, Wind } from "./motion";
-import { flameAt, flickering, load, moodLevel, placeFor, type Placed } from "./placed";
+import {
+  emptyFor,
+  flameAt,
+  flickering,
+  keepEmptyNear,
+  kindOf,
+  lacks,
+  load,
+  moodLevel,
+  placeFor,
+  type Placed,
+} from "./placed";
 import type { Shelf } from "./shelf";
-import type { CellPatch, SceneSlot, Shot, Side } from "./shot";
+import type { BakeSlots, CellPatch, SceneSlot, Shot, Side } from "./shot";
+import { Swap } from "./swap";
 import type { StageState } from "./types";
-
-interface Change {
-  to: Placed;
-  kind: ChangeKind;
-  elapsed: number;
-  waited: number;
-  ready: boolean;
-}
-
-export interface BakeSlots {
-  scene: SceneSlot;
-  key: SceneSlot;
-}
 
 interface DirectorOptions {
   shelf: Pick<Shelf, "put" | "has" | "failed" | "fetch">;
@@ -36,8 +35,7 @@ export interface Frame {
   moving: boolean;
 }
 
-const [PATIENCE, QUICK, KINDLE, SETTLE] = [120, 1000, 240, 900];
-const HURRY = 2.5;
+const [QUICK, KINDLE, BLOW, SETTLE] = [1000, 240, 180, 900];
 
 const other = (slot: SceneSlot): SceneSlot => (slot === 0 ? 1 : 0);
 
@@ -49,7 +47,7 @@ export class Director {
   private wanted: StageState | null = null;
   private next: StageState | null = null;
   private table: Placed | null = null;
-  private change: Change | null = null;
+  private change: Swap | null = null;
   private last = 0;
   private lastChange = -QUICK;
   private sweepUntil = 0;
@@ -58,6 +56,10 @@ export class Director {
   private readonly day = new Day();
   private readonly wind = new Wind();
   private readonly answers = new Answers();
+  private readonly stock = {
+    load: (place: Placed) => load(this.options.shelf, this.orientation, place),
+    lacks: (place: Placed) => lacks(this.options.shelf, this.orientation, place),
+  };
 
   constructor(
     private readonly orientation: Orientation,
@@ -79,7 +81,7 @@ export class Director {
     const place = this.change?.to.scene === state.scene ? this.change.to : this.table;
     if (place?.scene !== state.scene) return;
     if (moodLevel(state) !== place.mood.target) place.mood.to(moodLevel(state), now, this.calm ? 0 : 700);
-    if (state.play === "blow-out") place.flame.to(0, now, 180);
+    if (state.play === "blow-out") place.flame.to(0, now, this.calm ? 0 : BLOW);
   }
 
   /** A pessoa tocou na tela: a varredura de abertura para e a mesa dissolve na luz da hora. */
@@ -104,17 +106,25 @@ export class Director {
 
   // ---- entrar e trocar ----
 
-  private load(place: Placed): boolean {
-    return load(this.options.shelf, this.orientation, place);
-  }
-
   private enter(wanted: StageState, now: number): void {
     const info = sceneInfo(wanted.scene);
     const opening = info && hasWholeDay(info) && this.sweepUntil > now && !this.calm;
     // A folha de horas vem junto: sem ela em dois segundos, o sol não corre.
     if (opening) void this.options.shelf.fetch(layerPath(wanted.scene, this.orientation, "sheet"));
     const place = placeFor(wanted, { key: opening ? posterKey(info) : null, slot: 0, keySlot: 0 });
-    if (place && this.load(place)) this.land(place, now);
+    if (!place) return;
+    const { shelf } = this.options;
+    const candle = place.info.glow && layerPath(place.scene, this.orientation, "glow");
+    if (candle) shelf.put("extra", candle);
+    if (this.stock.load(place)) {
+      if (candle && !shelf.has("extra", candle) && !shelf.failed(candle)) return;
+      // O pôster já mostra a vela acesa: a mesa entra por cima dele com a mesma luz.
+      if (candle && shelf.has("extra", candle) && wanted.play !== "blow-out") place.flame.to(1, now, 0);
+      this.land(place, now);
+    } else if (this.stock.lacks(place)) {
+      const empty = emptyFor(place, { slot: 1, keySlot: 1 });
+      if (empty && this.stock.load(empty)) this.land(empty, now);
+    }
   }
 
   private land(place: Placed, now: number): void {
@@ -122,6 +132,7 @@ export class Director {
     this.change = null;
     this.answers.clear();
     if (hasWholeDay(place.info)) this.day.land(keyPosition(place.key), place.keySlot);
+    else if (place.scene !== "empty") keepEmptyNear(this.options.shelf, this.orientation);
     if (this.wanted?.scene === place.scene && this.wanted.play === "settle") this.settleFrom = now;
   }
 
@@ -132,24 +143,20 @@ export class Director {
     return place.key === nearestKey(place.info, wanted.minutes);
   }
 
-  private kindFor(from: Placed, to: Placed, wanted: StageState, now: number): ChangeKind {
-    if (this.calm || from.scene === to.scene || now - this.lastChange < QUICK) return "repeat";
-    if (wanted.direction === "back") return "back";
-    const lampOn = to.key === "lamp" && from.key !== "lamp";
-    return lampOn || to.scene === "consent" || to.scene === "done" ? "turn" : "step";
-  }
-
   private begin(from: Placed, wanted: StageState, now: number): void {
     const { shelf } = this.options;
     const to = placeFor(wanted, { slot: other(from.slot), keySlot: other(from.keySlot) });
     if (!to) return;
+    this.day.release(to.keySlot);
+    // Com a pedra vazia na tela não há pressa nem sombra: ela espera acesa até a cena estar inteira.
+    if (from.scene === "empty" && !this.stock.load(to)) return;
     const patches = this.answers.patches(from, this.orientation, now).filter(({ on }) => on > 0);
     if (patches.length > 0) this.options.bake(patches, { scene: from.slot, key: from.keySlot });
     this.answers.clear();
-    this.day.release(to.keySlot);
     if (from.info.glow) from.flame.to(0, now, 160);
     if (to.info.glow) shelf.put("extra", layerPath(to.scene, this.orientation, "glow"));
-    this.change = { to, kind: this.kindFor(from, to, wanted, now), elapsed: 0, waited: 0, ready: false };
+    const kind = this.calm || now - this.lastChange < QUICK ? "repeat" : kindOf(from, to, wanted.direction);
+    this.change = new Swap(from, to, kind);
     this.lastChange = now;
   }
 
@@ -163,21 +170,14 @@ export class Director {
       return;
     }
     const { change } = this;
-    // Mudar de ideia no meio faz a troca voltar de onde está; uma terceira cena apressa a que está passando.
-    const rate = this.shows(change.to, wanted) ? 1 : this.shows(table, wanted) ? -1 : HURRY;
-    change.ready ||= this.load(change.to);
-    if (change.ready) change.elapsed += step * rate;
-    else this.wait(change, step * Math.sign(rate));
-    if (change.elapsed <= 0 && rate < 0) this.change = null;
-    else if (change.ready && change.elapsed >= DURATION[change.kind]) this.land(change.to, now);
-  }
-
-  /** A cena nova ainda não chegou: depois de um instante a luz se recolhe e a mesa espera na sombra. */
-  private wait(change: Change, step: number): void {
-    change.waited += Math.abs(step);
-    if (this.calm) return;
-    if (change.waited > PATIENCE && change.elapsed === 0) change.kind = "turn";
-    if (change.kind === "turn") change.elapsed = Math.min(DARK_AT, Math.max(0, change.elapsed + step));
+    const towards = this.shows(change.to, wanted) ? "forward" : this.shows(table, wanted) ? "back" : "another";
+    change.advance(step, towards, this.stock);
+    if (towards === "back" && change.undone) this.change = null;
+    else if (change.landed) {
+      this.land(change.to, now);
+      // Pousou na pedra ou numa mesa que já não é a pedida: a certa é chamada agora, porque pode não haver outro quadro.
+      this.advance(wanted, 0, now);
+    }
   }
 
   // ---- com a cena na mesa ----
@@ -186,7 +186,7 @@ export class Director {
     if (hasWholeDay(table.info) && !this.calm) this.followDay(table, wanted, now);
     if (table.info.glow) this.lightCandle(table, wanted, now);
     if (table.info.cells) this.answer(table, wanted, now);
-    else this.prepare(table, now);
+    else if (this.shows(table, wanted)) this.prepare(table, now);
   }
 
   private followDay(table: Placed, wanted: StageState, now: number): void {
@@ -243,7 +243,7 @@ export class Director {
       if (this.day.resting(now) === null) return;
       this.day.release(next.keySlot);
     }
-    this.load(next);
+    this.stock.load(next);
   }
 
   // ---- o quadro ----
@@ -267,7 +267,7 @@ export class Director {
 
   private compose(table: Placed, now: number): Shot {
     const { change } = this;
-    const look = change ? lookAt(change.kind, change.elapsed) : AT_REST;
+    const look = change?.look ?? AT_REST;
     // Também sem movimento: quando o aparelho não acompanha e o palco desiste no meio, a luz sai de onde está.
     const walking = hasWholeDay(table.info) && this.day.resting(now) === null;
     const position = this.day.position(now);
