@@ -52,7 +52,7 @@ export const intakeFields: Record<FieldId, FieldText> = {
   weight: { label: "Peso" },
   height: { label: "Altura" },
   conditions: { label: "Problemas de saúde" },
-  conditionDetails: { label: "Quer explicar melhor?", example: "Descobri num exame do ano passado" },
+  conditionDetails: { label: "Quer explicar melhor?", example: "Trato há dois anos" },
   takesMedication: { label: "Toma remédio, vitamina ou suplemento" },
   medications: {
     label: "Quais, e quanto de cada?",

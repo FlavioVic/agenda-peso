@@ -5,7 +5,7 @@ import type { NoteView } from "@/application/contracts";
 import { visit as words } from "@/content/visit";
 import { slotAt } from "@/domain/scheduling/time";
 import { useGateway, useNow } from "@/features/shell";
-import { noteStorage } from "@/features/staff/shell";
+import { noteStorage, SAVE_NOW } from "@/features/staff/shell";
 import { Button } from "@/features/ui";
 import { createNoteKeeper, type NoteState } from "./note-keeper";
 import styles from "./notes.module.css";
@@ -33,11 +33,10 @@ export function useNote(appointmentId: string, note: NoteView) {
   useEffect(() => {
     keeper.recover();
     const flush = () => void keeper.flush();
-    window.addEventListener("online", flush);
-    window.addEventListener("pagehide", flush);
+    const moments = ["online", "pagehide", SAVE_NOW];
+    for (const moment of moments) window.addEventListener(moment, flush);
     return () => {
-      window.removeEventListener("online", flush);
-      window.removeEventListener("pagehide", flush);
+      for (const moment of moments) window.removeEventListener(moment, flush);
       keeper.stop();
     };
   }, [keeper]);

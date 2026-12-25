@@ -48,23 +48,26 @@ export function Reschedule({ appointment, isMain, isOpen, onToggle, onDone }: Re
     });
   };
 
-  const move = () =>
-    run(async () => {
-      if (!slot) return;
+  const move = async () => {
+    const isMoved = await run(async () => {
+      if (!slot) return false;
       const result = await gateway.reschedule(appointment.id, slot);
-      if (!result.ok) return setProblem(words.errors[result.error]);
+      if (!result.ok) {
+        setProblem(words.errors[result.error]);
+        return false;
+      }
       setMoved(slot);
       onToggle(false);
       onDone();
+      return true;
     });
+    return isMoved ?? false;
+  };
 
   return (
-    <div className={isMain ? styles.whole : undefined}>
+    <div className={isMain || isOpen ? styles.whole : undefined}>
       {moved ? (
-        <>
-          <Done>{words.done(moved)}</Done>
-          <SendMessage look="main" wide appointmentId={appointment.id} kind="rescheduled" onSent={onDone} />
-        </>
+        <Done>{words.done(moved)}</Done>
       ) : (
         <Button
           look={isMain && !isOpen ? "main" : "quiet"}
@@ -86,14 +89,43 @@ export function Reschedule({ appointment, isMain, isOpen, onToggle, onDone }: Re
             problem={days?.length === 0 ? (problem ?? booking.time.empty) : problem}
             onChange={setSlot}
           />
-          <Button wide disabled={!slot} waiting={isWorking ? system.working : null} onClick={() => void move()}>
-            {slot ? words.submit(slot) : booking.time.pickTime}
+          {slot && <p>{words.to(slot)}</p>}
+        </div>
+      </Unfold>
+      {/* Uma peça só, antes e depois de mudar: é ela que lembra que a mensagem abriu e pergunta se foi. */}
+      {(slot && isOpen) || moved ? (
+        <SendMessage
+          look="main"
+          wide
+          appointmentId={appointment.id}
+          kind="rescheduled"
+          label={moved ? undefined : words.submitAndTell}
+          before={moved ? undefined : move}
+          onSent={onDone}
+        />
+      ) : (
+        isOpen && (
+          <Button wide disabled>
+            {booking.time.pickTime}
+          </Button>
+        )
+      )}
+      {isOpen && (
+        <div className={styles.others}>
+          <Button
+            look="text"
+            disabled={!slot}
+            waiting={isWorking ? system.working : null}
+            reserve={[system.working]}
+            onClick={() => void move()}
+          >
+            {words.submitOnly}
           </Button>
           <Button look="text" onClick={() => onToggle(false)}>
             {words.keep}
           </Button>
         </div>
-      </Unfold>
+      )}
     </div>
   );
 }

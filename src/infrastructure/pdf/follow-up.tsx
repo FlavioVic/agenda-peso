@@ -4,7 +4,7 @@ import { PAPER } from "@/design/tokens";
 import { lowerFirst } from "@/domain/intake/display";
 import { FIELDS } from "@/domain/intake/fields";
 import type { ReportChange, ReportTopic } from "@/domain/intake/types";
-import { Line } from "./line";
+import { Line, Part, subjectOf } from "./line";
 import { BODY, RULING, styles } from "./styles";
 
 /** Mais linhas do que uma folha inteira tem: a sobra é cortada. */
@@ -21,14 +21,16 @@ const local = StyleSheet.create({
 
 /** A lista inteira, com quadradinho para riscar à caneta. O que tem motivo vem antes e pesa mais. */
 export function Topics({ topics }: { topics: ReportTopic[] }) {
-  return topics.map(({ id, text, raised }, index) => (
-    <Line key={id} subject={index === 0 ? pdf.topics : undefined}>
+  const subject = subjectOf(pdf.topics);
+  const lines = topics.map(({ id, text, raised }, index) => (
+    <Line key={id} subject={index === 0 ? subject : undefined}>
       <View style={styles.row}>
         <View style={local.box} />
         <Text style={[styles.answer, raised ? styles.strong : {}]}>{text}</Text>
       </View>
     </Line>
   ));
+  return <Part subject={subject}>{lines}</Part>;
 }
 
 /** A opção entra na frase em minúscula. O que a pessoa escreveu vai entre aspas, numa linha só. */
@@ -39,10 +41,11 @@ function quoted(fieldId: string, value: string | null) {
 }
 
 export function Changes({ changes }: { changes: ReportChange[] }) {
-  return changes.map(({ fieldId, label, before, after }, index) => {
+  const subject = subjectOf(pdf.changes);
+  const lines = changes.map(({ fieldId, label, before, after }, index) => {
     const change = pdf.change({ before: quoted(fieldId, before), after: quoted(fieldId, after) });
     return (
-      <Line key={fieldId} subject={index === 0 ? pdf.changes : undefined} longest={change}>
+      <Line key={fieldId} subject={index === 0 ? subject : undefined} longest={change}>
         <View style={styles.row}>
           <Text style={styles.question}>{label}</Text>
           <Text style={styles.answer}>{change}</Text>
@@ -50,6 +53,7 @@ export function Changes({ changes }: { changes: ReportChange[] }) {
       </Line>
     );
   });
+  return <Part subject={subject}>{lines}</Part>;
 }
 
 /** Ocupa o que sobrar da última folha, como a página de um caderno. */

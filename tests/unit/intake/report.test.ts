@@ -47,7 +47,7 @@ describe("os três exemplos", () => {
     expect(Object.fromEntries(result.sections.map(({ id, unanswered }) => [id, unanswered]))).toEqual({
       goal: ["Recado"],
       health: [],
-      routine: ["O que atrapalha", "Jeito de comer", "Não come", "Atividade física", "Sono"],
+      routine: ["O que atrapalha", "Jeito de comer", "Comidas que não come", "Atividade física", "Sono"],
       day: ["Manhã", "Almoço", "Tarde", "Noite"],
     });
   });

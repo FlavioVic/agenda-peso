@@ -78,7 +78,13 @@ export function useIntake({ appointment, start, onClosed }: IntakeOptions) {
     saver.listen({
       onStatus: (status) => {
         setConnected(status === "saved");
-        setMoment((before) => ({ ...before, isSaved: before.hasAnswered && status === "saved" }));
+        const isSaved = status === "saved";
+        setMoment((before) => ({
+          ...before,
+          isSaved: before.hasAnswered && isSaved,
+          // Chegou: dizer que ainda falta salvar passaria a ser mentira.
+          notice: isSaved && before.notice === words.saving.waiting ? null : before.notice,
+        }));
       },
       onOther: (common, theirs) => {
         const mine = answersIn(latest.current, context);

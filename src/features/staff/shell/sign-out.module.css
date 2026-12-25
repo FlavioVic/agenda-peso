@@ -1,0 +1,28 @@
+/* Desce do alto por cima da página, na largura dela: é a única pergunta que não espera a pessoa rolar. */
+.panel {
+  position: absolute;
+  inset: var(--head) 0 auto;
+  z-index: 4;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--side) var(--space-4);
+  background: var(--ground);
+}
+
+.panel::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--hairline);
+  content: "";
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-6);
+}

@@ -39,7 +39,7 @@ const teenager: Answers = {
   allergy: "yes",
   allergyFoods: ["milk"],
   allergyReactions: ["diarrhea", "bloating"],
-  eatingPattern: ["everything"],
+  eatingPattern: ["fasting"],
   dislikes: "Berinjela",
   exercises: "yes",
   activities: "Vôlei na escola, 3 vezes por semana",

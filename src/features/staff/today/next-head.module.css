@@ -77,8 +77,8 @@
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(to bottom, rgb(19 23 27 / 0.94) 3.25rem, rgb(19 23 27 / 0) 8.5rem),
-      linear-gradient(to top, var(--ground), rgb(19 23 27 / 0) 5rem);
+      linear-gradient(to bottom, rgb(23 25 27 / 0.94) 3.25rem, rgb(23 25 27 / 0) 8.5rem),
+      linear-gradient(to top, var(--ground), rgb(23 25 27 / 0) 5rem);
     content: "";
     pointer-events: none;
   }

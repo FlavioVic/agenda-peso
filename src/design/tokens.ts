@@ -1,7 +1,7 @@
 /** Os mesmos valores de tokens.css, para a cena, o PDF e o movimento. `tests/unit/design` compara os dois. */
 
 export const SHADE = {
-  ground: "#13171b",
+  ground: "#17191b",
   groundNear: "#1c2126",
   groundLit: "#4a443c",
   ink: "#f2ece2",

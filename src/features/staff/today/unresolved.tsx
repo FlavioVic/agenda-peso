@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Day, StaffAppointment } from "@/application/contracts";
-import { capitalize, clock, longSlot } from "@/content/format";
+import { capitalize, clock, datedSlot } from "@/content/format";
 import { today as words } from "@/content/today";
 import { visit as visitWords } from "@/content/visit";
 import { compareSlots } from "@/domain/scheduling/time";
@@ -60,7 +60,7 @@ export function Unresolved({ appointments, today }: { appointments: StaffAppoint
             <li key={id} className={styles.item}>
               <Link to={paths.visit(id)} className={styles.person}>
                 <span className={styles.name}>{patient.name}</span>
-                <span className={styles.when}>{day === today ? clock(start) : capitalize(longSlot(appointment))}</span>
+                <span className={styles.when}>{day === today ? clock(start) : capitalize(datedSlot(appointment))}</span>
               </Link>
               <div className={styles.answers} role="group" aria-label={patient.name}>
                 {outcome ? (

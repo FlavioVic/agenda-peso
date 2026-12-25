@@ -4,26 +4,52 @@ import type { IntakeReport, VisitView } from "@/application/contracts";
 import { consent } from "@/content/consent";
 import { today as todayWords } from "@/content/today";
 import { visit as words } from "@/content/visit";
+import { DownloadIcon } from "@/design";
 import { slotAt } from "@/domain/scheduling/time";
-import { useGateway, useNavigation } from "@/features/shell";
+import { paths, useGateway, useNavigation } from "@/features/shell";
 import { SendMessage } from "@/features/staff/shell";
-import { Disclosure } from "@/features/ui";
+import { ButtonLink, Disclosure } from "@/features/ui";
 import { Previous } from "./previous";
 import { Alerts, Answers } from "./report";
 import styles from "./visit.module.css";
 
-/** O que se lê antes e durante: atenção, a última vez e as respostas. Em retorno, as respostas são as antigas. */
-export function Reading({ view }: { view: VisitView }) {
-  const { report, previous, lastIntake, olderReports } = view;
-  const shown = report ?? lastIntake?.report ?? null;
+/** Em retorno, as respostas são as antigas. */
+const shownIn = ({ report, lastIntake }: VisitView) => report ?? lastIntake?.report ?? null;
+
+/** O que não pode passar: se as respostas chegaram e do que cuidar. */
+export function FirstLook({ view }: { view: VisitView }) {
+  const { report, lastIntake } = view;
+  const shown = shownIn(view);
   return (
-    <div className={styles.reading}>
+    <div className={styles.first}>
       <Situation view={view} />
       {shown && (
         <Alerts report={shown} from={report ? null : lastIntake && todayWords.next.alertsFrom(lastIntake.day)} />
       )}
+    </div>
+  );
+}
+
+/** O que se lê antes e durante: a última vez e as respostas. */
+export function Reading({ view }: { view: VisitView }) {
+  const { report, previous, lastIntake, olderReports } = view;
+  const navigation = useNavigation();
+  const shown = shownIn(view);
+  return (
+    <div className={styles.reading}>
       {previous && <Previous previous={previous} />}
-      {!report && lastIntake && <h2 className={styles.from}>{words.report.fromBefore(lastIntake.day)}</h2>}
+      {!report && lastIntake && (
+        <div className={styles.before}>
+          <h2 className={styles.from}>{words.report.fromBefore(lastIntake.day)}</h2>
+          <ButtonLink
+            look="text"
+            href={navigation.href(paths.intakePdf(lastIntake.appointmentId))}
+            icon={<DownloadIcon size="1.25rem" />}
+          >
+            {words.report.pdf}
+          </ButtonLink>
+        </div>
+      )}
       {shown && <Answers report={shown} />}
       {report && <p className={styles.soft}>{words.report.sentAt(slotAt(report.submittedAt))}</p>}
       {olderReports.length > 0 && <Older reports={olderReports} />}

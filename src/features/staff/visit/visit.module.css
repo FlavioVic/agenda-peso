@@ -37,6 +37,12 @@
   color: var(--ink-soft);
 }
 
+/* Não é erro: é o que se confere na porta. */
+.same {
+  margin-top: var(--space-2);
+  font-weight: 600;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -51,12 +57,18 @@
   margin-top: var(--space-5);
 }
 
+.first,
 .reading {
   container-type: inline-size;
 }
 
+.first:empty {
+  display: none;
+}
+
+.first > * + *,
 .reading > * + * {
-  margin-top: var(--space-6);
+  margin-top: var(--space-5);
 }
 
 .panel {
@@ -109,6 +121,14 @@
   color: var(--ink-soft);
 }
 
+.before {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-5);
+}
+
 .version {
   padding-block: var(--space-4) var(--space-5);
 }
@@ -135,20 +155,18 @@
     margin-top: 0;
   }
 
-  /* No computador as anotações já estão à vista. */
-  .jump {
-    display: none;
-  }
-
   .columns {
     grid-template-columns: minmax(0, 1fr) minmax(22rem, 27rem);
-    column-gap: clamp(3rem, 5.5vw, 6rem);
+    grid-template-rows: auto 1fr;
+    gap: var(--space-6) clamp(3rem, 5.5vw, 6rem);
   }
 
   /* Quem lê o relatório até o fim não perde a folha de vista. */
   .panel {
     position: sticky;
     top: var(--space-5);
+    grid-row: 1 / -1;
+    grid-column: 2;
     align-self: start;
     max-height: calc(100dvh - 2 * var(--space-5));
     overflow: hidden auto;

@@ -9,8 +9,11 @@ import { lightFromTouch } from "./thread";
 import thread from "./thread.module.css";
 
 interface LookProps {
-  /** `main`: a chapa de latão, uma por tela. `quiet`: palavra com fio. `text`: voltar, sair e o que é menor. */
-  look?: "main" | "quiet" | "text" | undefined;
+  /**
+   * `main`: a chapa de latão, uma por tela. `hollow`: no lugar dela, quando a ação é passar adiante. `quiet`: palavra com
+   * fio. `text`: voltar, sair e o que é menor.
+   */
+  look?: "main" | "hollow" | "quiet" | "text" | undefined;
   /** Para apagar, cancelar e o que não tem volta. */
   danger?: boolean | undefined;
   /** Ocupa a coluna inteira também no computador. No celular a chapa já ocupa. */
@@ -94,14 +97,22 @@ export function ButtonLink({
   );
 }
 
+const isPlate = (look: LookProps["look"]) => look === "main" || look === "hollow";
+
 const lookOf = ({ look = "main", danger, wide }: Pick<LookProps, "look" | "danger" | "wide">) =>
-  classes(styles.button, look === "main" ? plate.main : styles[look], danger && styles.danger, wide && plate.wide);
+  classes(
+    styles.button,
+    isPlate(look) ? plate.main : styles[look],
+    look === "hollow" && plate.hollow,
+    danger && styles.danger,
+    wide && plate.wide,
+  );
 
 function Face({ look, icon, reserve = [], children }: Pick<LookProps, "look" | "icon" | "reserve" | "children">) {
   return (
     <>
       {icon}
-      <span className={classes(styles.words, look !== "main" && thread.thread)} data-thread>
+      <span className={classes(styles.words, !isPlate(look) && thread.thread)} data-thread>
         <span>{children}</span>
         {reserve.map((words) => (
           <span key={words} className={styles.held} aria-hidden="true">

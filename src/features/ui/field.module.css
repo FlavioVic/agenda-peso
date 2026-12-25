@@ -85,6 +85,11 @@
   color: var(--alert);
 }
 
+/* Com problema, o texto encostaria no rótulo do campo de baixo e pareceria dele. */
+.field:has([aria-invalid]) .words {
+  margin-bottom: var(--after-problem, var(--space-3));
+}
+
 .note {
   flex: none;
   margin-left: auto;

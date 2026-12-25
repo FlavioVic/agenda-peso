@@ -33,12 +33,6 @@ export const useTouch = () =>
 const isWritten = (id: FieldId) => !("options" in FIELDS[id]);
 const MISSING: Partial<Record<FieldId, { missing?: string; invalid?: string }>> = words.problems;
 
-/** O espaço mantém a altura da linha: nada anda quando "Salvo" chega. */
-const statusOf = ({ isConnected, moment }: Intake) => {
-  if (!isConnected) return words.saving.waiting;
-  return moment.isSaved && !moment.isLeaving ? words.saving.done : "\u00a0";
-};
-
 export function questionView(
   { intake, appointment }: { intake: Intake; appointment: PatientAppointment },
   { screen, step, fixing }: QuestionPlace,
@@ -65,7 +59,14 @@ export function questionView(
     // Com opções na tela, a ação fica presa embaixo, à vista. Só de escrever, ela vem logo depois do campo.
     hasField: screen !== "day" && all.every(({ id }) => isWritten(id)),
     onSubmit: intake.advance,
-    status: statusOf(intake),
+    saved: intake.isConnected && moment.isSaved ? words.saving.done : null,
+    // Vazio, o lugar do aviso fica guardado: nada anda quando a internet cai.
+    status: intake.isConnected ? null : words.saving.waiting,
+    exit: !fixing && !moment.isLeaving && (
+      <Button look="text" disabled={isBusy} autoFocus={moment.hasStayed} onClick={intake.askToLeave}>
+        {words.leave.open}
+      </Button>
+    ),
     children: (
       <>
         {noticeOf(intake)}
@@ -104,16 +105,11 @@ export function questionView(
               </Button>
             </div>
           ),
-          leave: !fixing && (
-            <Button look="text" disabled={isBusy} autoFocus={moment.hasStayed} onClick={intake.askToLeave}>
-              {words.leave.open}
-            </Button>
-          ),
           action: (
-            // Deixar para a consulta é uma saída, e não o convite: o latão só chega com a resposta.
+            // Deixar para a consulta é uma saída, e não o convite: o latão só chega com a resposta, no mesmo lugar e tamanho.
             <Button
               type="submit"
-              look={isBlank && next && !missing ? "quiet" : "main"}
+              look={isBlank && next && !missing ? "hollow" : "main"}
               wide
               disabled={Boolean(missing)}
               waiting={waiting === "send" ? words.sending : null}

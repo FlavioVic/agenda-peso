@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { busy, findBookingOptions } from "@/app/_server/pages";
+import { SHARE_IMAGE } from "@/app/share-image";
 import { booking } from "@/content/booking";
 import { BookingScreen } from "@/features/booking";
 
@@ -8,7 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const options = await findBookingOptions();
   if (!options) return {};
   const { title, description } = booking.meta(options.responsible.professionalName);
-  return { title: { absolute: title }, description, openGraph: { title, description, url: "/", locale: "pt_BR" } };
+  const openGraph = { title, description, url: "/", locale: "pt_BR", images: [SHARE_IMAGE] };
+  return { title: { absolute: title }, description, openGraph };
 }
 
 export default async function BookingPage() {

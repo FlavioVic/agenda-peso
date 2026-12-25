@@ -10,7 +10,7 @@ import { FilledPassword } from "./filled-password";
 import { gateways, intakePdf, practice } from "./gateways";
 import { Restart } from "./restart";
 import { leaveTo } from "./hash-navigation";
-import { findScreen, findStaffShell } from "./screens";
+import { findScreen, findStaffNotFound, findStaffShell } from "./screens";
 
 interface Route {
   /** `:id` casa com um pedaço qualquer do endereço. */
@@ -49,12 +49,10 @@ function staffScreen<Name extends ScreenName>(
     async open(id) {
       const [StaffShell, dueNotices, content] = await Promise.all([findStaffShell(), practice.countDue(), open(id)]);
       return (
-        content && (
-          <StaffShell dueNotices={dueNotices}>
-            {content}
-            {foot}
-          </StaffShell>
-        )
+        <StaffShell dueNotices={dueNotices}>
+          {content ?? (await findStaffNotFound())}
+          {content && foot}
+        </StaffShell>
       );
     },
   };

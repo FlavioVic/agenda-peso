@@ -55,7 +55,7 @@ export const intake = {
     title: "Suas respostas",
     /** O que a pessoa deixou para falar é um combinado, e não um buraco. */
     leftForVisit: "Vamos falar na consulta",
-    editable: "Dá para mudar até a hora da consulta.",
+    editable: "Toque numa resposta para mudar. Vale até a hora da consulta.",
     change: (question: string) => `Mudar: ${question}`,
     send: "Mandar o que mudou",
     unchanged: "Voltar para a consulta",
@@ -74,13 +74,13 @@ export const intake = {
   problems: {
     goals: { missing: "Marque pelo menos um." },
     birthDate: { missing: "Escreva dia, mês e ano.", invalid: "Confira a data: dia, mês e ano com 4 números." },
-    guardianName: { missing: "Escreva o nome do responsável.", invalid: "Escreva o nome do responsável." },
+    guardianName: { missing: "Falta o responsável.", invalid: "Escreva o nome do responsável." },
     sexAtBirth: { missing: "Escolha uma das três." },
     weight: { invalid: "Confira o número. Vale com vírgula." },
     height: { invalid: "Confira a altura, como 165 ou 1,65." },
     takesMedication: { missing: "Escolha sim ou não." },
     allergy: { missing: "Escolha uma das três." },
-    allergyFoods: { missing: "Marque pelo menos uma comida." },
+    allergyFoods: { missing: "Marque uma comida." },
     otherAllergyFood: { missing: "Escreva que comida é." },
   } satisfies Partial<Record<FieldId, { missing?: string; invalid?: string }>>,
 };

@@ -1,4 +1,5 @@
-export { forgetNotes, noteStorage, setOwnDevice, type NoteStorage } from "./own-device";
+export { noteStorage, SAVE_NOW, setOwnDevice, type NoteStorage } from "./own-device";
+export { StaffNotFound } from "./not-found";
 export { Page } from "./page";
 export { SendMessage } from "./send-message";
 export { StaffShell } from "./staff-shell";

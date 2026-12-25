@@ -10,7 +10,7 @@ import type { Booking } from "./use-booking";
 
 export type ScreenView = Omit<ComponentProps<typeof Screen>, "id">;
 
-const { time, person } = words;
+const { time } = words;
 /** "Primeira", e não "Primeira consulta": ao lado de "Retorno" ninguém confunde, e as quatro cabem numa linha. */
 export const shortKind = (kind: VisitKind) => kindNames[kind].split(" ", 1)[0] ?? kindNames[kind];
 export const dayName = ({ day, isFree }: DayOption) => (isFree ? time.day(day) : time.dayWithoutTimes(day));
@@ -87,7 +87,7 @@ export function timeView(booking: Booking): ScreenView {
     ) : (
       <div className={start === null ? styles.early : styles.ready}>
         <Button wide type="submit" disabled={start === null}>
-          {day === null || start === null ? time.pickTime : person.submit({ day, start })}
+          {day === null || start === null ? time.pickTime : time.next}
         </Button>
       </div>
     ),

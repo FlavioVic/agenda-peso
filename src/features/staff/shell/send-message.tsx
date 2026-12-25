@@ -5,6 +5,7 @@ import type { PreparedNotice } from "@/application/contracts";
 import { messageActions, messageErrors, notices as words } from "@/content/notices";
 import { system } from "@/content/system";
 import { WhatsAppIcon } from "@/design";
+import { TIME } from "@/design/tokens";
 import type { PatientNoticeKind } from "@/domain/notices/types";
 import { useGateway } from "@/features/shell";
 import { Button, ButtonLink } from "@/features/ui";
@@ -15,11 +16,14 @@ interface SendMessageProps {
   appointmentId: string;
   kind: PatientNoticeKind;
   /** No lugar das palavras de sempre: "Pedir as respostas". */
-  label?: string;
+  label?: string | undefined;
   look?: "main" | "quiet" | "text";
   wide?: boolean;
-  /** O que precisa acontecer antes de a mensagem existir: derrubar os links antigos, por exemplo. */
-  before?: () => Promise<void>;
+  /**
+   * O que precisa acontecer antes de a mensagem existir: derrubar os links antigos, por exemplo. `false` desiste dela, e
+   * quem chamou diz por quê.
+   */
+  before?: (() => Promise<boolean | void>) | undefined;
   /** Disse que mandou: a contagem de avisos mudou. */
   onSent?: () => void;
 }
@@ -34,14 +38,18 @@ export function SendMessage({ appointmentId, kind, label, look = "quiet", wide, 
   const question = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
-    if (step.name !== "ready") question.current?.focus({ preventScroll: true });
+    if (step.name === "ready") return;
+    question.current?.focus({ preventScroll: true });
+    // Quem chamou pode estar fechando o que havia em cima: só depois a pergunta está no lugar dela.
+    const settled = setTimeout(() => question.current?.scrollIntoView({ block: "nearest" }), TIME.textIn);
+    return () => clearTimeout(settled);
   }, [step.name]);
 
   const open = async () => {
     // A aba nasce no próprio toque: depois da espera, o navegador já a trataria como propaganda.
     const tab = window.open("about:blank", "_blank");
     const result = await run(async () => {
-      await before?.();
+      if ((await before?.()) === false) return undefined;
       return gateway.prepareMessage(appointmentId, kind);
     });
     if (!result?.ok) {
@@ -112,16 +120,24 @@ export function SendMessage({ appointmentId, kind, label, look = "quiet", wide, 
 
 function Blocked({ message }: { message: PreparedNotice }) {
   const [isCopied, setCopied] = useState(false);
+  const text = useRef<HTMLParagraphElement>(null);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(message.text);
+      setCopied(true);
+    } catch {
+      // Quem barrou a aba costuma barrar isto também: o texto fica marcado, pronto para copiar à mão.
+      if (text.current) getSelection()?.selectAllChildren(text.current);
+    }
+  };
   return (
     <div>
       <p className={styles.note}>{words.blocked}</p>
-      <p className={styles.text}>{message.text}</p>
+      <p ref={text} className={styles.text}>
+        {message.text}
+      </p>
       <div className={styles.line}>
-        <Button
-          look="quiet"
-          reserve={[words.copied]}
-          onClick={() => void navigator.clipboard.writeText(message.text).then(() => setCopied(true))}
-        >
+        <Button look="quiet" reserve={[words.copied]} onClick={() => void copy()}>
           {isCopied ? words.copied : words.copy}
         </Button>
         <ButtonLink look="text" href={message.whatsappUrl} target="_blank" rel="noopener noreferrer">

@@ -47,9 +47,11 @@ describe("a hora", () => {
     expect(page).toContain("Escolha uma hora");
   });
 
-  test("com hora, a ação diz qual", () => {
+  test("com hora, a ação segue: só o botão que marca de verdade diz Marcar", () => {
     const choice = { ...firstChoice(options), start: 660 };
-    expect(html(timeView(booking({ choice })))).toContain("Marcar quarta, 11h");
+    const page = html(timeView(booking({ choice })));
+    expect(page).toContain("Continuar");
+    expect(page).not.toContain("Marcar quarta");
   });
 
   test("não pergunta o que só tem uma resposta", () => {
@@ -90,9 +92,9 @@ describe("marcada", () => {
     expect(title).toBe("Quarta, 30 de dezembro, 11h Está marcado. Não precisa confirmar.");
   });
 
-  test("primeira consulta: responder é a ação, com quantas são e que a consulta vale sem elas", () => {
-    expect(view()).toContain("11 perguntas. A consulta vale sem elas.");
-    expect(view({ mode: "online" })).toContain("12 perguntas.");
+  test("primeira consulta: responder é a ação, com quantas são, sobre o quê e que são opcionais", () => {
+    expect(view()).toContain("11 perguntas sobre saúde e rotina. São opcionais.");
+    expect(view({ mode: "online" })).toContain("12 perguntas sobre");
     expect(view()).toMatch(/href="\/anamnese"[^>]*>[\s\S]*Responder agora/);
   });
 

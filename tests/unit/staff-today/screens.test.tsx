@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, test } from "vitest";
 import type { Instant, StaffGateway, TodayView, VisitView } from "@/application/contracts";
+import { patient } from "@/content/patients";
 import { addMinutes, instantOf, slotAt } from "@/domain/scheduling/time";
 import { ClockProvider, GatewayProvider, NavigationProvider, paths, type Path } from "@/features/shell";
 import { StaffShell } from "@/features/staff/shell";
@@ -132,20 +133,36 @@ describe("a consulta aberta", () => {
   const page = (initial = view, now = clock.now()) =>
     read(show(gateway, now, paths.visit(initial.appointment.id), <VisitScreen initial={initial} />));
 
-  test("retorno abre com a atenção, a última vez e as respostas antigas, nessa ordem", () => {
+  test("retorno abre com a atenção, a folha, a última vez e as respostas antigas, nessa ordem", () => {
     const text = page().split("Conversar no WhatsApp")[1]!;
     const places = [
       "Atenção",
+      "Anotações",
       view.previous!.note!,
       "Objetivo e recado",
+      "Um dia comum",
       "Saúde",
       "Rotina",
-      "Um dia comum",
       "Perguntar",
     ];
     const found = places.map((words) => text.indexOf(words));
     expect(found).not.toContain(-1);
     expect(found).toEqual([...found].sort((a, b) => a - b));
+  });
+
+  test("o que se repetia vira uma linha, e a dúvida do link só aparece para quem está mandando", () => {
+    const text = page();
+    expect(text).toMatch(/Usa remédio ou suplemento: sim Glargina/);
+    expect(text).toContain("58 anos, masculino");
+    expect(text).toContain("cintura 102,5 cm");
+    expect(text).toContain("Baixar PDF");
+    expect(text).toContain("Mandar o link");
+    expect(text).not.toContain("Mandou para a pessoa errada?");
+  });
+
+  test("quem disse que é a primeira e já tem ficha: o aviso vem junto do nome", () => {
+    expect(page()).not.toContain(patient.duplicate);
+    expect(page({ ...view, matchesFile: true })).toContain(patient.duplicate);
   });
 
   test("Veio, Faltou e retorno só aparecem quando a consulta começa", () => {

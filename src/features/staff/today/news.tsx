@@ -7,7 +7,7 @@ import styles from "./lists.module.css";
 export function News({ items }: { items: NewsItem[] }) {
   if (items.length === 0) return null;
   return (
-    <section className={styles.news} data-place="side" aria-labelledby="what-changed">
+    <section className={styles.news} aria-labelledby="what-changed">
       <h2 id="what-changed" className={styles.heading}>
         {words.news.heading}
       </h2>

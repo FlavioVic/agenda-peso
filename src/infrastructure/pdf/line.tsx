@@ -21,13 +21,41 @@ const local = StyleSheet.create({
     fontSize: 10.5,
     fontWeight: WEIGHT.chosen,
   },
+  again: { top: 5 },
   /** Encosta na borda da folha: numa pasta fechada, dá para ver quem pede cuidado, mesmo sem cor. */
   tab: { position: "absolute", left: -MARGIN.left, top: 0, bottom: -1, width: 30, backgroundColor: PAPER.ink },
 });
 
+/** O assunto de uma parte e a folha em que ela começou, que o motor só sabe na hora de paginar. */
+export interface Subject {
+  title: string;
+  begin: (page: number) => void;
+  hasBegunBefore: (page: number) => boolean;
+}
+
+/** Um por parte, a cada documento. O React do servidor não tem contexto: quem monta a parte passa o assunto às linhas. */
+export function subjectOf(title: string): Subject {
+  let first = Infinity;
+  return { title, begin: (page) => void (first = page), hasBegunBefore: (page) => page > first };
+}
+
+/** Uma parte da folha. Se ela continua na folha seguinte, o assunto é escrito de novo na margem. */
+export function Part({ subject, children }: { subject: Subject; children: ReactNode }) {
+  return (
+    <View>
+      <Text
+        fixed
+        style={[local.subject, local.again]}
+        render={({ pageNumber }) => (subject.hasBegunBefore(pageNumber) ? subject.title : "")}
+      />
+      {children}
+    </View>
+  );
+}
+
 interface LineProps {
   /** Só na primeira linha de cada parte. Vai na mesma peça que a resposta, então nunca fica só no pé da folha. */
-  subject?: string | undefined;
+  subject?: Subject | undefined;
   /** O texto mais comprido da linha: passando muito, ela pode se partir entre duas folhas. */
   longest?: string;
   tab?: boolean;
@@ -38,7 +66,8 @@ export function Line({ subject, longest = "", tab = false, children }: LineProps
   return (
     <View wrap={linesOf(longest) > LONGEST_BLOCK} style={[local.line, subject ? local.opening : {}]}>
       {tab && <View style={local.tab} />}
-      {subject && <Text style={local.subject}>{subject}</Text>}
+      {subject && <View render={({ pageNumber }) => (subject.begin(pageNumber), null)} />}
+      {subject && <Text style={local.subject}>{subject.title}</Text>}
       {children}
     </View>
   );

@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import { notices as noticeWords } from "@/content/notices";
 import { staffShell as words } from "@/content/today";
 import { Signature } from "@/design";
-import { paths, useGateway, useNavigation, type Path } from "@/features/shell";
-import { forgetNotes } from "./own-device";
-import { PlaceButton, PlaceLink } from "./place";
+import { paths, useNavigation, type Path } from "@/features/shell";
+import { SignOut } from "./sign-out";
+import { PlaceLink } from "./place";
 import { placeOf, type Place } from "./places";
 import styles from "./staff-shell.module.css";
 
@@ -26,14 +26,7 @@ const PLACES: { place: Place; to: Path; name: string }[] = [
 /** A moldura do painel: quatro lugares, embaixo no celular e no alto no computador. Ajustes fica à parte. */
 export function StaffShell({ dueNotices, children }: StaffShellProps) {
   const navigation = useNavigation();
-  const gateway = useGateway("staff");
   const current = placeOf(navigation.path);
-
-  const leave = async () => {
-    forgetNotes();
-    await gateway.signOut();
-    navigation.replace(paths.signIn);
-  };
 
   return (
     <div className={styles.frame}>
@@ -64,7 +57,7 @@ export function StaffShell({ dueNotices, children }: StaffShellProps) {
           <PlaceLink to={paths.settings} isCurrent={current === "settings"}>
             {words.settings}
           </PlaceLink>
-          <PlaceButton onClick={() => void leave()}>{words.signOut}</PlaceButton>
+          <SignOut />
         </div>
       </header>
       <main className={styles.main}>{children}</main>

@@ -16,7 +16,20 @@
   justify-content: space-between;
 }
 
-.progress {
+.aside {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+
+.aside > button {
+  justify-content: flex-end;
+  margin-block: calc(-0.5 * var(--touch));
+}
+
+.progress,
+.saved {
+  white-space: nowrap;
   color: var(--ink-soft);
   margin-bottom: 0.4rem;
   font-size: var(--text-small);
@@ -35,73 +48,6 @@
 
 .content {
   margin-top: var(--space-4);
-}
-
-/* Presa embaixo quando o texto é comprido; quando é curto, no pé da tela, onde o polegar está. */
-.bar {
-  --bar-gap: var(--space-5);
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  margin-top: auto;
-  padding: var(--bar-gap) 0 max(var(--space-5), env(safe-area-inset-bottom));
-  isolation: isolate;
-}
-
-/* Quem chega pelo teclado, ou pela pergunta que se abriu, para acima da barra e não atrás dela. */
-html:has(.bar) {
-  scroll-padding-block: 1rem 7rem;
-}
-
-/* A lista some na sombra antes de chegar nos botões. */
-.bar::before {
-  position: absolute;
-  inset: 0 calc(-1 * var(--side)) 0;
-  z-index: -1;
-  background: linear-gradient(to top, rgb(23 25 27 / 0.996) calc(100% - 1.25rem), rgb(23 25 27 / 0));
-  opacity: 0;
-  content: "";
-  pointer-events: none;
-}
-
-.bar[data-stuck]::before {
-  opacity: 1;
-}
-
-/* Quando este ponto aparece, a barra já está no lugar dela. */
-.end {
-  height: 1px;
-  margin-top: -1px;
-}
-
-.status {
-  min-height: 1.4em;
-  color: var(--ink-soft);
-  font-size: var(--text-small);
-  line-height: 1.4;
-}
-
-.status:empty {
-  min-height: 0;
-}
-
-.line {
-  display: flex;
-  align-items: center;
-  gap: var(--space-5);
-}
-
-.action {
-  flex: 1;
-}
-
-.typing .bar {
-  position: static;
-  margin-top: 0;
-}
-
-.typing .bar::before {
-  display: none;
 }
 
 /* A assinatura traz a própria altura, em `style`; aqui ela só segue a da tela. */
@@ -124,34 +70,34 @@ html:has(.bar) {
   .column {
     --strip-bleed: 0px;
   }
-
-  .bar {
-    margin-top: 0;
-  }
-
-  /* A coluna não chega à beira, mas o escuro embaixo dela chega. */
-  .bar::before {
-    right: -100vw;
-  }
 }
 
-/* Paisagem: a mesma condição do palco. O texto fica à esquerda, no meio da altura. */
+/* Paisagem: a mesma condição do palco. O texto fica à esquerda. */
 @media (min-width: 44em) and (min-aspect-ratio: 1/1) {
   .screen {
     --side: 6vw;
+    --column: 26.25rem;
+  }
+
+  /* Tela de ler e responder: ao lado de uma mesa grande, letra de formulário some. Ela cresce com a altura que houver. */
+  .roomy {
+    --column: 33rem;
+    --text-body: clamp(1.0625rem, 2.25vh, 1.3125rem);
+    --text-small: clamp(0.9375rem, 1.95vh, 1.125rem);
+    font-size: var(--text-body);
   }
 
   .head {
     top: max(2.5rem, env(safe-area-inset-top));
     right: auto;
-    width: min(40vw, 26.25rem);
+    width: min(40vw, var(--column));
   }
 
   .column {
     --strip-bleed: 0px;
-    justify-content: center;
     width: 40vw;
-    padding-block: 6rem 4.5rem;
+    /* O título fica sempre na mesma altura, e o que uma resposta abre cresce para baixo: nada foge do dedo. */
+    padding-block: max(6rem, 30vh - 6.75rem) 4.5rem;
   }
 
   .name {
@@ -159,30 +105,26 @@ html:has(.bar) {
   }
 
   .content {
-    max-width: 26.25rem;
+    max-width: var(--column);
     margin-top: var(--space-6);
-  }
-
-  .bar {
-    --bar-gap: var(--space-6);
-    max-width: 26.25rem;
-    margin-top: 0;
-  }
-
-  .bar::before {
-    right: -3rem;
-    mask-image: linear-gradient(to left, transparent, #000 3rem);
   }
 }
 
-/* Tela baixa ou zoom alto: uma barra presa comeria a resposta. Ela vai para o fim do texto. */
-@media (max-height: 30em) {
-  .bar {
-    position: static;
-    margin-top: 0;
+@media (max-height: 30em) and (min-width: 44em) and (min-aspect-ratio: 1/1) {
+  .head {
+    top: max(1rem, env(safe-area-inset-top));
+    width: 46vw;
   }
 
-  .bar::before {
-    display: none;
+  .name {
+    height: 1.625rem;
+  }
+
+  .column {
+    padding-block: 4.25rem 1.5rem;
+  }
+
+  .content {
+    margin-top: var(--space-3);
   }
 }

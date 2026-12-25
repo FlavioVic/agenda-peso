@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { IntakeReport } from "@/application/contracts";
 import { patient as patientWords } from "@/content/patients";
 import { visit as words } from "@/content/visit";
+import { joinDetails } from "@/domain/intake/join-details";
 import { classes } from "@/features/ui/classes";
 import styles from "./report.module.css";
 
@@ -43,32 +44,35 @@ export function Alerts({ report, from }: AlertsProps) {
   );
 }
 
-/** Objetivo e recado, saúde, números, rotina, dia comum e o que perguntar: a mesma ordem do PDF (D79). */
+/**
+ * O que a pessoa quer e o que ela come vêm primeiro: é por aí que a conversa anda. Saúde e rotina, que se consultam,
+ * ficam lado a lado embaixo. O PDF, que se lê de uma vez, segue a ordem dele (D79).
+ */
 export function Answers({ report }: { report: IntakeReport }) {
   const { sections, figures, topics } = report;
   const raised = topics.filter((topic) => topic.raised);
-  const before = sections.filter(({ id }) => id === "goal" || id === "health");
-  const after = sections.filter(({ id }) => id === "routine" || id === "day");
+  const section = (wanted: ReportSection["id"], layout?: string) =>
+    sections.filter(({ id }) => id === wanted).map((found) => <Section key={wanted} section={found} layout={layout} />);
   return (
     <>
-      {before.map((section) => (
-        <Section key={section.id} section={section} />
-      ))}
+      {section("goal")}
+      {section("day", styles.across)}
+      <div className={styles.pair}>
+        {section("health")}
+        {section("routine")}
+      </div>
       {figures.length > 0 && (
         <Block title={words.report.figures}>
-          <dl className={styles.rows}>
+          <dl className={classes(styles.rows, styles.across)}>
             {figures.map(({ id, label, value, note }) => (
               <Row key={id} label={label} value={value} note={note} />
             ))}
           </dl>
         </Block>
       )}
-      {after.map((section) => (
-        <Section key={section.id} section={section} />
-      ))}
       {raised.length > 0 && (
         <Block title={words.report.topics}>
-          <ul className={styles.plain}>
+          <ul className={classes(styles.plain, styles.topics)}>
             {raised.map(({ id, text }) => (
               <li key={id}>{text}</li>
             ))}
@@ -79,14 +83,16 @@ export function Answers({ report }: { report: IntakeReport }) {
   );
 }
 
-function Section({ section }: { section: IntakeReport["sections"][number] }) {
+type ReportSection = IntakeReport["sections"][number];
+
+function Section({ section, layout }: { section: ReportSection; layout?: string | undefined }) {
   const { title, rows, unanswered } = section;
   if (rows.length === 0 && unanswered.length === 0) return null;
   return (
     <Block title={title}>
-      <dl className={styles.rows}>
-        {rows.map(({ fieldId, label, value }) => (
-          <Row key={fieldId} label={label} value={value} />
+      <dl className={classes(styles.rows, layout)}>
+        {joinDetails(rows).map(({ fieldId, label, value }) => (
+          <Row key={fieldId} label={label} value={value} isLoud={fieldId === "message"} />
         ))}
       </dl>
       {unanswered.length > 0 && <p className={styles.soft}>{words.report.unanswered(unanswered)}</p>}
@@ -94,9 +100,17 @@ function Section({ section }: { section: IntakeReport["sections"][number] }) {
   );
 }
 
-function Row({ label, value, note }: { label: string; value: string | null; note?: string | null }) {
+interface RowProps {
+  label: string;
+  value: string | null;
+  note?: string | null;
+  /** O recado: é a voz da pessoa, e a letra diz isso. */
+  isLoud?: boolean;
+}
+
+function Row({ label, value, note, isLoud }: RowProps) {
   return (
-    <div className={styles.row}>
+    <div className={classes(styles.row, isLoud && styles.loud)}>
       <dt>{label}</dt>
       <dd className={classes(value === null && styles.missing)}>
         {value ?? words.report.notAnswered}

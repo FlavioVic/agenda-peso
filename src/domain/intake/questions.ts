@@ -42,7 +42,7 @@ export const SCREENS: readonly Screen[] = [
       { id: "birthDate", required: always },
       { id: "guardianName", when: ({ age }) => isBetween(age, 0, 17), required: always },
       { id: "sexAtBirth", required: always },
-      { id: "pregnancy", when: ({ age, has }) => has("sexAtBirth", "female") && isBetween(age, 10, 55) },
+      { id: "pregnancy", when: ({ age, has }) => has("sexAtBirth", "female") && isBetween(age, 12, 55) },
     ],
   },
   { id: "obstacles", optional: true, questions: [{ id: "obstacles" }] },
@@ -80,7 +80,11 @@ export const SCREENS: readonly Screen[] = [
       { id: "allergyReactions", when: mayReact, step: 2 },
     ],
   },
-  { id: "pattern", optional: true, questions: [{ id: "eatingPattern" }, { id: "dislikes" }] },
+  {
+    id: "pattern",
+    optional: true,
+    questions: [{ id: "eatingPattern" }, { id: "dislikes", when: ({ has }) => !has("eatingPattern", "everything") }],
+  },
   {
     id: "activity",
     optional: true,

@@ -75,15 +75,3 @@ export function Row({ lead, title, detail, aside, actions, to, onPress, isCurren
     </li>
   );
 }
-
-/** Onde o dia está: um fio de latão que atravessa a lista, com a hora. */
-export function NowRow({ label, time }: { label: string; time: string }) {
-  return (
-    <li className={styles.now}>
-      <span className={styles.time}>
-        <span className={styles.unseen}>{label} </span>
-        {time}
-      </span>
-    </li>
-  );
-}

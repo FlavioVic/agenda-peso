@@ -1,6 +1,6 @@
 import type { Minutes, Mode, Slot, VisitKind } from "@/domain/scheduling/types";
 import { kindNames, modeNames } from "./booking";
-import { capitalize, clock, count, duration, longDay, longSlot, shortSlot, spokenSlot } from "./format";
+import { atClock, capitalize, clock, count, duration, longDay, longSlot, shortSlot, spokenSlot } from "./format";
 import { tryAgainAt } from "./system";
 
 const OPEN_FROM_WHATSAPP = "Abra pelo link que está no seu WhatsApp";
@@ -15,7 +15,7 @@ export const appointment = {
     if (days === 0) return minutes <= 90 ? `Começa em ${duration(minutes)}` : "É hoje";
     return days === 1 ? "É amanhã" : `Faltam ${days} dias`;
   },
-  hours: (start: Minutes, end: Minutes) => `Das ${clock(start)} às ${clock(end)}`,
+  hours: (start: Minutes, end: Minutes) => `Das ${clock(start)} ${atClock(end)}`,
   withWhom: (professionalName: string) => `Com ${professionalName}`,
   type: (kind: VisitKind, mode: Mode) => `${kindNames[kind]}, ${modeNames[mode].toLowerCase()}`,
   openMap: "Abrir no mapa",

@@ -142,40 +142,10 @@
   min-height: 4.75rem;
 }
 
-/* A bolinha é o peso visto de longe, parado em cima da hora. */
-.now {
-  position: relative;
-  z-index: 1;
-  height: 0;
-}
-
-.now::before {
-  position: absolute;
-  inset: -1px 0 auto;
-  height: 2px;
-  background: var(--mark);
-  content: "";
-}
-
-.now::after {
-  position: absolute;
-  top: -0.3125rem;
-  left: -0.125rem;
-  width: 0.625rem;
-  height: 0.625rem;
-  border-radius: 50%;
-  background: var(--mark);
-  content: "";
-}
-
-.time {
-  position: absolute;
-  right: 0;
-  bottom: 0.25rem;
-  color: var(--mark-text);
-  font-weight: var(--weight-chosen);
-  font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
+/* O fim da linha de cima é da hora de agora: em tela estreita o texto quebra antes dela. */
+.row:has(+ [data-now]) .detail,
+.row:has(+ [data-now]) .main:not(:has(.detail)) {
+  padding-right: 3.25rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

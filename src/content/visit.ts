@@ -1,6 +1,6 @@
 import type { IntakeStatus } from "@/domain/intake/types";
 import type { Day, Minutes, Slot } from "@/domain/scheduling/types";
-import { capitalize, clock, fullDate, longSlot, shortSlot } from "./format";
+import { atClock, capitalize, datedSlot, fullDate, longSlot, shortSlot } from "./format";
 
 /** A consulta aberta no painel. */
 export const visit = {
@@ -42,7 +42,7 @@ export const visit = {
   note: {
     label: "Anotações",
     saving: "Salvando",
-    savedAt: (minutes: Minutes) => `Salvo às ${clock(minutes)}`,
+    savedAt: (minutes: Minutes) => `Salvo ${atClock(minutes)}`,
     unsaved: "Ainda não salvou. O texto está guardado neste aparelho.",
     recovered: "Este pedaço não tinha sido salvo. Confira e continue.",
     conflict: {
@@ -81,7 +81,7 @@ export const visit = {
     open: "Marcar retorno",
     after: (days: number) => `Em ${days} dias`,
     sameTime: "Mesma hora",
-    submit: (slot: Slot) => `Marcar ${shortSlot(slot)}`,
+    submit: (slot: Slot) => `Marcar ${datedSlot(slot)}`,
     done: (slot: Slot) => `Retorno marcado: ${longSlot(slot)}.`,
     empty: "Nenhuma hora livre nesse dia. Escolha outro.",
   },

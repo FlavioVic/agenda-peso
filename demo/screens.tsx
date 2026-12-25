@@ -25,7 +25,9 @@ const features = import.meta.glob<ScreenModule>([
   "../src/features/**/index.ts",
   "!../src/features/{shell,ui,stage,staff/shell}/index.ts",
 ]);
-const staffShells = import.meta.glob<{ StaffShell?: StaffShell }>("../src/features/staff/shell/index.ts");
+const staffShells = import.meta.glob<{ StaffShell?: StaffShell; StaffNotFound?: ComponentType }>(
+  "../src/features/staff/shell/index.ts",
+);
 
 /** Tela que ainda não existe aparece como o dado que ela vai receber. Quando a pasta a exporta, ela entra sozinha. */
 export async function findScreen<Name extends ScreenName>(name: Name): Promise<ComponentType<ScreenProps<Name>>> {
@@ -37,4 +39,11 @@ export async function findScreen<Name extends ScreenName>(name: Name): Promise<C
 export async function findStaffShell(): Promise<StaffShell> {
   const [load] = Object.values(staffShells);
   return (await load?.())?.StaffShell ?? (({ children }) => children);
+}
+
+/** Endereço do painel que não existe continua dentro da moldura dele. */
+export async function findStaffNotFound(): Promise<ReactNode> {
+  const [load] = Object.values(staffShells);
+  const NotFound = (await load?.())?.StaffNotFound;
+  return NotFound && <NotFound />;
 }

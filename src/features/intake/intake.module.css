@@ -3,6 +3,12 @@
   --answer: clamp(1.25rem, 2.7vh, 1.5rem);
 }
 
+@media (min-width: 44em) and (min-aspect-ratio: 1/1) {
+  .questions {
+    --answer: clamp(1.25rem, 3vh, 1.6875rem);
+  }
+}
+
 .flow {
   font-size: var(--answer);
   line-height: 1.3;

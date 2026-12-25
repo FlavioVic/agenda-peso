@@ -9,7 +9,7 @@ import { signInFor } from "@/features/sign-in/destination";
 import * as patientActions from "../_server/patient-actions";
 import * as staffActions from "../_server/staff-actions";
 import { connectGateway, type Refusal } from "./reply";
-import { forgetNotes, setOwnDevice } from "@/features/staff/shell";
+import { setOwnDevice } from "@/features/staff/shell";
 
 /** A tela que quiser mostra `message`, que já diz para esperar. As outras caem no "não deu certo" de sempre. */
 class TooManyRequests extends Error {
@@ -42,12 +42,9 @@ export function PatientGatewayProvider({ children }: { children: ReactNode }) {
   return <GatewayProvider gateways={gateways}>{children}</GatewayProvider>;
 }
 
-/** Entrar e sair mudam também o que o aparelho pode guardar da anotação, e isso só o navegador sabe fazer. */
+/** Entrar muda também o que o aparelho pode guardar da anotação, e isso só o navegador sabe fazer. */
 function connectStaff(refuse: (refusal: Refusal) => Promise<never>): StaffGateway {
-  const gateway = connectGateway<StaffGateway>(staffActions, (refusal) => {
-    if (refusal === "signed_out") forgetNotes();
-    return refuse(refusal);
-  });
+  const gateway = connectGateway<StaffGateway>(staffActions, refuse);
   return {
     ...gateway,
     async signIn(input) {

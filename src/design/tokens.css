@@ -8,7 +8,7 @@
   color-scheme: dark;
 
   /* Pedra na sombra. O texto mora aqui. */
-  --ground: #13171b;
+  --ground: #17191b;
   /* Uma lasca mais clara: linha tocada, faixa de hoje. Nunca com borda nem sombra. */
   --ground-near: #1c2126;
   /* Pedra no sol, para o degradê de quando não há cena. Nenhum texto em cima. */

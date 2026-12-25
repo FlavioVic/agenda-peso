@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NoticesScreen } from "@/app/_client/pending";
+import { NoticesScreen } from "@/features/staff/notices";
 import { staffPage } from "@/app/_server/pages";
 import { notices } from "@/content/notices";
 import { paths } from "@/features/shell/paths";

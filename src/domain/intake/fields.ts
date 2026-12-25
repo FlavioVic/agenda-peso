@@ -172,7 +172,7 @@ export const FIELDS = {
       religious: "Restrição religiosa",
     },
   },
-  dislikes: { kind: "text", label: "Não come", maxLength: 300 },
+  dislikes: { kind: "text", label: "Comidas que não come", maxLength: 300 },
   exercises: { kind: "single", label: "Atividade física", options: { yes: "Sim", no: "Não" } },
   activities: { kind: "text", label: "Qual e com que frequência", maxLength: 300 },
   morning: { kind: "longtext", label: "Manhã", maxLength: LONG_TEXT },

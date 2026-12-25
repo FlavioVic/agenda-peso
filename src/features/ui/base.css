@@ -29,6 +29,8 @@
 
 html {
   background: var(--ground);
+  /* Num monitor grande a letra, a coluna e o respiro crescem juntos com a mesa. Até 1600 por 900 nada muda. */
+  font-size: clamp(100%, min(0.99vw, 1.76vh), 150%);
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
 }

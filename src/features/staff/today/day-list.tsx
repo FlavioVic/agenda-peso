@@ -21,7 +21,7 @@ export function DayList({ agenda, now, next }: DayListProps) {
   const plan = planDay(agenda, agenda.day === now.day ? now.start : null);
   const hasVisits = agenda.items.length > 0;
   return (
-    <section className={styles.day} data-place="day" aria-labelledby="the-day">
+    <section className={styles.day} aria-labelledby="the-day">
       <h2 id="the-day" className={styles.date}>
         {words.date(agenda.day)}
       </h2>

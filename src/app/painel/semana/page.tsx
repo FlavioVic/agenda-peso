@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { WeekScreen } from "@/app/_client/pending";
 import { staffPage } from "@/app/_server/pages";
 import { agenda } from "@/content/agenda";
 import { mondayOf, slotAt } from "@/domain/scheduling/time";
 import { paths } from "@/features/shell/paths";
+import { WeekScreen } from "@/features/staff/agenda";
 
 export const metadata: Metadata = { title: agenda.title };
 

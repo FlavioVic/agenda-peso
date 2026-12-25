@@ -57,16 +57,12 @@ export function personView(booking: Booking): ScreenView {
       </div>
     ),
     status: trouble.status,
-    action: (
-      <div className={trouble.status ? styles.told : undefined}>
-        {trouble.mustTalk ? (
-          <TalkButton phone={options.practicePhone} />
-        ) : (
-          <Button wide type="submit" waiting={isBooking ? text.submitting : null}>
-            {text.submit(slot)}
-          </Button>
-        )}
-      </div>
+    action: trouble.mustTalk ? (
+      <TalkButton phone={options.practicePhone} />
+    ) : (
+      <Button wide type="submit" waiting={isBooking ? text.submitting : null}>
+        {text.submit(slot)}
+      </Button>
     ),
   };
 }

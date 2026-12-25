@@ -1,27 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
-
 import { Director } from "@/features/stage/director";
 import { daylight } from "@/features/stage/light";
 import type { CellPatch, Slot } from "@/features/stage/shot";
 import type { StageState } from "@/features/stage/types";
 
 vi.mock("@/features/stage/manifest.generated", () => {
-  const both = (poster: number | "lamp") => ({ portrait: { poster }, landscape: { poster } });
   const day = [...Array.from({ length: 23 }, (_, index) => 420 + 30 * index), "lamp"];
   const rect = [0, 0, 8, 8];
   return {
     MANIFEST: {
-      booking: { keys: day, variants: ["base"], ...both(420) },
+      booking: { keys: day },
       goals: {
         keys: [480],
-        variants: ["base", "full"],
-        ...both(480),
         cells: { portrait: { "goals-1": rect, "goals-2": rect }, landscape: { "goals-1": rect, "goals-2": rect } },
       },
-      consent: { keys: [420], variants: ["base"], ...both(420) },
-      birth: { keys: [540], variants: ["base"], ...both(540), glow: true, opening: 0.3 },
-      obstacles: { keys: [600], variants: ["base"], ...both(600) },
-      sleep: { keys: ["lamp"], variants: ["base"], ...both("lamp") },
+      consent: { keys: [420] },
+      birth: { keys: [540], glow: true, opening: 0.3 },
+      obstacles: { keys: [600] },
+      sleep: { keys: ["lamp"] },
+      empty: { keys: [1020] },
     },
   };
 });
@@ -239,15 +236,65 @@ describe("parar", () => {
     expect(run(50).at(-1)?.moving).toBe(false);
   });
 
-  it("com movimento reduzido, a hora nova aparece no lugar, sem percurso e sem vento", () => {
+  it("cena que ainda não foi publicada mostra a pedra vazia, e não a mesa de antes", () => {
+    const { run, show, held } = table();
+    show({ scene: "booking", minutes: 480 });
+    run(100);
+    show({ scene: "message", minutes: 1080 });
+    const rest = last(run(1500));
+    expect(held.get(`amb${rest.table.slot}`)).toBe("scenes/empty/portrait/amb.avif");
+  });
+
+  it("com movimento reduzido, a hora nova dissolve no lugar, sem percurso e sem vento", () => {
     const { director, run, show } = table();
     director.calm = true;
     show({ scene: "booking", minutes: 480 });
     run(50);
     show({ scene: "booking", minutes: 1050 });
-    const frames = run(100);
+    const frames = run(300);
     expect(frames.every(({ walk, wind }) => !walk && wind.strength === 0)).toBe(true);
     expect(last(frames).table.light.azimuth).toBeCloseTo(daylight(21).light.azimuth, 6);
     expect(last(frames).moving).toBe(false);
+  });
+
+  it("com movimento reduzido, a hora de antes fica na tela até a nova estar inteira", () => {
+    let hasArrived = true;
+    const { director, run, show } = table({ arrives: (path) => hasArrived || !path.includes("1050") });
+    director.calm = true;
+    show({ scene: "booking", minutes: 480 });
+    run(50);
+    hasArrived = false;
+    show({ scene: "booking", minutes: 1050 });
+    const waiting = run(400);
+    expect(waiting.every(({ shown, table: side }) => shown === 0 && side.power > 0)).toBe(true);
+    expect(last(waiting).table.light).toEqual(daylight(2).light);
+    hasArrived = true;
+    const frames = run(300);
+    expect(frames.some(({ shown }) => shown > 0 && shown < 1)).toBe(true);
+    expect(last(frames).table.light).toEqual(daylight(21).light);
+  });
+
+  it("aparelho que desiste do movimento no meio do percurso não volta à hora de partida", () => {
+    const { director, run, show } = table();
+    show({ scene: "booking", minutes: 480 });
+    run(100);
+    show({ scene: "booking", minutes: 1050 });
+    const before = last(run(500)).table.light.azimuth;
+    director.calm = true;
+    const frames = run(600);
+    for (const { table: side } of frames) expect(side.light.azimuth).toBeLessThanOrEqual(before);
+    expect(last(frames)).toMatchObject({ moving: false, table: { light: daylight(21).light } });
+  });
+
+  it("com movimento reduzido, a fruta da resposta aparece num quadro só, assim que a imagem chega", () => {
+    let hasArrived = false;
+    const { director, run, show } = table({ arrives: (path) => hasArrived || !path.includes("full-") });
+    director.calm = true;
+    show({ scene: "goals", minutes: 480, cells: ["goals-1"] });
+    expect(last(run(50)).cells).toEqual([]);
+    hasArrived = true;
+    const [first] = run(0);
+    expect(first?.cells.map(({ on }) => on)).toContain(1);
+    expect(first?.moving).toBe(false);
   });
 });

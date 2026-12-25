@@ -121,7 +121,12 @@ export interface VisitView {
   /** A última consulta feita da mesma pessoa. */
   previous: PreviousVisit | null;
   /** A última anamnese enviada, quando esta consulta não tem a dela. */
-  lastIntake: { day: Day; report: IntakeReport } | null;
+  lastIntake: { appointmentId: string; day: Day; report: IntakeReport } | null;
+  /**
+   * Veio como primeira consulta, mas o nome e o WhatsApp são de uma ficha que já tinha outra (D84). Vale até dizer "Veio":
+   * é nessa hora que se confere quem é a pessoa.
+   */
+  matchesFile: boolean;
   /** Erraram demais os 4 números: só um link novo destrava. */
   answersLocked: boolean;
 }
@@ -152,6 +157,8 @@ export interface AccessEntry {
   /** "Safari no iPhone". */
   device: string | null;
   appointment: { id: string; patientName: string } | null;
+  /** De quem é a linha, também quando ela é da ficha e não de uma consulta. */
+  patient: { id: string; name: string } | null;
 }
 
 // Pacientes

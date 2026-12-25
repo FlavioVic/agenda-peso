@@ -19,3 +19,14 @@
   margin-top: var(--space-3);
   color: var(--ink-soft);
 }
+
+/* Celular deitado: o título cede a altura para as respostas. */
+@media (max-height: 30em) and (min-aspect-ratio: 1/1) {
+  .title {
+    font-size: 1.625rem;
+  }
+
+  .hint {
+    margin-top: var(--space-1);
+  }
+}

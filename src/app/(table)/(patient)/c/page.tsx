@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "@/app/share-image";
 import { system } from "@/content/system";
 import { OpenPrivateLink } from "./open-private-link";
 
@@ -8,7 +9,7 @@ const { title, description } = system.openingLink;
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { title, description },
+  openGraph: { title, description, images: [SHARE_IMAGE] },
   referrer: "no-referrer",
   robots: { index: false, follow: false },
 };

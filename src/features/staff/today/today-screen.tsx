@@ -34,8 +34,10 @@ export function TodayScreen({ initial }: ScreenProps<"TodayScreen">) {
       <div className={styles.table}>
         <NextNotes next={initial.next} moment={moment} />
         <Unresolved appointments={initial.unresolved} today={now.day} />
-        <DayList agenda={initial} now={now} next={initial.next?.appointment.id ?? null} />
-        <News items={initial.news} />
+        <div className={styles.day} data-place="day">
+          <DayList agenda={initial} now={now} next={initial.next?.appointment.id ?? null} />
+          <News items={initial.news} />
+        </div>
       </div>
     </div>
   );

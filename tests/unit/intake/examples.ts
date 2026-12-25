@@ -40,7 +40,7 @@ export const completeOnline: Answers = {
   allergy: "yes",
   allergyFoods: ["shellfish"],
   allergyReactions: ["swelling", "skin"],
-  eatingPattern: ["everything"],
+  eatingPattern: ["fasting"],
   dislikes: "Fígado e jiló",
   exercises: "yes",
   activities: "Caminhada, 2 vezes por semana",

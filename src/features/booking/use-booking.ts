@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { BookingOptions, PatientAppointment, PatientError, Slot } from "@/application/contracts";
 import { booking as words } from "@/content/booking";
 import { system } from "@/content/system";
@@ -8,6 +8,7 @@ import { paths, useGateway, useNavigation } from "@/features/shell";
 import { focusFirstProblem } from "@/features/ui";
 import { type Choice, choose, firstChoice, kindOf, withTaken } from "./choice";
 import { type Person, type PersonProblems, problemsOf, REMEDIES } from "./person";
+import { createReservation } from "./reserve";
 import { useLinks } from "./use-links";
 import { useSteps } from "./use-steps";
 
@@ -35,8 +36,7 @@ export function useBooking(initial: BookingOptions) {
   const [trouble, setTrouble] = useState(CALM);
   const [isBooking, setBooking] = useState(false);
   const [booked, setBooked] = useState<PatientAppointment | null>(null);
-  /** Uma por visita. Repetir com a mesma chave nunca marca duas consultas. */
-  const key = useRef<string | null>(null);
+  const [reserve] = useState(() => createReservation(gateway, () => crypto.randomUUID()));
 
   const steps = useSteps({
     onReturn(to) {
@@ -72,8 +72,7 @@ export function useBooking(initial: BookingOptions) {
 
   const send = async (slot: Slot) => {
     const { kind, mode } = choice;
-    key.current ??= crypto.randomUUID();
-    const answer = await gateway.book({ ...slot, kind, mode, ...person, idempotencyKey: key.current });
+    const answer = await reserve({ ...slot, kind, mode, ...person });
     if (!answer.ok) return refuse(answer.error, slot);
     await take.fetchLinks();
     setBooked(answer.value);

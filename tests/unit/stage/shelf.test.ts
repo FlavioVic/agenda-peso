@@ -21,7 +21,10 @@ function setUp(height = 1920) {
 }
 
 beforeEach(() => vi.unstubAllGlobals());
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
 
 describe("Shelf", () => {
   it("sobe uma imagem grande em quatro faixas, uma por chamada", async () => {
@@ -48,18 +51,42 @@ describe("Shelf", () => {
     expect(shelf.has("key0", "10h")).toBe(true);
   });
 
-  it("não pede o mesmo arquivo duas vezes, e pede de novo o que falhou", async () => {
+  it("não pede o mesmo arquivo duas vezes", async () => {
     const { shelf, read } = setUp();
     shelf.put("key0", "9h");
     shelf.put("key1", "9h");
     await flush();
     expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it("imagem que falha é pedida quatro vezes, cada vez mais longe, e não a cada quadro", async () => {
+    vi.useFakeTimers();
+    const { shelf, read, wake } = setUp();
+    // Como no palco: a imagem chegou ou falhou, desenha de novo e pede de novo.
+    wake.mockImplementation(() => shelf.put("key0", "falta"));
     shelf.put("key0", "falta");
-    await flush();
+    await vi.advanceTimersByTimeAsync(900);
     expect(shelf.failed("falta")).toBe(true);
+    expect(read).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(read).toHaveBeenCalledTimes(4);
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(read).toHaveBeenCalledTimes(4);
+    // A hora andou no painel: tenta mais uma vez.
     shelf.put("key0", "falta");
-    expect(shelf.failed("falta")).toBe(false);
-    expect(read).toHaveBeenCalledTimes(3);
+    expect(read).toHaveBeenCalledTimes(5);
+  });
+
+  it("a rede voltou: a imagem sobe e a falha é esquecida", async () => {
+    vi.useFakeTimers();
+    const { shelf, read, wake } = setUp();
+    read.mockImplementationOnce(() => Promise.reject(new TypeError("Failed to fetch")));
+    wake.mockImplementation(() => shelf.put("key0", "9h"));
+    shelf.put("key0", "9h");
+    await vi.advanceTimersByTimeAsync(1100);
+    shelf.pump(Infinity);
+    expect(shelf.has("key0", "9h")).toBe(true);
+    expect(shelf.failed("9h")).toBe(false);
   });
 
   it("depois de perder a memória de vídeo, sobe de novo sem ir à rede", async () => {

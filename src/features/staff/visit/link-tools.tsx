@@ -19,6 +19,8 @@ export function LinkTools({ appointmentId, onDone }: LinkToolsProps) {
   const { run, isWorking, problem } = useAction();
   const [link, setLink] = useState<string | null>(null);
   const [isCopied, setCopied] = useState(false);
+  /** A dúvida só existe para quem está mandando: solta na tela, parece um problema que aconteceu. */
+  const [isSending, setSending] = useState(false);
 
   const renew = () =>
     run(async () => {
@@ -29,8 +31,14 @@ export function LinkTools({ appointmentId, onDone }: LinkToolsProps) {
 
   return (
     <>
-      <SendMessage appointmentId={appointmentId} kind="link" look="text" onSent={onDone} />
-      {link === null ? (
+      <SendMessage
+        appointmentId={appointmentId}
+        kind="link"
+        look="text"
+        before={async () => setSending(true)}
+        onSent={onDone}
+      />
+      {!isSending ? null : link === null ? (
         <Confirm
           look="text"
           open={words.link.wrongPerson}

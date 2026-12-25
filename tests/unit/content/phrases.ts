@@ -50,6 +50,7 @@ const samples: Record<string, unknown[][]> = {
   "agenda.agenda.reschedule.done": slot,
   "agenda.agenda.reschedule.from": slot,
   "agenda.agenda.reschedule.submit": slot,
+  "agenda.agenda.reschedule.to": slot,
   "agenda.agenda.reschedule.title": [[patient]],
   "appointment.appointment.answers.sent": name,
   "appointment.appointment.answers.startHint": [[1], [11]],

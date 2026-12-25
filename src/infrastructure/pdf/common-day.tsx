@@ -2,7 +2,7 @@ import { Circle, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import { PAPER } from "@/design/tokens";
 import type { ReportSection } from "@/domain/intake/types";
 import { Answer } from "./answer";
-import { Line } from "./line";
+import { Line, Part, subjectOf } from "./line";
 import { Unanswered } from "./sections";
 import { COLUMN, styles } from "./styles";
 
@@ -50,6 +50,7 @@ interface CommonDayProps {
 
 /** Os quatro momentos, na ordem do dia, num fio só. */
 export function CommonDay({ section: { title, rows, unanswered }, keepTogether, onPage }: CommonDayProps) {
+  const subject = subjectOf(title);
   return (
     <>
       <View
@@ -59,17 +60,19 @@ export function CommonDay({ section: { title, rows, unanswered }, keepTogether, 
           return null;
         }}
       />
-      {rows.map(({ fieldId, label, value }, index) => (
-        <Line key={fieldId} subject={index === 0 ? title : undefined} longest={value ?? ""}>
-          <View style={[styles.row, local.moment]}>
-            {index < rows.length - 1 && <View style={local.thread} />}
-            <Disc moment={fieldId} />
-            <Text style={local.label}>{label}</Text>
-            <Answer fieldId={fieldId} value={value} />
-          </View>
-        </Line>
-      ))}
-      <Unanswered labels={unanswered} subject={rows.length === 0 ? title : undefined} />
+      <Part subject={subject}>
+        {rows.map(({ fieldId, label, value }, index) => (
+          <Line key={fieldId} subject={index === 0 ? subject : undefined} longest={value ?? ""}>
+            <View style={[styles.row, local.moment]}>
+              {index < rows.length - 1 && <View style={local.thread} />}
+              <Disc moment={fieldId} />
+              <Text style={local.label}>{label}</Text>
+              <Answer fieldId={fieldId} value={value} />
+            </View>
+          </Line>
+        ))}
+        <Unanswered labels={unanswered} subject={rows.length === 0 ? subject : undefined} />
+      </Part>
     </>
   );
 }

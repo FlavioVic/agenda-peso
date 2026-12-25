@@ -50,7 +50,7 @@ function Conversation({ appointment, start, onClosed }: ConversationProps) {
   const table = { answers, meal: meal ?? "morning", visitStart: appointment.start } as const;
   return (
     <Stage state={{ ...stageFor(place, table), direction }} next={nextStage(place, table, intake.context)}>
-      <Screen id={placeId(place)} direction={direction} {...view} />
+      <Screen isRoomy id={placeId(place)} direction={direction} {...view} />
     </Stage>
   );
 }

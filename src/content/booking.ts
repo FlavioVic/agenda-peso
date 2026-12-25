@@ -66,7 +66,8 @@ export const booking = {
     linkCopied: "Link copiado",
     addToCalendar: "Pôr no calendário",
     answer: "Responder agora",
-    answerHint: (questions: number) => `${count(questions, "pergunta", "perguntas")}. A consulta vale sem elas.`,
+    answerHint: (questions: number) =>
+      `${count(questions, "pergunta", "perguntas")} sobre saúde e rotina. São opcionais.`,
     /** Retorno: ninguém responde tudo outra vez. */
     anythingNew: "Mudou alguma coisa na sua saúde?",
   },

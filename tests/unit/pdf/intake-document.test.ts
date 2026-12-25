@@ -105,6 +105,26 @@ describe("folhas", () => {
   });
 });
 
+describe("folha que começa no meio de um assunto", () => {
+  it("diz de novo qual é", () => {
+    const { report } = samples["textos-longos"];
+    const subjects = [...report.sections.map(({ title }) => title), pdf.figures, pdf.topics, pdf.changes].map(letters);
+    const [, ...following] = opened("textos-longos").pages;
+    for (const page of following) {
+      const start = letters(page);
+      expect(subjects.some((subject) => start.startsWith(subject))).toBe(true);
+    }
+  });
+
+  it("não repete na folha em que o assunto começou", () => {
+    const { text } = opened("corrigida");
+    const subjects = samples.corrigida.report.sections.map(({ title }) => title);
+    // Os dois últimos ocupam duas linhas na margem: nenhuma pode sumir.
+    for (const subject of [...subjects, pdf.topics, pdf.changes])
+      expect(letters(text).split(letters(subject)), subject).toHaveLength(2);
+  });
+});
+
 describe("o que não pode se perder", () => {
   it("o responsável aparece ao lado da idade, e só no menor", () => {
     expect(letters(opened("menor").text)).toContain(letters("16 anos Responsável: Regina Moura Tavares"));

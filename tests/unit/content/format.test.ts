@@ -6,6 +6,8 @@ import {
   fullDate,
   listed,
   longDay,
+  datedSlot,
+  atClock,
   longSlot,
   nearDay,
   shortSlot,
@@ -18,6 +20,8 @@ const slot = { day: "2027-01-12", start: 630 };
 test("dia e hora como se fala", () => {
   expect(longSlot(slot)).toBe("terça, 12 de janeiro, 10h30");
   expect(spokenSlot(slot)).toBe("terça, 12 de janeiro, às 10h30");
+  expect(datedSlot(slot)).toBe("terça, 12/1, 10h30");
+  expect([atClock(65), atClock(0), atClock(120)]).toEqual(["à 1h05", "às 0h", "às 2h"]);
   expect(shortSlot({ ...slot, start: 540 })).toBe("terça, 9h");
   expect(longDay("2027-05-01")).toBe("sábado, 1º de maio");
   expect(dateOf("2028-02-29")).toBe("29 de fevereiro");

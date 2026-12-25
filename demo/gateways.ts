@@ -1,7 +1,7 @@
 import { AccessDenied } from "@/application/access";
 import { paths, type Gateways } from "@/features/shell";
 import { signInFor } from "@/features/sign-in/destination";
-import { forgetNotes, setOwnDevice } from "@/features/staff/shell/own-device";
+import { setOwnDevice } from "@/features/staff/shell/own-device";
 import { browserStorage } from "@/infrastructure/memory";
 import { currentPath, leaveTo } from "./hash-navigation";
 import { createPractice } from "./practice";
@@ -24,7 +24,6 @@ const orSignIn =
       return await method(...input);
     } catch (error) {
       if (!(error instanceof AccessDenied)) throw error;
-      forgetNotes();
       const path = currentPath();
       return leaveTo(path.startsWith(paths.today) ? signInFor(path) : paths.signIn);
     }

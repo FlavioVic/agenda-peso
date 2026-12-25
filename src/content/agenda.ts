@@ -1,5 +1,5 @@
 import type { Day, Minutes, Period, Slot } from "@/domain/scheduling/types";
-import { capitalize, clock, count, dateOf, duration, longDay, longSlot, shortSlot } from "./format";
+import { atClock, capitalize, clock, count, dateOf, datedSlot, duration, longDay, longSlot, shortSlot } from "./format";
 
 /** Semana, encaixe, remarcar e bloquear. */
 export const agenda = {
@@ -47,7 +47,11 @@ export const agenda = {
     open: "Remarcar",
     title: (patientName: string) => `Remarcar ${patientName}`,
     from: (slot: Slot) => `Era ${longSlot(slot)}.`,
-    submit: (slot: Slot) => `Mudar para ${shortSlot(slot)}`,
+    to: (slot: Slot) => `Fica ${longSlot(slot)}.`,
+    submit: (slot: Slot) => `Mudar para ${datedSlot(slot)}`,
+    /** Muda e já abre a mensagem, no mesmo toque. */
+    submitAndTell: "Mudar e avisar",
+    submitOnly: "Mudar sem avisar",
     keep: "Deixar como está",
     done: (slot: Slot) => `Agora é ${longSlot(slot)}.`,
     errors: {
@@ -79,7 +83,7 @@ export const agenda = {
     tell: "Avisar",
     remove: "Desbloquear",
     holiday: (name: string) => `Feriado: ${name}`,
-    period: ({ start, end }: Period) => `Das ${clock(start)} às ${clock(end)}`,
+    period: ({ start, end }: Period) => `Das ${clock(start)} ${atClock(end)}`,
     errors: {
       conflicts: "Alguém marcou nesse período agora há pouco. Veja quem é antes de bloquear.",
       invalid_period: "O fim precisa vir depois do começo. Confira os dias e as horas.",

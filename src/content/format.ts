@@ -46,6 +46,10 @@ export function clock(minutes: Minutes) {
 /** "terça, 10h30": cabe num botão. */
 export const shortSlot = ({ day, start }: Slot) => `${weekday(day)}, ${clock(start)}`;
 
+/** "terça, 12/1, 10h30": cabe num botão e não deixa dúvida de qual terça. */
+export const datedSlot = ({ day, start }: Slot) =>
+  `${weekday(day)}, ${Number(day.slice(8))}/${Number(day.slice(5, 7))}, ${clock(start)}`;
+
 /** "terça, 12 de janeiro, 10h30" */
 export const longSlot = ({ day, start }: Slot) => `${longDay(day)}, ${clock(start)}`;
 

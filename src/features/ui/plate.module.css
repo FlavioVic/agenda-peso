@@ -1,13 +1,12 @@
 /*
- * A chapa: latão encaixado na pedra, no mesmo plano do texto, sem sombra nem contorno. Enquanto falta alguma coisa ela
- * não está lá, e fica à vista o rebaixo onde encaixa.
+ * A chapa: latão encaixado na pedra, no mesmo plano do texto, sem sombra. Enquanto falta alguma coisa, ou quando a ação é
+ * só passar adiante, ela não está lá: fica o contorno de onde encaixa, do mesmo tamanho e no mesmo lugar.
  */
 .main {
   --tall: 3.375rem;
   width: 100%;
   padding: var(--space-3) clamp(1rem, 5vw, 2rem);
   border-radius: var(--corner);
-  background: var(--recess);
   color: var(--on-mark);
   font-weight: var(--weight-chosen);
   isolation: isolate;
@@ -59,14 +58,29 @@
   opacity: 0.88;
 }
 
+.hollow {
+  color: var(--ink);
+}
+
 .main[aria-disabled]:not([aria-busy]) {
   color: var(--ink-soft);
   font-weight: var(--weight-rest);
 }
 
-.main[aria-disabled]:not([aria-busy])::before,
-.main[aria-disabled]:not([aria-busy])::after {
+:is(.hollow, .main[aria-disabled]):not([aria-busy], :focus-visible) {
+  outline: 1px solid var(--ink-off);
+  outline-offset: -1px;
+}
+
+:is(.hollow, .main[aria-disabled]):not([aria-busy])::before,
+:is(.hollow, .main[aria-disabled]):not([aria-busy])::after {
   opacity: 0;
+}
+
+@media (hover: hover) {
+  .hollow:hover:not([aria-disabled], :focus-visible) {
+    outline-color: var(--ink-soft);
+  }
 }
 
 /* Esperando, a luz atravessa o metal até a resposta chegar. */
@@ -109,6 +123,12 @@
   .main {
     color: HighlightText;
     forced-color-adjust: none;
+  }
+
+  .hollow {
+    outline: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
   }
 
   .main[aria-disabled]:not([aria-busy]) {

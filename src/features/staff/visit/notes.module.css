@@ -29,7 +29,7 @@
   --rule: 1.875rem;
   display: block;
   width: 100%;
-  min-height: calc(8 * var(--rule));
+  min-height: calc(4 * var(--rule));
   max-height: 70dvh;
   margin-top: var(--space-2);
   field-sizing: content;

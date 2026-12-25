@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { RescheduleScreen } from "@/app/_client/pending";
 import { patientGateway } from "@/app/_server/gateways";
 import { appointment as words } from "@/content/appointment";
+import { RescheduleScreen } from "@/features/appointment";
 import { paths } from "@/features/shell/paths";
 
 export const metadata: Metadata = { title: words.reschedule.open };

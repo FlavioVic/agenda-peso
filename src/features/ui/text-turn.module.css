@@ -9,6 +9,8 @@
 }
 
 .leaving {
+  /* Quem sai não ocupa mais lugar: senão empurraria a ação para fora da tela enquanto se apaga. */
+  height: 0;
   animation: leave var(--time-text-out) var(--ease-out) both;
   pointer-events: none;
 }

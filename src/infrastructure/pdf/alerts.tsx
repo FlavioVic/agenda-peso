@@ -2,7 +2,7 @@ import { StyleSheet, Text } from "@react-pdf/renderer";
 import { pdf } from "@/content/pdf";
 import { PAPER, WEIGHT } from "@/design/tokens";
 import type { ReportAlert } from "@/domain/intake/types";
-import { Line } from "./line";
+import { Line, subjectOf } from "./line";
 
 const local = StyleSheet.create({
   critical: { fontWeight: WEIGHT.chosen, fontSize: 16, lineHeight: 1.18, marginBottom: 1 },
@@ -19,7 +19,7 @@ const GROUPS = [
 export function Alerts({ alerts }: { alerts: ReportAlert[] }) {
   if (alerts.length === 0) {
     return (
-      <Line subject={pdf.alerts}>
+      <Line subject={subjectOf(pdf.alerts)}>
         <Text>{pdf.noAlerts}</Text>
       </Line>
     );
@@ -28,7 +28,7 @@ export function Alerts({ alerts }: { alerts: ReportAlert[] }) {
     alerts
       .filter((alert) => alert.severity === severity)
       .map(({ id, title, detail }, index) => (
-        <Line key={id} subject={index === 0 ? subject : undefined} tab={severity === "critical"}>
+        <Line key={id} subject={index === 0 ? subjectOf(subject) : undefined} tab={severity === "critical"}>
           <Text style={local[severity]}>{title}</Text>
           <Text style={local.detail}>{detail}</Text>
         </Line>

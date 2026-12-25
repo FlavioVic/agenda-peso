@@ -1,6 +1,6 @@
 import type { IntakeStatus } from "@/domain/intake/types";
 import type { AppointmentStatus, Day, Minutes, Period, Slot } from "@/domain/scheduling/types";
-import { capitalize, clock, count, dateOf, duration, longDay, nearDay, shortSlot } from "./format";
+import { atClock, capitalize, clock, count, dateOf, duration, longDay, nearDay, shortSlot } from "./format";
 
 /** A moldura do painel. */
 export const staffShell = {
@@ -11,6 +11,13 @@ export const staffShell = {
   notices: "Avisos",
   settings: "Ajustes",
   signOut: "Sair",
+  signingOut: "Saindo",
+  /** Só quando uma anotação ainda não chegou ao servidor. */
+  unsavedNote: {
+    question: "Uma anotação ainda não foi salva. Sair mesmo assim?",
+    confirm: "Sair e perder a anotação",
+    keep: "Ficar",
+  },
   sessionEnded: "Por segurança, entre de novo para continuar.",
 };
 
@@ -55,7 +62,7 @@ export const today = {
 
   day: {
     heading: "O dia",
-    free: ({ start, end }: Period) => `Livre das ${clock(start)} às ${clock(end)}`,
+    free: ({ start, end }: Period) => `Livre das ${clock(start)} ${atClock(end)}`,
     blocked: (reason: string) => (reason ? `Bloqueado: ${reason}` : "Bloqueado"),
     inProgress: "Em atendimento",
     now: "Agora",

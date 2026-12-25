@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PatientsScreen } from "@/app/_client/pending";
+import { PatientsScreen } from "@/features/staff/patients";
 import { staffPage } from "@/app/_server/pages";
 import { patients } from "@/content/patients";
 import { paths } from "@/features/shell/paths";

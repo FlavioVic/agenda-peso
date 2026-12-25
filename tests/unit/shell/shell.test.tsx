@@ -11,7 +11,7 @@ import {
   useNow,
   type Navigation,
 } from "@/features/shell";
-import { createFakePatientGateway } from "../../../demo/fake/patient-gateway";
+import { createPractice } from "../../../demo/practice";
 
 const navigation: Navigation = {
   path: "/",
@@ -23,11 +23,13 @@ const navigation: Navigation = {
   prefetch: () => {},
 };
 
+const { patient } = createPractice({ storage: null, address: String, version: "1" }).gateways;
+
 describe("useGateway", () => {
   const Probe = () => String(typeof useGateway("patient").book);
 
   test("entrega o gateway do lado pedido", () => {
-    const gateways = { patient: createFakePatientGateway() };
+    const gateways = { patient };
     const page = renderToStaticMarkup(
       <GatewayProvider gateways={gateways}>
         <Probe />
@@ -39,7 +41,7 @@ describe("useGateway", () => {
   test("tela de paciente não alcança o gateway do painel", () => {
     const StaffProbe = () => String(useGateway("staff"));
     const page = (
-      <GatewayProvider gateways={{ patient: createFakePatientGateway() }}>
+      <GatewayProvider gateways={{ patient }}>
         <StaffProbe />
       </GatewayProvider>
     );

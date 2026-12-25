@@ -1,0 +1,109 @@
+/* Presa embaixo quando o texto é comprido; quando é curto, no pé da tela, onde o polegar está. */
+.bar {
+  --bar-gap: var(--space-5);
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-top: auto;
+  padding: var(--bar-gap) 0 max(var(--space-5), env(safe-area-inset-bottom));
+  isolation: isolate;
+  /* O escuro e o vão da barra ficam por cima da lista: o toque ali é da resposta que se vê atrás. */
+  pointer-events: none;
+}
+
+/* Quem chega pelo teclado, ou pela pergunta que se abriu, para acima da barra e não atrás dela. */
+html:has(.bar) {
+  scroll-padding-block: 1rem 7rem;
+}
+
+/* A lista some na sombra antes de chegar nos botões. */
+.bar::before {
+  position: absolute;
+  inset: 0 calc(-1 * var(--side)) 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgb(23 25 27 / 0.996) calc(100% - 1.25rem), rgb(23 25 27 / 0));
+  opacity: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.bar[data-stuck]::before {
+  opacity: 1;
+}
+
+/* Quando este ponto aparece, a barra já está no lugar dela. */
+.end {
+  height: 1px;
+  margin-top: -1px;
+}
+
+.status {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+/* A linha do aviso já existe antes dele: quando "Salvo" chega, nada anda. */
+.kept {
+  min-height: 1.4em;
+  margin-bottom: 0.375rem;
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  pointer-events: auto;
+}
+
+/* Texto que não cabe ao lado de "Voltar" e "Sair" desce e ocupa a largura toda, sem se partir. */
+.action {
+  flex: 1 0 max-content;
+  max-width: 100%;
+}
+
+.typing .bar {
+  position: static;
+  margin-top: 0;
+}
+
+.typing .bar::before {
+  display: none;
+}
+
+@media (min-width: 40em) and (max-aspect-ratio: 9999/10000) {
+  .bar {
+    margin-top: 0;
+  }
+
+  /* A coluna não chega à beira, mas o escuro embaixo dela chega. */
+  .bar::before {
+    right: -100vw;
+  }
+}
+
+@media (min-width: 44em) and (min-aspect-ratio: 1/1) {
+  .bar {
+    --bar-gap: var(--space-6);
+    max-width: var(--column);
+    margin-top: 0;
+  }
+
+  .bar::before {
+    right: -3rem;
+    mask-image: linear-gradient(to left, transparent, #000 3rem);
+  }
+}
+
+/* Tela baixa ou zoom alto: uma barra presa comeria a resposta. Ela vai para o fim do texto. */
+@media (max-height: 30em) {
+  .bar {
+    position: static;
+    margin-top: 0;
+  }
+
+  .bar::before {
+    display: none;
+  }
+}

@@ -81,12 +81,18 @@ describe("as perguntas que aparecem", () => {
   });
 
   it.each([
-    ["9 anos", "2016-12-24", false],
-    ["10 anos hoje", "2016-12-23", true],
+    ["11 anos", "2014-12-24", false],
+    ["12 anos hoje", "2014-12-23", true],
     ["55 anos", "1970-12-24", true],
     ["56 anos hoje", "1970-12-23", false],
   ])("gestação com %s", (_, birthDate, expected) => {
     expect(shown("birth", answersWith({ sexAtBirth: "female", birthDate })).includes("pregnancy")).toBe(expected);
+  });
+
+  it("quem come de tudo não é perguntado do que não come", () => {
+    expect(shown("pattern", {})).toEqual(["eatingPattern", "dislikes"]);
+    expect(shown("pattern", answersWith({ eatingPattern: ["vegan"] }))).toContain("dislikes");
+    expect(shown("pattern", answersWith({ eatingPattern: ["everything"] }))).toEqual(["eatingPattern"]);
   });
 
   it("gestação só para quem respondeu feminino", () => {

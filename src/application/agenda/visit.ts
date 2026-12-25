@@ -48,6 +48,16 @@ async function recordReading(
   return audit.append(entry);
 }
 
+/** Quem já veio não marca "primeira": ou se enganou, ou é outra pessoa com o mesmo nome e o mesmo número. */
+async function matchesFile(
+  { appointments }: Repositories,
+  { id, patient, kind, status, createdAt }: AppointmentRecord,
+) {
+  if (kind !== "first" || status !== "confirmed") return false;
+  const others = await appointments.ofPatient(patient.id);
+  return others.some((other) => other.id !== id && other.status !== "cancelled" && other.createdAt < createdAt);
+}
+
 async function toView(repositories: Repositories, appointment: AppointmentRecord, { own, last }: IntakeReading) {
   const [report = null, ...olderReports] = own;
   const { practice } = await repositories.settings.read();
@@ -58,6 +68,7 @@ async function toView(repositories: Repositories, appointment: AppointmentRecord
     olderReports,
     note: { text: note?.text ?? "", revision: note?.revision ?? 0, savedAt: note?.savedAt ?? null },
     previous: await findPrevious(repositories, appointment),
-    lastIntake: last && { day: last.day, report: last.report },
+    lastIntake: last,
+    matchesFile: await matchesFile(repositories, appointment),
   };
 }

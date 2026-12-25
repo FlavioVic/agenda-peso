@@ -224,8 +224,22 @@ export function todayCases(open: OpenWorld) {
         note: "Voltar em 30 dias",
         measures: [{ measureId: "weight", value: 71.4 }],
       });
-      expect(view.lastIntake).toMatchObject({ day: TODAY, report: { version: 1 } });
+      expect(view.lastIntake).toMatchObject({ appointmentId: first.id, day: TODAY, report: { version: 1 } });
       expect((await staff.visit(first.id))!).toMatchObject({ previous: null, lastIntake: null });
+    });
+
+    it('"primeira" com nome e WhatsApp de uma ficha que já tem consulta avisa, até dizer que a pessoa veio', async () => {
+      const first = await book(world);
+      expect((await staff.visit(first.id))!.matchesFile).toBe(false);
+      world.clock.advance(5);
+      const second = await book(world, { day: addDays(MONDAY, 1) }, "outro");
+      expect((await staff.visit(second.id))!.matchesFile).toBe(true);
+      expect((await staff.visit(first.id))!.matchesFile).toBe(false);
+      const third = await book(world, { day: addDays(MONDAY, 2), name: "Rui Prado" }, "terceiro");
+      expect((await staff.visit(third.id))!.matchesFile).toBe(false);
+      world.clock.setTo(addDays(MONDAY, 1), at(11));
+      valueOf(await staff.setStatus(second.id, "completed"));
+      expect((await staff.visit(second.id))!.matchesFile).toBe(false);
     });
 
     it("consulta antiga fica como era: a idade é a daquele dia", async () => {

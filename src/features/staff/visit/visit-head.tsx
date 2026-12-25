@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
 import type { IntakeReport, StaffAppointment } from "@/application/contracts";
 import { appointment as appointmentWords } from "@/content/appointment";
 import { ageText } from "@/content/today";
+import { patient as patientWords } from "@/content/patients";
 import { visit as words } from "@/content/visit";
 import { DownloadIcon, WhatsAppIcon } from "@/design";
+import { FIELDS } from "@/domain/intake/fields";
 import { whatsappUrl } from "@/domain/notices/whatsapp";
 import { paths } from "@/features/shell";
 import { ButtonLink, Title } from "@/features/ui";
@@ -18,13 +19,19 @@ interface VisitHeadProps {
   report: IntakeReport | null;
   /** Nulo enquanto esta consulta não tem respostas. */
   pdfHref: string | null;
-  /** O botão que leva às anotações no celular. */
-  children: ReactNode;
+  /** Disse que é a primeira, e já existe ficha com esse nome e esse WhatsApp. */
+  matchesFile: boolean;
 }
 
-export function VisitHead({ appointment, report, pdfHref, children }: VisitHeadProps) {
+/** "58 anos, masculino". Quem preferiu conversar sobre o sexo ao nascer aparece nos assuntos da consulta, e não aqui. */
+function whoIs({ age, sexAtBirth }: IntakeReport) {
+  const sex = sexAtBirth === FIELDS.sexAtBirth.options.discuss ? null : sexAtBirth?.toLowerCase();
+  return [age === null ? null : ageText(age), sex].filter(Boolean).join(", ");
+}
+
+export function VisitHead({ appointment, report, pdfHref, matchesFile }: VisitHeadProps) {
   const { patient, kind, mode, meetingUrl } = appointment;
-  const person = [report?.age == null ? null : ageText(report.age), report?.sexAtBirth].filter(Boolean).join(", ");
+  const person = report ? whoIs(report) : "";
   return (
     <header className={styles.head}>
       <div className={classes(styles.name, patient.name.length > LONG_NAME && styles.long)}>
@@ -39,8 +46,8 @@ export function VisitHead({ appointment, report, pdfHref, children }: VisitHeadP
           {report?.guardianName && `. ${words.report.guardian(report.guardianName)}`}
         </p>
       )}
+      {matchesFile && <p className={styles.same}>{patientWords.duplicate}</p>}
       <div className={styles.links}>
-        {children}
         {meetingUrl && (
           <ButtonLink look="quiet" href={meetingUrl} target="_blank" rel="noopener noreferrer">
             {words.call}

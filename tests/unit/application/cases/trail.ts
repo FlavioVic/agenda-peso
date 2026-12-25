@@ -141,12 +141,12 @@ export function trailCases(open: OpenWorld) {
     await staff.renewPrivateLink(id);
     await staff.visit(id);
     const access = await staff.recentAccess();
-    expect(access.map(({ action, appointment }) => [action, appointment?.patientName ?? null])).toEqual([
-      ["intake_read", "Lia Moreira Sá"],
-      ["link_renewed", "Lia Moreira Sá"],
-      ["measurement_removed", null],
-      ["patient_read", null],
-      ["patient_updated", null],
+    expect(access.map(({ action, appointment, patient }) => [action, appointment?.id ?? null, patient?.name])).toEqual([
+      ["intake_read", id, "Lia Moreira Sá"],
+      ["link_renewed", id, "Lia Moreira Sá"],
+      ["measurement_removed", null, "Lia Moreira Sá"],
+      ["patient_read", null, "Lia Moreira Sá"],
+      ["patient_updated", null, "Lia Moreira Sá"],
     ]);
     expect(access[0]).toMatchObject({ actor: "professional", device: "computador do consultório" });
     for (let index = 0; index < 50; index++) await staff.visit(id);

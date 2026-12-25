@@ -27,10 +27,9 @@
     display: none;
   }
 
-  /* A linha de baixo, ainda vazia: encolhe e deixa o toque passar para a hora que está atrás. */
+  /* A linha de baixo, ainda vazia, encolhe. */
   div:has(> * > * > .early) {
     padding-top: 0;
-    pointer-events: none;
   }
 
   .ready {
@@ -53,11 +52,6 @@
   .chosen {
     max-width: 26.25rem;
   }
-}
-
-/* O texto que sai não ocupa mais lugar: senão ele empurraria a ação para fora da tela pelo tempo de se apagar. */
-div[inert]:has(.time, .person, .reading, .booked) {
-  height: 0;
 }
 
 .hours [data-thread] {
@@ -113,8 +107,9 @@ div[inert]:has(.time, .person, .reading, .booked) {
   margin-top: 0;
 }
 
-.told {
-  margin-top: var(--space-3);
+/* Embaixo deste vem um link, e não o rótulo de outro campo. */
+.phone {
+  --after-problem: 0px;
 }
 
 /* Número errado é o que mais faz um aviso não chegar: aqui ele se confere de longe. */

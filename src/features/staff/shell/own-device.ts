@@ -26,19 +26,25 @@ export function setOwnDevice(isOwn: boolean) {
 }
 
 const place = () => (attempt(() => localStorage.getItem(OWN_DEVICE)) ? localStorage : sessionStorage);
+/** Os dois lugares: quem entra de novo pode responder outra coisa, e o que já estava guardado não muda de lugar. */
+const everywhere = <T>(work: (storage: Storage) => T) =>
+  [() => localStorage, () => sessionStorage].map((open) => attempt(() => work(open())));
 
 export const noteStorage: NoteStorage = {
-  read: (id) => attempt(() => place().getItem(NOTE + id)),
+  read: (id) => everywhere((storage) => storage.getItem(NOTE + id)).find((value) => value !== null) ?? null,
   write: (id, value) => void attempt(() => place().setItem(NOTE + id, value)),
-  forget: (id) => void attempt(() => place().removeItem(NOTE + id)),
+  forget: (id) => void everywhere((storage) => storage.removeItem(NOTE + id)),
 };
 
-/** A sessão acabou: nada escrito fica no aparelho. */
+/** Evento da janela: quem tem anotação aberta tenta salvar já, sem esperar a próxima volta. */
+export const SAVE_NOW = "agenda-peso:save-now";
+
+const notesIn = (storage: Storage) => Object.keys(storage).filter((key) => key.startsWith(NOTE));
+
+/** Algum pedaço de anotação só existe neste aparelho. */
+export const hasNotes = () => everywhere(notesIn).some((keys) => keys !== null && keys.length > 0);
+
+/** Só para quem sai de propósito. Sessão que venceu guarda o texto: ele volta a aparecer quando a pessoa entra. */
 export function forgetNotes() {
-  for (const open of [() => localStorage, () => sessionStorage]) {
-    attempt(() => {
-      const storage = open();
-      for (const key of Object.keys(storage)) if (key.startsWith(NOTE)) storage.removeItem(key);
-    });
-  }
+  everywhere((storage) => notesIn(storage).forEach((key) => storage.removeItem(key)));
 }
