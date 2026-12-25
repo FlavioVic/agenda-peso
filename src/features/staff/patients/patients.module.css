@@ -1,0 +1,200 @@
+.unseen {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A linha de escrever atravessa a mesa: é por ela que se acha qualquer pessoa. Fica à vista enquanto a lista anda. */
+.search {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-inline: calc(-1 * var(--space-2));
+  padding: var(--space-1) var(--space-2) 0;
+  background: var(--ground);
+}
+
+.search input[type="search"] {
+  min-height: 3.5rem;
+  font-size: 1.5rem;
+}
+
+/* A quantidade mora na linha de baixo do campo, onde ele já guarda lugar. */
+.amount {
+  position: absolute;
+  inset: auto var(--space-2) 0 auto;
+  padding-top: 0.4375rem;
+  height: 2rem;
+  color: var(--ink-quiet);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.nobody {
+  max-width: 36rem;
+  padding-block: var(--space-5);
+  color: var(--ink-soft);
+  font-weight: var(--weight-question);
+  font-size: var(--text-title);
+  line-height: 1.3;
+}
+
+.line {
+  position: relative;
+  display: grid;
+  gap: 0.125rem var(--space-4);
+  align-items: baseline;
+  padding-block: 0.8125rem;
+}
+
+.line::before,
+.line::after {
+  position: absolute;
+  inset: auto 0 0;
+  content: "";
+  pointer-events: none;
+}
+
+.line::before {
+  height: 1px;
+  background: var(--hairline);
+}
+
+/* O latão mostra qual delas o Enter abre. */
+.line::after {
+  height: 2px;
+  background: var(--mark);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--time-text-in) var(--ease-out);
+}
+
+.first::after {
+  transform: scaleX(1);
+}
+
+.name {
+  grid-column: 1 / -1;
+  font-size: var(--text-hour);
+  line-height: 1.3;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+/* A linha inteira leva: o alvo é ela, não só o nome. */
+.name::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.name:focus-visible {
+  outline: none;
+}
+
+.line:has(.name:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--corner);
+}
+
+/* O que foi digitado pesa dentro do nome, e a largura não muda. */
+.name b {
+  font-weight: 800;
+}
+
+.first .name {
+  font-weight: 500;
+}
+
+.next,
+.last,
+.phone {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+
+.next {
+  color: var(--ink);
+}
+
+/* No celular, quem tem hora marcada mostra a hora; o resto está na ficha. */
+.next + .last,
+.phone {
+  display: none;
+}
+
+@media (hover: hover) {
+  .line:hover::before {
+    background: var(--ink-soft);
+  }
+
+  .line:hover .name {
+    font-weight: 550;
+  }
+}
+
+@media (min-width: 48em) {
+  .search input[type="search"] {
+    min-height: 4.25rem;
+    font-size: 2rem;
+    font-weight: 500;
+  }
+
+  .line {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.05fr);
+    column-gap: var(--space-5);
+    min-height: 3.5rem;
+  }
+
+  .name {
+    grid-column: 1;
+  }
+
+  .next {
+    grid-column: 2;
+  }
+
+  .last,
+  .next + .last {
+    display: block;
+    grid-column: 3;
+  }
+}
+
+/* O telefone só entra quando cabe sem partir o dia em duas linhas. */
+@media (min-width: 64em) {
+  .line {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) 9.5rem;
+  }
+
+  .phone {
+    display: block;
+    grid-row: 1;
+    grid-column: 4;
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .line {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .first {
+    border-bottom: 3px solid Highlight;
+  }
+}

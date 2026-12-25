@@ -1,0 +1,57 @@
+.person,
+.measures {
+  /* Letra de trabalho: o campo não pode gritar mais que o nome da ficha. */
+  --text-answer: 1.25rem;
+}
+
+.person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1) var(--space-6);
+  max-width: 52rem;
+  padding-bottom: var(--space-5);
+}
+
+.measures {
+  padding-block: var(--space-2) var(--space-5);
+}
+
+.values {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--space-1) var(--space-5);
+}
+
+.how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1) var(--space-6);
+}
+
+.problem {
+  color: var(--alert);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.problem:empty {
+  display: none;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+@media (min-width: 40em) {
+  .person,
+  .how {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .person > .problem,
+  .person > .answers {
+    grid-column: 1 / -1;
+  }
+}

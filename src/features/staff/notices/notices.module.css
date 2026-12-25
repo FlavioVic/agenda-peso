@@ -1,0 +1,172 @@
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.turn {
+  scroll-margin-top: var(--space-4);
+}
+
+.nothing {
+  color: var(--ink-soft);
+  font-weight: var(--weight-question);
+  font-size: var(--text-title);
+  line-height: 1.3;
+}
+
+.nothing:focus {
+  outline: none;
+}
+
+/* O lugar do "Desfazer" já existe: quando ele chega, a lista não anda. */
+.after {
+  min-height: var(--touch);
+}
+
+.group + .group {
+  margin-top: var(--space-6);
+}
+
+.heading {
+  margin-bottom: var(--space-1);
+  font-weight: var(--weight-question);
+  font-size: var(--text-title);
+  line-height: 1.2;
+}
+
+.line {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-4);
+  align-items: baseline;
+  width: 100%;
+  min-height: 3.5rem;
+  padding-block: 0.8125rem;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.line::before,
+.line::after {
+  position: absolute;
+  inset: auto 0 0;
+  content: "";
+  pointer-events: none;
+}
+
+.line::before {
+  height: 1px;
+  background: var(--hairline);
+}
+
+.line::after {
+  height: 2px;
+  background: var(--mark);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--time-text-in) var(--ease-out);
+}
+
+.line[aria-current]::after {
+  transform: scaleX(1);
+}
+
+.line:focus-visible {
+  outline-offset: 2px;
+}
+
+.name {
+  font-size: var(--text-hour);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.line[aria-current] .name {
+  font-weight: var(--weight-chosen);
+}
+
+.reason,
+.visit,
+.asking {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+.reason,
+.visit {
+  grid-column: 1;
+}
+
+.asking {
+  grid-row: 1;
+  grid-column: 2;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .line:hover::before {
+    background: var(--ink-soft);
+  }
+
+  .line:hover:not([aria-current]) .name {
+    font-weight: 550;
+  }
+}
+
+@media (min-width: 64em) {
+  /* À esquerda o da vez, que não sai do lugar; à direita a fila. */
+  .columns {
+    grid-template-columns: minmax(22rem, 5fr) minmax(0, 8fr);
+    column-gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  .turn {
+    position: sticky;
+    top: var(--space-5);
+    align-self: start;
+  }
+
+  .line {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.05fr) 4.5rem;
+  }
+
+  .reason,
+  .visit,
+  .asking {
+    grid-row: 1;
+  }
+
+  .reason {
+    grid-column: 2;
+  }
+
+  .visit {
+    grid-column: 3;
+  }
+
+  .asking {
+    grid-column: 4;
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .line {
+    border-bottom: 1px solid CanvasText;
+  }
+
+  .line[aria-current] {
+    border-bottom: 3px solid Highlight;
+  }
+}

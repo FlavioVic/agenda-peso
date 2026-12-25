@@ -1,0 +1,27 @@
+.status {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.nothing {
+  color: var(--ink-soft);
+}
+
+/* Cada medida com o último valor: escolher é também o resumo. */
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+.kind {
+  --thread-gap: 0.5rem;
+  font-size: var(--text-small);
+  line-height: 1.35;
+}
+
+.latest {
+  display: block;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}

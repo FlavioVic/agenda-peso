@@ -1,0 +1,105 @@
+.phone {
+  font-variant-numeric: tabular-nums;
+}
+
+.samePhone {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin-block: calc(-1 * var(--space-4)) var(--space-3);
+}
+
+.samePhone a {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  color: var(--ink-soft);
+  text-decoration-color: var(--hairline);
+  text-underline-offset: 0.35em;
+}
+
+.corrected {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+/* No celular, na ordem em que se conta: o que vem, o que mudou, as medidas, a história. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+}
+
+.now {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+}
+
+.now > section + section {
+  margin-top: 0;
+}
+
+.label {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.when,
+.noNext {
+  font-size: var(--text-title);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.when {
+  font-weight: var(--weight-chosen);
+}
+
+.noNext {
+  color: var(--ink-soft);
+  font-weight: var(--weight-question);
+}
+
+.soft {
+  margin-top: 0.125rem;
+  color: var(--ink-soft);
+}
+
+.open {
+  margin-top: var(--space-4);
+}
+
+.changes {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 40rem;
+  padding-top: var(--space-1);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .samePhone a:hover {
+    color: var(--ink);
+  }
+}
+
+@media (min-width: 64em) {
+  /* À esquerda se lê a pessoa de cima a baixo; à direita as medidas ficam à vista o tempo todo. */
+  .columns {
+    grid-template-columns: minmax(22rem, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    column-gap: clamp(3rem, 6vw, 6rem);
+  }
+
+  .now,
+  .history {
+    grid-column: 1;
+  }
+
+  .measures {
+    grid-row: 1 / -1;
+    grid-column: 2;
+  }
+}
