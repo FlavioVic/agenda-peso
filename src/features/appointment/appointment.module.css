@@ -1,0 +1,131 @@
+.when {
+  text-wrap: balance;
+}
+
+/* No celular o respiro acompanha a altura da tela, para ela encher até o pé sem empurrar o que importa. */
+.visit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.25rem, 2.2vh - 0.5rem, 1.25rem);
+}
+
+.facts {
+  color: var(--ink-soft);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+/* A pergunta de cancelar precisa da linha inteira; o botão que a abre, só do lugar dele. */
+.row > div:has(> div > [aria-expanded="true"]) {
+  flex-basis: 100%;
+}
+
+/* Fechada, a pergunta não pode alargar o botão que a abre. */
+.row > div > [inert] {
+  width: 0;
+}
+
+/* A ação presa aqui tem uma linha em cima: o que se abre para acima das duas. */
+.visit [role="group"],
+.link {
+  scroll-margin-bottom: 4rem;
+}
+
+.limit {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.private {
+  display: grid;
+  font-size: var(--text-small);
+}
+
+.link {
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.above {
+  padding-top: var(--space-2);
+  margin-bottom: var(--space-3);
+  color: var(--ink-soft);
+}
+
+.unlock {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* As mesmas medidas da tela de marcar: é o mesmo gesto, na mesma mesa. */
+.pick {
+  --hour: clamp(1.375rem, 2.9vh, 1.75rem);
+  --row: clamp(var(--touch), 6.2vh, 3.75rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(0.5rem, 3.4vh - 0.75rem, 1.75rem);
+}
+
+.hours [data-thread] {
+  font-size: var(--hour);
+}
+
+.hours label,
+.hours [aria-hidden] {
+  min-height: var(--row);
+}
+
+/* Dia cheio: cinco por linha, para a tarde também aparecer sem rolar. */
+.many {
+  --hour: clamp(1.25rem, 5.6vw, 1.375rem);
+  --row: var(--touch);
+}
+
+.many fieldset > div > div {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.ready,
+.arriving,
+.landing > :not(.facts) {
+  transition: opacity var(--time-text-in) var(--ease-out);
+}
+
+@starting-style {
+  .ready,
+  .arriving,
+  .landing > :not(.facts) {
+    opacity: 0;
+  }
+}
+
+/* Desligada, a chapa tomaria no celular o pé da tela, onde as horas moram. */
+@media (max-aspect-ratio: 9999/10000) {
+  .early {
+    display: none;
+  }
+
+  div:has(> * > * > .early) {
+    padding-top: 0;
+  }
+}
+
+@media (min-width: 44em) and (min-aspect-ratio: 1/1) {
+  .visit {
+    gap: var(--space-3);
+  }
+
+  .pick {
+    --hour: 1.375rem;
+    gap: var(--space-5);
+  }
+
+  /* No computador a coluna fica no meio da altura: o lugar do que ainda vem já conta, e o título não sobe depois. */
+  .settling {
+    padding-bottom: 16.8rem;
+  }
+}
