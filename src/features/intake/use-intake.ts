@@ -149,6 +149,7 @@ export function useIntake({ appointment, start, onClosed }: IntakeOptions) {
       if (place.view === "question") saver.change({ answers: next, screenId: place.screen });
     },
     setMeal,
+    setBelow: (hasMoreBelow: boolean) => change({ hasMoreBelow }),
     accept: () =>
       during("consent", async () => {
         const accepted = await gateway.acceptConsent(consent.version);

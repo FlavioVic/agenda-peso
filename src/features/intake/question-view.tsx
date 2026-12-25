@@ -61,7 +61,7 @@ export function questionView(
     onSubmit: intake.advance,
     saved: intake.isConnected && moment.isSaved ? words.saving.done : null,
     // Vazio, o lugar do aviso fica guardado: nada anda quando a internet cai.
-    status: intake.isConnected ? null : words.saving.waiting,
+    status: !intake.isConnected ? words.saving.waiting : moment.hasMoreBelow ? words.moreBelow : null,
     exit: !fixing && !moment.isLeaving && (
       <Button look="text" disabled={isBusy} autoFocus={moment.hasStayed} onClick={intake.askToLeave}>
         {words.leave.open}
@@ -80,6 +80,7 @@ export function questionView(
             context={context}
             problems={moment.checks > 0 ? problems : []}
             onAnswer={intake.answer}
+            onBelow={intake.setBelow}
           />
         )}
       </>

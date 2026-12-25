@@ -1,0 +1,118 @@
+/* Sem linha de fora a fora: cada resposta fica no seu lugar, e o tamanho diz o que pesa mais. */
+.table {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.told {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  width: 100%;
+  min-height: var(--touch);
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.told:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 6px;
+  border-radius: var(--corner);
+}
+
+.subject {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+
+/* O fio de tocar acompanha cada linha escrita. */
+.text,
+.blank {
+  overflow-wrap: anywhere;
+  text-decoration: underline 1px var(--hairline);
+  text-underline-offset: 0.4em;
+  transition: text-decoration-color var(--time-choose) var(--ease-out);
+}
+
+.text {
+  display: -webkit-box;
+  overflow: hidden;
+  /* Só o lugar do fio: mais que isso mostraria a linha que o corte escondeu. */
+  padding-bottom: 0.2em;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: var(--text-hour);
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  white-space: pre-line;
+  text-wrap: balance;
+}
+
+.blank {
+  color: var(--ink-soft);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+.more {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.45;
+}
+
+.told:active .text,
+.told:active .blank {
+  text-decoration-color: var(--mark);
+}
+
+@media (hover: hover) {
+  .told:hover .text,
+  .told:hover .blank {
+    text-decoration-color: var(--ink);
+  }
+}
+
+.first .text {
+  font-weight: var(--weight-chosen);
+  font-size: var(--text-title);
+  line-height: 1.45;
+}
+
+.day,
+.others {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5) var(--space-4);
+}
+
+.wide,
+.note {
+  grid-column: 1 / -1;
+}
+
+/* O recado é a fala da pessoa, inteira. */
+.note .text {
+  font-weight: var(--weight-rest);
+  font-size: var(--text-title);
+  line-height: 1.45;
+}
+
+.left {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.left ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+}
+
+.left .told {
+  align-content: center;
+}

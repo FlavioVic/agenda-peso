@@ -1,13 +1,10 @@
 import type { ComponentProps } from "react";
 import type { IntakeState, PatientAppointment } from "@/application/contracts";
-import { consent as consentWords, consentFootnote, fullConsent, shortConsent } from "@/content/consent";
-import { intake as words, intakeScreens } from "@/content/intake";
-import { screensFor, visibleQuestions } from "@/domain/intake/screens";
+import { consent as consentWords, consentFootnote, fullConsent } from "@/content/consent";
+import { intake as words } from "@/content/intake";
 import { firstName } from "@/domain/patient/name";
-import { Button, Disclosure, Notice, Row, Rows, type Screen } from "@/features/ui";
-import { questionAt } from "./flow";
+import { Button, Disclosure, Notice, type Screen } from "@/features/ui";
 import styles from "./intake.module.css";
-import { spokenScreen } from "./spoken";
 import type { Intake } from "./use-intake";
 
 /**
@@ -15,7 +12,7 @@ import type { Intake } from "./use-intake";
  */
 export type ScreenView = Omit<ComponentProps<typeof Screen>, "id" | "onSubmit"> & { onSubmit: () => void };
 
-interface ViewOptions {
+export interface ViewOptions {
   intake: Intake;
   appointment: PatientAppointment;
 }
@@ -23,6 +20,7 @@ interface ViewOptions {
 export const noticeOf = ({ moment }: Intake) => moment.notice && <Notice tone="alert">{moment.notice}</Notice>;
 
 export function consentView({ intake, appointment }: ViewOptions, responsible: IntakeState["responsible"]): ScreenView {
+  const brief = words.consent;
   const isAccepting = intake.waiting === "consent";
   return {
     title: consentWords.title,
@@ -30,9 +28,18 @@ export function consentView({ intake, appointment }: ViewOptions, responsible: I
     children: (
       <div className={styles.reading}>
         {noticeOf(intake)}
-        {shortConsent(responsible).map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
-        ))}
+        <div className={styles.brief}>
+          <p>
+            {brief.reader} <strong>{responsible.professionalName}</strong>, {responsible.professionalCrn},{" "}
+            {brief.purpose}
+          </p>
+          <p>
+            {brief.kept} <strong>{brief.howLong}</strong> {brief.otherwise}
+          </p>
+          <p>
+            <strong>{brief.optional}</strong> {brief.booked}
+          </p>
+        </div>
         <Disclosure open={consentWords.readAll} close={consentWords.readLess}>
           <div className={styles.full}>
             {fullConsent(responsible).map(({ title, body }) => (
@@ -45,6 +52,7 @@ export function consentView({ intake, appointment }: ViewOptions, responsible: I
         </Disclosure>
       </div>
     ),
+    status: brief.adult,
     onSubmit: () => void intake.accept(),
     leave: (
       <Button look="text" disabled={isAccepting} onClick={intake.exit}>
@@ -72,40 +80,6 @@ export function doneView({ intake, appointment }: ViewOptions): ScreenView {
     action: (
       <Button type="submit" wide>
         {words.done.seeAppointment}
-      </Button>
-    ),
-  };
-}
-
-/** Tudo o que a pessoa contou, uma pergunta por linha. Tocar abre a pergunta e volta para cá. */
-export function reviewView({ intake }: ViewOptions): ScreenView {
-  const { answers, context, hasChanges, waiting } = intake;
-  return {
-    title: words.review.title,
-    hint: words.review.editable,
-    children: (
-      <>
-        {noticeOf(intake)}
-        <Rows label={words.review.title}>
-          {screensFor(context).map(({ id }) => {
-            if (id === "consent") return null;
-            const said = spokenScreen(visibleQuestions(id, answers, context), answers);
-            return (
-              <Row
-                key={id}
-                title={intakeScreens[id].title}
-                detail={<span className={said ? styles.said : undefined}>{said ?? words.review.leftForVisit}</span>}
-                onPress={() => intake.open(questionAt(id, 1, true))}
-              />
-            );
-          })}
-        </Rows>
-      </>
-    ),
-    onSubmit: () => (hasChanges ? void intake.send() : intake.exit()),
-    action: (
-      <Button type="submit" wide waiting={waiting === "send" ? words.sending : null}>
-        {hasChanges ? words.review.send : words.review.unchanged}
       </Button>
     ),
   };

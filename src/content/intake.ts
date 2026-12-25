@@ -1,4 +1,5 @@
 import type { FieldId } from "@/domain/intake/fields";
+import type { ScreenId } from "@/domain/intake/types";
 import type { Slot } from "@/domain/scheduling/types";
 import { capitalize, longSlot } from "./format";
 
@@ -30,6 +31,23 @@ export const intake = {
   /** Uma vez só, em `day`: toma o lugar da dica quando a pessoa entra no primeiro campo. */
   dictation: "Dá para falar em vez de digitar: microfone do teclado.",
 
+  /** O aceite no tamanho das respostas. O texto inteiro mora em `consent.ts`, e abre em "Ler tudo". */
+  consent: {
+    reader: "Quem lê seus dados de saúde é",
+    purpose: "para a consulta.",
+    kept: "Ficam guardados",
+    howLong: "pelo menos 20 anos.",
+    otherwise: "Sem consulta, apagamos em 30 dias.",
+    optional: "É opcional:",
+    booked: "a consulta já está marcada.",
+    adult: "Tenho 18 anos ou sou responsável pelo paciente.",
+  },
+
+  /** Só o que é leve fica atrás do botão, e com o nome à vista: ninguém deixa de se achar. */
+  moreConditions: { open: "Ver mais", inside: "Tireoide, gastrite, anemia e outros" },
+  /** Quando uma resposta abre outra pergunta fora da vista. A página não anda sozinha. */
+  moreBelow: "Abriu mais uma pergunta aqui embaixo.",
+
   leave: {
     open: "Sair",
     question: "Quer parar por aqui?",
@@ -52,13 +70,41 @@ export const intake = {
   },
 
   review: {
-    title: "Suas respostas",
+    title: "O que você contou",
+    editable: "Toque no que quiser mudar, até a hora da consulta.",
     /** O que a pessoa deixou para falar é um combinado, e não um buraco. */
     leftForVisit: "Vamos falar na consulta",
-    editable: "Toque numa resposta para mudar. Vale até a hora da consulta.",
     change: (question: string) => `Mudar: ${question}`,
     send: "Mandar o que mudou",
     unchanged: "Voltar para a consulta",
+    /** O assunto em cima de cada resposta. */
+    subjects: {
+      goals: "Quero",
+      birth: "Nascimento",
+      obstacles: "Atrapalha",
+      measures: "Medidas",
+      conditions: "Saúde",
+      medication: "Remédios",
+      allergy: "Faz mal",
+      pattern: "Jeito de comer",
+      activity: "Atividade física",
+      day: "Um dia comum",
+      sleep: "Sono",
+      message: "Recado",
+    } satisfies Record<Exclude<ScreenId, "consent">, string>,
+    /** Fora da pergunta, "Não" e "Nenhuma dessas" não dizem a quê. */
+    without: {
+      obstacles: "Nada",
+      conditions: "Nenhum dos problemas da lista",
+      medication: "Nenhum",
+      allergy: "Nada",
+      activity: "Nenhuma",
+      pregnancy: "Nem grávida nem amamentando",
+    },
+    unnamedMedication: "Tomo, sem dizer quais",
+    unnamedActivity: "Faço, sem dizer qual",
+    guardian: "Responsável:",
+    leftOut: "Fica de fora:",
   },
 
   errors: {

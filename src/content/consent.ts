@@ -1,8 +1,9 @@
 import type { Practice, Slot } from "@/domain/scheduling/types";
 import { longDay } from "./format";
+import { intake } from "./intake";
 
 /** Muda junto com o texto, sempre: quem aceitou o antigo precisa ler o novo. Um teste compara os dois. */
-export const CONSENT_VERSION = "2026-12-24";
+export const CONSENT_VERSION = "2026-12-25";
 
 /** Quem responde pelos dados. O mesmo `Responsible` do contrato. */
 type Responsible = Pick<Practice, "professionalName" | "professionalCrn" | "privacyContact" | "city">;
@@ -24,11 +25,14 @@ export const consent = {
   },
 };
 
-export const shortConsent = ({ professionalName, professionalCrn, privacyContact }: Responsible) => [
-  `Suas respostas são dados de saúde. Quem lê é ${professionalName}, ${professionalCrn}, para preparar e fazer sua consulta. Ninguém mais pode usar.`,
-  "Se a consulta acontecer, ficam no prontuário por pelo menos 20 anos, como todo prontuário, mesmo que você desista. Se não acontecer, apagamos em 30 dias.",
-  `É opcional: a consulta já está marcada. Para corrigir, desistir ou pedir cópia, fale com ${privacyContact}.`,
-  "Ao aceitar, você confirma que tem 18 anos ou mais, ou é responsável pelo paciente.",
+const { reader, purpose, kept, howLong, otherwise, optional, booked, adult } = intake.consent;
+
+/** O que aparece sem abrir nada, na ordem da tela. A última é a linha em cima do botão. */
+export const shortConsent = ({ professionalName, professionalCrn }: Responsible) => [
+  `${reader} ${professionalName}, ${professionalCrn}, ${purpose}`,
+  `${kept} ${howLong} ${otherwise}`,
+  `${optional} ${booked}`,
+  adult,
 ];
 
 export interface ConsentSection {
@@ -44,7 +48,7 @@ export const fullConsent = ({
 }: Responsible): ConsentSection[] => [
   {
     title: "Quem cuida dos seus dados.",
-    body: `${professionalName}, nutricionista, ${professionalCrn}, em ${city}. Pedidos sobre seus dados: ${privacyContact}.`,
+    body: `${professionalName}, nutricionista, ${professionalCrn}, em ${city}. Para corrigir, desistir ou pedir cópia, fale com ${privacyContact}.`,
   },
   {
     title: "O que guardamos.",
@@ -88,7 +92,7 @@ export const fullConsent = ({
   },
 ];
 
-export const consentFootnote = "Texto de 24 de dezembro de 2026. Se ele mudar, pedimos que você aceite de novo.";
+export const consentFootnote = "Texto de 25 de dezembro de 2026. Se ele mudar, pedimos que você aceite de novo.";
 
 /** O que a pessoa leu, numa linha de texto por parágrafo. É disto que se guarda o resumo criptográfico. */
 export const consentText = (responsible: Responsible) =>

@@ -9,6 +9,8 @@ export interface Moment {
   hasAnswered: boolean;
   isSaved: boolean;
   notice: string | null;
+  /** Uma resposta abriu outra pergunta, que ainda não apareceu na tela. */
+  hasMoreBelow: boolean;
 }
 
 export const FRESH: Moment = {
@@ -18,4 +20,5 @@ export const FRESH: Moment = {
   hasAnswered: false,
   isSaved: false,
   notice: null,
+  hasMoreBelow: false,
 };

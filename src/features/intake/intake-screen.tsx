@@ -8,8 +8,9 @@ import { placeId } from "./flow";
 import { Gate } from "./gate";
 import { questionView, useTouch } from "./question-view";
 import { nextStage, stageFor } from "./scenes";
+import { reviewView } from "./review-view";
 import { type Closed, useIntake } from "./use-intake";
-import { consentView, doneView, reviewView } from "./views";
+import { consentView, doneView } from "./views";
 
 /** As perguntas de antes da consulta: o aceite, uma pergunta por vez em cima da mesa, e o fim. */
 export function IntakeScreen({ initial }: ScreenProps<"IntakeScreen">) {
