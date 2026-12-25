@@ -1,5 +1,5 @@
 import { and, asc, eq, gte, lte } from "drizzle-orm";
-import type { BlockRepository } from "@/application/ports";
+import type { BlockRepository, NewBlock } from "@/application/ports";
 import type { Block } from "@/domain/scheduling/types";
 import { blocks, holidayYears } from "../schema";
 import type { Scope } from "./scope";
@@ -15,7 +15,7 @@ const fields = {
 };
 
 export function createBlockRepository({ tx, professionalId }: Scope): BlockRepository {
-  const toRow = ({ start, end, ...block }: Block) => ({
+  const toRow = ({ start, end, ...block }: Block | NewBlock) => ({
     ...block,
     professionalId,
     startMinute: start,
@@ -29,6 +29,14 @@ export function createBlockRepository({ tx, professionalId }: Scope): BlockRepos
         .from(blocks)
         .where(and(eq(blocks.professionalId, professionalId), lte(blocks.fromDay, to), gte(blocks.toDay, from)))
         .orderBy(asc(blocks.fromDay), asc(blocks.startMinute)),
+
+    async findByKey(key) {
+      const [block] = await tx
+        .select(fields)
+        .from(blocks)
+        .where(and(eq(blocks.professionalId, professionalId), eq(blocks.idempotencyKey, key)));
+      return block ?? null;
+    },
 
     async add(block) {
       await tx.insert(blocks).values(toRow(block));

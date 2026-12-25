@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { APPLICATION_GRANTS } from "@/infrastructure/postgres/grants";
 import { migrateDatabase } from "@/infrastructure/postgres/migrate";
 import * as schema from "@/infrastructure/postgres/schema";
-import snapshot from "../../../drizzle/meta/0003_snapshot.json";
+import journal from "../../../drizzle/meta/_journal.json";
 import { APPLICATION_ROLE, prepareTestDatabase } from "../repositories/database";
 
 const { owner, ownerUrl } = prepareTestDatabase();
@@ -49,6 +49,8 @@ test("a aplicação pode pedir a limpeza, mas não apagar um paciente", async ()
 });
 
 test("o esquema em TypeScript e as migrações dizem a mesma coisa", async () => {
-  const pending = await generateMigration(snapshot as never, generateDrizzleJson(schema, snapshot.id));
+  const last = String(journal.entries.length - 1).padStart(4, "0");
+  const { default: snapshot } = await import(`../../../drizzle/meta/${last}_snapshot.json`);
+  const pending = await generateMigration(snapshot, generateDrizzleJson(schema, snapshot.id));
   expect(pending).toEqual([]);
 });

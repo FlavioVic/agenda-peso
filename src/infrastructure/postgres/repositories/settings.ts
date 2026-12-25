@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import type { SettingsRepository } from "@/application/ports";
 import { type KindRules, type Period, VISIT_KINDS, type VisitKind } from "@/domain/scheduling/types";
 import { services, settings, workingHours } from "../schema";
@@ -17,7 +17,7 @@ export function createSettingsRepository({ tx, professionalId }: Scope): Setting
       const offered = await tx.select().from(services).where(eq(services.professionalId, professionalId));
 
       const { professionalId: _, professionalName, professionalCrn, privacyContact, city, ...rest } = row;
-      const { address, meetingUrl, phone, ...rules } = rest;
+      const { address, meetingUrl, phone, revision, ...rules } = rest;
       const weekHours: Period[][] = Array.from({ length: 7 }, () => []);
       for (const { weekday, startMinute, endMinute } of hours) {
         weekHours[weekday]!.push({ start: startMinute, end: endMinute });
@@ -29,6 +29,7 @@ export function createSettingsRepository({ tx, professionalId }: Scope): Setting
       return {
         rules: { ...rules, weekHours, kinds: { first: rulesOf("first"), return: rulesOf("return") } },
         practice: { professionalName, professionalCrn, privacyContact, city, address, meetingUrl, phone },
+        revision,
       };
     },
 
@@ -37,7 +38,10 @@ export function createSettingsRepository({ tx, professionalId }: Scope): Setting
       await tx
         .insert(settings)
         .values({ professionalId, ...row })
-        .onConflictDoUpdate({ target: settings.professionalId, set: row });
+        .onConflictDoUpdate({
+          target: settings.professionalId,
+          set: { ...row, revision: sql`${settings.revision} + 1` },
+        });
       for (const kind of VISIT_KINDS) {
         await tx
           .insert(services)

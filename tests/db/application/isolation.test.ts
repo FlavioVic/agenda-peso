@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { StaffGateway } from "@/application/contracts";
 import { createIntakePdf } from "@/application/staff-use-cases";
 import { addDays } from "@/domain/scheduling/time";
-import { book, LIA, send, SHRIMP, staffBooking, valueOf } from "../../unit/application/steps";
+import { newKey, book, LIA, send, SHRIMP, staffBooking, valueOf } from "../../unit/application/steps";
 import { at, MONDAY, TODAY, type World } from "../../unit/application/world";
 import { prepareTestDatabase } from "../repositories/database";
 import { openPostgresWorld } from "./postgres-world";
@@ -44,7 +44,12 @@ const ATTEMPTS: Record<keyof StaffGateway, Attempt | null> = {
   patient: (gateway, { patient }) => gateway.patient(patient),
   updatePatient: (gateway, { patient }) => gateway.updatePatient(patient, { ...LIA, name: "Outra Pessoa" }),
   addMeasurements: (gateway, { patient }) =>
-    gateway.addMeasurements(patient, { day: TODAY, values: [{ measureId: "weight", value: 90 }], method: null }),
+    gateway.addMeasurements(patient, {
+      day: TODAY,
+      values: [{ measureId: "weight", value: 90 }],
+      method: null,
+      idempotencyKey: newKey(),
+    }),
   removeMeasurement: (gateway, { measurement }) => gateway.removeMeasurement(measurement),
   saveNote: (gateway, { appointment }) => gateway.saveNote(appointment, { text: "intruso", revision: 1 }),
   // Só monta o endereço. Quem abre o arquivo é a rota, conferida à parte.
@@ -70,9 +75,9 @@ async function fill(world: World): Promise<Ids> {
   valueOf(await gateway.saveNote(appointment, { text: "dele", revision: 0 }));
   const { patient } = (await gateway.visit(appointment))!.appointment;
   const values = [{ measureId: "weight", value: 71.4 }];
-  valueOf(await gateway.addMeasurements(patient.id, { day: TODAY, values, method: null }));
+  valueOf(await gateway.addMeasurements(patient.id, { day: TODAY, values, method: null, idempotencyKey: newKey() }));
   const period = { fromDay: MONDAY, toDay: MONDAY, start: at(14), end: at(18), reason: "Curso" };
-  const block = valueOf(await gateway.createBlock({ ...period, keepAppointments: true })).id;
+  const block = valueOf(await gateway.createBlock({ ...period, keepAppointments: true, idempotencyKey: newKey() })).id;
   const [measurement] = (await gateway.patient(patient.id))!.measures.flatMap(({ points }) => points);
   const [notice] = await gateway.notices();
   const [session] = (await gateway.security()).sessions;

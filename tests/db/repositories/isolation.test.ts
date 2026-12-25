@@ -31,9 +31,10 @@ async function fill(repositories: Repositories) {
   await repositories.sessions.add(session);
   await repositories.notices.enqueue([queued]);
   await repositories.notes.save({ appointmentId, text: "nota", revision: 1, savedAt: at("09:00") });
-  await repositories.measurements.add([
-    { id: measurementId, patientId, measureId: "weight", day: DAY, value: 71.4, method: "balança" },
-  ]);
+  await repositories.measurements.add(
+    [{ id: measurementId, patientId, measureId: "weight", day: DAY, value: 71.4, method: "balança" }],
+    randomUUID(),
+  );
   const answers = { goals: ["energy"] };
   await repositories.drafts.save({ appointmentId, answers, screenId: "goals", revision: 1, savedAt: at("09:00") });
   for (const version of [1, 2]) {
@@ -54,6 +55,7 @@ async function fill(repositories: Repositories) {
   });
   await repositories.blocks.add({
     id: blockId,
+    idempotencyKey: randomUUID(),
     fromDay: DAY,
     toDay: DAY,
     start: 0,

@@ -1,7 +1,6 @@
 export { type Database, openDatabase } from "./client";
 export { DatabaseError } from "./errors";
 export { type ExportedFile, exportPatient } from "./export-patient";
-export { initialSettings } from "./initial-settings";
 export {
   ensureProfessional,
   erasePatient,

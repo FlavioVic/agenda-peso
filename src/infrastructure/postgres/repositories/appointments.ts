@@ -78,6 +78,11 @@ export function createAppointmentRepository(scope: Scope): AppointmentRepository
       await record(id, CHANGE_OF[status], change, changed);
     },
 
+    async hold(id) {
+      // `no key`: quem só aponta para a consulta, como um link novo, não precisa esperar.
+      await tx.select({ id: appointments.id }).from(appointments).where(isOne(id)).for("no key update");
+    },
+
     async find(id) {
       const [row] = await selectAppointments(scope, eq(appointments.id, id));
       return row ? toAppointment(row) : null;

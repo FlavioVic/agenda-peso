@@ -72,7 +72,7 @@ export function createNoticeRepository(scope: Scope): NoticeRepository {
           .where(
             and(
               isMine,
-              isOpen,
+              eq(outbox.status, "pending"),
               inArray(outbox.kind, kinds),
               lte(outbox.dueAt, now),
               or(isNull(outbox.leasedUntil), lte(outbox.leasedUntil, now)),

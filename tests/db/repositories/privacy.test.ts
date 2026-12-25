@@ -28,7 +28,7 @@ test("quem leva uma cópia do banco não lê resposta, rascunho, anotação, med
     await repositories.drafts.save({ ...draft, revision: 1, savedAt: at("09:00") });
     await repositories.notes.save({ appointmentId, text: SECRETS.note, revision: 1, savedAt: at("09:00") });
     const figure = { value: Number(SECRETS.measure), method: SECRETS.method };
-    await repositories.measurements.add([{ id: uuid(), patientId, measureId: "fat", day: DAY, ...figure }]);
+    await repositories.measurements.add([{ id: uuid(), patientId, measureId: "fat", day: DAY, ...figure }], uuid());
     await repositories.account.update({ totpSecret: SECRETS.totp, pendingTotpSecret: SECRETS.pendingTotp });
     await repositories.tokens.add(link(appointmentId, { hash: token }));
   });

@@ -10,6 +10,7 @@ import {
   primaryKey,
   smallint,
   text,
+  unique,
   uuid,
 } from "drizzle-orm/pg-core";
 import { MODES, VISIT_KINDS } from "../../../domain/scheduling/types";
@@ -62,6 +63,8 @@ export const settings = pgTable(
     address: text(),
     meetingUrl: text("meeting_url"),
     phone: text(),
+    /** Sobe a cada gravação, para uma aba antiga não desfazer o que a outra mudou. */
+    revision: integer().notNull().default(1),
   },
   (table) => [
     check(
@@ -111,8 +114,11 @@ export const blocks = pgTable(
     ...periodColumns(),
     reason: text().notNull(),
     source: blockSource().notNull(),
+    /** Nula nos feriados, que ninguém cria tocando num botão. */
+    idempotencyKey: uuid("idempotency_key"),
   },
   (table) => [
+    unique("blocks_idempotency_key").on(table.professionalId, table.idempotencyKey),
     check("blocks_days", sql`${table.fromDay} <= ${table.toDay}`),
     isPeriod("blocks_period", table),
     index("blocks_by_day").on(table.professionalId, table.toDay),

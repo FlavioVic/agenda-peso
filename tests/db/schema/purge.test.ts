@@ -50,7 +50,10 @@ describe("respostas de consulta que não aconteceu", () => {
         savedAt: at10("2026-01-05"),
       });
       const weigh = (patientId: string, day: Day) =>
-        repositories.measurements.add([{ id: uuid(), patientId, measureId: "weight", day, value: 71.4, method: null }]);
+        repositories.measurements.add(
+          [{ id: uuid(), patientId, measureId: "weight", day, value: 71.4, method: null }],
+          uuid(),
+        );
       const lia = { ...patient("Lia Prado"), createdAt: at10("2026-01-01") };
       const withMeasure = await visitWithIntake(repositories, "2026-01-06", "cancelled", lia);
       await weigh(withMeasure.patientId, "2026-01-06");

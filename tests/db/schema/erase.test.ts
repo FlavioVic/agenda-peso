@@ -115,7 +115,7 @@ describe("prontuário com menos de 20 anos", () => {
         const savedAt = new Date(NOW - 19 * YEAR * DAY).toISOString();
         if (record === "anotação") await notes.save({ appointmentId: visit.id, text: "x", revision: 1, savedAt });
         const measure = { id: uuid(), patientId: visit.patientId, measureId: "weight", value: 70, method: null };
-        if (record === "medida") await measurements.add([{ ...measure, day: visit.day }]);
+        if (record === "medida") await measurements.add([{ ...measure, day: visit.day }], uuid());
       });
 
       expect(await erase(visit.patientId)).toBe("kept_record");

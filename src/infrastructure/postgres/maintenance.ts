@@ -19,8 +19,12 @@ export interface PurgeReport {
 
 /** Aplica os prazos de guarda. Uma vez por dia basta, e repetir não faz mal. */
 export async function purgeExpired(db: Database, now: Instant): Promise<PurgeReport> {
-  const [row] = await db.execute<{ report: PurgeReport }>(sql`select purge_expired(${now}) as report`);
-  return row!.report;
+  return db.transaction(async (tx) => {
+    // É a única tarefa do servidor que pode levar mais que o limite de uma visita.
+    await tx.execute(sql`set local statement_timeout = 0`);
+    const [row] = await tx.execute<{ report: PurgeReport }>(sql`select purge_expired(${now}) as report`);
+    return row!.report;
+  });
 }
 
 /** `request` respeita a guarda de 20 anos. `legal_order` passa por cima dela. */

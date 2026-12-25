@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Measurement, MeasurementRepository } from "@/application/ports";
 import { measurements } from "../schema";
 import { openJson, sealedAt, sealJson } from "../sealing";
@@ -15,14 +15,23 @@ export function createMeasurementRepository({ tx, professionalId, cipher }: Scop
   }
 
   return {
-    async add(added) {
+    async add(added, idempotencyKey) {
       if (added.length === 0) return;
+      const patients = [...new Set(added.map(({ patientId }) => patientId))];
+      await tx
+        .delete(measurements)
+        .where(and(isMine, eq(measurements.idempotencyKey, idempotencyKey), inArray(measurements.patientId, patients)));
       const rows = added.map(async ({ value, method, ...measurement }) => ({
         ...measurement,
         professionalId,
+        idempotencyKey,
         ...(await sealJson(cipher, { value, method } satisfies Figures, sealedAt.measurement(measurement.id))),
       }));
-      await tx.insert(measurements).values(await Promise.all(rows));
+      // Dois toques ao mesmo tempo: nenhum viu o outro para apagar, e o segundo não soma.
+      await tx
+        .insert(measurements)
+        .values(await Promise.all(rows))
+        .onConflictDoNothing();
     },
 
     async find(id) {

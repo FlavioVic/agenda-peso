@@ -74,7 +74,7 @@ describe("cadastro", () => {
       const visit = await visitWithIntake(repositories, "2024-01-08", status);
       if (reason === "medida") {
         const measure = { id: uuid(), measureId: "weight", day: "2024-02-01", value: 70, method: null };
-        await repositories.measurements.add([{ ...measure, patientId: visit.patientId }]);
+        await repositories.measurements.add([{ ...measure, patientId: visit.patientId }], uuid());
       }
       if (reason === "anotação") {
         await repositories.notes.save({ appointmentId: visit.id, text: "x", revision: 1, savedAt: at10("2024-01-08") });
@@ -96,7 +96,7 @@ describe("cadastro", () => {
 
     // Registro novo recomeça a conta.
     const measure = { id: uuid(), measureId: "weight", day: "2016-01-05", value: 70, method: null };
-    await unitOfWork.run(({ measurements }) => measurements.add([{ ...measure, patientId: visit.patientId }]));
+    await unitOfWork.run(({ measurements }) => measurements.add([{ ...measure, patientId: visit.patientId }], uuid()));
     expect((await purge(at10("2026-01-06"))).pastRetention).not.toContain(visit.patientId);
   });
 });

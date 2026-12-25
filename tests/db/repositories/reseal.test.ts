@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { addDays } from "@/domain/scheduling/time";
 import { createUnitOfWork, openDatabase, resealBatch } from "@/infrastructure/postgres";
 import { at, book, DAY, uuid } from "../../unit/memory/contract/samples";
 import { newestCipher, renewedCipher, prepareTestDatabase } from "./database";
@@ -23,8 +24,14 @@ test("troca a chave de tudo o que é cifrado, aos poucos, e a antiga pode sair",
     }
     const answers = { message: "rascunho" };
     await repositories.drafts.save({ ...common, answers, screenId: "message", revision: 1 });
-    const weigh = (value: number) => ({ id: uuid(), patientId, measureId: "weight", day: DAY, value, method: null });
-    await repositories.measurements.add(Array.from({ length: 20 }, (_, index) => weigh(70 + index)));
+    const weigh = (index: number) => {
+      const day = addDays(DAY, -index);
+      return { id: uuid(), patientId, measureId: "weight", day, value: 70 + index, method: null };
+    };
+    await repositories.measurements.add(
+      Array.from({ length: 20 }, (_, index) => weigh(index)),
+      uuid(),
+    );
     await repositories.account.update({ totpSecret: "ligado", pendingTotpSecret: "pendente" });
     return { appointmentId, patientId };
   });

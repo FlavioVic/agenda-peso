@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, date, foreignKey, index, integer, pgTable, primaryKey, text, uuid } from "drizzle-orm/pg-core";
+import { check, date, foreignKey, index, integer, pgTable, primaryKey, text, unique, uuid } from "drizzle-orm/pg-core";
 import { SCREEN_IDS } from "../../../domain/intake/types";
 import { ofAppointment, patients } from "./agenda";
 import { digest, insertionOrder, instant, isDigest, professionalId, sealedColumns } from "./columns";
@@ -80,9 +80,18 @@ export const measurements = pgTable(
     patientId: uuid("patient_id").notNull(),
     measureId: text("measure_id").notNull(),
     day: date().notNull(),
+    /** Uma por vez que alguém preencheu o formulário. Várias medidas dividem a mesma. */
+    idempotencyKey: uuid("idempotency_key").notNull().defaultRandom(),
     ...sealedColumns(),
   },
   (table) => [
+    unique("measurements_idempotency_key").on(
+      table.professionalId,
+      table.idempotencyKey,
+      table.patientId,
+      table.day,
+      table.measureId,
+    ),
     foreignKey({
       name: "measurements_patient",
       columns: [table.professionalId, table.patientId],

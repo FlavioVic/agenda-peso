@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { UnitOfWork } from "@/application/ports";
+import { addDays } from "@/domain/scheduling/time";
 import { createUnitOfWork } from "@/infrastructure/postgres";
 import { createCipher } from "@/infrastructure/security/cipher";
 import { parseKeyring } from "@/infrastructure/security/keyring";
@@ -40,10 +41,11 @@ describe("troca de chave", { timeout: 120_000 }, () => {
           id: randomUUID(),
           patientId,
           measureId: "weight",
-          day: "2027-03-15",
+          day: addDays("2020-01-01", index),
           value: 50 + index / 10,
           method: null,
         })),
+        randomUUID(),
       );
     });
   });

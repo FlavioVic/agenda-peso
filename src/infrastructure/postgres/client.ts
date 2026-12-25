@@ -9,12 +9,14 @@ export type Transaction = PostgresJsTransaction<NoSchema, ExtractTablesWithRelat
 export interface DatabaseOptions {
   /** Conexões abertas ao mesmo tempo. */
   max?: number;
+  /** Só para quem atende visita. Migração e troca de chave numa tabela grande passam de 15 segundos. */
+  hasTimeLimit?: boolean;
   /** Recebe cada comando e os valores dele. Só para teste: os valores são dados de pacientes. */
   onQuery?: (query: string, params: unknown[]) => void;
 }
 
 /** Quem abre fecha, com `db.$client.end()`. */
-export function openDatabase(url: string, { max = 10, onQuery }: DatabaseOptions = {}): Database {
+export function openDatabase(url: string, { max = 10, hasTimeLimit = true, onQuery }: DatabaseOptions = {}): Database {
   const client = postgres(url, {
     max,
     // O banco voltou, "Tentar de novo" tem de funcionar. O padrão chega a 20 segundos recusando sem nem tentar.
@@ -22,7 +24,7 @@ export function openDatabase(url: string, { max = 10, onQuery }: DatabaseOptions
     connection: {
       TimeZone: "UTC",
       // Uma transação esquecida seguraria a trava da agenda, e ninguém mais marcaria consulta.
-      statement_timeout: 15_000,
+      statement_timeout: hasTimeLimit ? 15_000 : 0,
       idle_in_transaction_session_timeout: 15_000,
       // O padrão do Postgres supõe disco girando. Em SSD, com ele, a fila de avisos varre a agenda inteira.
       random_page_cost: 1.1,

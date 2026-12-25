@@ -7,7 +7,7 @@ const migrationsFolder = fileURLToPath(new URL("../../../drizzle", import.meta.u
 
 /** Leva o banco até a última versão e acerta as permissões da aplicação. Banco em dia não muda. */
 export async function migrateDatabase(ownerUrl: string, applicationRole: string): Promise<void> {
-  const db = openDatabase(ownerUrl, { max: 1 });
+  const db = openDatabase(ownerUrl, { max: 1, hasTimeLimit: false });
   try {
     await migrate(db, { migrationsFolder });
     await grantApplication(db, applicationRole);
