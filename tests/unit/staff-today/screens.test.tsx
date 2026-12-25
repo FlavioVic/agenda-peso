@@ -6,6 +6,7 @@ import { patient } from "@/content/patients";
 import { addMinutes, instantOf, slotAt } from "@/domain/scheduling/time";
 import { ClockProvider, GatewayProvider, NavigationProvider, paths, type Path } from "@/features/shell";
 import { StaffShell } from "@/features/staff/shell";
+import { sheetLight } from "@/features/staff/shell/daylight";
 import { TodayScreen } from "@/features/staff/today";
 import { freshness } from "@/features/staff/today/moment";
 import { VisitScreen } from "@/features/staff/visit";
@@ -83,6 +84,12 @@ describe("Hoje, antes de um retorno", () => {
     expect(without("return")).not.toMatch(/respostas|responder/);
   });
 
+  test("a folha do dia está na luz da hora da próxima, e não na de agora", () => {
+    const paper = (html: string) => /--paper:(rgb\([^)]+\))/.exec(html)?.[1];
+    expect(paper(page())).toBe(sheetLight(today.next!.appointment.start).paper);
+    expect(paper(page())).not.toBe(sheetLight(slotAt(RETURN).start).paper);
+  });
+
   test("no minuto em que começa, o que é de saúde some, mesmo sem dado novo", () => {
     const start = addMinutes(RETURN, 40);
     const { age, goal, alerts, lastNote } = today.next!;
@@ -148,6 +155,14 @@ describe("a consulta aberta", () => {
     const found = places.map((words) => text.indexOf(words));
     expect(found).not.toContain(-1);
     expect(found).toEqual([...found].sort((a, b) => a - b));
+  });
+
+  test("no retorno sem respostas novas, o PDF é o da última anamnese, com a data dela", () => {
+    const { lastIntake } = view;
+    expect(show(gateway, clock.now(), paths.today, <VisitScreen initial={view} />)).toContain(
+      `href="${paths.intakePdf(lastIntake!.appointmentId)}"`,
+    );
+    expect(page()).toMatch(/Objetivo e recado ?, da anamnese de \d+ de \p{L}+/u);
   });
 
   test("o que se repetia vira uma linha, e a dúvida do link só aparece para quem está mandando", () => {

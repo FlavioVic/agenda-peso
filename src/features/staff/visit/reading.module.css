@@ -1,0 +1,49 @@
+.first,
+.words {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.first:empty {
+  display: none;
+}
+
+.soft {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.situation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-5);
+  min-height: var(--touch);
+  color: var(--ink-soft);
+}
+
+.note {
+  max-width: 40rem;
+  white-space: pre-line;
+}
+
+.note + .soft {
+  margin-top: var(--space-1);
+}
+
+.details {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.125rem;
+  margin-top: 0.875rem;
+  container-type: inline-size;
+}
+
+.version {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding-block: var(--space-4) var(--space-5);
+}

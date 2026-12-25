@@ -1,0 +1,41 @@
+import type { Minutes } from "@/application/contracts";
+
+type Color = readonly [number, number, number];
+
+/** O papel da agenda em cada luz, medido na cena já pintada. */
+const PAPER: readonly (readonly [Minutes, Color])[] = [
+  [420, [229, 218, 199]],
+  [540, [231, 224, 210]],
+  [630, [234, 227, 210]],
+  [720, [235, 226, 207]],
+  [840, [235, 225, 203]],
+  [900, [233, 223, 200]],
+  [960, [234, 221, 194]],
+  [1020, [235, 219, 186]],
+  [1050, [235, 217, 178]],
+  [1080, [235, 210, 168]],
+  [1110, [213, 189, 155]],
+];
+
+const NOON = 750;
+const LAMP = 1110;
+/** Até onde a sombra de uma folha se afasta dela, em pontos, com o sol mais baixo. */
+const REACH = 9;
+
+function paperAt(minutes: Minutes): Color {
+  const after = PAPER.findIndex(([at]) => at >= minutes);
+  if (after === 0) return PAPER[0]![1];
+  if (after < 0) return PAPER.at(-1)![1];
+  const [from, start] = PAPER[after - 1]!;
+  const [to, end] = PAPER[after]!;
+  const part = (minutes - from) / (to - from);
+  const mix = (channel: 0 | 1 | 2) => Math.round(start[channel] + (end[channel] - start[channel]) * part);
+  return [mix(0), mix(1), mix(2)];
+}
+
+/** A cor de uma folha sobre a mesa e para que lado a sombra dela cai: de manhã para a direita, à tarde para a esquerda. */
+export function sheetLight(minutes: Minutes): { paper: string; shade: string } {
+  const isLamp = minutes >= LAMP;
+  const turn = isLamp ? -0.4 : Math.min(1, Math.max(-1, (NOON - minutes) / 330));
+  return { paper: `rgb(${paperAt(minutes).join(" ")})`, shade: `${Math.round(turn * REACH)}px` };
+}

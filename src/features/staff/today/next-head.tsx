@@ -2,7 +2,6 @@ import type { NextVisit, Slot } from "@/application/contracts";
 import { appointment as appointmentWords } from "@/content/appointment";
 import { capitalize, clock, nearDay } from "@/content/format";
 import { ageText, today as words } from "@/content/today";
-import { StillLight } from "@/features/stage";
 import { Title } from "@/features/ui";
 import { classes } from "@/features/ui/classes";
 import type { Moment } from "./moment";
@@ -17,21 +16,18 @@ interface NextHeadProps {
 /** Acima disto o nome desce de corpo para caber em duas linhas. */
 const LONG_NAME = 26;
 
-/** A faixa da mesa, com a luz desta hora, e nela só quem é, quando e para quê. No celular não há imagem. */
+/** Quem é, quando e para quê, escrito na pedra. */
 export function NextHead({ next, moment, now }: NextHeadProps) {
   return (
-    <section className={styles.band}>
-      <StillLight minutes={now.start} className={styles.light ?? ""} />
-      <div className={styles.words}>
-        {next && moment.name !== "nothing" ? (
-          <Person next={next} moment={moment} now={now} />
-        ) : (
-          <div className={styles.long}>
-            <Title screenId="today">{words.day.nothingAhead}</Title>
-          </div>
-        )}
-      </div>
-    </section>
+    <header className={styles.words}>
+      {next && moment.name !== "nothing" ? (
+        <Person next={next} moment={moment} now={now} />
+      ) : (
+        <div className={styles.long}>
+          <Title screenId="today">{words.day.nothingAhead}</Title>
+        </div>
+      )}
+    </header>
   );
 }
 

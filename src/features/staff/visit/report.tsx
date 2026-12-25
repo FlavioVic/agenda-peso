@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import type { IntakeReport } from "@/application/contracts";
+import { consent } from "@/content/consent";
 import { patient as patientWords } from "@/content/patients";
 import { visit as words } from "@/content/visit";
 import { joinDetails } from "@/domain/intake/join-details";
 import { classes } from "@/features/ui/classes";
+import { splitCalm } from "./calm";
 import styles from "./report.module.css";
 
 interface AlertsProps {
@@ -44,26 +46,45 @@ export function Alerts({ report, from }: AlertsProps) {
   );
 }
 
-/**
- * O que a pessoa quer e o que ela come vêm primeiro: é por aí que a conversa anda. Saúde e rotina, que se consultam,
- * ficam lado a lado embaixo. O PDF, que se lê de uma vez, segue a ordem dele (D79).
- */
-export function Answers({ report }: { report: IntakeReport }) {
-  const { sections, figures, topics } = report;
-  const raised = topics.filter((topic) => topic.raised);
-  const section = (wanted: ReportSection["id"], layout?: string) =>
-    sections.filter(({ id }) => id === wanted).map((found) => <Section key={wanted} section={found} layout={layout} />);
+type ReportSection = IntakeReport["sections"][number];
+
+const sectionOf = ({ sections }: IntakeReport, wanted: ReportSection["id"]) => sections.find(({ id }) => id === wanted);
+
+/** O objetivo e, em letra de quem fala, o recado: é a voz da pessoa, e a letra diz isso. */
+export function Wanted({ report, aside = null }: { report: IntakeReport; aside?: string | null }) {
+  const goal = sectionOf(report, "goal");
+  if (!goal || (goal.rows.length === 0 && goal.unanswered.length === 0)) return null;
+  const message = goal.rows.find(({ fieldId }) => fieldId === "message");
+  const goals = goal.rows.filter((row) => row !== message);
   return (
-    <>
-      {section("goal")}
-      {section("day", styles.across)}
-      <div className={styles.pair}>
-        {section("health")}
-        {section("routine")}
-      </div>
+    <Block title={goal.title} aside={aside}>
+      {goals.map(({ fieldId, value }) => (
+        <p key={fieldId}>{value}</p>
+      ))}
+      {message && <p className={styles.message}>{message.value}</p>}
+      {goal.unanswered.length > 0 && <p className={styles.soft}>{words.report.unanswered(goal.unanswered)}</p>}
+    </Block>
+  );
+}
+
+interface ConsultedProps {
+  report: IntakeReport;
+  /** Respostas de outra consulta: no celular, só a saúde fica aberta. */
+  isOld?: boolean;
+}
+
+/** Saúde, rotina, números e o que perguntar, lado a lado. O PDF, que se lê de uma vez, segue a ordem dele (D79). */
+export function Consulted({ report, isOld = false }: ConsultedProps) {
+  const { figures, topics } = report;
+  const raised = topics.filter((topic) => topic.raised);
+  const health = sectionOf(report, "health");
+  const routine = sectionOf(report, "routine");
+  const rest = (
+    <div className={styles.rest}>
+      {routine && <Section section={routine} />}
       {figures.length > 0 && (
         <Block title={words.report.figures}>
-          <dl className={classes(styles.rows, styles.across)}>
+          <dl className={styles.figures}>
             {figures.map(({ id, label, value, note }) => (
               <Row key={id} label={label} value={value} note={note} />
             ))}
@@ -72,29 +93,47 @@ export function Answers({ report }: { report: IntakeReport }) {
       )}
       {raised.length > 0 && (
         <Block title={words.report.topics}>
-          <ul className={classes(styles.plain, styles.topics)}>
+          <ul className={styles.plain}>
             {raised.map(({ id, text }) => (
               <li key={id}>{text}</li>
             ))}
           </ul>
         </Block>
       )}
-    </>
+    </div>
+  );
+  return (
+    <div className={styles.consulted}>
+      {health && <Section section={health} />}
+      {isOld ? (
+        <details className={styles.old}>
+          <summary>
+            <span className={styles.more}>{consent.readAll}</span>
+            <span className={styles.less}>{consent.readLess}</span>
+          </summary>
+          {rest}
+        </details>
+      ) : (
+        rest
+      )}
+    </div>
   );
 }
 
-type ReportSection = IntakeReport["sections"][number];
-
-function Section({ section, layout }: { section: ReportSection; layout?: string | undefined }) {
+function Section({ section }: { section: ReportSection }) {
   const { title, rows, unanswered } = section;
   if (rows.length === 0 && unanswered.length === 0) return null;
+  const { telling, calm } = splitCalm(joinDetails(rows));
   return (
     <Block title={title}>
-      <dl className={classes(styles.rows, layout)}>
-        {joinDetails(rows).map(({ fieldId, label, value }) => (
-          <Row key={fieldId} label={label} value={value} isLoud={fieldId === "message"} />
-        ))}
-      </dl>
+      {telling.length > 0 && (
+        <dl className={styles.rows}>
+          {telling.map(({ fieldId, label, value }) => (
+            <Row key={fieldId} label={label} value={value} />
+          ))}
+        </dl>
+      )}
+      {calm && <p className={styles.soft}>{calm}</p>}
       {unanswered.length > 0 && <p className={styles.soft}>{words.report.unanswered(unanswered)}</p>}
     </Block>
   );
@@ -104,13 +143,11 @@ interface RowProps {
   label: string;
   value: string | null;
   note?: string | null;
-  /** O recado: é a voz da pessoa, e a letra diz isso. */
-  isLoud?: boolean;
 }
 
-function Row({ label, value, note, isLoud }: RowProps) {
+function Row({ label, value, note }: RowProps) {
   return (
-    <div className={classes(styles.row, isLoud && styles.loud)}>
+    <div className={styles.row}>
       <dt>{label}</dt>
       <dd className={classes(value === null && styles.missing)}>
         {value ?? words.report.notAnswered}
@@ -126,15 +163,15 @@ interface BlockProps {
   children: ReactNode;
 }
 
-/** Um assunto: o nome dele ao lado quando há largura, em cima quando não há. */
+/** Um assunto. O nome dele é pequeno de propósito: o que se procura é o que está escrito embaixo. */
 export function Block({ title, aside, children }: BlockProps) {
   return (
-    <section className={styles.block}>
+    <section>
       <h2 className={styles.title}>
         {title}
-        {aside && <span className={styles.aside}>{aside}</span>}
+        {aside && <span>, {aside}</span>}
       </h2>
-      <div className={styles.body}>{children}</div>
+      {children}
     </section>
   );
 }

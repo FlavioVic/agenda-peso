@@ -44,6 +44,11 @@ export function DayList({ agenda, now, next }: DayListProps) {
   );
 }
 
+const MOST_BLANK = 3;
+
+/** Quantas horas em branco a folha mostra no fim da linha. Depois de três já se entendeu. */
+const blankHours = ({ start, end }: DayLine) => Math.min(MOST_BLANK, (end - start) / 60);
+
 interface LineProps {
   line: DayLine;
   isNext: boolean;
@@ -54,6 +59,7 @@ interface LineProps {
 
 function Line({ line, isNext, progress, time }: LineProps) {
   const isNow = progress !== null;
+  const style = { ...(isNow && { "--done": progress }), "--blank": blankHours(line) } as CSSProperties;
   return (
     <li
       className={classes(
@@ -63,7 +69,7 @@ function Line({ line, isNext, progress, time }: LineProps) {
         isNext && styles.next,
         isNow && nowLine.running,
       )}
-      style={isNow ? ({ "--done": progress } as CSSProperties) : undefined}
+      style={style}
       aria-current={isNow ? "time" : undefined}
     >
       {/* "Livre das 13h às 15h" já diz a hora. */}

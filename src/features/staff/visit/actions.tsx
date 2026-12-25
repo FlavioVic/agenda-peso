@@ -50,13 +50,13 @@ export function Actions({ appointment, hasStarted, isOver, hasNote, onChange }: 
             onDone={onChange}
           />
         )}
+        {status === "confirmed" && !isOver && (
+          <>
+            <LinkTools appointmentId={id} onDone={onChange} />
+            <Cancel appointment={appointment} onDone={onChange} />
+          </>
+        )}
       </div>
-      {status === "confirmed" && !isOver && (
-        <div className={styles.minor}>
-          <LinkTools appointmentId={id} onDone={onChange} />
-          <Cancel appointment={appointment} onDone={onChange} />
-        </div>
-      )}
     </div>
   );
 }

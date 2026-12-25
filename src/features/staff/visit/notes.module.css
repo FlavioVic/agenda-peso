@@ -7,8 +7,8 @@
 }
 
 .label {
-  font-weight: var(--weight-question);
-  font-size: 1.375rem;
+  font-weight: 600;
+  font-size: 1.125rem;
   line-height: 1.25;
 }
 
@@ -29,7 +29,7 @@
   --rule: 1.875rem;
   display: block;
   width: 100%;
-  min-height: calc(4 * var(--rule));
+  min-height: calc(3 * var(--rule));
   max-height: 70dvh;
   margin-top: var(--space-2);
   field-sizing: content;
@@ -82,7 +82,7 @@
 
 @media (min-width: 64em) {
   .paper {
-    min-height: calc(12 * var(--rule));
+    min-height: calc(5 * var(--rule));
   }
 }
 

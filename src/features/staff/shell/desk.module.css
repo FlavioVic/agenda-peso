@@ -1,0 +1,49 @@
+/*
+ * As medidas são da cena, por isso em `vw`: no celular a agenda ocupa a largura toda e o texto começa onde ela dissolve;
+ * dali para cima o texto fica na pedra, à esquerda, e a folha começa logo abaixo da sombra mais comprida do peso.
+ */
+.desk {
+  position: absolute;
+  inset: calc(-1 * var(--head)) 0 auto;
+  z-index: 0;
+  overflow: hidden;
+  height: 62vw;
+  pointer-events: none;
+}
+
+.light {
+  height: 100%;
+}
+
+/* Embaixo a mesa some na sombra, sem beirada de fotografia. */
+.desk::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--ground) 3%, rgb(23 25 27 / 0.86) 14%, rgb(23 25 27 / 0) 34%);
+  content: "";
+}
+
+@media (min-width: 44em) {
+  .desk {
+    height: 58.3vw;
+  }
+
+  /* O quadro inteiro da cena, 16 por 10, subido até o alto da agenda encostar na barra. */
+  .light {
+    height: 62.5vw;
+    margin-top: -4.2vw;
+  }
+
+  /* No alto, a travessa da janela: o que está escrito nela se lê em qualquer hora. */
+  .desk::after {
+    background:
+      linear-gradient(to bottom, rgb(23 25 27 / 0.8), rgb(23 25 27 / 0.6) 3.75rem, rgb(23 25 27 / 0) 8rem),
+      linear-gradient(to top, var(--ground), rgb(23 25 27 / 0.7) 14%, rgb(23 25 27 / 0) 34%);
+  }
+}
+
+@media (forced-colors: active) {
+  .desk {
+    display: none;
+  }
+}

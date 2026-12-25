@@ -1,0 +1,91 @@
+/* No celular o dia corre para o lado, e o que sobra na beirada diz que tem mais. */
+.along {
+  overflow-x: auto;
+  margin-inline: calc(-1 * var(--side));
+  padding-inline: var(--side);
+  scroll-padding-inline: var(--side);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.along:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.strip {
+  display: grid;
+  grid-auto-columns: minmax(8.75rem, 1fr);
+  grid-auto-flow: column;
+}
+
+.moment {
+  position: relative;
+  padding: 0.5rem var(--space-4) 0 0;
+  scroll-snap-align: start;
+}
+
+/* Os quatro fios se emendam: o dia é um só, e a luz anda nele. */
+.moment::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(to right, var(--from), var(--to));
+  content: "";
+}
+
+.morning {
+  --from: #8f6b36;
+  --to: #e2cd9f;
+}
+
+.lunch {
+  --from: #e2cd9f;
+  --to: #f1ecdf;
+}
+
+.afternoon {
+  --from: #f1ecdf;
+  --to: #d69a4c;
+}
+
+.evening {
+  --from: #d69a4c;
+  --to: #4a423a;
+}
+
+.moment dt {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.35;
+}
+
+.moment dd {
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  white-space: pre-line;
+}
+
+.missing {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+@container (min-width: 40rem) {
+  .moment {
+    padding-right: var(--space-5);
+  }
+
+  .moment dd {
+    font-size: 1.125rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .moment::before {
+    height: 0;
+    border-top: 1px solid CanvasText;
+  }
+}

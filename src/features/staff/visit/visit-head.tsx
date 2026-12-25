@@ -1,6 +1,7 @@
-import type { IntakeReport, StaffAppointment } from "@/application/contracts";
+import type { IntakeReport, Slot, StaffAppointment } from "@/application/contracts";
 import { appointment as appointmentWords } from "@/content/appointment";
-import { ageText } from "@/content/today";
+import { capitalize, clock, longDay } from "@/content/format";
+import { ageText, today as todayWords } from "@/content/today";
 import { patient as patientWords } from "@/content/patients";
 import { visit as words } from "@/content/visit";
 import { DownloadIcon, WhatsAppIcon } from "@/design";
@@ -9,15 +10,17 @@ import { whatsappUrl } from "@/domain/notices/whatsapp";
 import { paths } from "@/features/shell";
 import { ButtonLink, Title } from "@/features/ui";
 import { classes } from "@/features/ui/classes";
-import styles from "./visit.module.css";
+import { minutesUntil } from "./timing";
+import styles from "./visit-head.module.css";
 
 const LONG_NAME = 26;
 
 interface VisitHeadProps {
   appointment: StaffAppointment;
+  now: Slot;
   /** A mais nova que houver, desta consulta ou da última. */
   report: IntakeReport | null;
-  /** Nulo enquanto esta consulta não tem respostas. */
+  /** Nulo enquanto a pessoa nunca respondeu. */
   pdfHref: string | null;
   /** Disse que é a primeira, e já existe ficha com esse nome e esse WhatsApp. */
   matchesFile: boolean;
@@ -29,23 +32,25 @@ function whoIs({ age, sexAtBirth }: IntakeReport) {
   return [age === null ? null : ageText(age), sex].filter(Boolean).join(", ");
 }
 
-export function VisitHead({ appointment, report, pdfHref, matchesFile }: VisitHeadProps) {
-  const { patient, kind, mode, meetingUrl } = appointment;
+export function VisitHead({ appointment, now, report, pdfHref, matchesFile }: VisitHeadProps) {
+  const { patient, kind, mode, meetingUrl, day, start } = appointment;
   const person = report ? whoIs(report) : "";
+  const until = minutesUntil(appointment, now);
+  // Quem está a minutos dela sabe que é hoje.
+  const when = until === null ? capitalize(longDay(day)) : todayWords.next.startsIn(until);
   return (
     <header className={styles.head}>
       <div className={classes(styles.name, patient.name.length > LONG_NAME && styles.long)}>
         <Title screenId={`visit ${appointment.id}`}>{patient.name}</Title>
       </div>
       <p className={styles.when}>
-        <b>{words.when(appointment)}</b> <span>{appointmentWords.type(kind, mode)}</span>
+        <b>{clock(start)}</b> <span>{when}</span>
       </p>
-      {person && (
-        <p className={styles.soft}>
-          {person}
-          {report?.guardianName && `. ${words.report.guardian(report.guardianName)}`}
-        </p>
-      )}
+      <p className={styles.soft}>
+        {appointmentWords.type(kind, mode)}
+        {person && `. ${capitalize(person)}`}
+        {report?.guardianName && `. ${words.report.guardian(report.guardianName)}`}
+      </p>
       {matchesFile && <p className={styles.same}>{patientWords.duplicate}</p>}
       <div className={styles.links}>
         {meetingUrl && (

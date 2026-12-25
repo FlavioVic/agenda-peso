@@ -1,82 +1,54 @@
 .screen {
-  --gap: var(--space-6);
+  position: relative;
 }
 
 /* No celular, na ordem em que se resolve: a próxima, o que ficou para trás, o dia, as novidades. */
 .table {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--gap);
+  gap: var(--space-6);
   max-width: 120rem;
-  padding: var(--space-4) var(--side) 0;
+  /* A agenda ocupa a largura toda, e o nome começa onde ela dissolve. */
+  padding: calc(52vw - var(--head)) var(--side) 0;
 }
 
-.day {
+.next {
   display: grid;
-  gap: var(--gap);
-  align-content: start;
+  gap: var(--space-4);
 }
 
-@media (min-width: 64em) {
-  .screen {
-    --gap: var(--space-7);
-  }
+/* A folha passa da margem do texto: é um objeto na mesa, e não uma coluna. */
+.sheet {
+  min-width: 0;
+  margin-inline: calc(-0.5 * var(--side));
+}
 
-  /* À esquerda o que é desta pessoa; à direita o dia e, embaixo dele, o que mudou. */
+@media (min-width: 44em) {
+  /* As mesmas medidas da consulta aberta: abrir uma troca a folha, e a mesa fica. */
   .table {
-    grid-template-columns: minmax(22rem, 5fr) minmax(0, 8fr);
+    grid-template-columns: minmax(0, calc(46.5vw - var(--side))) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr;
-    column-gap: clamp(3rem, 6vw, 6rem);
-    padding-top: var(--space-6);
+    column-gap: 6vw;
+    row-gap: var(--space-6);
+    padding-top: var(--space-4);
   }
 
   .table > * {
     grid-column: 1;
+    max-width: 34rem;
   }
 
-  .table > [data-place="day"] {
-    grid-column: 2;
+  /* Logo abaixo da sombra mais comprida do peso, que é a das 16h. */
+  .table > .sheet {
     grid-row: 1 / -1;
-  }
-
-  /* Sem próxima e sem pendência, o dia fica logo embaixo da frase, e não ao lado de um vazio. */
-  .table > [data-place="day"]:first-child {
-    grid-column: 1 / 3;
-    grid-row: auto;
-    max-width: 52rem;
-  }
-}
-
-/* Monitor largo: as pendências e as novidades ganham a coluna delas. */
-@media (min-width: 108em) {
-  .table {
-    grid-template-columns: 28rem minmax(0, 1fr) 24rem;
-    grid-template-rows: auto 1fr;
-    column-gap: clamp(3.5rem, 4vw, 5.5rem);
-  }
-
-  .table > *,
-  .day > :first-child {
-    grid-row: 1 / -1;
-  }
-
-  /* O dia e o que mudou deixam de ser uma coluna só. */
-  .table > [data-place="day"] {
-    display: contents;
-  }
-
-  .day > :first-child {
     grid-column: 2;
+    align-self: start;
+    max-width: none;
+    margin: calc(30.4vw - var(--head) - var(--space-4)) 0 0;
   }
 
-  .day:first-child > :first-child {
-    grid-column: 1 / 3;
-    max-width: 52rem;
-  }
-
-  .table > [data-place="side"],
-  .day > :nth-child(2) {
-    grid-column: 3;
-    grid-row: auto;
+  .next {
+    gap: var(--space-5);
   }
 }

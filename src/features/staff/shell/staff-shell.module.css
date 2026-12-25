@@ -22,7 +22,7 @@
 
 .main {
   padding-top: var(--head);
-  padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom) + var(--space-6));
+  padding-bottom: calc(var(--bar) + env(safe-area-inset-bottom) + var(--space-5));
 }
 
 .name {
@@ -105,7 +105,7 @@ html:has(.places) {
   }
 
   .main {
-    padding-bottom: var(--space-8);
+    padding-bottom: var(--space-7);
   }
 
   .places {
@@ -136,6 +136,21 @@ html:has(.places) {
 
 /* Zoom alto ou celular deitado: uma barra presa comeria a lista. Ela vai para o fim da página. */
 @media (max-width: 47.99em) and (max-height: 30em) {
+  /* Sem posição, para a barra se medir pela página, e não pelo alto. */
+  .head {
+    position: static;
+  }
+
+  .name,
+  .aside {
+    position: relative;
+    z-index: 3;
+  }
+
+  .main {
+    padding-top: 0;
+  }
+
   .places {
     position: absolute;
   }

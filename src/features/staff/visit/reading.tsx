@@ -4,14 +4,15 @@ import type { IntakeReport, VisitView } from "@/application/contracts";
 import { consent } from "@/content/consent";
 import { today as todayWords } from "@/content/today";
 import { visit as words } from "@/content/visit";
-import { DownloadIcon } from "@/design";
+import { lowerFirst } from "@/domain/intake/display";
 import { slotAt } from "@/domain/scheduling/time";
-import { paths, useGateway, useNavigation } from "@/features/shell";
+import { useGateway, useNavigation } from "@/features/shell";
 import { SendMessage } from "@/features/staff/shell";
-import { ButtonLink, Disclosure } from "@/features/ui";
+import { Disclosure } from "@/features/ui";
 import { Previous } from "./previous";
-import { Alerts, Answers } from "./report";
-import styles from "./visit.module.css";
+import { DayStrip } from "./day-strip";
+import { Alerts, Consulted, Wanted } from "./report";
+import styles from "./reading.module.css";
 
 /** Em retorno, as respostas são as antigas. */
 const shownIn = ({ report, lastIntake }: VisitView) => report ?? lastIntake?.report ?? null;
@@ -30,28 +31,32 @@ export function FirstLook({ view }: { view: VisitView }) {
   );
 }
 
-/** O que se lê antes e durante: a última vez e as respostas. */
-export function Reading({ view }: { view: VisitView }) {
-  const { report, previous, lastIntake, olderReports } = view;
-  const navigation = useNavigation();
+/** O que ficou da última vez e o que a pessoa quer agora, com as palavras dela. É por aqui que a conversa começa. */
+export function InTheirWords({ view }: { view: VisitView }) {
+  const { report, previous, lastIntake } = view;
   const shown = shownIn(view);
+  if (!previous && !shown) return null;
+  // De quando são as palavras: a atenção pode estar longe daqui, e no retorno elas têm meses.
+  const said = report
+    ? lowerFirst(words.report.sentAt(slotAt(report.submittedAt)))
+    : lastIntake && todayWords.next.alertsFrom(lastIntake.day);
   return (
-    <div className={styles.reading}>
+    <div className={styles.words}>
       {previous && <Previous previous={previous} />}
-      {!report && lastIntake && (
-        <div className={styles.before}>
-          <h2 className={styles.from}>{words.report.fromBefore(lastIntake.day)}</h2>
-          <ButtonLink
-            look="text"
-            href={navigation.href(paths.intakePdf(lastIntake.appointmentId))}
-            icon={<DownloadIcon size="1.25rem" />}
-          >
-            {words.report.pdf}
-          </ButtonLink>
-        </div>
-      )}
-      {shown && <Answers report={shown} />}
-      {report && <p className={styles.soft}>{words.report.sentAt(slotAt(report.submittedAt))}</p>}
+      {shown && <Wanted report={shown} aside={said} />}
+    </div>
+  );
+}
+
+/** O dia da pessoa, de manhã a noite, e embaixo o que se consulta durante a conversa. */
+export function Details({ view }: { view: VisitView }) {
+  const { report, olderReports } = view;
+  const shown = shownIn(view);
+  if (!shown) return null;
+  return (
+    <div className={styles.details}>
+      <DayStrip report={shown} />
+      <Consulted report={shown} isOld={!report} />
       {olderReports.length > 0 && <Older reports={olderReports} />}
     </div>
   );
@@ -91,13 +96,15 @@ function Situation({ view }: { view: VisitView }) {
 function Older({ reports }: { reports: IntakeReport[] }) {
   return (
     <section className={styles.older} aria-label={words.report.olderHeading}>
-      <h2 className={styles.from}>{words.report.olderHeading}</h2>
+      <h2 className={styles.soft}>{words.report.olderHeading}</h2>
       {reports.map((report) => {
         const name = words.report.older(report.version, slotAt(report.submittedAt));
         return (
           <Disclosure key={report.version} open={name} close={consent.readLess}>
             <div className={styles.version}>
-              <Answers report={report} />
+              <Wanted report={report} />
+              <DayStrip report={report} />
+              <Consulted report={report} />
             </div>
           </Disclosure>
         );

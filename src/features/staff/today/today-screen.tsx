@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { ScreenProps } from "@/application/contracts";
 import { slotAt } from "@/domain/scheduling/time";
 import { useNavigation, useNow } from "@/features/shell";
+import { Desk, Sheet } from "@/features/staff/shell";
 import { DayList } from "./day-list";
 import { freshness, momentOf } from "./moment";
 import { News } from "./news";
@@ -12,11 +13,16 @@ import { NextNotes } from "./next-notes";
 import styles from "./today.module.css";
 import { Unresolved } from "./unresolved";
 
-/** O dia de quem atende. Em cinco segundos: quem é a próxima, a que horas e do que cuidar. */
+/**
+ * O dia de quem atende. Em cinco segundos: quem é a próxima, a que horas e do que cuidar. A mesa está na luz da hora
+ * dela, e em cima da agenda está a folha do dia.
+ */
 export function TodayScreen({ initial }: ScreenProps<"TodayScreen">) {
   const now = slotAt(useNow());
   const navigation = useNavigation();
-  const moment = momentOf(initial.next, now);
+  const { next } = initial;
+  const moment = momentOf(next, now);
+  const light = next?.appointment.start ?? now.start;
 
   // Só o que muda depois de abrir pede dados novos: o que acabou de chegar já está certo.
   const state = freshness(initial, now);
@@ -30,14 +36,17 @@ export function TodayScreen({ initial }: ScreenProps<"TodayScreen">) {
 
   return (
     <div className={styles.screen}>
-      <NextHead next={initial.next} moment={moment} now={now} />
+      <Desk minutes={light} />
       <div className={styles.table}>
-        <NextNotes next={initial.next} moment={moment} />
-        <Unresolved appointments={initial.unresolved} today={now.day} />
-        <div className={styles.day} data-place="day">
-          <DayList agenda={initial} now={now} next={initial.next?.appointment.id ?? null} />
-          <News items={initial.news} />
+        <div className={styles.next}>
+          <NextHead next={next} moment={moment} now={now} />
+          <NextNotes next={next} moment={moment} />
         </div>
+        <Unresolved appointments={initial.unresolved} today={now.day} />
+        <Sheet minutes={light} className={styles.sheet}>
+          <DayList agenda={initial} now={now} next={next?.appointment.id ?? null} />
+        </Sheet>
+        <News items={initial.news} />
       </div>
     </div>
   );

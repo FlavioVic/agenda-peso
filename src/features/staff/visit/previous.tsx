@@ -4,7 +4,7 @@ import { visit as words } from "@/content/visit";
 import { lowerFirst } from "@/domain/intake/display";
 import { MEASURES } from "@/domain/patient/measures";
 import { Block } from "./report";
-import styles from "./visit.module.css";
+import styles from "./reading.module.css";
 
 /** O que ficou da última vez, à mão: no retorno é por aqui que a conversa começa. */
 export function Previous({ previous }: { previous: PreviousVisit }) {

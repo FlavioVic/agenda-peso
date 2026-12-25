@@ -1,82 +1,29 @@
 .screen {
+  position: relative;
+}
+
+.table,
+.screen > :last-child:not(.table) {
   max-width: 120rem;
-  padding: var(--space-2) var(--side) 0;
+  padding-inline: var(--side);
 }
 
-.head {
-  --text-question: clamp(1.75rem, 1.45rem + 1.4vw, 2.75rem);
-}
-
-.name {
-  overflow-wrap: anywhere;
-}
-
-.long {
-  --text-question: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem);
-}
-
-.when {
-  margin-top: var(--space-1);
-}
-
-.when b {
-  font-weight: var(--weight-chosen);
-}
-
-.when span {
-  color: var(--ink-soft);
-}
-
-@media (min-width: 40em) {
-  .when span {
-    margin-left: var(--space-3);
-  }
-}
-
-.soft {
-  color: var(--ink-soft);
-}
-
-/* Não é erro: é o que se confere na porta. */
-.same {
-  margin-top: var(--space-2);
-  font-weight: 600;
-}
-
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-5);
-  margin-top: var(--space-2);
-}
-
-.columns {
+.table {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-7);
-  margin-top: var(--space-5);
+  gap: var(--space-4);
+  /* No celular a agenda ocupa a largura toda, e o nome começa onde ela dissolve. */
+  padding-top: calc(52vw - var(--head));
 }
 
-.first,
-.reading {
-  container-type: inline-size;
-}
-
-.first:empty {
-  display: none;
-}
-
-.first > * + *,
-.reading > * + * {
-  margin-top: var(--space-5);
-}
-
-.panel {
+/* A folha passa da margem do texto: é um objeto na mesa, e não uma coluna. */
+.sheet {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-2);
   align-content: start;
   min-width: 0;
-  scroll-margin-top: var(--space-4);
+  margin-inline: calc(-0.5 * var(--side));
 }
 
 .actions {
@@ -85,95 +32,48 @@
 }
 
 /* Lado a lado enquanto são palavras; o que abre toma a linha inteira. */
-.pair,
-.minor {
+.pair {
+  --touch: 2.75rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-6);
+  gap: 0 var(--space-4);
+  font-size: var(--text-small);
 }
 
-.pair > :has([aria-expanded="true"], [role="status"]),
-.minor > :has([aria-expanded="true"], [role="status"]) {
+/* Fechado, o que está dobrado não conta para a largura: só a palavra. */
+.actions [inert] {
+  width: 0;
+  min-width: 100%;
+}
+
+.pair > :has([aria-expanded="true"], [role="status"]:not(:empty)) {
   flex: 1 1 100%;
   min-width: 0;
 }
 
-.situation {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 var(--space-5);
-  min-height: var(--touch);
-  color: var(--ink-soft);
-}
-
-.note {
-  max-width: 40rem;
-  white-space: pre-line;
-}
-
-.note + .soft {
-  margin-top: var(--space-1);
-  font-size: var(--text-small);
-}
-
-.from {
-  color: var(--ink-soft);
-}
-
-.before {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--space-5);
-}
-
-.version {
-  padding-block: var(--space-4) var(--space-5);
-}
-
-@media (min-width: 64em) {
-  .screen {
-    padding-top: var(--space-3);
+@media (min-width: 44em) {
+  .pair {
+    column-gap: var(--space-5);
   }
 
-  .head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
-    column-gap: var(--space-7);
+  .table {
+    /* A coluna da pedra acaba antes da beirada da agenda; a da folha começa depois das abas dela. */
+    grid-template-columns: minmax(0, calc(46.5vw - var(--side))) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 6vw;
+    row-gap: var(--space-5);
+    padding-top: var(--space-4);
   }
 
-  .head > * {
+  .table > * {
     grid-column: 1;
   }
 
-  .links {
-    grid-row: 1;
-    grid-column: 2;
-    margin-top: 0;
-  }
-
-  .columns {
-    grid-template-columns: minmax(0, 1fr) minmax(22rem, 27rem);
-    grid-template-rows: auto 1fr;
-    gap: var(--space-6) clamp(3rem, 5.5vw, 6rem);
-  }
-
-  /* Quem lê o relatório até o fim não perde a folha de vista. */
-  .panel {
-    position: sticky;
-    top: var(--space-5);
+  .table > .sheet {
     grid-row: 1 / -1;
     grid-column: 2;
     align-self: start;
-    max-height: calc(100dvh - 2 * var(--space-5));
-    overflow: hidden auto;
-    scroll-padding-block: 4rem 1rem;
-    margin-inline: -0.5rem;
-    padding-inline: 0.5rem;
-    scrollbar-color: var(--hairline) transparent;
-    scrollbar-width: thin;
+    /* Logo abaixo da sombra mais comprida do peso, que é a das 16h. */
+    margin: calc(30.4vw - var(--head) - var(--space-4)) 0 0;
   }
 }
