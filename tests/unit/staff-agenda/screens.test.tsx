@@ -26,7 +26,7 @@ describe("Semana", () => {
   test("consulta sob bloqueio continua lá e diz que está dentro dele", async () => {
     const [visit] = (await gateway.week(MONDAY)).days[3]!.items;
     const { day, start, end, id } = visit!;
-    const block = { fromDay: day, toDay: day, start, end, reason: "Curso", keepAppointments: true };
+    const block = { fromDay: day, toDay: day, start, end, reason: "Curso", keepAppointments: true, idempotencyKey: id };
     expect((await gateway.createBlock(block)).ok).toBe(true);
     const { html } = show(gateway, NOW, paths.week, <WeekScreen initial={await gateway.week(MONDAY)} />);
     expect(html).toContain(`data-cell="visit ${id}"`);

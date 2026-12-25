@@ -3,12 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import type { PatientAppointment } from "@/application/contracts";
 import { appointment as words } from "@/content/appointment";
-import { slotAt } from "@/domain/scheduling/time";
-import { paths, useGateway, useNavigation, useNow } from "@/features/shell";
+import { minuteAfter, paths, useGateway, useNavigation, useNow, whatWentWrong } from "@/features/shell";
 import { focusFirstProblem } from "@/features/ui";
 import { forgetMove, wasMovedTo } from "./just-moved";
 import { momentOf } from "./moment";
-import { whatWentWrong } from "./trouble";
 import { useDraft } from "./use-draft";
 import { useFresh } from "./use-fresh";
 import { useLink } from "./use-link";
@@ -137,10 +135,9 @@ export function useAppointment(initial: PatientAppointment | null) {
       during("unlock", async () => {
         const unlocked = await gateway.unlockAnswers(digits);
         if (!unlocked.ok) {
-          const until = unlocked.retryAt ? slotAt(unlocked.retryAt).start : null;
           const { wrong, locked } = words.unlock.errors;
           const isLocked = unlocked.error === "locked";
-          return setRefusal({ text: isLocked ? locked(until) : wrong, isLocked });
+          return setRefusal({ text: isLocked ? locked(minuteAfter(unlocked.retryAt)) : wrong, isLocked });
         }
         steps.back();
         await replaceLink();

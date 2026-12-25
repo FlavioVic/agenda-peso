@@ -6,6 +6,8 @@ import { visit as words } from "@/content/visit";
 import { useGateway } from "@/features/shell";
 import { SendMessage, useAction } from "@/features/staff/shell";
 import { Button, Confirm } from "@/features/ui";
+import { copy } from "@/features/ui/copy";
+import styles from "./actions.module.css";
 import { Done } from "./done";
 
 interface LinkToolsProps {
@@ -18,14 +20,15 @@ export function LinkTools({ appointmentId, onDone }: LinkToolsProps) {
   const gateway = useGateway("staff");
   const { run, isWorking, problem } = useAction();
   const [link, setLink] = useState<string | null>(null);
-  const [isCopied, setCopied] = useState(false);
+  /** `by_hand`: o navegador não deixou copiar, e o link aparece escrito. */
+  const [copied, setCopied] = useState<"copied" | "by_hand" | null>(null);
   /** A dúvida só existe para quem está mandando: solta na tela, parece um problema que aconteceu. */
   const [isSending, setSending] = useState(false);
 
   const renew = () =>
     run(async () => {
       setLink(await gateway.renewPrivateLink(appointmentId));
-      setCopied(false);
+      setCopied(null);
       onDone();
     });
 
@@ -55,10 +58,16 @@ export function LinkTools({ appointmentId, onDone }: LinkToolsProps) {
           <Button
             look="quiet"
             reserve={[words.link.copied]}
-            onClick={() => void navigator.clipboard.writeText(link).then(() => setCopied(true))}
+            onClick={async () => setCopied((await copy(link)) ? "copied" : "by_hand")}
           >
-            {isCopied ? words.link.copied : words.link.copy}
+            {copied === "copied" ? words.link.copied : words.link.copy}
           </Button>
+          {copied === "by_hand" && (
+            <div role="status">
+              <p>{system.copyByHand}</p>
+              <p className={styles.link}>{link}</p>
+            </div>
+          )}
         </div>
       )}
     </>

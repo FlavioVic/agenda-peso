@@ -125,3 +125,24 @@ test("mandar sem rede lança e não perde a vez", async () => {
   server.isDown = false;
   expect((await saver.send({ message: "a" })).ok).toBe(true);
 });
+
+test("mandar sem rede devolve à fila o que faltava salvar", async () => {
+  const { server, saver } = open();
+  server.isDown = true;
+  saver.change(draft("alergia a camarão"));
+  await vi.advanceTimersByTimeAsync(PAUSE);
+  await expect(saver.send({ message: "alergia a camarão" })).rejects.toThrow("sem rede");
+  server.isDown = false;
+  expect(await saver.flush()).toBe(true);
+  expect(server.answers).toEqual({ message: "alergia a camarão" });
+});
+
+test("depois de mandar sem rede, ele tenta gravar sozinho", async () => {
+  const { server, saver } = open();
+  server.isDown = true;
+  saver.change(draft("a"));
+  await expect(saver.send({ message: "a" })).rejects.toThrow("sem rede");
+  server.isDown = false;
+  await vi.advanceTimersByTimeAsync(2_000);
+  expect(server.answers).toEqual({ message: "a" });
+});

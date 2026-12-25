@@ -16,7 +16,7 @@ try {
   const keyring = parseKeyring(process.env.ENCRYPTION_KEYS);
   const cipher = createCipher(keyring);
   // Só o dono do banco pode mexer numa anamnese enviada, e só para isto.
-  const db = openDatabase(requireEnvironment("DATABASE_OWNER_URL"), { max: 1 });
+  const db = openDatabase(requireEnvironment("DATABASE_OWNER_URL"), { max: 1, hasTimeLimit: false });
   try {
     let renewed = 0;
     for (let found = -1; found !== 0; renewed += found) {

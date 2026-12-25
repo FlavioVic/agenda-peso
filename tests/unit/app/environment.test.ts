@@ -8,6 +8,7 @@ const complete = {
   ENCRYPTION_KEYS: `principal:${"a1".repeat(32)}`,
   LOOKUP_KEY: "b2".repeat(32),
   SCHEDULER_SECRET: "c3".repeat(32),
+  TRUSTED_PROXY: "0",
 };
 const problemsOf = (change: Record<string, string | undefined>): readonly string[] => {
   try {
@@ -47,6 +48,13 @@ describe("ambiente", () => {
     const problems = problemsOf({ [name]: value });
     expect(problems.length).toBeGreaterThan(0);
     expect(problems.join()).not.toContain(value);
+  });
+
+  it("em produção com https, não sobe sem dizer se há proxy na frente", () => {
+    for (const TRUSTED_PROXY of [undefined, ""]) expect(problemsOf({ TRUSTED_PROXY })).toHaveLength(1);
+    expect(problemsOf({ TRUSTED_PROXY: "1" })).toEqual([]);
+    expect(problemsOf({ TRUSTED_PROXY: undefined, APP_URL: "http://localhost:3000" })).toEqual([]);
+    expect(problemsOf({ TRUSTED_PROXY: undefined, NODE_ENV: "development" })).toEqual([]);
   });
 
   it("conta tudo de uma vez, em vez de um problema por partida", () => {

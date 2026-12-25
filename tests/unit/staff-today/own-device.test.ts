@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { forgetNotes, hasNotes, noteStorage, setOwnDevice } from "@/features/staff/shell/own-device";
+import { forgetNotes, forgetOldNotes, hasNotes, noteStorage, setOwnDevice } from "@/features/staff/shell/own-device";
 
 /** `Object.keys` de um `Storage` traz as chaves guardadas, e é com ele que o código procura as anotações. */
 function fakeStorage() {
@@ -45,6 +45,21 @@ describe("anotação guardada no aparelho", () => {
     forgetNotes();
     expect(hasNotes()).toBe(false);
     expect(Object.keys(local)).toHaveLength(1);
+  });
+
+  it("abrir Entrar ou o painel tira a vencida e a que não diz de quando é, e deixa a de hoje", () => {
+    const now = Date.now();
+    const writtenAt = (hoursAgo: number) =>
+      JSON.stringify({ text: "alergia", revision: 1, writtenAt: now - hoursAgo * 3_600_000 });
+    noteStorage.write("de ontem", writtenAt(13));
+    noteStorage.write("sem data", JSON.stringify({ text: "alergia", revision: 1 }));
+    setOwnDevice(true);
+    noteStorage.write("de ontem, aqui", writtenAt(13));
+    noteStorage.write("de hoje", writtenAt(11));
+    forgetOldNotes();
+    expect(["de ontem", "sem data", "de ontem, aqui"].map(noteStorage.read)).toEqual([null, null, null]);
+    expect(noteStorage.read("de hoje")).toBe(writtenAt(11));
+    forgetNotes();
   });
 
   it("navegador que recusa guardar não trava nada", () => {

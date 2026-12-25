@@ -1,5 +1,6 @@
 import type { Instant, NoteInput, NoteView, Result, StaffError } from "@/application/contracts";
 import type { NoteStorage } from "@/features/staff/shell";
+import { type KeptNote, readKeptNote } from "@/features/staff/shell/kept-note";
 
 export interface NoteState {
   text: string;
@@ -30,7 +31,7 @@ export type NoteKeeper = ReturnType<typeof createNoteKeeper>;
 
 /**
  * Guarda a anotação sozinho. Cada letra vai primeiro para o aparelho, e só sai de lá quando o servidor confirma: matar
- * a aba sem rede não perde nada (D93).
+ * a aba sem rede não perde nada (D93). O que passa de 12 horas no aparelho não volta.
  */
 export function createNoteKeeper({ appointmentId, note, storage, save, load, now }: Tools) {
   let { revision } = note;
@@ -47,7 +48,10 @@ export function createNoteKeeper({ appointmentId, note, storage, save, load, now
     state = { ...state, ...part };
     listeners.forEach((listener) => listener());
   };
-  const keep = () => storage.write(appointmentId, JSON.stringify({ text: state.text, revision }));
+  const keep = () => {
+    const kept: KeptNote = { text: state.text, revision, writtenAt: Date.now() };
+    storage.write(appointmentId, JSON.stringify(kept));
+  };
   const plan = (delay: number) => {
     timer ??= setTimeout(() => {
       timer = undefined;
@@ -107,9 +111,8 @@ export function createNoteKeeper({ appointmentId, note, storage, save, load, now
 
   /** Chamado ao abrir a tela, e não ao criar: no servidor não existe aparelho para ler. */
   const recover = () => {
-    const kept = readKept(storage.read(appointmentId));
-    if (!kept) return;
-    if (kept.text === confirmed) return storage.forget(appointmentId);
+    const kept = readKeptNote(storage.read(appointmentId));
+    if (!kept || kept.text === confirmed) return storage.forget(appointmentId);
     if (kept.revision < revision) return set({ text: kept.text, status: "conflict", there: confirmed });
     set({ text: kept.text, status: "unsaved", isRecovered: true });
     void flush();
@@ -147,14 +150,4 @@ export function createNoteKeeper({ appointmentId, note, storage, save, load, now
       void flush();
     },
   };
-}
-
-function readKept(value: string | null): NoteInput | null {
-  if (!value) return null;
-  try {
-    const { text, revision } = JSON.parse(value) as Partial<NoteInput>;
-    return typeof text === "string" && typeof revision === "number" ? { text, revision } : null;
-  } catch {
-    return null;
-  }
 }

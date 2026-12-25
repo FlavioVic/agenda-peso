@@ -1,5 +1,5 @@
-import type { Day, Minutes, Mode, Slot, VisitKind } from "@/domain/scheduling/types";
-import { capitalize, count, duration, longDay, longSlot, shortSlot, spokenSlot } from "./format";
+import type { Day, Mode, Slot, VisitKind } from "@/domain/scheduling/types";
+import { capitalize, count, longDay, longSlot, shortSlot, spokenSlot } from "./format";
 
 export const kindNames: Record<VisitKind, string> = { first: "Primeira consulta", return: "Retorno" };
 export const modeNames: Record<Mode, string> = { in_person: "Presencial", online: "On-line" };
@@ -17,7 +17,6 @@ export const booking = {
     /** Nomes dos grupos, para quem ouve a tela. */
     groups: { kind: "Tipo de consulta", mode: "Presencial ou on-line", days: "Dia", times: "Hora" },
     periods: { morning: "Manhã", afternoon: "Tarde", evening: "Noite" },
-    lasts: (minutes: Minutes) => `Dura ${duration(minutes)}`,
     day: (day: Day) => capitalize(longDay(day)),
     dayWithoutTimes: (day: Day) => `${capitalize(longDay(day))}, sem vaga`,
     earlierDays: "Dias antes",

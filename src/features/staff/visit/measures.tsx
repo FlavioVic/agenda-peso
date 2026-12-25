@@ -1,43 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Day } from "@/application/contracts";
 import { consent } from "@/content/consent";
 import { measures as words } from "@/content/patients";
 import { system } from "@/content/system";
-import { MEASURES } from "@/domain/patient/measures";
-import { useGateway } from "@/features/shell";
-import { useAction } from "@/features/staff/shell";
+import { useMeasures } from "@/features/staff/patients/use-measures";
 import { Button, Disclosure, focusFirstProblem, NumberField, TextField } from "@/features/ui";
 import styles from "./measures.module.css";
 
-const toNumber = (typed: string) => Number(typed.replace(",", "."));
-
 /** Fechada por padrão: quem tem relação difícil com o próprio peso não pode encontrar um campo de peso aberto na mesa. */
 export function Measures({ patientId, day }: { patientId: string; day: Day }) {
-  const gateway = useGateway("staff");
-  const { run, isWorking, problem, setProblem } = useAction();
-  const [typed, setTyped] = useState<Record<string, string>>({});
-  const [method, setMethod] = useState("");
-  const [wrong, setWrong] = useState<string | null>(null);
+  const { fields, method, setMethod, wrong, isEmpty, isWorking, problem, clear, save } = useMeasures(patientId);
   const [isSaved, setSaved] = useState(false);
 
-  const values = MEASURES.flatMap(({ id }) => (typed[id] ? [{ measureId: id, value: toNumber(typed[id]) }] : []));
+  useEffect(() => {
+    if (wrong) focusFirstProblem();
+  }, [wrong]);
 
-  const save = () =>
-    run(async () => {
-      setWrong(null);
-      const result = await gateway.addMeasurements(patientId, { day, values, method: method.trim() || null });
-      if (result.ok) {
-        setTyped({});
-        return setSaved(true);
-      }
-      if (result.error === "invalid" && result.fieldId) {
-        setWrong(result.fieldId);
-        return requestAnimationFrame(() => focusFirstProblem());
-      }
-      setProblem(words.errors.add[result.error]);
-    });
+  const submit = async () => {
+    if (!(await save(day))) return;
+    clear();
+    setSaved(true);
+  };
 
   return (
     <Disclosure open={words.add} close={consent.readLess}>
@@ -46,22 +31,17 @@ export function Measures({ patientId, day }: { patientId: string; day: Day }) {
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
-          if (values.length > 0) void save();
+          if (!isEmpty) void submit();
         }}
       >
         <div className={styles.values}>
-          {MEASURES.map(({ id, label, unit, decimals }) => (
+          {fields.map(({ id, onChange, ...field }) => (
             <NumberField
               key={id}
-              label={label}
-              unit={unit}
-              decimals={decimals}
-              value={typed[id] ?? ""}
-              problem={wrong === id ? words.errors.add.invalid : null}
+              {...field}
               onChange={(value) => {
                 setSaved(false);
-                setWrong(null);
-                setTyped((before) => ({ ...before, [id]: value }));
+                onChange(value);
               }}
             />
           ))}
@@ -73,7 +53,7 @@ export function Measures({ patientId, day }: { patientId: string; day: Day }) {
           value={method}
           onChange={setMethod}
         />
-        <Button type="submit" look="quiet" disabled={values.length === 0} waiting={isWorking ? system.working : null}>
+        <Button type="submit" look="quiet" disabled={isEmpty} waiting={isWorking ? system.working : null}>
           {words.submit}
         </Button>
         <p role="status" className={problem ? styles.problem : styles.saved}>

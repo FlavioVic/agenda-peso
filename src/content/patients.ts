@@ -17,8 +17,6 @@ export const patients = {
 export const patient = {
   title: "Paciente",
   loading: "Abrindo a ficha",
-  gone: "Essa ficha não existe mais.",
-  backToList: "Voltar para pacientes",
   next: "Próxima consulta",
   noNext: "Nenhuma consulta marcada.",
   samePhone: (name: string) => `Mesmo WhatsApp: ${name}`,

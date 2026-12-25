@@ -1,5 +1,4 @@
 import type { Clock, Dependencies, Links, Origin } from "@/application/ports";
-import { countDue } from "@/application/notices";
 import { calendarFile, createPatientUseCases, openPrivateLink } from "@/application/patient-use-cases";
 import { createIntakePdf, createStaffUseCases } from "@/application/staff-use-cases";
 import type { Instant } from "@/domain/scheduling/types";
@@ -80,8 +79,6 @@ export function createPractice({ storage, clock, address, version }: PracticeOpt
     restart: () => (ready = restart()),
     openLink: openPrivateLink(deps, patientSession),
     calendarFile: calendarFile(deps, patientSession),
-    /** O número ao lado de "Avisos". No servidor, quem conta é o layout do painel. */
-    countDue: () => deps.unitOfWork.run((repositories) => countDue(repositories, deps.clock.now())),
     intakePdf: createIntakePdf(deps, staffSession, policy),
   };
 }

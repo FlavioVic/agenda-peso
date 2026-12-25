@@ -1,8 +1,9 @@
 import { describe, expect, test } from "vitest";
+import { cleanPhone, parsePhone } from "@/domain/patient/phone";
 import { readClock } from "@/features/ui/clock-text";
 import { dayOf, isComplete, NO_DATE, partsOf, readPasted, wrongParts } from "@/features/ui/date-parts";
 import { cleanNumber } from "@/features/ui/number";
-import { cleanPhone, formatPhone } from "@/features/ui/phone";
+import { maskPhone } from "@/features/ui/phone";
 import { tie } from "@/features/ui/tie";
 import { caretAfter, readEdit } from "@/features/ui/use-mask";
 
@@ -16,7 +17,7 @@ describe("telefone", () => {
     ["1132654321", "11 3265-4321"],
     ["11912345678", "11 91234-5678"],
   ])("%s aparece como %s", (digits, shown) => {
-    expect(formatPhone(digits)).toBe(shown);
+    expect(maskPhone(digits)).toBe(shown);
   });
 
   test.each([
@@ -26,6 +27,19 @@ describe("telefone", () => {
     ["119123456789", "11912345678"],
   ])("%s colado vira %s", (pasted, kept) => {
     expect(cleanPhone(pasted)).toBe(kept);
+  });
+
+  test("um dígito a mais num celular de Santa Maria não vira o fixo de outra pessoa", () => {
+    const whole = "55992345678";
+    for (const extra of "0123456789") {
+      expect(cleanPhone(whole + extra, whole)).toBe(whole);
+      expect(parsePhone(whole + extra)).toBeNull();
+    }
+  });
+
+  test("quem escreve o 55 do país à mão também chega ao número certo", () => {
+    const typed = [..."5511912345678"].reduce((before, digit) => cleanPhone(before + digit, before), "");
+    expect(typed).toBe("11912345678");
   });
 });
 

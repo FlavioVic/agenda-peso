@@ -10,6 +10,7 @@ export const system = {
   retry: "Tentar de novo",
   unexpected: "Não deu certo. Tente de novo.",
   offline: "Sem internet. O que está na tela continua aqui.",
+  copyByHand: "O navegador não deixou copiar. Selecione o texto e copie.",
   backOnline: "A internet voltou.",
   tooManyRequests: "Foram muitos pedidos seguidos. Espere um minuto e tente de novo.",
   lettersLeft: (left: number) =>

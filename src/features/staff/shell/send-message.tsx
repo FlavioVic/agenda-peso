@@ -8,7 +8,8 @@ import { WhatsAppIcon } from "@/design";
 import { TIME } from "@/design/tokens";
 import type { PatientNoticeKind } from "@/domain/notices/types";
 import { useGateway } from "@/features/shell";
-import { Button, ButtonLink } from "@/features/ui";
+import { Button } from "@/features/ui";
+import { BlockedMessage } from "./blocked-message";
 import styles from "./send-message.module.css";
 import { useAction } from "./use-action";
 
@@ -101,7 +102,7 @@ export function SendMessage({ appointmentId, kind, label, look = "quiet", wide, 
   const { message, name } = step;
   return (
     <div className={styles.block}>
-      {name === "blocked" && <Blocked message={message} />}
+      {name === "blocked" && <BlockedMessage message={message} />}
       <div className={styles.line}>
         <p ref={question} tabIndex={-1} className={styles.question}>
           {words.didYouSend}
@@ -114,36 +115,6 @@ export function SendMessage({ appointmentId, kind, label, look = "quiet", wide, 
         </Button>
       </div>
       {problem && <p className={styles.problem}>{problem}</p>}
-    </div>
-  );
-}
-
-function Blocked({ message }: { message: PreparedNotice }) {
-  const [isCopied, setCopied] = useState(false);
-  const text = useRef<HTMLParagraphElement>(null);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(message.text);
-      setCopied(true);
-    } catch {
-      // Quem barrou a aba costuma barrar isto também: o texto fica marcado, pronto para copiar à mão.
-      if (text.current) getSelection()?.selectAllChildren(text.current);
-    }
-  };
-  return (
-    <div>
-      <p className={styles.note}>{words.blocked}</p>
-      <p ref={text} className={styles.text}>
-        {message.text}
-      </p>
-      <div className={styles.line}>
-        <Button look="quiet" reserve={[words.copied]} onClick={() => void copy()}>
-          {isCopied ? words.copied : words.copy}
-        </Button>
-        <ButtonLink look="text" href={message.whatsappUrl} target="_blank" rel="noopener noreferrer">
-          {words.open}
-        </ButtonLink>
-      </div>
     </div>
   );
 }

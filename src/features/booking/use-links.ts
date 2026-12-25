@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useGateway } from "@/features/shell";
+import { copy } from "@/features/ui/copy";
 
 interface Links {
   own: string;
@@ -13,10 +14,10 @@ export function useLinks() {
   const gateway = useGateway("patient");
   const [links, setLinks] = useState<Links | null>(null);
   /** `by_hand`: o navegador não deixou copiar, e o link aparece escrito para a pessoa segurar o dedo em cima. */
-  const [copy, setCopy] = useState<"copied" | "by_hand" | null>(null);
+  const [copied, setCopied] = useState<"copied" | "by_hand" | null>(null);
   return {
     links,
-    copy,
+    copy: copied,
     async fetchLinks() {
       try {
         const [own, calendar] = await Promise.all([gateway.privateLink(), gateway.calendarHref()]);
@@ -27,12 +28,7 @@ export function useLinks() {
     },
     async copyLink() {
       if (!links) return;
-      try {
-        await navigator.clipboard.writeText(links.own);
-        setCopy("copied");
-      } catch {
-        setCopy("by_hand");
-      }
+      setCopied((await copy(links.own)) ? "copied" : "by_hand");
     },
   };
 }

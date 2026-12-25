@@ -6,8 +6,9 @@
  */
 import { parseArgs } from "node:util";
 import type { Settings, UnitOfWork } from "@/application/ports";
+import { initialSettings } from "@/application/shared/initial-settings";
 import { createClinic, DEMO_ACCESS, plantClinic } from "@/fixtures";
-import { createUnitOfWork, ensureProfessional, initialSettings } from "@/infrastructure/postgres";
+import { createUnitOfWork, ensureProfessional } from "@/infrastructure/postgres";
 import { createPasswordHasher } from "@/infrastructure/security/password-hasher";
 import { tokenService } from "@/infrastructure/security/token-service";
 import { asOwner, readCipher, refuse } from "./practice";

@@ -14,6 +14,9 @@ const COOKIES = {
   knownDevice: "ap_conhecido",
 } as const;
 
+/** Quem escreve é o proxy.ts, por cima do que vier de fora. */
+export const REQUEST_ID = "x-request-id";
+
 async function originOf({ environment, dependencies }: Server): Promise<Origin> {
   const sent = await headers();
   return {
@@ -24,7 +27,7 @@ async function originOf({ environment, dependencies }: Server): Promise<Origin> 
       trustProxy: environment.trustsProxy,
     }),
     device: describeDevice(sent.get("user-agent")),
-    requestId: dependencies.ids.next(),
+    requestId: sent.get(REQUEST_ID) ?? dependencies.ids.next(),
   };
 }
 

@@ -3,8 +3,7 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { security } from "@/content/settings";
 import { system } from "@/content/system";
-import { slotAt } from "@/domain/scheduling/time";
-import { useGateway } from "@/features/shell";
+import { minuteAfter, useGateway } from "@/features/shell";
 import { useAction } from "@/features/staff/shell";
 import { Done } from "@/features/staff/visit/done";
 import { Button, focusFirstProblem, TextField } from "@/features/ui";
@@ -45,7 +44,7 @@ export function PasswordForm({ onChange }: { onChange: () => void }) {
         setDone(true);
         onChange();
       } else if (result.error === "locked") {
-        setProblem(words.errors.locked(result.retryAt ? slotAt(result.retryAt).start : null));
+        setProblem(words.errors.locked(minuteAfter(result.retryAt)));
       } else {
         setRefused(result.error);
       }

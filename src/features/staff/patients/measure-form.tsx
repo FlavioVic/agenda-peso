@@ -6,11 +6,9 @@ import { intake } from "@/content/intake";
 import { measures as words } from "@/content/patients";
 import { system } from "@/content/system";
 import { isDay } from "@/domain/scheduling/time";
-import { MEASURES } from "@/domain/patient/measures";
-import { useGateway } from "@/features/shell";
-import { useAction } from "@/features/staff/shell";
 import { Button, DateField, dayOf, focusFirstProblem, NumberField, partsOf, TextField } from "@/features/ui";
 import styles from "./form.module.css";
+import { useMeasures } from "./use-measures";
 
 interface MeasureFormProps {
   patientId: string;
@@ -24,39 +22,29 @@ interface MeasureFormProps {
 }
 
 const DAY = "day";
-const toNumber = (typed: string) => Number(typed.replace(",", "."));
 
 /** Várias medidas de uma vez, com o dia e o jeito de medir. Já abre com hoje e com o método da última vez. */
 export function MeasureForm({ patientId, today, lastMethod, isOpen, onKeep, onSaved }: MeasureFormProps) {
-  const gateway = useGateway("staff");
-  const { run, isWorking, problem, setProblem } = useAction();
-  const [typed, setTyped] = useState<Record<string, string>>({});
+  const { fields, method, setMethod, wrong, setWrong, isEmpty, isWorking, problem, save } = useMeasures(
+    patientId,
+    lastMethod,
+  );
   const [date, setDate] = useState(() => partsOf(today));
-  const [method, setMethod] = useState(lastMethod);
-  const [wrong, setWrong] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     if (isOpen) form.current?.querySelector("input")?.focus();
   }, [isOpen]);
+  useEffect(() => {
+    if (wrong) focusFirstProblem(form.current ?? document);
+  }, [wrong]);
 
-  const values = MEASURES.flatMap(({ id }) => (typed[id] ? [{ measureId: id, value: toNumber(typed[id]) }] : []));
-
-  const pointTo = (fieldId: string) => {
-    setWrong(fieldId);
-    requestAnimationFrame(() => focusFirstProblem(form.current ?? document));
+  const submit = async () => {
+    const day = dayOf(date);
+    if (!isDay(day)) return setWrong(DAY);
+    const saved = await save(day);
+    if (saved) onSaved(saved[0]!.measureId);
   };
-
-  const save = () =>
-    run(async () => {
-      setWrong(null);
-      const day = dayOf(date);
-      if (!isDay(day)) return pointTo(DAY);
-      const result = await gateway.addMeasurements(patientId, { day, values, method: method.trim() || null });
-      if (result.ok) return onSaved(values[0]!.measureId);
-      if (result.error === "invalid" && result.fieldId) return pointTo(result.fieldId);
-      setProblem(words.errors.add[result.error]);
-    });
 
   return (
     <form
@@ -65,23 +53,12 @@ export function MeasureForm({ patientId, today, lastMethod, isOpen, onKeep, onSa
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
-        if (values.length > 0) void save();
+        if (!isEmpty) void submit();
       }}
     >
       <div className={styles.values}>
-        {MEASURES.map(({ id, label, unit, decimals }) => (
-          <NumberField
-            key={id}
-            label={label}
-            unit={unit}
-            decimals={decimals}
-            value={typed[id] ?? ""}
-            problem={wrong === id ? words.errors.add.invalid : null}
-            onChange={(value) => {
-              setWrong(null);
-              setTyped((before) => ({ ...before, [id]: value }));
-            }}
-          />
+        {fields.map(({ id, ...field }) => (
+          <NumberField key={id} {...field} />
         ))}
       </div>
       <div className={styles.how}>
@@ -111,7 +88,7 @@ export function MeasureForm({ patientId, today, lastMethod, isOpen, onKeep, onSa
         <Button
           type="submit"
           look="quiet"
-          disabled={values.length === 0}
+          disabled={isEmpty}
           waiting={isWorking ? system.working : null}
           reserve={[system.working]}
         >

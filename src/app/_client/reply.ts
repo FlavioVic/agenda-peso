@@ -10,7 +10,10 @@ type Methods<Gateway> = {
 
 type Action = (...input: unknown[]) => Promise<Reply<unknown>>;
 
-/** O mesmo gateway do outro lado da rede. Ação que faltar não compila. `refuse` diz o que cada recusa vira na tela. */
+/**
+ * O mesmo gateway do outro lado da rede: cada método chama a Server Action de mesmo nome, em `_server/patient-actions.ts`
+ * ou `_server/staff-actions.ts`. Ação que faltar não compila. `refuse` diz o que cada recusa vira na tela.
+ */
 export function connectGateway<Gateway extends object>(
   actions: Methods<Gateway>,
   refuse: (refusal: Refusal) => Promise<never>,

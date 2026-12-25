@@ -29,7 +29,6 @@
   "dependencies": {
     "@react-pdf/renderer": "^4.9.2",
     "drizzle-orm": "^0.45.4",
-    "motion": "^15.0.3",
     "next": "^16.5.3",
     "nodemailer": "^11.1.0",
     "postgres": "^4.3.0",
@@ -53,6 +52,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "jsdom": "^31.3.0",
     "prettier": "^3.10.3",
     "sharp": "^0.35.6",
     "tsx": "^4.23.16",

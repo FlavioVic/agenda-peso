@@ -2,8 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { DayStarts, Slot, VisitKind } from "@/application/contracts";
-import { system } from "@/content/system";
-import { useGateway } from "@/features/shell";
+import { useGateway, whatWentWrong } from "@/features/shell";
 import { useAction } from "@/features/staff/shell";
 
 /** As horas livres de um pedaço da agenda, com uma já escolhida. */
@@ -29,10 +28,10 @@ export function useFreeSlots() {
       if (turn !== latest.current) return;
       setDays(found);
       setSlot(choose(found));
-    } catch {
+    } catch (error) {
       if (turn !== latest.current) return;
       setDays([]);
-      setProblem(navigator.onLine ? system.unexpected : system.offline);
+      setProblem(whatWentWrong(error));
     }
   };
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { patients } from "@/content/patients";
 import { settings } from "@/content/settings";
-import { Button, Facts, NowRow, Row, Rows, SearchField, Section, Switch, Title } from "@/features/ui";
+import { Button, Facts, Row, Rows, SearchField, Section, Switch, Title } from "@/features/ui";
 
 /** Sem cena: o painel é só letra, fio e a cor da pedra na sombra. */
 export function PanelSheet() {
@@ -32,7 +32,6 @@ export function PanelSheet() {
                 to="/painel"
                 isCurrent
               />
-              <NowRow label="Agora" time="10h12" />
               <Row
                 lead="10h30"
                 title="Ana Souza"

@@ -102,6 +102,21 @@ describe("a aba morreu", () => {
     expect(again.get()).toMatchObject({ status: "conflict", text: "Daqui", there: "De lá" });
   });
 
+  test("até 12 horas depois ela volta; um segundo além, some da tela e do aparelho", async () => {
+    const [server, hours] = [createServer("Antes."), 60 * 60_000];
+    server.isUp = false;
+    open(server).type("Antes. E mais isto.");
+    vi.setSystemTime(Date.now() + 12 * hours);
+    const inTime = open(server);
+    inTime.recover();
+    expect(inTime.get().text).toBe("Antes. E mais isto.");
+    vi.setSystemTime(Date.now() + 1000);
+    const late = open(server);
+    late.recover();
+    expect(late.get().text).toBe("Antes.");
+    expect(kept.size).toBe(0);
+  });
+
   test("lixo guardado não derruba a tela", () => {
     kept.set(ID, "{");
     const keeper = open(createServer("Antes."));

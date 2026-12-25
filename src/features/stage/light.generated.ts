@@ -302,7 +302,7 @@ export const LAMP = {
 
 /** A candle, multiplied by the `glow` layer. */
 export const FLAME = {
-  "sun": [2.4, 1.15, 0.42]
+  "sun": [12.0, 5.75, 2.1]
 } as const;
 
 /** Which centimetres of the table each picture covers. */
@@ -354,7 +354,7 @@ export const WINDOW = {
 
 /** How the layers were encoded and how the picture is graded. */
 export const FILM = {
-  "scale": { "amb": 0.25, "key": 1.0, "glow": 1.0 },
+  "scale": { "amb": 0.25, "key": 1.0 },
   "gamma": 2.2,
   "contrast": 1.22,
   "saturation": 1.08,

@@ -1,15 +1,5 @@
 import { describe, expect, test } from "vitest";
-import {
-  byPeriod,
-  choose,
-  firstChoice,
-  kindOf,
-  lightOf,
-  startsOn,
-  strip,
-  takenOn,
-  withTaken,
-} from "@/features/booking/choice";
+import { choose, firstChoice, kindOf, lightOf, startsOn, takenOn, withTaken } from "@/features/booking/choice";
 import { options } from "./sample";
 
 const opened = firstChoice(options);
@@ -25,7 +15,6 @@ describe("o que já vem escolhido", () => {
     const choice = firstChoice(empty);
     expect(choice).toMatchObject({ day: null, start: null });
     expect(lightOf(choice, kindOf(empty, "first"))).toBe(540);
-    expect(strip([])).toEqual([]);
   });
 });
 
@@ -57,27 +46,6 @@ describe("a luz", () => {
     expect(lightOf(opened, offer, [{ day: "2026-12-30", start: 480 }])).toBe(660);
     expect(lightOf(later, offer)).toBe(660);
   });
-});
-
-describe("a faixa de dias", () => {
-  const shown = strip(options.kinds[0]!.days);
-  test("vai do primeiro livre ao último, só com os dias da semana em que se atende", () => {
-    expect(shown.map(({ day }) => day.slice(8))).toEqual(["30", "31", "01", "04", "06", "07", "08"]);
-  });
-  test("dia sem vaga fica no lugar dele, apagado", () => {
-    expect(shown.filter(({ isFree }) => !isFree).map(({ day }) => day.slice(8))).toEqual(["01", "06", "07"]);
-  });
-});
-
-test("até doze horas, uma lista só; daí em diante, manhã, tarde e noite", () => {
-  const many = Array.from({ length: 24 }, (_, index) => 480 + index * 30);
-  expect(byPeriod(many.slice(0, 12))).toHaveLength(1);
-  expect(byPeriod(many).map(({ label, starts }) => [label, starts[0]])).toEqual([
-    ["Manhã", 480],
-    ["Tarde", 720],
-    ["Noite", 1080],
-  ]);
-  expect(byPeriod(many).flatMap(({ starts }) => starts)).toEqual(many);
 });
 
 describe("a hora que alguém marcou antes", () => {

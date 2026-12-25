@@ -59,22 +59,6 @@
   margin-top: var(--space-4);
 }
 
-.text {
-  max-width: var(--measure);
-  margin-block: var(--space-2);
-  padding-left: var(--space-4);
-  border-left: 1px solid var(--hairline);
-  white-space: pre-line;
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-
-.pair {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-5);
-}
-
 .problem {
   color: var(--alert);
   font-size: var(--text-small);

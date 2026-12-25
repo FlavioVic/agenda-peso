@@ -17,7 +17,7 @@ const fields = (...ids: (keyof typeof intakeFields)[]) =>
 const asked = (id: keyof typeof intakeScreens) => [intakeScreens[id].title, intakeScreens[id].hint ?? ""];
 
 const readings: Record<string, string[]> = {
-  "marcar, hora": [booking.time.title(PROFESSIONAL), booking.time.lasts(50)],
+  "marcar, hora": [booking.time.title(PROFESSIONAL)],
   "marcar, quem vem": [booking.person.title(SLOT), booking.person.name, booking.person.phone],
   marcada: [booking.booked.title, booking.booked.when(SLOT), booking.booked.keepLink, booking.booked.answerHint(11)],
   "minha consulta, on-line e sem respostas": [

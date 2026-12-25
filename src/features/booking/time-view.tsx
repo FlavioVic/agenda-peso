@@ -4,8 +4,9 @@ import { appointment } from "@/content/appointment";
 import { booking as words, kindNames, modeNames } from "@/content/booking";
 import { whatsappUrl } from "@/domain/notices/whatsapp";
 import { Beside, Button, ButtonLink, ChooseOne, Days, Hours, Notice, type DayOption, type Screen } from "@/features/ui";
+import { byPeriod, strip } from "@/features/ui/open-times";
 import styles from "./booking.module.css";
-import { byPeriod, startsOn, strip, takenOn } from "./choice";
+import { startsOn, takenOn } from "./choice";
 import type { Booking } from "./use-booking";
 
 export type ScreenView = Omit<ComponentProps<typeof Screen>, "id">;

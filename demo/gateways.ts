@@ -1,7 +1,7 @@
 import { AccessDenied } from "@/application/access";
 import { paths, type Gateways } from "@/features/shell";
 import { signInFor } from "@/features/sign-in/destination";
-import { setOwnDevice } from "@/features/staff/shell/own-device";
+import { forgetOldNotes, setOwnDevice } from "@/features/staff/shell/own-device";
 import { browserStorage } from "@/infrastructure/memory";
 import { currentPath, leaveTo } from "./hash-navigation";
 import { createPractice } from "./practice";
@@ -30,6 +30,7 @@ const orSignIn =
   };
 
 const { patient, staff } = practice.gateways;
+forgetOldNotes();
 
 /** Entrar muda também o que o aparelho pode guardar da anotação, e isso só o navegador sabe fazer. */
 const signIn: Gateways["staff"]["signIn"] = async (input) => {

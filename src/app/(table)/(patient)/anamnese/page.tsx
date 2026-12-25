@@ -5,7 +5,7 @@ import { intake as words } from "@/content/intake";
 import { IntakeScreen } from "@/features/intake";
 import { paths } from "@/features/shell/paths";
 
-export const metadata: Metadata = { title: words.review.title };
+export const metadata: Metadata = { title: words.title };
 
 export default async function IntakePage() {
   const patient = await patientGateway();

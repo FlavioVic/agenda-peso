@@ -1,11 +1,12 @@
 import { beforeAll, describe, expect, test } from "vitest";
-import type { SettingsInput, StaffGateway } from "@/application/contracts";
+import type { SettingsView, StaffGateway } from "@/application/contracts";
 import { settings as words } from "@/content/settings";
+import { isSame } from "@/domain/same";
 import {
   draftOf,
   inputOf,
-  isSame,
   lineOf,
+  mergeSettings,
   nextPeriod,
   readHours,
   sayInvalid,
@@ -15,7 +16,7 @@ import {
 import { openClinic } from "./clinic";
 
 let gateway: StaffGateway;
-let base: SettingsInput;
+let base: SettingsView;
 beforeAll(async () => {
   ({ gateway } = await openClinic("2027-01-12T12:10:00.000Z"));
   base = await gateway.settings();
@@ -25,11 +26,12 @@ beforeAll(async () => {
 const save = (change: (draft: SettingsDraft) => void) => {
   const draft = draftOf(base);
   change(draft);
-  return gateway.saveSettings(inputOf(draft));
+  return gateway.saveSettings({ ...inputOf(draft), revision: base.revision });
 };
 
 test("abrir e não mexer não é mudança", () => {
-  expect(isSame(inputOf(draftOf(base)), base)).toBe(true);
+  const { rules, practice } = base;
+  expect(isSame(inputOf(draftOf(base)), { rules, practice })).toBe(true);
 });
 
 describe("recusado no campo certo, com a frase dele", () => {
@@ -82,9 +84,34 @@ test("fechar um dia avisa quem fica de fora, e a consulta continua marcada", asy
   const input = inputOf(draft);
   const reached = await gateway.previewSettings(input);
   expect(reached.length).toBeGreaterThan(0);
-  expect((await gateway.saveSettings(input)).ok).toBe(true);
+  expect((await gateway.saveSettings({ ...input, revision: base.revision })).ok).toBe(true);
   const kept = await Promise.all(reached.map(({ id }) => gateway.visit(id)));
   expect(kept.map((visit) => visit?.appointment.status)).toEqual(reached.map(() => "confirmed"));
+});
+
+test("outra janela salvou primeiro: cada mudança fica, e a daqui vence na mesma linha", () => {
+  const start = inputOf(draftOf(base));
+  const edit = (change: (draft: SettingsDraft) => void) => {
+    const draft = draftOf(base);
+    change(draft);
+    return inputOf(draft);
+  };
+  const here = edit((draft) => {
+    draft.practice.city = "Campinas";
+    draft.weekHours[1] = [{ id: 0, start: 480, end: 720 }];
+    draft.rules.bufferMinutes = 15;
+  });
+  const there = edit((draft) => {
+    draft.practice.phone = "11900000077";
+    draft.weekHours[1] = [{ id: 0, start: 780, end: 1080 }];
+    draft.weekHours[2] = [];
+    draft.rules.horizonDays = 30;
+  });
+  const merged = mergeSettings(start, here, there);
+  expect(merged.practice).toEqual({ ...start.practice, city: "Campinas", phone: "11900000077" });
+  expect(merged.rules).toMatchObject({ bufferMinutes: 15, horizonDays: 30, kinds: start.rules.kinds });
+  expect(merged.rules.weekHours.slice(1, 3)).toEqual([[{ start: 480, end: 720 }], []]);
+  expect(mergeSettings(start, start, there)).toEqual(there);
 });
 
 describe("períodos", () => {

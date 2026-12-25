@@ -59,3 +59,8 @@
   gap: var(--space-4);
   padding-block: var(--space-3) var(--space-4);
 }
+
+.link {
+  user-select: all;
+  overflow-wrap: anywhere;
+}

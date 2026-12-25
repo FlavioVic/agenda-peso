@@ -35,11 +35,6 @@ export const BackIcon = icon("BackIcon", <path d="M20 12H4.5M10.5 6l-6 6 6 6" />
 
 export const CloseIcon = icon("CloseIcon", <path d="M6 6l12 12M18 6L6 18" />);
 
-export const CopyIcon = icon(
-  "CopyIcon",
-  <path d="M9 8.5h9.5a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1ZM15.5 5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v9.5a1 1 0 0 0 1 1" />,
-);
-
 /** Folha com um dia marcado por um peso. */
 export const CalendarIcon = icon(
   "CalendarIcon",

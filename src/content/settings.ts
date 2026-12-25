@@ -5,6 +5,9 @@ import { tryAgainAt } from "./system";
 
 type RuleField = Exclude<keyof AgendaRules, "weekHours" | "kinds" | "closesOnHolidays"> | "durationMinutes" | "modes";
 
+const locked = (until: Minutes | null) => `Foram muitas tentativas. ${tryAgainAt(until)}.`;
+const currentPassword = { wrong: "A senha de hoje não é essa. Confira e tente de novo.", locked };
+
 /** Agenda e consultório. */
 export const settings = {
   title: "Ajustes",
@@ -69,7 +72,10 @@ export const settings = {
   },
 
   /** `invalid` traz o campo: a frase certa vem de `invalid`, e esta é a do alto da tela. */
-  errors: { invalid: "Falta acertar um ajuste. Corrija o que está marcado abaixo." },
+  errors: {
+    invalid: "Falta acertar um ajuste. Corrija o que está marcado abaixo.",
+    conflict: "Os ajustes mudaram em outra janela. O que você mexeu continua aqui: confira e salve de novo.",
+  },
   invalid: {
     weekHours: "Confira este período: o fim vem depois do começo, sem cruzar com outro.",
     durationMinutes: "Escolha de 5 min a 8 horas.",
@@ -94,9 +100,8 @@ export const security = {
     submit: "Trocar a senha",
     done: "Senha trocada. Os outros aparelhos saíram.",
     errors: {
-      wrong: "A senha de hoje não é essa. Confira e tente de novo.",
+      ...currentPassword,
       weak: "Use pelo menos 15 letras, sem repetir a mesma 4 vezes e sem o nome do sistema.",
-      locked: (until: Minutes | null) => `Foram muitas tentativas. ${tryAgainAt(until)}.`,
     },
   },
 
@@ -105,6 +110,7 @@ export const security = {
     off: "Além da senha, pedir um código do seu celular.",
     on: "Ligado. A senha sozinha não abre o painel.",
     turnOn: "Ligar o código",
+    askPassword: "Continuar",
     turnOff: "Desligar o código",
     scan: "Leia este QR com um aplicativo de códigos.",
     typeInstead: "Ou digite esta chave no aplicativo:",
@@ -122,8 +128,9 @@ export const security = {
       finish: "Já guardei",
     },
     errors: {
-      confirm: { wrong: "Esse código não serviu. Espere o próximo e tente de novo." },
-      disable: { wrong: "Esse código não serviu. Nada mudou: espere o próximo e tente de novo." },
+      begin: currentPassword,
+      confirm: { wrong: "Esse código não serviu. Espere o próximo e tente de novo.", locked },
+      disable: { wrong: "Esse código não serviu. Nada mudou: espere o próximo e tente de novo.", locked },
     },
   },
 
@@ -151,11 +158,12 @@ export const security = {
       summary_read: "viu o resumo em Hoje",
       measurement_removed: "apagou uma medida",
       password_changed: "trocou a senha",
+      second_factor_on: "ligou o código ao entrar",
+      second_factor_off: "desligou o código ao entrar",
       patient_exported: "tirou uma cópia dos dados",
       patient_erased: "apagou os dados",
     } satisfies Record<AuditAction, string>,
     denied: "não conseguiu",
-    when: (slot: Slot) => capitalize(longSlot(slot)),
   },
 
   /** Exportar e apagar não têm botão: quem faz é a pessoa que cuida do sistema. */

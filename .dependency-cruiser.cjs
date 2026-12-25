@@ -130,6 +130,14 @@ module.exports = {
       to: { circular: true, viaOnly: { dependencyTypesNot: ["type-only"] } },
     },
     {
+      name: "use-cases-in-one-direction",
+      comment: "Entre as pastas de application também não há volta: quem usa quem se lê só para um lado.",
+      severity: "error",
+      scope: "folder",
+      from: { path: "^src/application/" },
+      to: { circular: true },
+    },
+    {
       name: "no-missing-imports",
       comment: "Import que não resolve escapa de todas as outras regras.",
       severity: "error",

@@ -4,8 +4,7 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { security, settings } from "@/content/settings";
 import { signIn } from "@/content/sign-in";
 import { system } from "@/content/system";
-import { slotAt } from "@/domain/scheduling/time";
-import { useGateway } from "@/features/shell";
+import { sayRefusal, useGateway } from "@/features/shell";
 import { useAction } from "@/features/staff/shell";
 import { Button, DigitsField, focusFirstProblem, TextField } from "@/features/ui";
 import styles from "./settings.module.css";
@@ -44,14 +43,8 @@ export function TurnOff({ onDone }: { onDone: () => void }) {
       const result = await gateway.disableTotp(code);
       if (result.ok) return onDone();
       setCode("");
-      // O contrato só tem "errado". Com hora de voltar junto, é porque foram tentativas demais.
-      setProblem(
-        result.retryAt
-          ? security.password.errors.locked(slotAt(result.retryAt).start)
-          : isRecovery
-            ? signIn.errors.wrongRecovery
-            : words.errors.disable.wrong,
-      );
+      const { wrong, locked } = words.errors.disable;
+      setProblem(sayRefusal({ wrong: isRecovery ? signIn.errors.wrongRecovery : wrong, locked }, result));
     });
   };
 

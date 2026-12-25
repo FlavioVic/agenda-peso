@@ -119,8 +119,8 @@ export async function security() {
   return answer("security", async () => (await staffGateway()).security());
 }
 
-export async function beginTotp() {
-  return answer("beginTotp", async () => (await staffGateway()).beginTotp());
+export async function beginTotp(...input: Input<"beginTotp">) {
+  return answer("beginTotp", async () => (await staffGateway()).beginTotp(...input));
 }
 
 export async function confirmTotp(...input: Input<"confirmTotp">) {

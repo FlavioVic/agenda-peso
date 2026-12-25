@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import type { BookingOptions, PatientAppointment, PatientError, Slot } from "@/application/contracts";
 import { booking as words } from "@/content/booking";
-import { system } from "@/content/system";
-import { paths, useGateway, useNavigation } from "@/features/shell";
+import { paths, useGateway, useNavigation, whatWentWrong } from "@/features/shell";
 import { focusFirstProblem } from "@/features/ui";
 import { type Choice, choose, firstChoice, kindOf, withTaken } from "./choice";
 import { type Person, type PersonProblems, problemsOf, REMEDIES } from "./person";
@@ -107,9 +106,9 @@ export function useBooking(initial: BookingOptions) {
       setBooking(true);
       try {
         await send({ day, start });
-      } catch {
+      } catch (error) {
         // Rede ou defeito. Tudo fica como está, e o mesmo botão tenta de novo.
-        setTrouble({ ...CALM, status: navigator.onLine ? system.unexpected : words.offline });
+        setTrouble({ ...CALM, status: whatWentWrong(error, words.offline) });
       } finally {
         setBooking(false);
       }

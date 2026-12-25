@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { historySlot } from "@/features/shell";
 import type { Direction } from "@/features/ui";
 import { type Place, rankOf, samePlace } from "./flow";
 
-const KEY = "intake";
-const remember = (place: Place) => ({ ...(window.history.state as object | null), [KEY]: place });
-const recall = (state: unknown) => (state as Record<string, Place | undefined> | null)?.[KEY];
+const kept = historySlot<Place>("intake");
 
 /**
  * Onde a pessoa está, com uma entrada no histórico por passo: o voltar do celular volta uma pergunta, em vez de fechar
@@ -29,7 +28,7 @@ export function usePlace(first: Place, onMove: (from: Place, to: Place) => void)
   };
 
   const pop = useEffectEvent((event: PopStateEvent) => {
-    const stored = recall(event.state);
+    const stored = kept.read(event.state);
     if (!stored) return;
     // Depois de mandar, a conversa acabou: voltar mostra a lista, e não a última pergunta com "Mandar".
     const isOver = isSent.current && !(stored.view === "question" && stored.fixing) && stored.view !== "done";
@@ -39,7 +38,7 @@ export function usePlace(first: Place, onMove: (from: Place, to: Place) => void)
   });
 
   useEffect(() => {
-    window.history.replaceState(remember(current.current), "");
+    kept.write(current.current);
     const listen = (event: PopStateEvent) => pop(event);
     window.addEventListener("popstate", listen);
     return () => window.removeEventListener("popstate", listen);
@@ -48,7 +47,7 @@ export function usePlace(first: Place, onMove: (from: Place, to: Place) => void)
   /** Só a frente ganha entrada nova. Voltar pelo botão troca a que está aberta. */
   const go = (to: Place, entry: "new" | "same" = "new") => {
     isSent.current ||= to.view === "done";
-    window.history[entry === "new" ? "pushState" : "replaceState"](remember(to), "");
+    kept.write(to, entry === "new" ? "pushState" : "replaceState");
     show(to);
   };
 

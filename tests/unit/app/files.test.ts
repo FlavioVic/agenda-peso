@@ -89,11 +89,10 @@ describe("tarefa agendada", () => {
     expect(await (await call(secret)).json()).toMatchObject({ purged: true });
   });
 
-  it("sem ele, com outro ou depois de cinco erros, 401", async () => {
-    expect((await call()).status).toBe(401);
-    for (const wrong of ["", secret.slice(1), `${secret}0`, "x"]) expect((await call(wrong)).status).toBe(401);
-    expect((await call(secret)).status).toBe(401);
-    clock.advance(16);
+  it("sem ele ou com outro, 401, e quem erra não tranca o agendador", async () => {
+    for (const wrong of [undefined, "", secret.slice(1), `${secret}0`, "x", "y"]) {
+      expect((await call(wrong)).status).toBe(401);
+    }
     expect((await call(secret)).status).toBe(200);
   });
 });

@@ -1,7 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { openStaffDevice } from "@/app/_server/device-session";
 import { getServer } from "@/app/_server/server";
-import { attempt } from "@/application/access/limits";
 import { dispatchOutbox } from "@/application/notices";
 import { codeOf, log } from "@/infrastructure/log";
 import type { Server } from "@/infrastructure/composition";
@@ -19,12 +18,11 @@ const isAllowed = (header: string | null, secret: Buffer) =>
 /** O agendador do servidor chama a cada minuto: manda os e-mails ao nutricionista e apaga o que venceu. */
 export async function POST(request: Request): Promise<Response> {
   const server = await getServer();
-  const { origin } = await openStaffDevice(server);
-  const tried = await attempt(server.dependencies.limiter, [["dispatch", origin.address]]);
-  if (!tried.allowed || !isAllowed(request.headers.get("authorization"), server.environment.keys.schedulerSecret)) {
+  // Sem limite de tentativas: o segredo tem 32 bytes sorteados, e trancar aqui deixaria qualquer um calar os avisos.
+  if (!isAllowed(request.headers.get("authorization"), server.environment.keys.schedulerSecret)) {
     return reply(401, { error: "unauthorized" });
   }
-  await tried.giveBack();
+  const { origin } = await openStaffDevice(server);
 
   const mails = await dispatchOutbox(server.dependencies, (error) =>
     log({ level: "warn", route: ROUTE, requestId: origin.requestId, code: codeOf(error) }),

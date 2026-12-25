@@ -1,6 +1,7 @@
-import type { SettingsInput, SettingsView } from "@/application/contracts";
+import type { SettingsInput } from "@/application/contracts";
 import { listed, atClock, clock } from "@/content/format";
 import { settings as words } from "@/content/settings";
+import { isSame } from "@/domain/same";
 import { DAY_MINUTES } from "@/domain/scheduling/time";
 import type { Minutes, Period, Practice } from "@/domain/scheduling/types";
 
@@ -16,11 +17,11 @@ export type PracticeDraft = Record<keyof Practice, string>;
 
 export interface SettingsDraft {
   weekHours: DraftPeriod[][];
-  rules: Omit<SettingsView["rules"], "weekHours">;
+  rules: Omit<SettingsInput["rules"], "weekHours">;
   practice: PracticeDraft;
 }
 
-export function draftOf({ rules: { weekHours, ...rules }, practice }: SettingsView): SettingsDraft {
+export function draftOf({ rules: { weekHours, ...rules }, practice }: SettingsInput): SettingsDraft {
   return {
     weekHours: weekHours.map((periods) => periods.map((period, id) => ({ id, ...period }))),
     rules,
@@ -53,15 +54,30 @@ export function inputOf({ weekHours, rules, practice }: SettingsDraft): Settings
   };
 }
 
-export const isSame = (one: SettingsInput, other: SettingsInput) => canonical(one) === canonical(other);
+/**
+ * Outra janela salvou primeiro: o que a pessoa mexeu aqui entra por cima, e o resto é o de lá. Cada dia da semana conta
+ * como um ajuste só, porque período de um com período do outro não faz expediente de ninguém.
+ */
+export const mergeSettings = (base: SettingsInput, mine: SettingsInput, theirs: SettingsInput): SettingsInput => ({
+  rules: {
+    ...merge(base.rules, mine.rules, theirs.rules),
+    weekHours: theirs.rules.weekHours.map((day, index) =>
+      merge(base.rules.weekHours[index], mine.rules.weekHours[index], day)!,
+    ),
+  },
+  practice: merge(base.practice, mine.practice, theirs.practice),
+});
 
-/** A ordem das chaves muda entre o que veio do banco e o que a tela montou. */
-const canonical = (input: SettingsInput) =>
-  JSON.stringify(input, (_, value: unknown) =>
-    value && typeof value === "object" && !Array.isArray(value)
-      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
-      : value,
-  );
+function merge<Part>(base: Part, mine: Part, theirs: Part): Part {
+  if (isSame(base, mine)) return theirs;
+  if (!isRecord(base) || !isRecord(mine) || !isRecord(theirs)) return mine;
+  return Object.fromEntries(
+    Object.keys(theirs).map((name) => [name, merge(base[name], mine[name], theirs[name])]),
+  ) as Part;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 const FIRST_PERIOD: Period = { start: 480, end: 720 };
 const PAUSE = 60;

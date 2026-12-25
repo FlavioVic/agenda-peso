@@ -3,9 +3,7 @@
 import { useState } from "react";
 import type { Instant } from "@/application/contracts";
 import { signIn as words } from "@/content/sign-in";
-import { system } from "@/content/system";
-import { slotAt } from "@/domain/scheduling/time";
-import { useGateway, useNow } from "@/features/shell";
+import { minuteAfter, useGateway, useNow, whatWentWrong } from "@/features/shell";
 
 export type Step = "password" | "app-code" | "recovery-code";
 
@@ -15,11 +13,6 @@ interface Refused {
   /** Travou até esta hora. Nulo quando ninguém sabe dizer. */
   lockedUntil?: Instant | null;
 }
-
-const MINUTE = 60_000;
-/** Para cima: dizer 10h45 quando a trava solta 10h45min30 faria a pessoa tentar à toa. */
-const minuteAfter = (instant: Instant) =>
-  slotAt(new Date(Math.ceil(Date.parse(instant) / MINUTE) * MINUTE).toISOString()).start;
 
 const WRONG: Record<Step, string> = {
   password: words.errors.wrong,
@@ -41,7 +34,7 @@ export function useSignIn() {
 
   const { lockedUntil } = refused;
   const isLocked = lockedUntil ? now < lockedUntil : lockedUntil === null;
-  const locked = isLocked ? words.errors.locked(lockedUntil ? minuteAfter(lockedUntil) : null) : null;
+  const locked = isLocked ? words.errors.locked(minuteAfter(lockedUntil)) : null;
 
   const goTo = (next: Step) => {
     setStep(next);
@@ -60,8 +53,8 @@ export function useSignIn() {
         if (step !== "password") setCode("");
       } else if (result.value === "needs_code") goTo("app-code");
       else setIn(true);
-    } catch {
-      setRefused({ problem: navigator.onLine ? system.unexpected : system.offline });
+    } catch (error) {
+      setRefused({ problem: whatWentWrong(error) });
     } finally {
       setSending(false);
     }

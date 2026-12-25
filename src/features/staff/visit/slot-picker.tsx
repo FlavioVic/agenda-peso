@@ -5,7 +5,8 @@ import type { DayStarts, Slot } from "@/application/contracts";
 import { booking } from "@/content/booking";
 import { visit as words } from "@/content/visit";
 import { Days, Hours } from "@/features/ui";
-import { groupStarts, nearestStart } from "./pick-slot";
+import { partsOfDay } from "@/features/ui/open-times";
+import { nearestStart } from "./pick-slot";
 
 interface SlotPickerProps {
   days: DayStarts[];
@@ -17,14 +18,13 @@ interface SlotPickerProps {
   onChange: (slot: Slot) => void;
 }
 
-const { groups, periods } = booking.time;
+const { groups } = booking.time;
 
 /** Dia e hora livres do painel. Trocar o dia mantém a hora, ou a livre mais perto dela. */
 export function SlotPicker({ days, value, same, isLoading, problem, onChange }: SlotPickerProps) {
   // A hora que a pessoa pediu, e não a que sobrou no dia anterior da faixa.
   const [wanted, setWanted] = useState(same.start);
   const starts = days.find(({ day }) => day === value?.day)?.starts ?? [];
-  const byPeriod = groupStarts(starts, same.start);
   return (
     <>
       <Days
@@ -44,10 +44,8 @@ export function SlotPicker({ days, value, same, isLoading, problem, onChange }: 
       <Hours
         legend={groups.times}
         groups={[
-          { label: words.followUp.sameTime, starts: byPeriod.same },
-          { label: periods.morning, starts: byPeriod.morning },
-          { label: periods.afternoon, starts: byPeriod.afternoon },
-          { label: periods.evening, starts: byPeriod.evening },
+          { label: words.followUp.sameTime, starts: starts.filter((start) => start === same.start) },
+          ...partsOfDay(starts.filter((start) => start !== same.start)),
         ]}
         value={value?.start ?? null}
         isLoading={isLoading}

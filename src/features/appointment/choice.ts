@@ -1,12 +1,5 @@
 import type { Day, DayStarts, Minutes, Slot } from "@/application/contracts";
-import { booking } from "@/content/booking";
-import { addDays, compareSlots, weekdayOf } from "@/domain/scheduling/time";
-import type { DayOption, HourGroup } from "@/features/ui";
-
-const NOON = 12 * 60;
-const EVENING = 18 * 60;
-/** Três linhas de horas se leem de uma vez. Daí em diante, "Manhã" e "Tarde" poupam a procura. */
-const AT_A_GLANCE = 12;
+import { compareSlots } from "@/domain/scheduling/time";
 
 /** O dia nasce escolhido, a hora não. */
 export interface Choice {
@@ -44,25 +37,3 @@ export const changeDay = (days: readonly DayStarts[], { start }: Choice, day: Da
   day,
   start: start !== null && startsOn(days, day).includes(start) ? start : null,
 });
-
-/** Do primeiro dia livre ao último. Dia de atendimento sem vaga fica no lugar dele, apagado. */
-export function strip(days: readonly DayStarts[]): DayOption[] {
-  const [first, last] = [days[0], days.at(-1)];
-  if (!first || !last) return [];
-  const free = new Set(days.map(({ day }) => day));
-  const weekdays = new Set(days.map(({ day }) => weekdayOf(day)));
-  const shown: DayOption[] = [];
-  for (let day = first.day; day <= last.day; day = addDays(day, 1))
-    if (weekdays.has(weekdayOf(day))) shown.push({ day, isFree: free.has(day) });
-  return shown;
-}
-
-export function byPeriod(starts: readonly Minutes[]): HourGroup[] {
-  if (starts.length <= AT_A_GLANCE) return [{ label: "", starts }];
-  const { morning, afternoon, evening } = booking.time.periods;
-  return [
-    { label: morning, starts: starts.filter((start) => start < NOON) },
-    { label: afternoon, starts: starts.filter((start) => start >= NOON && start < EVENING) },
-    { label: evening, starts: starts.filter((start) => start >= EVENING) },
-  ];
-}

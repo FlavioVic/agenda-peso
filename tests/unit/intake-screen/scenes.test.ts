@@ -35,3 +35,10 @@ test("no fim, a luz é a da consulta e a mesa mostra o que foi contado", () => {
     cells: ["cup", "rope", "clock"],
   });
 });
+
+test("a vela apaga quando a data está escrita inteira, e só nessa mesa", () => {
+  const told = { ...table, answers: { birthDate: "1988-05-20" } };
+  expect(stageFor(questionAt("birth"), told).play).toBe("blow-out");
+  expect(stageFor(questionAt("birth"), table).play).toBeUndefined();
+  expect(stageFor(questionAt("goals"), told).play).toBeUndefined();
+});

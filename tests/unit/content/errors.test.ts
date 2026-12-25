@@ -39,6 +39,7 @@ const staffErrors: Record<keyof typeof STAFF_ERRORS, Phrases> = {
   removeMeasurement: measures.errors.remove,
   saveNote: visit.note.errors,
   prepareMessage: messageErrors,
+  beginTotp: security.totp.errors.begin,
   confirmTotp: security.totp.errors.confirm,
   disableTotp: security.totp.errors.disable,
   changePassword: security.password.errors,

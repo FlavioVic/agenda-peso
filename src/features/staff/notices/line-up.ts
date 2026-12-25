@@ -1,4 +1,5 @@
 import type { NoticeView } from "@/application/contracts";
+import { isDue } from "@/domain/notices/queue";
 import type { NoticeUrgency } from "@/domain/notices/types";
 
 export interface NoticeGroup {
@@ -16,8 +17,6 @@ export function groupNotices(notices: readonly NoticeView[]): NoticeGroup[] {
   }
   return groups;
 }
-
-export const isDue = ({ urgency }: NoticeView) => urgency !== "later";
 
 /**
  * De quem é a vez: quem a pessoa escolheu ou o primeiro que vence. O que é para depois só entra quando alguém o escolhe,

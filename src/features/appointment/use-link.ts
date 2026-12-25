@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useState, useSyncExternalStore } from "react
 import type { PatientAppointment } from "@/application/contracts";
 import { booking } from "@/content/booking";
 import { useGateway } from "@/features/shell";
+import { copy } from "@/features/ui/copy";
 
 type Copy = "copied" | "by_hand";
 
@@ -22,7 +23,7 @@ export function useLink(appointment: PatientAppointment | null, isOn: boolean) {
   const [own, setOwn] = useState<string | null>(null);
   const [hasFailed, setFailed] = useState(false);
   /** `by_hand`: o navegador não deixou copiar, e o link aparece escrito para a pessoa segurar o dedo em cima. */
-  const [copy, setCopy] = useState<Copy | null>(null);
+  const [copied, setCopied] = useState<Copy | null>(null);
   const canShare = useCanShare();
 
   const fetchLink = () =>
@@ -41,7 +42,7 @@ export function useLink(appointment: PatientAppointment | null, isOn: boolean) {
   const note = own && appointment && booking.booked.noteToSelf({ ...appointment, link: own });
   return {
     own,
-    copy,
+    copy: copied,
     hasFailed,
     canShare,
     /** Sem número: o WhatsApp abre a lista de conversas, e a pessoa escolhe a dela. */
@@ -50,16 +51,11 @@ export function useLink(appointment: PatientAppointment | null, isOn: boolean) {
     /** O link foi trocado: o de antes não abre mais nada. */
     replace(link: string) {
       setOwn(link);
-      setCopy(null);
+      setCopied(null);
     },
     async copyLink() {
       if (!own) return;
-      try {
-        await navigator.clipboard.writeText(own);
-        setCopy("copied");
-      } catch {
-        setCopy("by_hand");
-      }
+      setCopied((await copy(own)) ? "copied" : "by_hand");
     },
     async share() {
       if (!note) return;

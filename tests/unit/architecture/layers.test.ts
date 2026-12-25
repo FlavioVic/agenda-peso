@@ -76,6 +76,8 @@ test("acusa cada atalho proibido", async () => {
     "src/application/booking/uses-node.ts": `import "node:crypto";`,
     "src/application/booking/uses-adapter.ts": `import "@/infrastructure/security/cipher";`,
     "src/application/contracts/leaks-port.ts": `import type { Step } from "@/application/ports"; export type S = Step;`,
+    "src/application/booking/uses-intake.ts": `import { sent } from "../intake/sent"; export const used = sent;`,
+    "src/application/intake/sent.ts": `import { book } from "../booking/book"; export const sent = book;`,
     "src/infrastructure/memory/uses-node.ts": `import "node:crypto";`,
     "src/infrastructure/security/uses-screen.ts": `import "@/features/booking";`,
     "src/features/intake/uses-next.ts": `import "next/link";`,
@@ -104,5 +106,9 @@ test("acusa cada atalho proibido", async () => {
     "no-cycles: src/features/intake/cycle-a.ts",
     "no-missing-imports: src/features/intake/missing.ts",
     "runs-in-the-browser: src/infrastructure/memory/uses-node.ts",
+    "use-cases-in-one-direction: src/application/booking",
+    "use-cases-in-one-direction: src/application/intake",
+    // A volta aqui é a de src/domain/scheduling/uses-port.ts.
+    "use-cases-in-one-direction: src/application/ports",
   ]);
 });

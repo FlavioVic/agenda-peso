@@ -31,16 +31,9 @@ export const nearestStart = (starts: Minutes[], wanted: Minutes): Minutes | null
     null,
   );
 
-const NOON = 12 * 60;
-const EVENING = 18 * 60;
-
-/** A mesma hora sozinha na frente; o resto por parte do dia. */
-export function groupStarts(starts: Minutes[], same: Minutes) {
-  const others = starts.filter((start) => start !== same);
-  return {
-    same: starts.filter((start) => start === same),
-    morning: others.filter((start) => start < NOON),
-    afternoon: others.filter((start) => start >= NOON && start < EVENING),
-    evening: others.filter((start) => start >= EVENING),
-  };
+/** Ao abrir "Remarcar": o primeiro dia com vaga, na hora livre mais perto da que a pessoa já tinha. */
+export function firstFree(days: DayStarts[], like: Minutes): Slot | null {
+  const first = days.find(({ starts }) => starts.length > 0);
+  const start = first ? nearestStart(first.starts, like) : null;
+  return first && start !== null ? { day: first.day, start } : null;
 }

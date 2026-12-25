@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { newRequest, request } from "./next-stub";
 import { clock, server } from "./server-stub";
 import * as patientActions from "@/app/_server/patient-actions";
 import * as actions from "@/app/_server/staff-actions";
+import { log } from "@/infrastructure/log";
 import { settings } from "../application/world";
 import { booking } from "../application/steps";
 
@@ -97,5 +98,14 @@ describe("o que a ação devolve", () => {
     newRequest({ headers: { "x-forwarded-for": "203.0.113.9" } });
     for (let visit = 0; visit < 60; visit++) await patientActions.bookingOptions();
     expect(await patientActions.bookingOptions()).toEqual({ refusal: "too_many_requests" });
+  });
+
+  it("a linha do log leva o mesmo número que a trilha de acesso", async () => {
+    newRequest({ cookies: { [SESSION]: await signIn() }, headers: { "x-request-id": "pedido-7" } });
+    vi.mocked(log).mockClear();
+    await actions.changePassword({ current: "chute", next: PASSWORD });
+    expect(log).toHaveBeenCalledWith(expect.objectContaining({ route: "changePassword", requestId: "pedido-7" }));
+    const [entry] = await server.dependencies.unitOfWork.run(({ audit }) => audit.recent(1));
+    expect(entry).toMatchObject({ action: "password_changed", outcome: "denied", requestId: "pedido-7" });
   });
 });

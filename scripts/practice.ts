@@ -6,7 +6,7 @@ import { requireEnvironment } from "./environment";
 
 /** Só os scripts de manutenção entram como dono do banco. O produto nunca. */
 export async function asOwner(work: (db: Database) => Promise<void>): Promise<void> {
-  const db = openDatabase(requireEnvironment("DATABASE_OWNER_URL"), { max: 1 });
+  const db = openDatabase(requireEnvironment("DATABASE_OWNER_URL"), { max: 1, hasTimeLimit: false });
   try {
     await work(db);
   } finally {

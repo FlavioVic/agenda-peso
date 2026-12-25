@@ -2,25 +2,29 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { SettingsInput, SettingsView, StaffAppointment } from "@/application/contracts";
+import { settings as words } from "@/content/settings";
+import { isSame } from "@/domain/same";
 import { useGateway, useNavigation } from "@/features/shell";
 import { useAction } from "@/features/staff/shell";
 import { focusFirstProblem } from "@/features/ui";
-import { draftOf, inputOf, isSame, lineOf, sayInvalid, type SettingsDraft } from "./settings-draft";
+import { draftOf, inputOf, lineOf, mergeSettings, sayInvalid, type SettingsDraft } from "./settings-draft";
+
+const contentOf = ({ rules, practice }: SettingsView): SettingsInput => ({ rules, practice });
 
 /** O que ficou por salvar quando a pessoa foi a outra tela. Só vale sobre os mesmos ajustes de quando ela saiu. */
-let left: { base: SettingsInput; draft: SettingsDraft } | null = null;
+let left: { base: SettingsView; draft: SettingsDraft } | null = null;
 
 export function useSettings(initial: SettingsView) {
   const gateway = useGateway("staff");
   const navigation = useNavigation();
   const { run, isWorking, problem: failure, setProblem: setFailure } = useAction();
-  const [base, setBase] = useState<SettingsInput>(initial);
+  const [base, setBase] = useState(initial);
   const [draft, setDraft] = useState(() => (left && isSame(left.base, initial) ? left.draft : draftOf(initial)));
   const [openLine, setOpenLine] = useState<string | null>(null);
   const [invalid, setInvalid] = useState<string | null>(null);
   const [affected, setAffected] = useState<StaffAppointment[]>([]);
   const [isSaved, setSaved] = useState(false);
-  const isDirty = useMemo(() => !isSame(inputOf(draft), base), [draft, base]);
+  const isDirty = useMemo(() => !isSame(inputOf(draft), contentOf(base)), [draft, base]);
 
   useEffect(() => {
     left = isDirty ? { base, draft } : null;
@@ -46,10 +50,21 @@ export function useSettings(initial: SettingsView) {
     setFailure(null);
   };
 
+  /** Outra janela salvou primeiro. Nada do que foi mexido aqui se perde, e nada do que ela salvou é desfeito calado. */
+  const meetOther = async (input: SettingsInput) => {
+    const theirs = await gateway.settings();
+    const merged = mergeSettings(contentOf(base), input, contentOf(theirs));
+    setBase(theirs);
+    setDraft(draftOf(merged));
+    if (isSame(merged, contentOf(theirs))) setSaved(true);
+    else setFailure(words.errors.conflict);
+  };
+
   const save = (input: SettingsInput) =>
     run(async () => {
-      const result = await gateway.saveSettings(input);
+      const result = await gateway.saveSettings({ ...input, revision: base.revision });
       setAffected([]);
+      if (!result.ok && result.error === "conflict") return meetOther(input);
       if (!result.ok) {
         const fieldId = result.fieldId ?? "";
         const line = lineOf(fieldId);
@@ -57,7 +72,7 @@ export function useSettings(initial: SettingsView) {
         setInvalid(fieldId);
         return;
       }
-      setBase(input);
+      setBase({ ...input, ...result.value });
       setOpenLine(null);
       setSaved(true);
       navigation.refresh();

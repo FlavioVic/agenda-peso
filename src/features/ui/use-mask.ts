@@ -37,8 +37,8 @@ interface MaskOptions {
   value: string;
   onChange: (digits: string) => void;
   format: (digits: string) => string;
-  /** Limpa o que foi colado: tira o código do país, corta o que sobra. */
-  clean: (digits: string) => string;
+  /** Limpa o que foi colado: tira o código do país, corta o que sobra. `before` é o que havia antes. */
+  clean: (digits: string, before: string) => string;
 }
 
 /** Máscara que escreve em volta do que a pessoa digita e deixa o cursor onde ela o pôs. */
@@ -60,7 +60,7 @@ export function useMask({ value, onChange, format, clean }: MaskOptions) {
       const isErasing = nativeEvent instanceof InputEvent && nativeEvent.inputType === "deleteContentBackward";
       const caret = target.selectionStart ?? target.value.length;
       const edit = readEdit({ typed: target.value, caret, before: value, isErasing });
-      const digits = clean(edit.digits);
+      const digits = clean(edit.digits, value);
       // Só o que saiu do começo empurra o cursor. O que sobrou no fim foi cortado depois dele.
       position.current = Math.max(0, edit.position - Math.max(0, edit.digits.indexOf(digits)));
       onChange(digits);

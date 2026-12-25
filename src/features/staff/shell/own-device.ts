@@ -1,6 +1,8 @@
+import { readKeptNote } from "./kept-note";
+
 /**
- * O pedaço de anotação que ainda não chegou ao servidor fica no aparelho. No que é só dele, sobrevive a fechar o
- * navegador; nos outros, morre com a aba. Sem saber, vale o mais cuidadoso.
+ * O pedaço de anotação que ainda não chegou ao servidor fica no aparelho, por no máximo 12 horas. No que é só dele,
+ * sobrevive a fechar o navegador; nos outros, morre com a aba. Sem saber, vale o mais cuidadoso.
  */
 const OWN_DEVICE = "agenda-peso:own-device";
 const NOTE = "agenda-peso:note:";
@@ -43,6 +45,15 @@ const notesIn = (storage: Storage) => Object.keys(storage).filter((key) => key.s
 
 /** Algum pedaço de anotação só existe neste aparelho. */
 export const hasNotes = () => everywhere(notesIn).some((keys) => keys !== null && keys.length > 0);
+
+/** Ao abrir Entrar ou o painel: anotação vencida sai mesmo que ninguém volte a abrir a consulta dela. */
+export function forgetOldNotes() {
+  everywhere((storage) =>
+    notesIn(storage)
+      .filter((key) => readKeptNote(storage.getItem(key)) === null)
+      .forEach((key) => storage.removeItem(key)),
+  );
+}
 
 /** Só para quem sai de propósito. Sessão que venceu guarda o texto: ele volta a aparecer quando a pessoa entra. */
 export function forgetNotes() {

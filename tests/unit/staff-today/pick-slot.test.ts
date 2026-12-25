@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { addDays, weekdayOf } from "@/domain/scheduling/time";
-import { daysAround, groupStarts, nearestStart, RETURNS, suggest } from "@/features/staff/visit/pick-slot";
+import { daysAround, firstFree, nearestStart, RETURNS, suggest } from "@/features/staff/visit/pick-slot";
 import { at } from "../scheduling/sample";
 
 /** Terça, 10h30. */
@@ -31,9 +31,12 @@ describe("a hora que já vem escolhida no retorno", () => {
   });
 });
 
-test("a mesma hora vai na frente, e nenhuma se repete ou some", () => {
-  const starts = [at(8), at(10, 30), at(12), at(18)];
-  const groups = groupStarts(starts, at(10, 30));
-  expect(groups).toEqual({ same: [at(10, 30)], morning: [at(8)], afternoon: [at(12)], evening: [at(18)] });
+test("remarcar abre no primeiro dia com vaga, na hora mais perto da que era", () => {
+  const days = [
+    { day: "2027-03-16", starts: [] },
+    { day: "2027-03-17", starts: [at(8), at(12)] },
+  ];
+  expect(firstFree(days, at(11))).toEqual({ day: "2027-03-17", start: at(12) });
+  expect(firstFree([], at(11))).toBeNull();
   expect(nearestStart([], at(9))).toBeNull();
 });

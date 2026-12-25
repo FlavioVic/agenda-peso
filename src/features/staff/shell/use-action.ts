@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { system } from "@/content/system";
+import { whatWentWrong } from "@/features/shell";
 
 /**
  * Um pedido ao servidor por vez. Erro que lança é rede ou defeito: vira uma frase, e nada do que estava na tela some.
@@ -18,8 +18,8 @@ export function useAction() {
     setProblem(null);
     try {
       return await work();
-    } catch {
-      setProblem(navigator.onLine ? system.unexpected : system.offline);
+    } catch (error) {
+      setProblem(whatWentWrong(error));
       return undefined;
     } finally {
       isBusy.current = false;

@@ -79,8 +79,7 @@ function Face({
         onClick={() => onVisit(appointment.id)}
       >
         <span className={styles.line}>
-          <span className={styles.hour}>{clock(start)}</span>
-          <span className={styles.name}>{patient.name}</span>
+          <span className={styles.hour}>{clock(start)}</span> <span className={styles.name}>{patient.name}</span>
           {appointment.status === "no_show" ? (
             <span className={styles.mark}>{situation}</span>
           ) : (
@@ -89,7 +88,7 @@ function Face({
               <span className={classes(styles.mark, styles.mode)}>{modeNames.online.toLowerCase()}</span>
             )
           )}
-        </span>
+        </span>{" "}
         {end - start >= 45 && <span className={styles.type}>{isBlocked ? words.insideBlock : type}</span>}
       </button>
     );

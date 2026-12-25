@@ -1,12 +1,3 @@
-.unseen {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .row {
   position: relative;
   display: flex;

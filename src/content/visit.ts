@@ -11,7 +11,6 @@ export const visit = {
   call: "Entrar na chamada",
   whatsapp: "Conversar no WhatsApp",
   notFound: "Essa consulta não existe mais.",
-  backToAgenda: "Voltar para a agenda",
 
   report: {
     alerts: "Atenção",
@@ -30,7 +29,6 @@ export const visit = {
     } satisfies Record<IntakeStatus, string>,
     older: (version: number, slot: Slot) => `Versão ${version}, ${longSlot(slot)}`,
     olderHeading: "Versões anteriores",
-    fromBefore: (day: Day) => `Respostas da consulta de ${fullDate(day)}`,
     pdf: "Baixar PDF",
   },
 
@@ -74,7 +72,6 @@ export const visit = {
     question: (patientName: string, slot: Slot) => `Cancelar a consulta de ${patientName}, ${shortSlot(slot)}?`,
     confirm: "Cancelar consulta",
     keep: "Deixar marcada",
-    done: "Consulta cancelada.",
   },
 
   followUp: {

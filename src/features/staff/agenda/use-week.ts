@@ -2,9 +2,8 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import type { Day, WeekView } from "@/application/contracts";
-import { system } from "@/content/system";
 import { addDays } from "@/domain/scheduling/time";
-import { useGateway, useNavigation } from "@/features/shell";
+import { useGateway, useNavigation, whatWentWrong } from "@/features/shell";
 
 /** Enquanto a semana não chega: os dias dela com o expediente de sempre, e ninguém marcado. */
 const outlineOf = ({ days, ...rest }: WeekView, monday: Day): WeekView => ({
@@ -27,10 +26,12 @@ export function useWeek(initial: WeekView, monday: Day) {
     let isCurrent = true;
     gateway.week(monday).then(
       (view) => {
+        // Uma resposta mais nova já pode ter chegado: a atrasada mostraria a semana de antes.
+        if (!isCurrent) return;
         setOthers((before) => ({ ...before, [monday]: view }));
-        if (isCurrent) setProblem(null);
+        setProblem(null);
       },
-      () => isCurrent && setProblem(navigator.onLine ? system.unexpected : system.offline),
+      (error: unknown) => isCurrent && setProblem(whatWentWrong(error)),
     );
     return () => {
       isCurrent = false;

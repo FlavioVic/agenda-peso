@@ -144,7 +144,7 @@ function QuestionField({ id, isTitle, typed, problems, context, onAnswer }: Ques
       const layout = LARGE.includes(id) ? "stack" : "row";
       const group = { legend: label, showLegend: !isTitle, options: optionsOf(choice), layout, problem } as const;
       const chosen = Array.isArray(value) ? value : [];
-      const toggle = (option: string) => onAnswer(id, toggleOption(choice, chosen, option as never));
+      const toggle = (option: string) => onAnswer(id, toggleOption(choice, chosen, option));
       if (field.kind === "single") {
         const one = <ChooseOne {...group} value={text || null} onChange={write} />;
         return layout === "row" ? <Flow>{one}</Flow> : one;

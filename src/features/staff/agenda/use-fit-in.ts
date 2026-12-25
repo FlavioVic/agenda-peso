@@ -69,7 +69,8 @@ export function useFitIn(
   const check = visit ? checkFitIn(days, visit.day, visit, bufferMinutes) : null;
 
   const write = (change: Partial<Written>) => {
-    setWritten((before) => ({ ...(before ?? blank()), ...change }));
+    // Escreveu outra coisa, é outro encaixe. Só a hora muda sem trocar a chave: aí o servidor leva a mesma consulta.
+    setWritten((before) => ({ ...(before ?? blank()), ...change, attempt: crypto.randomUUID() }));
     setProblems({});
     action.setProblem(null);
   };

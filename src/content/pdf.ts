@@ -1,13 +1,10 @@
-import type { Day, Mode, Slot, VisitKind } from "@/domain/scheduling/types";
-import { kindNames, modeNames } from "./booking";
-import { fullDate, longSlot } from "./format";
+import type { Day } from "@/domain/scheduling/types";
+import { fullDate } from "./format";
 
 /** O documento que o nutricionista lê, imprime e guarda. */
 export const pdf = {
   /** Aparece na aba e nas propriedades do arquivo: sem nome de paciente. */
   title: "Anamnese",
-  visit: (kind: VisitKind, mode: Mode, { day, start }: Slot) =>
-    `${kindNames[kind]}, ${modeNames[mode].toLowerCase()}, ${longSlot({ day, start })}`,
   sent: (day: Day) => `Enviada em ${fullDate(day)}`,
   version: (version: number) => `Versão ${version}`,
   guardian: (name: string) => `Responsável: ${name}`,
@@ -15,7 +12,6 @@ export const pdf = {
   critical: "Cuidado",
   noAlerts: "Nenhum ponto de atenção nas respostas.",
   figures: "Números",
-  reported: "Informado pelo paciente",
   notAnswered: "Não respondeu",
   unanswered: (labels: string[]) => `Não respondeu: ${labels.map((label) => label.toLowerCase()).join(", ")}`,
   topics: "Perguntar na consulta",

@@ -11,7 +11,7 @@ import { SendMessage } from "@/features/staff/shell";
 import { Button, Unfold } from "@/features/ui";
 import styles from "./actions.module.css";
 import { Done } from "./done";
-import { nearestStart } from "./pick-slot";
+import { firstFree } from "./pick-slot";
 import { SlotPicker } from "./slot-picker";
 import { useFreeSlots } from "./use-free-slots";
 import { useShown } from "./use-shown";
@@ -41,11 +41,7 @@ export function Reschedule({ appointment, isMain, isOpen, onToggle, onDone }: Re
     onToggle(!isOpen);
     if (isOpen) return;
     setMoved(null);
-    void search({ kind, from: today, days: DAYS_AHEAD }, (found) => {
-      const first = found.find(({ starts }) => starts.length > 0);
-      const nearest = first ? nearestStart(first.starts, start) : null;
-      return first && nearest !== null ? { day: first.day, start: nearest } : null;
-    });
+    void search({ kind, from: today, days: DAYS_AHEAD }, (found) => firstFree(found, start));
   };
 
   const move = async () => {

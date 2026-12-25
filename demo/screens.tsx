@@ -1,6 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
 import type { ScreenName, ScreenProps } from "@/application/contracts";
-import { PendingScreen } from "./pending-screen";
 
 /** Onde mora cada tela. O `index.ts` da pasta exporta o componente com este nome. */
 const folders: Record<ScreenName, string> = {
@@ -29,11 +28,11 @@ const staffShells = import.meta.glob<{ StaffShell?: StaffShell; StaffNotFound?: 
   "../src/features/staff/shell/index.ts",
 );
 
-/** Tela que ainda não existe aparece como o dado que ela vai receber. Quando a pasta a exporta, ela entra sozinha. */
 export async function findScreen<Name extends ScreenName>(name: Name): Promise<ComponentType<ScreenProps<Name>>> {
-  const folder = folders[name];
-  const feature = await features[`../src/features/${folder}/index.ts`]?.();
-  return feature?.[name] ?? (({ initial }) => <PendingScreen name={name} folder={folder} initial={initial} />);
+  const feature = await features[`../src/features/${folders[name]}/index.ts`]?.();
+  const Screen = feature?.[name];
+  if (!Screen) throw new Error(`Falta exportar ${name} em src/features/${folders[name]}/index.ts.`);
+  return Screen;
 }
 
 export async function findStaffShell(): Promise<StaffShell> {

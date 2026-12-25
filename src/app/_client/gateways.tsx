@@ -1,15 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import type { PatientGateway, StaffGateway } from "@/application/contracts";
 import { system } from "@/content/system";
 import { GatewayProvider, paths, type Path } from "@/features/shell";
 import { signInFor } from "@/features/sign-in/destination";
+import { forgetOldNotes, setOwnDevice } from "@/features/staff/shell";
 import * as patientActions from "../_server/patient-actions";
 import * as staffActions from "../_server/staff-actions";
 import { connectGateway, type Refusal } from "./reply";
-import { setOwnDevice } from "@/features/staff/shell";
 
 /** A tela que quiser mostra `message`, que já diz para esperar. As outras caem no "não deu certo" de sempre. */
 class TooManyRequests extends Error {
@@ -58,5 +58,7 @@ function connectStaff(refuse: (refusal: Refusal) => Promise<never>): StaffGatewa
 export function StaffGatewayProvider({ children }: { children: ReactNode }) {
   const refuse = useRefuse();
   const gateways = useMemo(() => ({ staff: connectStaff(refuse) }), [refuse]);
+  // Entrar e o painel passam por aqui.
+  useEffect(forgetOldNotes, []);
   return <GatewayProvider gateways={gateways}>{children}</GatewayProvider>;
 }

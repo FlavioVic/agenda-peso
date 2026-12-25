@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { Day, Slot, StaffAppointment, WeekView } from "@/application/contracts";
 import { agenda } from "@/content/agenda";
 import { useGateway } from "@/features/shell";
-import { nearestStart } from "@/features/staff/visit/pick-slot";
+import { firstFree } from "@/features/staff/visit/pick-slot";
 import { useFreeSlots } from "@/features/staff/visit/use-free-slots";
 import { checkFitIn, type Sketch } from "./sketch";
 
@@ -22,11 +22,9 @@ export function useMove({ days, bufferMinutes }: WeekView, today: Day, refresh: 
   const start = (appointment: StaffAppointment) => {
     setMoving(appointment);
     setMoved(null);
-    void free.search({ kind: appointment.kind, from: today, days: DAYS_AHEAD }, (found) => {
-      const first = found.find(({ starts }) => starts.length > 0);
-      const nearest = first ? nearestStart(first.starts, appointment.start) : null;
-      return first && nearest !== null ? { day: first.day, start: nearest } : null;
-    });
+    void free.search({ kind: appointment.kind, from: today, days: DAYS_AHEAD }, (found) =>
+      firstFree(found, appointment.start),
+    );
   };
   const stop = () => {
     setMoving(null);

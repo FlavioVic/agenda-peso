@@ -4,10 +4,8 @@ import { useState } from "react";
 import type { Instant, IntakeState, PatientAppointment } from "@/application/contracts";
 import { appointment as appointmentWords } from "@/content/appointment";
 import { intake } from "@/content/intake";
-import { system } from "@/content/system";
 import { whatsappUrl } from "@/domain/notices/whatsapp";
-import { slotAt } from "@/domain/scheduling/time";
-import { paths, useGateway, useNow } from "@/features/shell";
+import { minuteAfter, paths, useGateway, useNow, whatWentWrong } from "@/features/shell";
 import { Stage } from "@/features/stage";
 import { Button, ButtonLink, DigitsField, Screen } from "@/features/ui";
 import type { Closed } from "./use-intake";
@@ -46,8 +44,7 @@ export function Gate({ appointment, reason, onOpen, onClosed }: GateProps) {
     try {
       const unlocked = await gateway.unlockAnswers(digits);
       if (!unlocked.ok) {
-        const until = unlocked.retryAt ? slotAt(unlocked.retryAt).start : null;
-        setProblem(unlocked.error === "locked" ? errors.locked(until) : errors.wrong);
+        setProblem(unlocked.error === "locked" ? errors.locked(minuteAfter(unlocked.retryAt)) : errors.wrong);
         setLockedUntil(unlocked.retryAt ?? null);
         // As casas voltam vazias: digitar de novo não pode esbarrar no número errado.
         return setDigits("");
@@ -55,8 +52,8 @@ export function Gate({ appointment, reason, onOpen, onClosed }: GateProps) {
       const state = await gateway.intake();
       if (state.ok) onOpen(state.value);
       else onClosed(state.error);
-    } catch {
-      setProblem(navigator.onLine ? system.unexpected : system.offline);
+    } catch (error) {
+      setProblem(whatWentWrong(error));
     } finally {
       setOpening(false);
     }

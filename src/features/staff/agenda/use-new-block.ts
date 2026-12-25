@@ -57,6 +57,8 @@ export function useNewBlock({ isOpen, now, today, onMade }: NewBlockOptions) {
     reason: "",
   });
   const [draft, setDraft] = useState(blank);
+  /** Uma por bloqueio aberto: se a resposta se perder, o segundo toque não fecha a agenda duas vezes. */
+  const [attempt, setAttempt] = useState(() => crypto.randomUUID());
   const [conflicts, setConflicts] = useState(0);
   const block = isOpen ? readBlock(draft, now, today) : null;
   const { reached, isKnown } = useReached(block, conflicts);
@@ -70,7 +72,8 @@ export function useNewBlock({ isOpen, now, today, onMade }: NewBlockOptions) {
     action.run(async () => {
       if (!block) return;
       // Só diz "pode ficar" quem já viu a lista.
-      const result = await gateway.createBlock({ ...block, keepAppointments: isKnown && reached.length > 0 });
+      const keepAppointments = isKnown && reached.length > 0;
+      const result = await gateway.createBlock({ ...block, keepAppointments, idempotencyKey: attempt });
       if (result.ok) return onMade(result.value.id, block);
       action.setProblem(agenda.block.errors[result.error]);
       if (result.error === "conflicts") setConflicts((count) => count + 1);
@@ -78,7 +81,11 @@ export function useNewBlock({ isOpen, now, today, onMade }: NewBlockOptions) {
 
   const sketch: Sketch | null = block && { type: "block", ...block };
   const wrong = isBackwards(draft) ? agenda.block.errors.invalid_period : null;
-  return { ...action, draft, block, reached, isKnown, wrong, sketch, write, save, reset: () => setDraft(blank()) };
+  const reset = () => {
+    setDraft(blank());
+    setAttempt(crypto.randomUUID());
+  };
+  return { ...action, draft, block, reached, isKnown, wrong, sketch, write, save, reset };
 }
 
 export type NewBlockForm = ReturnType<typeof useNewBlock>;

@@ -18,6 +18,13 @@ describe("WhatsApp", () => {
     expect(parsePhone("+55 55 95555-0100")).toBe("55955550100");
   });
 
+  it("com 12 dígitos começando em 55, só o + diz que é o país", () => {
+    expect(parsePhone("55 99234-56789")).toBeNull();
+    expect(parsePhone("+55 99 2345-6789")).toBe("9923456789");
+    expect(parsePhone("0055 99 2345-6789")).toBe("9923456789");
+    expect(parsePhone("55 11 3333-0100")).toBe("1133330100");
+  });
+
   it("aceita fixo, que também tem WhatsApp", () => {
     expect(parsePhone("(11) 3333-0100")).toBe("1133330100");
     expect(parsePhone("+55 11 3333-0100")).toBe("1133330100");

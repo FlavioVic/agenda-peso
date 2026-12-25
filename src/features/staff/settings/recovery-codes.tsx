@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { security } from "@/content/settings";
 import { system } from "@/content/system";
 import { Button } from "@/features/ui";
+import { copy } from "@/features/ui/copy";
 import styles from "./recovery-codes.module.css";
 
 const words = security.totp.recovery;
 
 export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
   const title = useRef<HTMLHeadingElement>(null);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
 
   useEffect(() => {
     title.current?.focus({ preventScroll: true });
@@ -21,12 +22,6 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
-
-  const copy = () =>
-    navigator.clipboard.writeText(codes.join("\n")).then(
-      () => setCopied(words.copied),
-      () => setCopied(system.unexpected),
-    );
 
   return (
     <div className={styles.codes} data-print>
@@ -40,7 +35,10 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
         ))}
       </ol>
       <div className={styles.actions}>
-        <Button look="quiet" onClick={() => void copy()}>
+        <Button
+          look="quiet"
+          onClick={async () => setStatus((await copy(codes.join("\n"))) ? words.copied : system.copyByHand)}
+        >
           {words.copy}
         </Button>
         <Button look="quiet" onClick={() => window.print()}>
@@ -51,7 +49,7 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
         </Button>
       </div>
       <p role="status" className={styles.status}>
-        {copied}
+        {status}
       </p>
     </div>
   );

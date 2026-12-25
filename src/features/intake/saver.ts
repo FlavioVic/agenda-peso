@@ -57,11 +57,24 @@ export class Saver {
     return this.running;
   }
 
-  /** Manda para o nutricionista. Sem rede, lança, e tudo continua como estava. */
+  /** Manda para o nutricionista. Sem rede, lança, e o que faltava salvar volta para a fila. */
   async send(answers: Answers): Promise<Result<unknown, Refusal>> {
     clearTimeout(this.timer);
     await this.running;
+    const unsaved = this.pending;
     this.pending = null;
+    try {
+      const sent = await this.submit(answers);
+      if (!sent.ok) this.pending ??= unsaved;
+      return sent;
+    } catch (error) {
+      this.pending ??= unsaved;
+      if (this.pending) this.retry();
+      throw error;
+    }
+  }
+
+  private async submit(answers: Answers): Promise<Result<unknown, Refusal>> {
     for (;;) {
       const sent = await this.gateway.submitIntake({ answers, revision: this.revision });
       if (sent.ok) this.common = answers;
@@ -84,6 +97,10 @@ export class Saver {
     this.timer = setTimeout(() => void this.flush(), delay);
   }
 
+  private retry(): void {
+    this.schedule(RETRIES[Math.min(this.failures++, RETRIES.length - 1)]!);
+  }
+
   private async drain(): Promise<boolean> {
     while (this.pending) {
       const draft = this.pending;
@@ -93,7 +110,7 @@ export class Saver {
       } catch {
         this.pending ??= draft;
         this.listener?.onStatus("waiting");
-        this.schedule(RETRIES[Math.min(this.failures++, RETRIES.length - 1)]!);
+        this.retry();
         return false;
       }
     }

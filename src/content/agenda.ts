@@ -37,6 +37,7 @@ export const agenda = {
     collides: "Já tem consulta nessa hora. Escolha outra.",
     errors: {
       slot_taken: "Já tem consulta nessa hora. Escolha outra: o nome e o WhatsApp continuam aqui.",
+      past_midnight: "Essa consulta passaria da meia-noite. Escolha uma hora mais cedo.",
       invalid_name: "Escreva o nome do paciente.",
       invalid_phone: "Confira o WhatsApp: DDD e número, como 11 91234-5678.",
       not_found: "Essa ficha não existe mais. Procure de novo ou escreva o nome e o WhatsApp.",
@@ -56,6 +57,7 @@ export const agenda = {
     done: (slot: Slot) => `Agora é ${longSlot(slot)}.`,
     errors: {
       slot_taken: "Já tem consulta nessa hora. Escolha outra.",
+      past_midnight: "Essa consulta passaria da meia-noite. Escolha uma hora mais cedo.",
       not_found: "Essa consulta não existe mais. Volte para a agenda.",
       too_late: "Essa hora já passou. Escolha outra.",
     },

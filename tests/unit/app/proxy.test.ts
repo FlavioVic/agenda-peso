@@ -36,6 +36,16 @@ describe("cabeçalhos", () => {
     }
   });
 
+  it("o número do pedido é nosso, e muda a cada um", () => {
+    const numbered = () =>
+      proxy(new NextRequest("https://agenda.example.com/", { headers: { "x-request-id": "de fora" } })).headers.get(
+        "x-middleware-request-x-request-id",
+      );
+    const [first, second] = [numbered(), numbered()];
+    expect(first).toMatch(/^[\da-f-]{36}$/);
+    expect(second).not.toBe(first);
+  });
+
   it("passa por aqui tudo o que não é arquivo público", () => {
     for (const path of ["/", "/c", "/painel/consultas/1/pdf", "/api/avisos/despachar", "/scenes", "/icon.svg/x"]) {
       expect(matches(path), path).toBe(true);
@@ -43,5 +53,24 @@ describe("cabeçalhos", () => {
     for (const path of ["/_next/static/a.js", "/scenes/booking/portrait/amb.avif", "/icon.svg", "/robots.txt"]) {
       expect(matches(path), path).toBe(false);
     }
+  });
+});
+
+describe("tamanho do pedido", () => {
+  const post = (path: string, bytes: number) => {
+    const headers = { "content-length": String(bytes), "next-action": "qualquer" };
+    return proxy(new NextRequest(`https://agenda.example.com${path}`, { method: "POST", headers })).status;
+  };
+  const KB = 1024;
+
+  it.each(["/", "/c", "/anamnese", "/consulta", "/entrar", "/painelzinho"])("%s aceita até 100 KB", (path) => {
+    expect([post(path, 100 * KB), post(path, 101 * KB)]).toEqual([200, 413]);
+  });
+
+  it("no painel cabe a anotação mais comprida, e não muito mais", () => {
+    const longest = JSON.stringify(["id", { text: "\u0001".repeat(20_000), revision: 1 }]).length;
+    expect(longest).toBeGreaterThan(100 * KB);
+    expect(post("/painel/consultas/1", longest)).toBe(200);
+    expect(post("/painel/consultas/1", 129 * KB)).toBe(413);
   });
 });

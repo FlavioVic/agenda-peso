@@ -1,11 +1,12 @@
 "use client";
 
 import { CloseIcon, SearchIcon } from "@/design";
+import { cleanPhone } from "@/domain/patient/phone";
 import { classes } from "./classes";
 import { FieldShell, type FieldProps } from "./field";
 import styles from "./field.module.css";
 import { cleanNumber } from "./number";
-import { cleanPhone, formatPhone } from "./phone";
+import { maskPhone } from "./phone";
 import { TextField } from "./text-field";
 import { lightFromTouch } from "./thread";
 import { useMask } from "./use-mask";
@@ -25,7 +26,7 @@ interface PhoneFieldProps extends ValueProps {
 
 /** WhatsApp. Entrega só os dígitos, com DDD. */
 export function PhoneField({ value, onChange, example, enterKeyHint, isOwn = true, ...shell }: PhoneFieldProps) {
-  const mask = useMask({ value, onChange, format: formatPhone, clean: cleanPhone });
+  const mask = useMask({ value, onChange, format: maskPhone, clean: cleanPhone });
   return (
     <FieldShell {...shell}>
       {(control) => (

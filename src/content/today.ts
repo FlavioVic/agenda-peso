@@ -1,6 +1,6 @@
 import type { IntakeStatus } from "@/domain/intake/types";
 import type { AppointmentStatus, Day, Minutes, Period, Slot } from "@/domain/scheduling/types";
-import { atClock, capitalize, clock, count, dateOf, duration, longDay, nearDay, shortSlot } from "./format";
+import { atClock, capitalize, clock, count, dateOf, duration, longDay, shortSlot } from "./format";
 
 /** A moldura do painel. */
 export const staffShell = {
@@ -45,12 +45,9 @@ export const today = {
 
   next: {
     heading: "A próxima",
-    /** Depois da última de hoje, a próxima é de outro dia. */
-    headingOn: (day: Day, today: Day) => (day === today ? "A próxima" : `A próxima, ${nearDay(day, today)}`),
     now: "Agora",
     startsIn: (minutes: Minutes) =>
       minutes === 0 ? "agora" : minutes > 0 ? `em ${duration(minutes)}` : `começou há ${duration(-minutes)}`,
-    goal: "Objetivo",
     alerts: "Atenção",
     noAlerts: "Nenhum ponto de atenção nas respostas.",
     alertsFrom: (day: Day) => `da anamnese de ${dateOf(day)}`,
@@ -64,7 +61,6 @@ export const today = {
     heading: "O dia",
     free: ({ start, end }: Period) => `Livre das ${clock(start)} ${atClock(end)}`,
     blocked: (reason: string) => (reason ? `Bloqueado: ${reason}` : "Bloqueado"),
-    inProgress: "Em atendimento",
     now: "Agora",
     empty: "Nenhuma consulta hoje.",
     over: (next: Slot | null) =>

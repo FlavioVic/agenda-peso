@@ -35,10 +35,10 @@ export async function plantClinic(
     await repositories.settings.save(clinic.settings);
     await repositories.account.update({ passwordHash });
     for (const { year, blocks } of clinic.holidays) await repositories.blocks.addHolidays(year, blocks);
-    for (const block of clinic.blocks) await repositories.blocks.add(block);
+    for (const block of clinic.blocks) await repositories.blocks.add({ ...block, idempotencyKey: block.id });
     for (const patient of clinic.patients) await repositories.patients.findOrAdd(patient);
     for (const visit of clinic.visits) await plantVisit(repositories, tools, clinic, visit);
-    await repositories.measurements.add(clinic.measurements);
+    await repositories.measurements.add(clinic.measurements, fixtureId("attempt", 1));
     await plantTrail(repositories, tools, clinic);
     return true;
   });

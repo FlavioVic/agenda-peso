@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { NoticeView, PreparedNotice } from "@/application/contracts";
 import { messageErrors, notices as words } from "@/content/notices";
-import { system } from "@/content/system";
-import { useGateway, useNavigation } from "@/features/shell";
+import { isDue } from "@/domain/notices/queue";
+import { useGateway, useNavigation, whatWentWrong } from "@/features/shell";
 import { useAction } from "@/features/staff/shell";
-import { isDue, turnOf } from "./line-up";
+import { turnOf } from "./line-up";
 
 /** `ready`: falta abrir. `asking`: a conversa abriu, e só a pessoa sabe se mandou. */
 export type Step = { name: "ready" } | { name: "asking"; blocked: PreparedNotice | null };
@@ -61,9 +61,9 @@ export function useQueue(initial: NoticeView[]) {
     try {
       await gateway.markNotice(pending.id, "dismissed");
       navigation.refresh();
-    } catch {
+    } catch (error) {
       bringBack(pending.id);
-      setProblem(navigator.onLine ? system.unexpected : system.offline);
+      setProblem(whatWentWrong(error));
     }
   }, [gateway, navigation, bringBack, setProblem]);
 

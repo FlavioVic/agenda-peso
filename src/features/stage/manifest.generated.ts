@@ -2,9 +2,15 @@
 
 /** Scenes ready in public/scenes: hours (the poster is the first) and objects of the answers. */
 export const MANIFEST = {
+  "activity": {
+    "keys": [1020]
+  },
+  "allergy": {
+    "keys": [840]
+  },
   "birth": {
     "keys": [540],
-    "opening": 0.3,
+    "opening": 0.85,
     "glow": true
   },
   "booked": {
@@ -16,6 +22,12 @@ export const MANIFEST = {
       "landscape": [5.37, 5.59, 2.6, 8.0],
       "portrait": [0.45, 5.04, 2.6, 8.0]
     }
+  },
+  "conditions": {
+    "keys": [720]
+  },
+  "consent": {
+    "keys": [420]
   },
   "day-afternoon": {
     "keys": [960]
@@ -60,6 +72,9 @@ export const MANIFEST = {
       }
     }
   },
+  "measures": {
+    "keys": [660]
+  },
   "medication": {
     "keys": [780],
     "cells": {
@@ -70,6 +85,15 @@ export const MANIFEST = {
         "capsules": [6.2, -5.0, 5.6, 5.4]
       }
     }
+  },
+  "message": {
+    "keys": ["lamp"]
+  },
+  "obstacles": {
+    "keys": [600]
+  },
+  "pattern": {
+    "keys": [900]
   },
   "sign-in": {
     "keys": [420]

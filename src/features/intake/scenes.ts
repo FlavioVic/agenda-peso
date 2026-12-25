@@ -50,7 +50,15 @@ export function stageFor(place: Place, { answers, meal, visitStart }: TableConte
   const screen = place.view === "question" ? place.screen : "consent";
   const [scene, minutes] = screen === "day" ? MEAL_TABLES[meal] : TABLES[screen];
   const mood = screen === "sleep" && typeof answers.sleep === "string" ? MOODS[answers.sleep] : undefined;
-  return { scene, minutes, cells: tableCells(screen, answers), ...(mood && { mood }) };
+  // Data pela metade não chega em `answers`: a vela só apaga com o aniversário inteiro.
+  const isTold = screen === "birth" && answers.birthDate !== undefined;
+  return {
+    scene,
+    minutes,
+    cells: tableCells(screen, answers),
+    ...(mood && { mood }),
+    ...(isTold && { play: "blow-out" as const }),
+  };
 }
 
 /** A mesa provável depois desta, para ela chegar enquanto a pessoa responde. */

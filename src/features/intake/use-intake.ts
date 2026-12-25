@@ -4,14 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import type { IntakeState, PatientAppointment, PatientError } from "@/application/contracts";
 import { consent as consentWords } from "@/content/consent";
 import { intake as words } from "@/content/intake";
-import { system } from "@/content/system";
 import { compareAnswers } from "@/domain/intake/changes";
 import type { FieldId } from "@/domain/intake/fields";
 import { SCREENS } from "@/domain/intake/questions";
 import type { AnswerValue, IntakeContext } from "@/domain/intake/types";
 import { isReadyToSend } from "@/domain/intake/validation";
 import { slotAt } from "@/domain/scheduling/time";
-import { paths, useGateway, useNavigation, useNow } from "@/features/shell";
+import { paths, useGateway, useNavigation, useNow, whatWentWrong } from "@/features/shell";
 import { focusFirstProblem } from "@/features/ui";
 import { type Place, previousPlace, nextPlace, questionAt, startAt } from "./flow";
 import { FRESH, type Moment } from "./moment";
@@ -28,8 +27,6 @@ interface IntakeOptions {
   /** As respostas não abrem mais neste aparelho. */
   onClosed: (reason: Closed) => void;
 }
-
-const whatWentWrong = () => (navigator.onLine ? system.unexpected : system.offline);
 
 export function useIntake({ appointment, start, onClosed }: IntakeOptions) {
   const gateway = useGateway("patient");
@@ -108,8 +105,8 @@ export function useIntake({ appointment, start, onClosed }: IntakeOptions) {
     change({ notice: null });
     try {
       await work();
-    } catch {
-      change({ notice: whatWentWrong() });
+    } catch (error) {
+      change({ notice: whatWentWrong(error) });
     } finally {
       setWaiting(null);
     }

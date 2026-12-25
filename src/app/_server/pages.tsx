@@ -4,6 +4,7 @@ import { cache, type ReactNode } from "react";
 import { AccessDenied } from "@/application/access";
 import type { StaffGateway } from "@/application/contracts";
 import { TooManyRequests } from "@/application/shared/request";
+import { isDue } from "@/domain/notices/queue";
 import { paths, type Path } from "@/features/shell/paths";
 import { signInFor } from "@/features/sign-in/destination";
 import { Busy } from "../_client/busy";
@@ -39,7 +40,7 @@ export async function staffPage<Data>(
 export async function countDueNotices(): Promise<number | null> {
   try {
     const notices = await (await staffGateway()).notices();
-    return notices.filter(({ urgency }) => urgency !== "later").length;
+    return notices.filter(isDue).length;
   } catch (error) {
     // Quem manda para a entrada é a página, que sabe para onde voltar.
     if (error instanceof AccessDenied) return null;

@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import type { Day, Minutes, PatientAppointment, PatientError, ScreenInitials, Slot } from "@/application/contracts";
 import { appointment as words } from "@/content/appointment";
 import { TIME } from "@/design/tokens";
-import { paths, useGateway, useNavigation, useNow } from "@/features/shell";
+import { paths, useGateway, useNavigation, useNow, whatWentWrong } from "@/features/shell";
 import { focusFirstProblem } from "@/features/ui";
 import { changeDay, type Choice, firstDay, withLost, without } from "./choice";
 import { rememberMove } from "./just-moved";
 import { momentOf } from "./moment";
-import { whatWentWrong } from "./trouble";
 
 /** Quanto a hora nova fica sozinha na tela, com o peso assentando, antes de o resto da consulta voltar. */
 const SETTLES = TIME.turn;

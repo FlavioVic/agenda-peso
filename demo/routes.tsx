@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { ScreenInitials, ScreenName } from "@/application/contracts";
 import { appointment, calendarText } from "@/content/appointment";
 import { visit } from "@/content/visit";
+import { isDue } from "@/domain/notices/queue";
 import { mondayOf, slotAt } from "@/domain/scheduling/time";
 import { paths } from "@/features/shell";
 import { intakeFileName } from "@/infrastructure/pdf";
@@ -47,9 +48,9 @@ function staffScreen<Name extends ScreenName>(
   return {
     path,
     async open(id) {
-      const [StaffShell, dueNotices, content] = await Promise.all([findStaffShell(), practice.countDue(), open(id)]);
+      const [StaffShell, notices, content] = await Promise.all([findStaffShell(), staff.notices(), open(id)]);
       return (
-        <StaffShell dueNotices={dueNotices}>
+        <StaffShell dueNotices={notices.filter(isDue).length}>
           {content ?? (await findStaffNotFound())}
           {content && foot}
         </StaffShell>
