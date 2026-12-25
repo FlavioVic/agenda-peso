@@ -26,7 +26,11 @@ export function visitView(visit: Visit, appointment: PatientAppointment, moment:
         {!isArriving && (
           <div>
             <Keep visit={visit} hasCalendar={mainActionOf(appointment, moment) !== "calendar"} />
-            <Private key={visit.answered} visit={visit} hasAnswers={["draft", "sent"].includes(moment.intake)} />
+            <Private
+              key={visit.answered}
+              visit={visit}
+              canHide={!visit.isHidden && ["draft", "sent"].includes(moment.intake)}
+            />
           </div>
         )}
       </div>
@@ -53,10 +57,10 @@ export const When = (slot: Pick<PatientAppointment, "day" | "start">) => (
 type Part = { appointment: PatientAppointment; moment: Coming };
 
 export function Facts({ appointment, moment }: Part) {
-  const { kind, mode, place, meetingUrl } = appointment;
+  const { patientFirstName, kind, mode, place, meetingUrl } = appointment;
   return (
     <div className={styles.facts}>
-      <p>{words.type(kind, mode)}</p>
+      <p>{words.whose(patientFirstName, kind, mode)}</p>
       {place && (
         <ButtonLink look="text" href={mapUrl(place)} target="_blank" title={words.openMap}>
           {place}
@@ -86,7 +90,7 @@ function Changes({ visit, appointment, moment, isArriving }: Part & { visit: Vis
             </ButtonLink>
             <Confirm
               open={cancel.open}
-              question={cancel.question(appointment)}
+              question={cancel.question(appointment.patientFirstName, appointment)}
               confirm={cancel.confirm}
               keep={cancel.keep}
               waiting={visit.waiting === "cancel" ? cancel.submitting : null}
@@ -107,12 +111,12 @@ function Changes({ visit, appointment, moment, isArriving }: Part & { visit: Vis
 }
 
 /** Para celular emprestado e link que foi parar na mão errada. É raro: mora no fim e fala baixo. */
-function Private({ visit, hasAnswers }: { visit: Visit; hasAnswers: boolean }) {
+function Private({ visit, canHide }: { visit: Visit; canHide: boolean }) {
   const { hide, wrongPerson } = words;
   const waitingFor = (what: Visit["waiting"], label: string) => (visit.waiting === what ? label : null);
   return (
     <div className={styles.private}>
-      {hasAnswers && (
+      {canHide && (
         <Confirm look="text" {...hide} waiting={waitingFor("hide", hide.confirm)} onConfirm={() => void visit.hide()} />
       )}
       <Confirm

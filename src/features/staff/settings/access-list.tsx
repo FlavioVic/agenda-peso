@@ -37,7 +37,9 @@ export function AccessList() {
       <h3 className={styles.name}>{words.heading}</h3>
       {entries === "failed" ? (
         <>
-          <p className={styles.problem}>{system.unexpected}</p>
+          <p role="alert" className={styles.problem}>
+            {system.unexpected}
+          </p>
           <Button look="quiet" onClick={() => setAttempt((before) => before + 1)}>
             {system.retry}
           </Button>

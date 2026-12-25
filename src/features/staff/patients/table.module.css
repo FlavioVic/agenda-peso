@@ -38,6 +38,21 @@
   padding: 0;
 }
 
+/* Letra do sistema muito grande: o dia por cima, o valor e "Apagar" embaixo. */
+@media (max-width: 18em) {
+  .table tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .table th[scope="row"] {
+    grid-column: 1 / -1;
+  }
+
+  .value {
+    text-align: start;
+  }
+}
+
 /* A altura é da linha, e não do botão: com a pergunta aberta, o dia e o valor ficam onde estavam. */
 .table th[scope="row"],
 .value {

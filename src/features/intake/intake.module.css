@@ -45,6 +45,7 @@
 
 .reading {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
@@ -69,6 +70,7 @@
   font-size: var(--text-small);
   line-height: 1.45;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   padding-top: var(--space-4);
 }

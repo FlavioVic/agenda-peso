@@ -1,5 +1,7 @@
+import type { Page } from "@playwright/test";
 import { hasNoBarrier } from "../support/axe";
-import { accepts, choose, choosesTime, mark, unlocks, writesBirthDate } from "../support/patient-steps";
+import { doublesTheLetter, fits } from "../support/fit";
+import { accepts, choose, choosesTime, mark, seesItSaved, unlocks, writesBirthDate } from "../support/patient-steps";
 import { ANA, anaBooked, NEXT_WEEK } from "../support/people";
 import { reads } from "../support/reading";
 import { test } from "../support/test";
@@ -63,3 +65,32 @@ test("nenhuma barreira em cada pergunta, com as respostas abertas", async ({ pag
   await reads(page, "O que você contou");
   await hasNoBarrier(page);
 });
+
+for (const [who, prepare] of [
+  ["um celular de 320 px", (page: Page) => page.setViewportSize({ width: 320, height: 568 })],
+  ["zoom de 200% num notebook", (page: Page) => page.setViewportSize({ width: 720, height: 450 })],
+  ["a letra do sistema no dobro", doublesTheLetter],
+] as const) {
+  test(`com ${who}, tudo cabe e nenhuma resposta encosta na outra`, async ({ page, clinic }) => {
+    await prepare(page);
+    await page.goto("/");
+    await reads(page, "Marque sua consulta com Marina Lopes");
+    // Dia cheio: é quando as horas se apertam.
+    await choose(page, "Quinta, 12 de setembro");
+    await fits(page);
+    const ana = await anaBooked(clinic, NEXT_WEEK);
+    await page.goto(await ana.link());
+    await reads(page, "Quinta, 12 de setembro, 14h");
+    await fits(page);
+    await page.getByRole("link", { name: "Responder agora" }).click();
+    await unlocks(page, ANA.lastDigits);
+    await accepts(page);
+    await reads(page, "O que você quer alcançar?");
+    await mark(page, "Comer melhor");
+    // "Salvo" divide o alto da tela com o nome, o andamento e "Sair".
+    await seesItSaved(page);
+    await fits(page);
+    await page.getByRole("button", { name: "Sair" }).click();
+    await fits(page);
+  });
+}

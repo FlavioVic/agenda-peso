@@ -154,6 +154,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Letra do sistema muito grande: lado a lado, as duas palavras se cobririam. */
+@container (max-width: 14rem) {
+  .visit > a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .situation {
+    grid-row: 3;
+    grid-column: 1;
+    text-align: start;
+  }
+}
+
 /* Com largura, o nome fica de um lado e a consulta do outro: o retorno, que é a maioria, cabe em uma linha. */
 @container (min-width: 30rem) {
   .line {

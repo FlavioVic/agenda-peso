@@ -37,6 +37,9 @@
 
 @media (min-width: 44em) {
   .sheet[data-surface] {
+    /* As setas dos dias cabem na margem da folha. */
+    --arrow: clamp(1.5rem, 2vw, 2rem);
+    --arrow-gap: 0px;
     padding: var(--space-5) clamp(1.25rem, 2vw, 2rem) var(--space-4);
   }
 }

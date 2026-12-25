@@ -1,6 +1,6 @@
 import type { Minutes, Mode, Slot, VisitKind } from "@/domain/scheduling/types";
 import { kindNames, modeNames } from "./booking";
-import { atClock, capitalize, clock, count, duration, longDay, longSlot, shortSlot, spokenSlot } from "./format";
+import { atClock, capitalize, clock, count, duration, longSlot, shortSlot, spokenSlot } from "./format";
 import { tryAgainAt } from "./system";
 
 const OPEN_FROM_WHATSAPP = "Abra pelo link que está no seu WhatsApp";
@@ -17,6 +17,9 @@ export const appointment = {
   },
   hours: (start: Minutes, end: Minutes) => `Das ${clock(start)} ${atClock(end)}`,
   withWhom: (professionalName: string) => `Com ${professionalName}`,
+  /** Quem marca para a família abre mais de uma no mesmo celular: o nome diz qual é esta. */
+  whose: (firstName: string, kind: VisitKind, mode: Mode) =>
+    `${kindNames[kind]} de ${firstName}, ${modeNames[mode].toLowerCase()}`,
   type: (kind: VisitKind, mode: Mode) => `${kindNames[kind]}, ${modeNames[mode].toLowerCase()}`,
   openMap: "Abrir no mapa",
 
@@ -68,7 +71,7 @@ export const appointment = {
 
   cancel: {
     open: "Cancelar",
-    question: (slot: Slot) => `Cancelar a consulta de ${longDay(slot.day)}?`,
+    question: (firstName: string, slot: Slot) => `Cancelar a consulta de ${firstName}, ${spokenSlot(slot)}?`,
     confirm: "Cancelar a consulta",
     submitting: "Cancelando",
     keep: "Deixar marcada",

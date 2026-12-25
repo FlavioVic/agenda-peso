@@ -68,7 +68,11 @@ export function BlockPanel({ block, day, isNew, onFitIn, onChange, onClose }: Bl
           {words.remove}
         </Button>
       </div>
-      {problem && <p className={styles.problem}>{problem}</p>}
+      {problem && (
+        <p role="alert" className={styles.problem}>
+          {problem}
+        </p>
+      )}
     </Panel>
   );
 }

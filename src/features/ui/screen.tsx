@@ -27,7 +27,7 @@ interface ScreenProps {
   leave?: ReactNode;
   action?: ReactNode;
   /** O que deu errado ao guardar ou mandar. Fica logo acima da linha de baixo. */
-  status?: string | null;
+  status?: ReactNode;
   /** Tem campo de texto: a ação vem logo depois do campo, onde o teclado do celular não a esconde. */
   hasField?: boolean;
   /** Tela de ler e responder: no computador, coluna mais larga e letra maior. */

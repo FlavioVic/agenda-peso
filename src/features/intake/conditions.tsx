@@ -1,6 +1,6 @@
 "use client";
 
-import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { type ComponentProps, useEffect, useId, useRef, useState } from "react";
 import { intake } from "@/content/intake";
 import type { OptionOf } from "@/domain/intake/fields";
 import { Button, ChooseMany } from "@/features/ui";
@@ -15,6 +15,7 @@ export function Conditions({ options, values, ...props }: ConditionsProps) {
   const [isOpen, setOpen] = useState(() => values.some(isMild));
   const list = useRef<HTMLDivElement>(null);
   const isTouched = useRef(false);
+  const id = useId();
   const ordered = inReadingOrder(options);
 
   // O botão some: o foco vai para a primeira que apareceu.
@@ -36,6 +37,7 @@ export function Conditions({ options, values, ...props }: ConditionsProps) {
           <Button
             look="quiet"
             aria-expanded={false}
+            aria-describedby={id}
             onClick={() => {
               isTouched.current = true;
               setOpen(true);
@@ -43,7 +45,7 @@ export function Conditions({ options, values, ...props }: ConditionsProps) {
           >
             {open}
           </Button>
-          <span>{inside}</span>
+          <span id={id}>{inside}</span>
         </div>
       )}
     </div>

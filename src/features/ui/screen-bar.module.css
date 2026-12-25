@@ -31,6 +31,13 @@ html:has(.bar) {
   opacity: 1;
 }
 
+/* Sem as cores da página a sombra some, e as respostas apareceriam por trás dos botões. */
+@media (forced-colors: active) {
+  .bar::before {
+    background: Canvas;
+  }
+}
+
 /* Quando este ponto aparece, a barra já está no lugar dela. */
 .end {
   height: 1px;

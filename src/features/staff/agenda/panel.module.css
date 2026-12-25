@@ -191,3 +191,19 @@
 .pick:focus {
   outline: none;
 }
+
+/* O painel corta o que passa dele: as setas dos dias ficam dentro. */
+.pick {
+  --arrow: 1.75rem;
+  --arrow-gap: 0px;
+  --arrow-room: 1.75rem;
+}
+
+.unseen {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

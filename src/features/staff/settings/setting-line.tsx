@@ -23,7 +23,10 @@ export function SettingLine({ label, value, isOpen, onToggle, children }: Settin
         {value && <span className={styles.value}>{value}</span>}
       </button>
       <Unfold id={id} isOpen={isOpen}>
-        <div className={styles.body}>{children}</div>
+        {/* "Das" e "Até" repetem em todo dia: sem o nome da linha, quem ouve não sabe de qual é. */}
+        <div role="group" aria-label={label} className={styles.body}>
+          {children}
+        </div>
       </Unfold>
     </div>
   );

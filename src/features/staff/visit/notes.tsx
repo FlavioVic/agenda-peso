@@ -50,6 +50,7 @@ type Note = ReturnType<typeof useNote>;
 export function Notes({ keeper, state }: Note) {
   const id = useId();
   const status = statusOf(state);
+  const isUnsaved = state.status === "unsaved";
   /** Escolheu o texto, volta a escrever: o botão tocado some, e o foco não pode sumir junto. */
   const choose = (text: string) => {
     keeper.choose(text);
@@ -61,12 +62,10 @@ export function Notes({ keeper, state }: Note) {
         <label htmlFor={id} className={styles.label}>
           {words.note.label}
         </label>
-        {/* Só o problema interrompe quem ouve a tela: "Salvo" a cada frase seria ruído. */}
-        <p
-          role={state.status === "unsaved" ? "status" : undefined}
-          className={state.status === "unsaved" ? styles.unsaved : styles.status}
-        >
-          {status}
+        <p className={isUnsaved ? styles.unsaved : styles.status}>
+          {/* Só o problema interrompe quem ouve a tela: "Salvo" a cada frase seria ruído. */}
+          <span role="status">{isUnsaved && status}</span>
+          {!isUnsaved && status}
         </p>
       </div>
       {state.there !== null ? (

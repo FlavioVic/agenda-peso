@@ -12,12 +12,14 @@
   right: var(--side);
   left: var(--side);
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
 }
 
 .aside {
   display: flex;
+  margin-left: auto;
   align-items: baseline;
   gap: var(--space-4);
 }
@@ -59,6 +61,19 @@
 .name > svg {
   display: block;
   height: 100% !important;
+}
+
+/* Num celular estreito o nome cede a largura para "Salvo" e "Sair" caberem ao lado dele. */
+@media (max-width: 24em) {
+  .aside {
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 22.4em) {
+  .name {
+    height: 1.4rem;
+  }
 }
 
 /* Tablet em pé: ninguém alcança o pé da tela com o polegar, e a ação vem logo depois do texto. */
@@ -113,7 +128,11 @@
 @media (max-height: 30em) and (min-width: 44em) and (min-aspect-ratio: 1/1) {
   .head {
     top: max(1rem, env(safe-area-inset-top));
-    width: 46vw;
+  }
+
+  /* Sobre a foto o texto fica dentro da coluna, onde ela é escura. */
+  .aside {
+    gap: var(--space-3);
   }
 
   .name {

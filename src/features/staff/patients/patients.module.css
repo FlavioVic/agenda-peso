@@ -17,6 +17,13 @@
   background: var(--ground);
 }
 
+/* Em tela muito baixa, preso no alto, ele cobriria a linha onde o teclado acabou de chegar. */
+@media (max-height: 30em) {
+  .search {
+    position: relative;
+  }
+}
+
 .search input[type="search"] {
   min-height: 3.5rem;
   font-size: 1.5rem;

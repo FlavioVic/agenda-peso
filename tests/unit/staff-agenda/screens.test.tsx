@@ -39,6 +39,9 @@ describe("Ajustes", () => {
     const initial = { settings: await gateway.settings(), security: await gateway.security() };
     const { text } = show(gateway, NOW, paths.settings, <SettingsScreen initial={initial} />);
     expect(text).toMatch(/Segunda 8h às 12h e 13h às 18h/);
+    // Cinco dias já têm período e oferecem outro. Sábado e domingo não têm nenhum.
+    expect(text.split(settings.hours.add)).toHaveLength(1 + 5);
+    expect(text.split(settings.hours.openDay)).toHaveLength(1 + 2);
     expect(text).toContain(security.dataRequests);
     expect(text).toContain(security.sessions.current);
   });

@@ -1,8 +1,8 @@
 import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, vi } from "vitest";
-import type { StaffGateway } from "@/application/contracts";
-import { ClockProvider, GatewayProvider, NavigationProvider, type Path } from "@/features/shell";
+import type { PatientGateway, StaffGateway } from "@/application/contracts";
+import { ClockProvider, GatewayProvider, type Gateways, NavigationProvider, type Path } from "@/features/shell";
 
 /** Terça, 12 de janeiro de 2027, 9h10 no consultório. */
 export const NOW = "2027-01-12T12:10:00.000Z";
@@ -22,7 +22,12 @@ afterEach(async () => {
 });
 
 /** A tela viva, com efeitos e toques. Só o gateway é de mentira, ou o de verdade com a rede no meio. */
-export async function mount(staff: Partial<StaffGateway>, screen: ReactNode) {
+export const mount = (staff: Partial<StaffGateway>, screen: ReactNode) => mountFor({ staff }, screen);
+
+export async function mountFor(
+  gateways: { staff?: Partial<StaffGateway>; patient?: Partial<PatientGateway> },
+  screen: ReactNode,
+) {
   const refresh = vi.fn();
   const nothing = () => {};
   const navigation = { path: "/painel" as Path, href: (to: Path) => to, push: nothing, replace: nothing };
@@ -32,7 +37,7 @@ export async function mount(staff: Partial<StaffGateway>, screen: ReactNode) {
     act(async () =>
       root.render(
         <ClockProvider initial={NOW} read={() => Date.parse(NOW)}>
-          <GatewayProvider gateways={{ staff: staff as StaffGateway }}>
+          <GatewayProvider gateways={gateways as Gateways}>
             <NavigationProvider navigation={{ ...navigation, back: nothing, refresh, prefetch: nothing }}>
               {node}
             </NavigationProvider>

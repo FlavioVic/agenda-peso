@@ -50,7 +50,7 @@ export function WeekHours({ state }: { state: SettingsState }) {
           />
         ))}
         <Button look="quiet" onClick={() => setDay(weekday, [...periods, nextPeriod(periods)])}>
-          {words.add}
+          {periods.length === 0 ? words.openDay : words.add}
         </Button>
       </SettingLine>
     );

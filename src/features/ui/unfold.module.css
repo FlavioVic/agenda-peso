@@ -24,10 +24,8 @@
   }
 }
 
-/* O corte tem folga dos lados, para não comer o contorno do foco. */
+/* Só a altura se corta: dos lados moram o contorno do foco e as setas dos dias. */
 .inside {
-  overflow: clip;
+  overflow: visible clip;
   min-height: 0;
-  margin-inline: -0.5rem;
-  padding-inline: 0.5rem;
 }

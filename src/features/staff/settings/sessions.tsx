@@ -68,7 +68,11 @@ export function Sessions({ sessions, onEnd, onEndOthers }: SessionsProps) {
         </Button>
       )}
       {isDone && sessions.length === 1 && <Done>{words.ended}</Done>}
-      {problem && <p className={styles.problem}>{problem}</p>}
+      {problem && (
+        <p role="alert" className={styles.problem}>
+          {problem}
+        </p>
+      )}
     </div>
   );
 }

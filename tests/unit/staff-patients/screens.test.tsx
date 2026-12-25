@@ -85,6 +85,13 @@ describe("a ficha", () => {
     },
   );
 
+  test("na história, medidas numa frase só e respostas sem número de versão", () => {
+    const text = read(page());
+    expect(text).toMatch(/Peso \d+,\d kg, cintura \d+,\d cm/);
+    expect(text).toMatch(/Respostas de \d+º? de [a-zç]+/);
+    expect(text).not.toContain("versão");
+  });
+
   test("nenhuma palavra diz se a medida é boa ou ruim", () => {
     expect(read(page())).not.toMatch(
       /perdeu|ganhou|emagre|engord|meta|ideal|aument|diminu|subiu|desceu|melhor(ou)? de/i,

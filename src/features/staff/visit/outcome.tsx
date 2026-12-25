@@ -76,7 +76,11 @@ export function Outcome({ appointment, hasStarted, isAside, hasNote, onStatus }:
           </span>
         </Done>
       )}
-      {problem && <p className={styles.problem}>{problem}</p>}
+      {problem && (
+        <p role="alert" className={styles.problem}>
+          {problem}
+        </p>
+      )}
       {status === "no_show" && <SendMessage appointmentId={id} kind="missed" onSent={() => onStatus(status)} />}
       {status === "cancelled" && <SendMessage appointmentId={id} kind="cancelled" onSent={() => onStatus(status)} />}
     </div>

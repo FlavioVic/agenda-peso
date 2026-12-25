@@ -1,7 +1,8 @@
 import { appointment as appointmentWords } from "@/content/appointment";
-import { dateOf } from "@/content/format";
+import { capitalize, dateOf } from "@/content/format";
 import { patient as words } from "@/content/patients";
 import { statusNames } from "@/content/today";
+import { lowerFirst } from "@/domain/intake/display";
 import { slotAt } from "@/domain/scheduling/time";
 import type { PatientView, PatientVisit } from "@/application/contracts";
 import { Link, paths } from "@/features/shell";
@@ -49,7 +50,7 @@ function DayLine({ item: { day, visit, measures } }: { item: PastDay }) {
       {visit?.note && <p className={styles.note}>{visit.note}</p>}
       {measures.length > 0 && (
         <p className={styles.small}>
-          {measures.map((measure) => `${measure.label} ${measureText(measure.value, measure)}`).join(", ")}
+          {capitalize(measures.map((each) => `${lowerFirst(each.label)} ${measureText(each.value, each)}`).join(", "))}
         </p>
       )}
       {visit && !didNotHappen && <Answers visit={visit} />}

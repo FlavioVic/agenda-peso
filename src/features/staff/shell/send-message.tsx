@@ -88,7 +88,11 @@ export function SendMessage({ appointmentId, kind, label, look = "quiet", wide, 
         >
           {label ?? messageActions[kind]}
         </Button>
-        {problem && <p className={styles.problem}>{problem}</p>}
+        {problem && (
+          <p role="alert" className={styles.problem}>
+            {problem}
+          </p>
+        )}
       </div>
     );
   }
@@ -114,7 +118,11 @@ export function SendMessage({ appointmentId, kind, label, look = "quiet", wide, 
           {words.notYet}
         </Button>
       </div>
-      {problem && <p className={styles.problem}>{problem}</p>}
+      {problem && (
+        <p role="alert" className={styles.problem}>
+          {problem}
+        </p>
+      )}
     </div>
   );
 }

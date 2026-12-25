@@ -39,6 +39,8 @@ export function useAppointment(initial: PatientAppointment | null) {
   const [refusal, setRefusal] = useState<{ text: string; isLocked: boolean } | null>(null);
   /** Muda quando uma pergunta foi respondida, aqui ou na página anterior: ela se fecha, e o foco volta ao título. */
   const [answered, setAnswered] = useState(hasLanded ? 1 : 0);
+  /** Escondeu agora: não há o que esconder de novo. */
+  const [isHidden, setHidden] = useState(false);
   const isBusy = useRef(false);
 
   useEffect(forgetMove, []);
@@ -90,6 +92,7 @@ export function useAppointment(initial: PatientAppointment | null) {
     hasLanded,
     digits,
     refusal,
+    isHidden,
     canSend: draft.ready !== null,
     /** Sem pergunta ao servidor: o arquivo é sempre o da consulta deste aparelho. */
     calendar: navigation.href(paths.calendar),
@@ -117,6 +120,7 @@ export function useAppointment(initial: PatientAppointment | null) {
     hide: () =>
       during("hide", async () => {
         await gateway.lockAnswers();
+        setHidden(true);
         draft.forget();
         settle(words.hide.done);
       }),
@@ -139,6 +143,7 @@ export function useAppointment(initial: PatientAppointment | null) {
           const isLocked = unlocked.error === "locked";
           return setRefusal({ text: isLocked ? locked(minuteAfter(unlocked.retryAt)) : wrong, isLocked });
         }
+        setHidden(false);
         steps.back();
         await replaceLink();
       }),

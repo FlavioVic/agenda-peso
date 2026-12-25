@@ -41,9 +41,11 @@ describe("sua consulta", () => {
     for (const words of [
       "Quarta, 30 de dezembro, 11h",
       "Faltam 10 dias. Com Marina Lopes.",
-      "Primeira consulta, presencial",
+      "Primeira consulta de Ana, presencial",
     ])
       expect(page).toContain(words);
+    // Quem marcou para a mãe e para si precisa ver qual está cancelando.
+    expect(page).toContain("Cancelar a consulta de Ana, quarta, 30 de dezembro, às 11h?");
     expect(page).toMatch(/href="https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Rua[^"]+"/);
   });
 

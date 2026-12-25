@@ -25,7 +25,8 @@ export const patient = {
   history: {
     heading: "Consultas",
     empty: "Nenhuma consulta antes desta.",
-    answers: (version: number, day: Day) => `Respostas, versão ${version}, ${dateOf(day)}`,
+    /** A primeira é a que a pessoa mandou. As outras são ela mesma corrigindo. */
+    answers: (version: number, day: Day) => `${version === 1 ? "Respostas de" : "Corrigidas em"} ${dateOf(day)}`,
     noAnswers: "Sem respostas.",
   },
 

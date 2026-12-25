@@ -113,6 +113,10 @@ export function FindPerson({ form }: { form: Pick<FitInForm, "query" | "known" |
         </ul>
       )}
       <div role="status">
+        {/* A lista aparece sem o foco sair do campo: quem ouve só sabe dela por aqui. */}
+        {typed && !isSearching && !problem && (
+          <span className={styles.unseen}>{patientWords.amount(found.length)}</span>
+        )}
         {problem && (
           <>
             <p className={styles.problem}>{problem}</p>

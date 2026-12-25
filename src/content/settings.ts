@@ -24,6 +24,8 @@ export const settings = {
     start: "Das",
     end: "Às",
     add: "Outro período",
+    /** No dia fechado: "outro" pediria um que já existisse. */
+    openDay: "Atender neste dia",
     remove: "Tirar período",
   },
 

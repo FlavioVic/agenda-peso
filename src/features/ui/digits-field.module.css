@@ -3,14 +3,17 @@
   display: flex;
   gap: var(--space-3);
   width: fit-content;
+  max-width: 100%;
   padding-top: var(--space-2);
 }
 
 .slot {
   position: relative;
   display: grid;
+  flex: 0 1 auto;
   place-items: center;
   width: 3rem;
+  min-width: 0;
   height: 3.5rem;
   border-bottom: 1px solid var(--hairline);
   font-weight: var(--weight-chosen);

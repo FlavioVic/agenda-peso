@@ -89,7 +89,7 @@ export function PasswordForm({ onChange }: { onChange: () => void }) {
             problem={refused === "weak" ? words.errors.weak : null}
           />
           {problem && (
-            <p role="status" className={styles.problem}>
+            <p role="alert" className={styles.problem}>
               {problem}
             </p>
           )}

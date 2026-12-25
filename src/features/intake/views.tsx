@@ -19,6 +19,8 @@ export interface ViewOptions {
 
 export const noticeOf = ({ moment }: Intake) => moment.notice && <Notice tone="alert">{moment.notice}</Notice>;
 
+const ADULT = "consent-adult";
+
 export function consentView({ intake, appointment }: ViewOptions, responsible: IntakeState["responsible"]): ScreenView {
   const brief = words.consent;
   const isAccepting = intake.waiting === "consent";
@@ -52,7 +54,7 @@ export function consentView({ intake, appointment }: ViewOptions, responsible: I
         </Disclosure>
       </div>
     ),
-    status: brief.adult,
+    status: <span id={ADULT}>{brief.adult}</span>,
     onSubmit: () => void intake.accept(),
     leave: (
       <Button look="text" disabled={isAccepting} onClick={intake.exit}>
@@ -60,7 +62,8 @@ export function consentView({ intake, appointment }: ViewOptions, responsible: I
       </Button>
     ),
     action: (
-      <Button type="submit" wide waiting={isAccepting ? consentWords.accepting : null}>
+      // Quem ouve só o botão também precisa saber o que está declarando.
+      <Button type="submit" wide aria-describedby={ADULT} waiting={isAccepting ? consentWords.accepting : null}>
         {consentWords.accept}
       </Button>
     ),

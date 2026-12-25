@@ -13,9 +13,10 @@ import styles from "./next-notes.module.css";
 export function NextNotes({ next, moment }: { next: NextVisit | null; moment: Moment }) {
   if (!next) return null;
   const { appointment } = next;
+  const isAhead = moment.name === "ahead";
   return (
-    <section className={styles.notes} aria-label={words.next.alerts}>
-      {moment.name === "ahead" && (
+    <section className={styles.notes} aria-label={isAhead ? words.next.alerts : undefined}>
+      {isAhead && (
         <>
           <Alerts next={next} />
           {next.lastNote && (

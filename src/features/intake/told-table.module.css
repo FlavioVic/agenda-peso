@@ -9,6 +9,7 @@
   align-content: start;
   justify-items: start;
   width: 100%;
+  min-width: var(--touch);
   min-height: var(--touch);
   text-align: start;
   cursor: pointer;

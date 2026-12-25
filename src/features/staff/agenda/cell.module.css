@@ -222,6 +222,22 @@
   }
 }
 
+/* No tablet a hora é alta, e o nome cortado tem para onde ir. */
+@media (pointer: coarse) {
+  @container (max-width: 12rem) {
+    .visit .line {
+      height: auto;
+    }
+
+    .visit .name {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+    }
+  }
+}
+
 @media (hover: hover) {
   .visit .face:hover {
     background: var(--slab-near);

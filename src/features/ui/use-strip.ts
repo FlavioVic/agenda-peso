@@ -15,9 +15,13 @@ export function useStrip(chosen: unknown) {
     };
     const observer = new ResizeObserver(measure);
     observer.observe(element);
+    // Os dias chegam depois, e a faixa não muda de tamanho quando enche: sem isto as setas não apareceriam.
+    const filled = new MutationObserver(measure);
+    filled.observe(element, { childList: true });
     element.addEventListener("scroll", measure, { passive: true });
     return () => {
       observer.disconnect();
+      filled.disconnect();
       element.removeEventListener("scroll", measure);
     };
   }, []);

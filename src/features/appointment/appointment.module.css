@@ -70,6 +70,10 @@
   gap: clamp(0.5rem, 3.4vh - 0.75rem, 1.75rem);
 }
 
+.hours {
+  container-type: inline-size;
+}
+
 .hours [data-thread] {
   font-size: var(--hour);
 }
@@ -85,8 +89,17 @@
   --row: var(--touch);
 }
 
-.many fieldset > div > div {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+@container (min-width: 15rem) {
+  .many fieldset > div > div {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Mais estreito que isto, "10h30" encostaria em "11h". */
+@container (min-width: 19.4rem) {
+  .many fieldset > div > div {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 .ready,
