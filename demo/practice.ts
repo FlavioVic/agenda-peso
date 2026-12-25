@@ -15,6 +15,8 @@ export interface PracticeOptions {
   clock?: Clock;
   /** Endereço inteiro de um caminho do produto. */
   address: (path: Path) => string;
+  /** Endereço do link privado, quando o desta página não é o que se manda a alguém. */
+  shareable?: ((path: Path) => string) | undefined;
   /** Muda quando o programa muda: o que uma versão gravou não serve à outra. */
   version: string;
 }
@@ -31,10 +33,10 @@ interface Label {
 }
 
 /** O consultório inteiro dentro do navegador: os casos de uso do servidor sobre a memória, com pacientes fictícios. */
-export function createPractice({ storage, clock, address, version }: PracticeOptions) {
+export function createPractice({ storage, clock, address, shareable = address, version }: PracticeOptions) {
   const backend = createMemoryBackend({ storage, ...(clock && { clock }) });
   const links: Links = {
-    privateLink: (token) => address(`${paths.privateLink}/${token}`),
+    privateLink: (token) => shareable(`${paths.privateLink}/${token}`),
     calendar: async () => address(paths.calendar),
     intakePdf: async (appointmentId) => address(paths.intakePdf(appointmentId)),
     staffVisit: (appointmentId) => address(paths.visit(appointmentId)),

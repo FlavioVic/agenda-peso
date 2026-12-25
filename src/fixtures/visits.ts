@@ -16,6 +16,8 @@ export interface VisitPlan {
   news?: { change: "booked" } | { change: "rescheduled"; from: number };
   /** O nutricionista marcou fora do expediente. */
   fitIn?: true;
+  /** Primeira consulta de quem já veio uma vez: as respostas são outras. */
+  comesBack?: true;
   /** O que o nutricionista deixou para trás na fila de avisos. */
   leftBehind?: "forgotten_reminder" | "unsent_message";
 }
@@ -129,6 +131,20 @@ const HISTORIES: History[] = [
     ],
   },
   {
+    who: "dalva",
+    at: hour(16),
+    method: "Balança e fita do consultório",
+    visits: [
+      [
+        -142,
+        { weight: 74.8, waist: 92 },
+        "Trabalha em caixa de supermercado e come em pé. Queria começar pelo café da manhã.",
+      ],
+      [-121, { weight: 74.1, waist: 91 }],
+      [-100, { weight: 73.6, waist: 90.5 }, "Vai cuidar da mãe por um tempo. Combinamos que ela volta quando der."],
+    ],
+  },
+  {
     who: "samuel",
     at: hour(9),
     method: "Bioimpedância",
@@ -210,6 +226,7 @@ const UPCOMING: VisitPlan[] = [
   { who: "jandira", workday: 2, at: hour(7), kind: "return", fitIn: true },
   { who: "priscila", workday: 2, at: hour(10), kind: "first" },
   { who: "cecilia", workday: 2, at: hour(15), kind: "first" },
+  { who: "dalva", workday: 3, at: hour(11), kind: "first", comesBack: true },
   {
     who: "noemi",
     workday: 3,

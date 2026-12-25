@@ -4,7 +4,7 @@ import { patientKey } from "@/domain/patient/name";
 import { endsAt } from "@/domain/scheduling/appointment";
 import { addDays, addMinutes, instantOf, slotAt } from "@/domain/scheduling/time";
 import type { AppointmentStatus, Block, Day, Instant, Period, Slot } from "@/domain/scheduling/types";
-import { draftAnswers, sentAnswers } from "./answers";
+import { answersOnReturn, draftAnswers, sentAnswers } from "./answers";
 import { fixtureId } from "./ids";
 import { PEOPLE, PERSON_IDS, type PersonId, phoneOf } from "./people";
 import { createPlanner, type Planner } from "./planner";
@@ -61,6 +61,7 @@ type PlannedVisit = FixtureVisit & { plan: VisitPlan | null };
 function createVisits(now: Instant, planner: Planner): PlannedVisit[] {
   const today = slotAt(now).day;
   const intakes = sentAnswers(today);
+  const newer = answersOnReturn(today);
   const drafts = draftAnswers(today);
   /** Quando terminou a última consulta de cada pessoa: é aí que o retorno é marcado. */
   const lastEnd = new Map<PersonId, Instant>();
@@ -79,7 +80,8 @@ function createVisits(now: Instant, planner: Planner): PlannedVisit[] {
       ...withEnd(first),
       idempotencyKey: fixtureId("attempt", index + 1),
     };
-    const booked = bookingOf(plan, final.day, lastEnd.get(person), index);
+    const previousEnd = kind === "return" ? lastEnd.get(person) : undefined;
+    const booked = bookingOf(plan, final.day, previousEnd, index);
     const events = eventsOf(plan, withEnd(final));
     const isOver = endsAt(withEnd(final)) <= now;
     if (isOver && !plan?.outcome) {
@@ -87,7 +89,7 @@ function createVisits(now: Instant, planner: Planner): PlannedVisit[] {
       lastEnd.set(person, endsAt(withEnd(final)));
     }
 
-    const answers = kind === "first" ? (intakes[person] ?? []) : [];
+    const answers = kind === "first" ? ((plan?.comesBack ? newer : intakes)[person] ?? []) : [];
     const draft = kind === "first" ? drafts[person] : undefined;
     const submittedAt = [addMinutes(booked.at, 14), recently(now, 190)];
     return {

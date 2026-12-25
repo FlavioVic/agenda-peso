@@ -1,0 +1,5 @@
+/* Vem depois da página de Ajustes, e a margem dela não chega até aqui. */
+.place {
+  max-width: 110rem;
+  padding: var(--space-7) var(--side) 0;
+}

@@ -103,13 +103,13 @@ describe.each(MOMENTS)("consultório fictício: %s", (_label, now) => {
     expect(checkRules(clinic.settings.rules).ok).toBe(true);
   });
 
-  test("26 pacientes, com três semanas para cada lado, e o que a ordem pediu", () => {
-    expect(clinic.patients).toHaveLength(26);
+  test("27 pacientes, com três semanas para cada lado, e o que a ordem pediu", () => {
+    expect(clinic.patients).toHaveLength(27);
     const days = visits.map(({ day }) => day).sort();
     expect(daysBetween(days[0]!, today)).toBeGreaterThanOrEqual(21);
     expect(daysBetween(today, days.at(-1)!)).toBeGreaterThanOrEqual(18);
     const count = (check: (visit: FixtureVisit) => boolean) => clinic.visits.filter(check).length;
-    expect(count(({ intakes }) => intakes.length > 0)).toBe(9);
+    expect(count(({ intakes }) => intakes.length > 0)).toBe(11);
     expect(count(({ draft }) => draft !== null)).toBe(3);
     expect(
       count(
@@ -136,13 +136,13 @@ describe.each(MOMENTS)("consultório fictício: %s", (_label, now) => {
     expect(upcomingReturns).toHaveLength(4);
   });
 
-  test("medidas de 6 pessoas, com método e dentro dos limites", () => {
+  test("medidas de 7 pessoas, com método e dentro dos limites", () => {
     const series = new Map<string, number>();
     for (const { patientId, measureId } of clinic.measurements) {
       const key = `${patientId} ${measureId}`;
       series.set(key, (series.get(key) ?? 0) + 1);
     }
-    expect(new Set(clinic.measurements.map(({ patientId }) => patientId)).size).toBe(6);
+    expect(new Set(clinic.measurements.map(({ patientId }) => patientId)).size).toBe(7);
     for (const points of series.values()) {
       expect(points).toBeGreaterThanOrEqual(3);
       expect(points).toBeLessThanOrEqual(8);
@@ -167,7 +167,7 @@ describe.each(MOMENTS)("consultório fictício: %s", (_label, now) => {
       if (latest)
         alerts.push(alertsFor(evidenceFrom(latest.answers, { mode: appointment.mode, today })).map(({ id }) => id));
     }
-    expect(alerts.filter((ids) => ids.length === 0)).toHaveLength(2);
+    expect(alerts.filter((ids) => ids.length === 0)).toHaveLength(3);
     expect(new Set(alerts.flat()).size).toBeGreaterThanOrEqual(8);
   });
 });
@@ -220,6 +220,6 @@ test("telefones só na faixa inventada, com duas pessoas no mesmo", () => {
     expect(isFullName(name)).toBe(true);
     expect(key).toBe(patientKey(name, phone));
   }
-  expect(new Set(patients.map(({ phone }) => phone)).size).toBe(25);
-  expect(new Set(patients.map(({ key }) => key)).size).toBe(26);
+  expect(new Set(patients.map(({ phone }) => phone)).size).toBe(26);
+  expect(new Set(patients.map(({ key }) => key)).size).toBe(27);
 });

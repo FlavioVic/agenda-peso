@@ -226,7 +226,49 @@ export const sentAnswers = (today: Day): Partial<Record<PersonId, Answers[]>> =>
       message: "Tenho o exame de sangue em PDF. Levo impresso?",
     },
   ],
+  dalva: [
+    {
+      goals: ["lose_weight", "energy"],
+      birthDate: bornFor(52, "07-24", today),
+      sexAtBirth: "female",
+      pregnancy: "none",
+      obstacles: ["no_time", "tiredness"],
+      conditions: ["none"],
+      takesMedication: "no",
+      allergy: "no",
+      eatingPattern: ["everything"],
+      exercises: "no",
+      morning: "Café preto, no ônibus",
+      lunch: "Marmita: arroz, feijão, frango e chuchu",
+      afternoon: "Bala do caixa",
+      evening: "Pão com mortadela",
+      sleep: "poor",
+    },
+  ],
 });
+
+/** De quem voltou meses depois: o que ela conta agora, para ler ao lado do que contou da primeira vez. */
+export const answersOnReturn = (today: Day): Partial<Record<PersonId, Answers[]>> => {
+  const [before] = sentAnswers(today).dalva!;
+  return {
+    dalva: [
+      {
+        ...before,
+        goals: ["energy", "improve_labs"],
+        obstacles: ["sweets", "tiredness"],
+        conditions: ["prediabetes"],
+        conditionDetails: "Apareceu no exame do mês passado",
+        takesMedication: "yes",
+        medications: "Metformina 500 mg, no jantar",
+        exercises: "yes",
+        activities: "Caminhada com a vizinha, 3 vezes por semana",
+        morning: "Café com leite, pão e ovo, sentada",
+        sleep: "fair",
+        message: "Estou de volta. Minha mãe melhorou, e agora sobra tempo para mim.",
+      },
+    ],
+  };
+};
 
 /** Quem parou no meio, e em que tela. */
 export const draftAnswers = (today: Day): Partial<Record<PersonId, { screenId: ScreenId; answers: Answers }>> => ({

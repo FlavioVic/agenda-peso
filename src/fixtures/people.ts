@@ -27,6 +27,8 @@ export const PEOPLE = {
   amelia: ["Amélia Torres Vidal", 23],
   nilo: ["Nilo Valadares Melo", 24],
   teresa: ["Teresa Cunha Vilela", 25],
+  // Voltou depois de meses e respondeu tudo de novo.
+  dalva: ["Dalva Peixoto Ramires", 26],
 } as const;
 
 export type PersonId = keyof typeof PEOPLE;

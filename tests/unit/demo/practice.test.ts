@@ -72,6 +72,15 @@ describe("consultório no navegador", () => {
     expect((await practice.gateways.patient.appointment())?.day).toBe(day);
   });
 
+  test("o link privado leva o endereço de fora, e os arquivos continuam nesta página", async () => {
+    const practice = await open({ shareable: (path) => `https://consultorio.exemplo.com.br${path}` });
+    await book(practice);
+    expect(await practice.gateways.patient.privateLink()).toMatch(
+      /^https:\/\/consultorio\.exemplo\.com\.br\/c\/[\w-]{43}$/,
+    );
+    expect(await practice.gateways.patient.calendarHref()).toMatch(/^https:\/\/exemplo\.com\.br\/x\/y\/#/);
+  });
+
   test("calendário só com link, PDF só com sessão", async () => {
     const practice = await open();
     expect(await practice.calendarFile()).toBeNull();
@@ -84,6 +93,14 @@ describe("consultório no navegador", () => {
     expect(new TextDecoder().decode(pdf!.bytes.slice(0, 5))).toBe("%PDF-");
     await practice.gateways.staff.signOut();
     await expect(practice.intakePdf(id)).rejects.toThrow(AccessDenied);
+  });
+
+  test("há quem voltou e respondeu de novo, e a ficha mostra o que mudou", async () => {
+    const { staff } = (await open()).gateways;
+    const [found] = await staff.patients("dalva");
+    const { changes, measures } = (await staff.patient(found!.id))!;
+    expect(changes.map(({ label }) => label)).toEqual(expect.arrayContaining(["Objetivo", "Condições"]));
+    expect(measures.find(({ id }) => id === "weight")?.points).toHaveLength(3);
   });
 
   test("reabrir continua de onde parou", async () => {

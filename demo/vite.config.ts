@@ -60,6 +60,21 @@ function scenes({ from, cache }: { from: string; cache: string }): Plugin {
   };
 }
 
+/**
+ * O WebAssembly que mede o PDF vem escrito dentro do próprio arquivo, e mesmo assim ele tenta `fetch` antes de ler.
+ * Página que só deixa buscar da própria pasta recusa isso, e o aviso suja o console de quem abrir.
+ */
+const readsItself: Plugin = {
+  name: "yoga-reads-itself",
+  apply: "build",
+  transform(code, id) {
+    if (!id.includes("yoga-wasm-base64")) return null;
+    const asks = '"function"!=typeof fetch?Promise.resolve()';
+    if (!code.includes(asks)) this.error("O yoga-layout mudou por dentro: confira esta troca.");
+    return code.replace(asks, "true?Promise.resolve()");
+  },
+};
+
 export default defineConfig({
   // Caminhos relativos: a pasta funciona em qualquer subendereço.
   base: "./",
@@ -67,7 +82,7 @@ export default defineConfig({
   // Cada porta tem o seu cache, para vários servidores rodarem ao mesmo tempo nesta pasta.
   cacheDir: local(`../node_modules/.vite/demo-${port}`),
   resolve: { alias: { "@": local("../src") } },
-  plugins: [react(), scenes({ from: local("../public"), cache: local("../node_modules/.cache/scenes") })],
+  plugins: [react(), readsItself, scenes({ from: local("../public"), cache: local("../node_modules/.cache/scenes") })],
   server: { host: "127.0.0.1", port, strictPort: true, fs: { allow: [local("..")] } },
   build: { outDir: local("./dist"), emptyOutDir: true, copyPublicDir: false },
 });

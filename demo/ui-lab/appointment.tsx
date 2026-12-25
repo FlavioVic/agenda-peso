@@ -30,7 +30,7 @@ export function AppointmentSheet() {
           <Button look="quiet">{reschedule.open}</Button>
           <Confirm
             open={cancel.open}
-            question={cancel.question(slot)}
+            question={cancel.question("Ana", slot)}
             confirm={cancel.confirm}
             keep={cancel.keep}
             onConfirm={() => {}}

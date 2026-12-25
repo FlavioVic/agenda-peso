@@ -8,10 +8,14 @@ import { createPractice } from "./practice";
 
 const [page = ""] = window.location.href.split("#");
 
+/** Quem hospeda a pasta dentro de um quadro diz aqui o endereço de fora: o do quadro não se manda a ninguém. */
+const outside = document.querySelector<HTMLMetaElement>('meta[name="agenda-peso:address"]')?.content;
+
 export const storage = browserStorage();
 export const practice = createPractice({
   storage,
   address: (path) => `${page}#${path}`,
+  shareable: outside ? (path) => `${outside}${path}` : undefined,
   // O nome deste arquivo leva o resumo do conteúdo dele: programa novo, nome novo.
   version: new URL(import.meta.url).pathname.split("/").at(-1) ?? "",
 });
