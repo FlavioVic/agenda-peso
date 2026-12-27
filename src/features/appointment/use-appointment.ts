@@ -144,7 +144,7 @@ export function useAppointment(initial: PatientAppointment | null) {
           return setRefusal({ text: isLocked ? locked(minuteAfter(unlocked.retryAt)) : wrong, isLocked });
         }
         setHidden(false);
-        steps.back();
+        steps.leaveUnlock();
         await replaceLink();
       }),
   };

@@ -19,12 +19,16 @@ const SHOWN = 8;
 
 interface MeasureTableProps {
   series: MeasureSeries;
-  selectedId: string | null;
+  selectedId: string;
+  onSelect: (id: string) => void;
   onRemoved: () => void;
 }
 
-/** Os mesmos números do desenho, do mais novo para o mais velho. O método aparece uma vez por trecho, onde ele começa. */
-export function MeasureTable({ series, selectedId, onRemoved }: MeasureTableProps) {
+/**
+ * Os mesmos números do desenho, do mais novo para o mais velho. O método aparece uma vez por trecho, onde ele começa.
+ * Tocar numa linha a escolhe, como tocar no ponto dela, e só a escolhida oferece "Apagar".
+ */
+export function MeasureTable({ series, selectedId, onSelect, onRemoved }: MeasureTableProps) {
   const gateway = useGateway("staff");
   const { run, isWorking, problem, setProblem } = useAction();
   const [isWhole, setWhole] = useState(false);
@@ -57,22 +61,31 @@ export function MeasureTable({ series, selectedId, onRemoved }: MeasureTableProp
             {points.map((point) => (
               <tr key={point.id} role="row" className={classes(point.id === selectedId && styles.on)}>
                 <th role="rowheader" scope="row">
-                  {fullDate(point.day)}
+                  <button
+                    type="button"
+                    className={styles.choose}
+                    aria-pressed={point.id === selectedId}
+                    onClick={() => onSelect(point.id)}
+                  >
+                    {fullDate(point.day)}
+                  </button>
                 </th>
                 <td role="cell" className={styles.value}>
                   {measureText(point.value, series)}
                 </td>
                 <td role="cell" className={styles.remove}>
-                  <Confirm
-                    look="text"
-                    open={words.removeOpen}
-                    question={words.removeQuestion(measureText(point.value, series), point.day)}
-                    confirm={words.removeConfirm}
-                    keep={words.keep}
-                    waiting={isWorking && failedId === point.id ? system.working : null}
-                    problem={failedId === point.id ? problem : null}
-                    onConfirm={() => void remove(point)}
-                  />
+                  {point.id === selectedId && (
+                    <Confirm
+                      look="text"
+                      open={words.removeOpen}
+                      question={words.removeQuestion(measureText(point.value, series), point.day)}
+                      confirm={words.removeConfirm}
+                      keep={words.keep}
+                      waiting={isWorking && failedId === point.id ? system.working : null}
+                      problem={failedId === point.id ? problem : null}
+                      onConfirm={() => void remove(point)}
+                    />
+                  )}
                 </td>
               </tr>
             ))}

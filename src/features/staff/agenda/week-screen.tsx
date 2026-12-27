@@ -10,6 +10,7 @@ import { useNow } from "@/features/shell";
 import { Page } from "@/features/staff/shell";
 import { Button } from "@/features/ui";
 import { blockKey, focusCell, visitKey } from "./cell-keys";
+import { called } from "./called";
 import { DayPages } from "./day-pages";
 import { OpenPanel } from "./open-panel";
 import { useFitIn } from "./use-fit-in";
@@ -26,7 +27,7 @@ import { WeekStrip } from "./week-strip";
 /** A semana inteira numa tela: ver, encaixar, remarcar e bloquear sem sair dela. */
 export function WeekScreen({ initial }: ScreenProps<"WeekScreen">) {
   const now = slotAt(useNow());
-  const { place, move, close } = usePlace({ monday: initial.monday, day: now.day });
+  const { place, move, arrive, close } = usePlace({ monday: initial.monday, day: now.day });
   const { monday, open } = place;
   const { view, isLoading, problem, retry, refresh } = useWeek(initial, monday);
   /** O bloqueio que acabou de nascer pode ser de uma semana que não está à vista. */
@@ -99,11 +100,22 @@ export function WeekScreen({ initial }: ScreenProps<"WeekScreen">) {
     onVisit: (id) => show({ name: "visit", id }),
     onBlock: (id, day) => show({ name: "block", id, day }),
   };
-  const openFitIn = () => {
+  const blankFitIn = () => {
     const opening = firstOpening(days, now, view.durations.return);
     const day = shown.day < now.day ? now.day : shown.day;
-    show({ name: "fitIn", ...(opening ?? { day, start: null }), isPicking: true });
+    return { name: "fitIn", ...(opening ?? { day, start: null }), isPicking: true } as const;
   };
+  const answerCall = useEffectEvent(() => {
+    const known = called.take();
+    if (!known) return;
+    fitIn.write({ known });
+    arrive(blankFitIn());
+  });
+  useEffect(() => {
+    // Depois da primeira pintura, como o que o histórico guardou.
+    const opened = requestAnimationFrame(() => answerCall());
+    return () => cancelAnimationFrame(opened);
+  }, []);
   /** No celular, trocar de dia no alto leva junto o encaixe que se está escrevendo. */
   const goTo = (day: Day) => move({ day, ...(slot && day >= now.day && { open: { ...slot, day } }) });
   const turn = (to: Day) => {
@@ -124,7 +136,7 @@ export function WeekScreen({ initial }: ScreenProps<"WeekScreen">) {
       actions={
         <>
           <Turns monday={monday} current={mondayOf(now.day)} onTurn={turn} />
-          <Button look="quiet" onClick={openFitIn}>
+          <Button look="quiet" onClick={() => show(blankFitIn())}>
             {words.fitIn.open}
           </Button>
           <Button look="quiet" onClick={() => show({ name: "newBlock" })}>

@@ -96,7 +96,8 @@ export function Measures({ patientId, series }: { patientId: string; series: Mea
           <MeasureTable
             key={`table ${chosen.id}`}
             series={chosen}
-            selectedId={hasChart(chosen) ? selected.id : null}
+            selectedId={selected.id}
+            onSelect={setSelectedId}
             onRemoved={() => {
               setStatus(words.removed);
               navigation.refresh();

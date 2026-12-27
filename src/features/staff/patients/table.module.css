@@ -72,6 +72,28 @@
   text-align: end;
 }
 
+/* A linha inteira escolhe, e não só a palavra. */
+.choose {
+  width: 100%;
+  min-height: var(--touch);
+  font-weight: inherit;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.choose::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+@media (hover: hover) {
+  .table tr:has(.choose):hover::after {
+    background: var(--ink-quiet);
+  }
+}
+
 .on th,
 .on .value {
   font-weight: var(--weight-chosen);
@@ -88,6 +110,8 @@
 }
 
 .remove {
+  position: relative;
+  z-index: 1;
   color: var(--ink-quiet);
   font-size: var(--text-small);
 }

@@ -62,7 +62,7 @@ test("a menos de 24 horas, mudar e cancelar viram uma conversa com o consultóri
   await expect(page.getByRole("button", { name: "Cancelar" })).toHaveCount(0);
 });
 
-test("esconde as respostas deste celular e troca o link mandado para a pessoa errada", async ({
+test("esconde as respostas deste aparelho e troca o link mandado para a pessoa errada", async ({
   page,
   clinic,
   anotherDevice,
@@ -80,7 +80,8 @@ test("esconde as respostas deste celular e troca o link mandado para a pessoa er
   await reads(page, "O que você contou");
   await page.getByRole("button", { name: "Voltar para a consulta" }).click();
   await reads(page, "Quinta, 12 de setembro, 14h");
-  await page.getByRole("button", { name: "Esconder minhas respostas neste celular" }).click();
+  await page.getByRole("button", { name: "Guardar ou trocar o link" }).click();
+  await page.getByRole("button", { name: "Esconder minhas respostas neste aparelho" }).click();
   await page.getByRole("button", { name: "Esconder", exact: true }).click();
   await expect(page.getByText("Pronto. Suas respostas estão escondidas.")).toBeVisible();
 
@@ -89,9 +90,32 @@ test("esconde as respostas deste celular e troca o link mandado para a pessoa er
   await reads(page, "Para abrir suas respostas");
   await unlocks(page, ANA.lastDigits);
   await expect(page.getByText("Link trocado. Guarde o novo.")).toBeVisible();
+  // De volta à consulta, com o novo à mão, sem abrir nada de novo.
+  await reads(page, "Quinta, 12 de setembro, 14h");
+  await expect(page.getByRole("button", { name: "Copiar o link" })).toBeVisible();
 
   await stranger.reload();
   await reads(stranger, "Abra pelo link que está no seu WhatsApp");
+});
+
+test("à vista só o que se usa sempre; deitado, a ação aparece sem rolar", async ({ page, clinic }) => {
+  const ana = await anaBooked(clinic, NEXT_WEEK);
+  await page.goto(await ana.link());
+  await reads(page, "Quinta, 12 de setembro, 14h");
+  const answer = page.getByRole("link", { name: "Responder agora" });
+  // O endereço, a ação e cinco.
+  const touches = await page
+    .locator("form")
+    .locator("a, button")
+    .evaluateAll((all) =>
+      all.filter((one) => one.checkVisibility() && !one.closest("[inert]")).map((one) => one.textContent),
+    );
+  expect(touches.length, touches.join(" | ")).toBeLessThanOrEqual(7);
+  await expect(answer).toBeInViewport({ ratio: 1 });
+
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect(answer).toHaveCount(1);
+  await expect(answer).toBeInViewport({ ratio: 1 });
 });
 
 test("link errado e link vencido dizem a mesma coisa", async ({ page, clinic, travelTo, anotherDevice }) => {

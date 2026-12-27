@@ -18,6 +18,8 @@ interface SendMessageProps {
   kind: PatientNoticeKind;
   /** No lugar das palavras de sempre: "Pedir as respostas". */
   label?: string | undefined;
+  /** O nome para quem ouve, quando a mesma palavra se repete na lista. */
+  spoken?: string | undefined;
   look?: "main" | "quiet" | "text";
   wide?: boolean;
   /**
@@ -32,7 +34,16 @@ interface SendMessageProps {
 type Step = { name: "ready" } | { name: "asking" | "blocked"; message: PreparedNotice } | { name: "sent" };
 
 /** A mensagem pronta, no lugar da ação. Abre o WhatsApp; quem envia é a pessoa, e só ela sabe se mandou. */
-export function SendMessage({ appointmentId, kind, label, look = "quiet", wide, before, onSent }: SendMessageProps) {
+export function SendMessage({
+  appointmentId,
+  kind,
+  label,
+  spoken,
+  look = "quiet",
+  wide,
+  before,
+  onSent,
+}: SendMessageProps) {
   const gateway = useGateway("staff");
   const { run, isWorking, problem, setProblem } = useAction();
   const [step, setStep] = useState<Step>({ name: "ready" });
@@ -82,6 +93,7 @@ export function SendMessage({ appointmentId, kind, label, look = "quiet", wide, 
           look={look}
           wide={wide}
           icon={<WhatsAppIcon size="1.25rem" />}
+          aria-label={isWorking ? undefined : spoken}
           waiting={isWorking ? system.working : null}
           reserve={[system.working]}
           onClick={() => void open()}

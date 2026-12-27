@@ -6,7 +6,7 @@
 .visit {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(0.25rem, 2.2vh - 0.5rem, 1.25rem);
+  gap: clamp(0.25rem, 2.2vh - 0.75rem, 1.25rem);
 }
 
 .facts {
@@ -30,6 +30,7 @@
 }
 
 /* A ação presa aqui tem uma linha em cima: o que se abre para acima das duas. */
+.visit [data-open],
 .visit [role="group"],
 .link {
   scroll-margin-bottom: 4rem;
@@ -48,6 +49,10 @@
 .link {
   user-select: all;
   overflow-wrap: anywhere;
+}
+
+.lowAction {
+  display: none;
 }
 
 .above {
@@ -140,5 +145,25 @@
   /* No computador a coluna fica no meio da altura: o lugar do que ainda vem já conta, e o título não sobe depois. */
   .settling {
     padding-bottom: 16.8rem;
+  }
+}
+
+/* A mesma medida em que a barra se solta do pé da tela: a ação sobe, e tudo se aperta para ela caber sem rolar. */
+@media (max-height: 30em) {
+  .visit {
+    gap: var(--space-1);
+  }
+
+  .lowAction {
+    display: block;
+  }
+
+  .lowAction .above {
+    padding-top: 0;
+    margin-bottom: var(--space-1);
+  }
+
+  .barAction {
+    display: none;
   }
 }

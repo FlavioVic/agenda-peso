@@ -35,5 +35,10 @@ export function useSteps() {
       setShown({ step: "unlock", direction: "forward" });
     },
     back: () => window.history.back(),
+    /** Resolvido. O pedido que vem logo atrás pode atropelar o voltar do navegador: a tela não espera por ele. */
+    leaveUnlock() {
+      setShown({ step: "visit", direction: "back" });
+      window.history.back();
+    },
   };
 }

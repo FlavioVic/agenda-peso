@@ -78,6 +78,8 @@ function PeriodFields({ period, isOnly, problem, onChange, onRemove }: PeriodFie
       <HourField label={words.end} value={period.end} onChange={(end) => onChange({ ...period, end })} />
       <Button
         look="text"
+        // Dois períodos no mesmo dia, dois botões iguais: quem ouve precisa saber qual sai.
+        aria-label={isOnly ? undefined : `${words.remove}, ${readHours([period])}`}
         onClick={(event) => {
           // O botão some junto com o período: o foco volta para o dia.
           event.currentTarget.closest("[data-line]")?.querySelector("button")?.focus();

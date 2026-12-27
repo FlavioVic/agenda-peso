@@ -80,9 +80,11 @@ export const agenda = {
         ? "1 consulta cai nesse período e continua marcada."
         : `${amount} consultas caem nesse período e continuam marcadas.`,
     submit: "Bloquear",
-    done: "Bloqueado.",
+    done: "Ninguém marca nesse período.",
     tellThem: "Falta avisar estas pessoas:",
     tell: "Avisar",
+    /** Para quem ouve: numa lista, "Avisar" sozinho não diz quem. */
+    tellWhom: (name: string) => `Avisar ${name}`,
     remove: "Desbloquear",
     holiday: (name: string) => `Feriado: ${name}`,
     period: ({ start, end }: Period) => `Das ${clock(start)} ${atClock(end)}`,

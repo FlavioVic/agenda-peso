@@ -19,6 +19,7 @@ export const patient = {
   loading: "Abrindo a ficha",
   next: "Próxima consulta",
   noNext: "Nenhuma consulta marcada.",
+  book: "Marcar consulta",
   samePhone: (name: string) => `Mesmo WhatsApp: ${name}`,
   duplicate: "Mesmo nome e WhatsApp de uma ficha sua",
 

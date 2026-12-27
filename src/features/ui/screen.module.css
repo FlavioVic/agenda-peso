@@ -71,6 +71,15 @@
 }
 
 @media (max-width: 22.4em) {
+  .aside {
+    gap: var(--space-2);
+  }
+
+  /* "Sair" já traz folga à esquerda, do alvo de toque. Sem usá-la, "Salvo" quebraria a linha para cima da foto. */
+  .aside > button {
+    margin-left: calc(-1 * var(--space-2));
+  }
+
   .name {
     height: 1.4rem;
   }

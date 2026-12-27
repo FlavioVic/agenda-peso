@@ -2,9 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import type { NoticeView, ScreenProps } from "@/application/contracts";
+import { consent } from "@/content/consent";
 import { notices as words } from "@/content/notices";
+import { isDue } from "@/domain/notices/queue";
 import { Page } from "@/features/staff/shell";
-import { Button, Notice } from "@/features/ui";
+import { Button, Disclosure, Notice } from "@/features/ui";
 import { groupNotices } from "./line-up";
 import styles from "./notices.module.css";
 import { Turn } from "./turn";
@@ -31,7 +33,7 @@ export function NoticesScreen({ initial }: ScreenProps<"NoticesScreen">) {
   }, [settled]);
 
   return (
-    <Page id="notices" title={words.title} hint={amount > 0 ? words.due(amount) : null}>
+    <Page id="notices" title={words.title} hint={open.some(isDue) ? words.due(amount) : null}>
       <div className={styles.columns}>
         <div ref={turn} className={styles.turn}>
           {current ? (
@@ -58,11 +60,8 @@ export function NoticesScreen({ initial }: ScreenProps<"NoticesScreen">) {
         </div>
         {open.length > 0 && (
           <div className={styles.queue}>
-            {groupNotices(open).map(({ urgency, items }) => (
-              <section key={urgency} aria-labelledby={`notices-${urgency}`} className={styles.group}>
-                <h2 id={`notices-${urgency}`} className={styles.heading}>
-                  {words.groups[urgency]}
-                </h2>
+            {groupNotices(open).map(({ urgency, items }) => {
+              const list = (
                 <ul>
                   {items.map((notice) => (
                     <NoticeLine
@@ -76,8 +75,25 @@ export function NoticesScreen({ initial }: ScreenProps<"NoticesScreen">) {
                     />
                   ))}
                 </ul>
-              </section>
-            ))}
+              );
+              // O que não é para hoje fica dobrado: a conta diz que existe.
+              if (urgency === "later")
+                return (
+                  <section key={urgency} aria-label={words.groups.later} className={styles.group}>
+                    <Disclosure open={words.later(items.length)} close={consent.readLess}>
+                      {list}
+                    </Disclosure>
+                  </section>
+                );
+              return (
+                <section key={urgency} aria-labelledby={`notices-${urgency}`} className={styles.group}>
+                  <h2 id={`notices-${urgency}`} className={styles.heading}>
+                    {words.groups[urgency]}
+                  </h2>
+                  {list}
+                </section>
+              );
+            })}
           </div>
         )}
       </div>

@@ -28,7 +28,13 @@ export function Reached({ title, appointments, onSent }: ReachedProps) {
                 {onSent && when}
               </div>
               {onSent ? (
-                <SendMessage appointmentId={visit.id} kind="link" label={agenda.block.tell} onSent={onSent} />
+                <SendMessage
+                  appointmentId={visit.id}
+                  kind="link"
+                  label={agenda.block.tell}
+                  spoken={agenda.block.tellWhom(visit.patient.name)}
+                  onSent={onSent}
+                />
               ) : (
                 when
               )}

@@ -21,6 +21,7 @@ const useCanShare = () =>
 export function useLink(appointment: PatientAppointment | null, isOn: boolean) {
   const gateway = useGateway("patient");
   const [own, setOwn] = useState<string | null>(null);
+  const [isNew, setNew] = useState(false);
   const [hasFailed, setFailed] = useState(false);
   /** `by_hand`: o navegador não deixou copiar, e o link aparece escrito para a pessoa segurar o dedo em cima. */
   const [copied, setCopied] = useState<Copy | null>(null);
@@ -44,6 +45,8 @@ export function useLink(appointment: PatientAppointment | null, isOn: boolean) {
     own,
     copy: copied,
     hasFailed,
+    /** Trocado aqui, nesta visita. */
+    isNew,
     canShare,
     /** Sem número: o WhatsApp abre a lista de conversas, e a pessoa escolhe a dela. */
     toWhatsapp: note ? `https://wa.me/?text=${encodeURIComponent(note)}` : null,
@@ -51,6 +54,7 @@ export function useLink(appointment: PatientAppointment | null, isOn: boolean) {
     /** O link foi trocado: o de antes não abre mais nada. */
     replace(link: string) {
       setOwn(link);
+      setNew(true);
       setCopied(null);
     },
     async copyLink() {

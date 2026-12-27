@@ -26,6 +26,26 @@ test("acha a ficha pelo nome, anota três medidas de uma vez e apaga a que errou
   await expect(page.getByRole("region", { name: "Medidas" })).not.toContainText("68,4");
 });
 
+test("quem não tem consulta marca o retorno a partir da ficha, em três toques", async ({ page, clinic }) => {
+  const ana = await anaBooked(clinic, NEXT_WEEK);
+  await ana.cancel();
+  await signsIn(page, "/painel/pacientes");
+  await page.getByRole("link", { name: ANA.name }).click();
+  await reads(page, ANA.name);
+  await expect(page.getByText("Nenhuma consulta marcada.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Marcar consulta" }).click();
+  const panel = page.getByRole("region", { name: "Quem você vai encaixar?" });
+  await expect(panel).toContainText(ANA.name);
+  await panel.getByRole("textbox", { name: "Hora" }).fill("15h");
+  await page.getByRole("button", { name: "Marcar segunda, 15h" }).click();
+  await expect(page.getByText("Ana Souza: segunda, 2 de setembro, 15h.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Fechar" }).last().click();
+  await reads(page, ANA.name);
+  await expect(page.getByText("Segunda, 2 de setembro, 15h")).toBeVisible();
+});
+
 test("abre a conversa com a mensagem pronta, e só some da fila quando diz que mandou", async ({
   page,
   context,

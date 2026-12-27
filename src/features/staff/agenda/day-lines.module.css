@@ -126,3 +126,15 @@
 .face:active .quiet {
   color: var(--ink);
 }
+
+/* Letra do sistema muito grande: lado a lado, as duas palavras se cobririam. */
+@media (max-width: 18em) {
+  .face {
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+  }
+
+  .aside {
+    grid-column: 2;
+    text-align: start;
+  }
+}

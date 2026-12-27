@@ -89,6 +89,7 @@ export const notices = {
   title: "Avisos",
   loading: "Abrindo os avisos",
   groups: { overdue: "Atrasados", today: "Hoje", later: "Depois" } satisfies Record<NoticeUrgency, string>,
+  later: (amount: number) => `Depois, ${count(amount, "aviso", "avisos")}`,
   /** Por que a mensagem está na fila. */
   reasons: {
     booked: "Confirmar que está marcado",

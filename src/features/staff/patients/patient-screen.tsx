@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ScreenProps, StaffAppointment } from "@/application/contracts";
+import type { PatientView, ScreenProps, StaffAppointment } from "@/application/contracts";
 import { appointment as appointmentWords } from "@/content/appointment";
 import { consent } from "@/content/consent";
 import { patient as words } from "@/content/patients";
@@ -11,7 +11,8 @@ import { WhatsAppIcon } from "@/design";
 import type { ReportChange } from "@/domain/intake/types";
 import { whatsappUrl } from "@/domain/notices/whatsapp";
 import { formatPhone } from "@/domain/patient/phone";
-import { Link, paths } from "@/features/shell";
+import { Link, paths, useNavigation } from "@/features/shell";
+import { called } from "@/features/staff/agenda/called";
 import { Page } from "@/features/staff/shell";
 import { Button, ButtonLink, Disclosure, Section, Unfold } from "@/features/ui";
 import { EditPerson } from "./edit-person";
@@ -85,7 +86,7 @@ export function PatientScreen({ initial }: ScreenProps<"PatientScreen">) {
       </p>
       <div className={styles.columns}>
         <div className={styles.now}>
-          <Next next={next} />
+          {next ? <Next next={next} /> : <NoNext patient={initial} />}
           {changes.length > 0 && <Changes changes={changes} />}
         </div>
         <div className={styles.measures}>
@@ -99,8 +100,29 @@ export function PatientScreen({ initial }: ScreenProps<"PatientScreen">) {
   );
 }
 
-function Next({ next }: { next: StaffAppointment | null }) {
-  if (!next) return <p className={styles.noNext}>{words.noNext}</p>;
+/** Quem liga para marcar o retorno: a semana abre no encaixe, com a pessoa já escolhida. */
+function NoNext({ patient: { id, name, phone, visits } }: { patient: PatientView }) {
+  const { push } = useNavigation();
+  const lastVisit = visits.find(({ appointment }) => appointment.status === "completed")?.appointment.day ?? null;
+  return (
+    <div>
+      <p className={styles.noNext}>{words.noNext}</p>
+      <div className={styles.open}>
+        <Button
+          wide
+          onClick={() => {
+            called.leave({ id, name, phone, lastVisit });
+            push(paths.week);
+          }}
+        >
+          {words.book}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function Next({ next }: { next: StaffAppointment }) {
   const { kind, mode, intake } = next;
   return (
     <section aria-labelledby="next-visit" className={styles.next}>

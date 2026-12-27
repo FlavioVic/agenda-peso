@@ -32,6 +32,19 @@ describe("Semana", () => {
     expect(html).toContain(`data-cell="visit ${id}"`);
     expect(html).toContain(agenda.insideBlock);
   });
+
+  test("em toda consulta, o nome falado contém o que está escrito nela, na mesma ordem", async () => {
+    const plain = (words: string) =>
+      words
+        .replace(/<[^>]+>|,/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    const { html } = show(gateway, NOW, paths.week, <WeekScreen initial={await gateway.week(MONDAY)} />);
+    const faces = [...html.matchAll(/<button data-cell="visit [^>]*aria-label="([^"]+)"[^>]*>(.*?)<\/button>/g)];
+    expect(faces.length).toBeGreaterThan(5);
+    for (const [, spoken, written] of faces) expect(plain(spoken!)).toContain(plain(written!));
+  });
 });
 
 describe("Ajustes", () => {

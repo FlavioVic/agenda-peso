@@ -69,27 +69,30 @@ function Face({
     const { patient, kind, mode } = appointment;
     const type = appointmentWords.type(kind, mode);
     const situation = situationOf(appointment);
-    const about = [clock(start), patient.name, type, situation, isBlocked && words.insideBlock].filter(Boolean);
+    const isLong = end - start >= 45;
+    const mark =
+      appointment.status === "no_show" ? situation : mode === "online" && !isLong && modeNames.online.toLowerCase();
+    const note = isLong && (isBlocked ? words.insideBlock : type);
+    // Primeiro o que está escrito, na ordem em que se vê: quem comanda por voz fala o que lê.
+    const about = new Set([clock(start), patient.name, mark, note, type, situation, isBlocked && words.insideBlock]);
     return (
       <button
         {...shared}
         className={classes(styles.face, isBlocked && styles.blocked)}
-        aria-label={about.join(", ")}
+        aria-label={[...about].filter(Boolean).join(", ")}
         aria-expanded={isOpened}
         onClick={() => onVisit(appointment.id)}
       >
         <span className={styles.line}>
           <span className={styles.hour}>{clock(start)}</span> <span className={styles.name}>{patient.name}</span>
-          {appointment.status === "no_show" ? (
-            <span className={styles.mark}>{situation}</span>
-          ) : (
-            mode === "online" &&
-            end - start < 45 && (
-              <span className={classes(styles.mark, styles.mode)}>{modeNames.online.toLowerCase()}</span>
-            )
+          {mark && (
+            <>
+              {" "}
+              <span className={classes(styles.mark, appointment.status !== "no_show" && styles.mode)}>{mark}</span>
+            </>
           )}
         </span>{" "}
-        {end - start >= 45 && <span className={styles.type}>{isBlocked ? words.insideBlock : type}</span>}
+        {note && <span className={styles.type}>{note}</span>}
       </button>
     );
   }

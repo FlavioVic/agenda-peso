@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Day, Minutes } from "@/application/contracts";
 import { historySlot } from "@/features/shell";
 
@@ -26,6 +26,8 @@ const stored = historySlot<Place>("agenda");
  */
 export function usePlace(first: Pick<Place, "monday" | "day">) {
   const [place, setPlace] = useState<Place>({ ...first, open: null });
+  /** A entrada aberta é de um painel. Só o histórico não basta: ao buscar a página de novo, o roteador apaga o que é nosso. */
+  const hasEntry = useRef(false);
 
   const restore = useEffectEvent(() => {
     const kept = stored.read();
@@ -38,6 +40,7 @@ export function usePlace(first: Pick<Place, "monday" | "day">) {
   /** Voltar fecha, mas não desfaz a semana nem o dia que se escolheu com o painel aberto. */
   const pop = useEffectEvent((event: PopStateEvent) => {
     const next = { ...place, open: stored.read(event.state)?.open ?? null };
+    hasEntry.current = next.open !== null;
     stored.write(next);
     setPlace(next);
   });
@@ -55,14 +58,22 @@ export function usePlace(first: Pick<Place, "monday" | "day">) {
 
   const move = (change: Partial<Place>) => {
     const next = { ...place, ...change };
+    hasEntry.current ||= next.open !== null;
     stored.write(next, change.open && !place.open ? "pushState" : "replaceState");
+    setPlace(next);
+  };
+  /** Quem veio da ficha chega com o encaixe aberto, sem entrada a mais no histórico: fechar volta para ela. */
+  const arrive = (open: Extract<Open, { name: "fitIn" }>) => {
+    const next = { ...place, day: open.day, open };
+    hasEntry.current = true;
+    stored.write(next);
     setPlace(next);
   };
   const close = () => {
     if (!place.open) return;
     // Recarregou com o painel aberto: não há entrada anterior nossa para onde voltar.
-    if (stored.read()?.open) window.history.back();
+    if (hasEntry.current || stored.read()?.open) window.history.back();
     else setPlace({ ...place, open: null });
   };
-  return { place, move, close };
+  return { place, move, arrive, close };
 }

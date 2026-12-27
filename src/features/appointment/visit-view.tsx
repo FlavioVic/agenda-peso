@@ -1,10 +1,12 @@
 import type { PatientAppointment } from "@/application/contracts";
 import { appointment as words } from "@/content/appointment";
+import { consent } from "@/content/consent";
 import { paths } from "@/features/shell";
-import { ButtonLink, Confirm } from "@/features/ui";
+import { ButtonLink, Confirm, Disclosure } from "@/features/ui";
+import { classes } from "@/features/ui/classes";
 import styles from "./appointment.module.css";
 import { Keep } from "./keep";
-import { Main, mapUrl, OtherAnswers } from "./main-action";
+import { Calendar, Main, mapUrl, OtherAnswers } from "./main-action";
 import { CALL_OPENS_BEFORE, type Coming, mainActionOf } from "./moment";
 import { said, type ScreenView } from "./screen-view";
 import { Talk } from "./talk";
@@ -21,27 +23,36 @@ export function visitView(visit: Visit, appointment: PatientAppointment, moment:
     children: (
       <div className={visit.hasLanded ? `${styles.visit} ${styles.landing}` : styles.visit}>
         <Facts {...parts} />
+        {/* Em tela baixa a barra vai para o fim do texto e ninguém a acha: a ação sobe para cá. */}
+        <div className={styles.lowAction}>
+          <Main {...parts} />
+        </div>
         <OtherAnswers {...parts} />
         <Changes {...parts} isArriving={isArriving} />
         {!isArriving && (
-          <div>
-            <Keep visit={visit} hasCalendar={mainActionOf(appointment, moment) !== "calendar"} />
+          <Disclosure
+            // Trocou o link: o novo está aqui dentro, e quem trocou precisa dele agora.
+            key={String(visit.link.isNew)}
+            startsOpen={visit.link.isNew}
+            look="text"
+            open={words.link.more}
+            close={consent.readLess}
+          >
+            <Keep visit={visit} />
             <Private
               key={visit.answered}
               visit={visit}
               canHide={!visit.isHidden && ["draft", "sent"].includes(moment.intake)}
             />
-          </div>
+          </Disclosure>
         )}
       </div>
     ),
     ...said(visit.status),
-    action: visit.hasLanded ? (
-      <div className={styles.arriving}>
+    action: (
+      <div className={classes(styles.barAction, visit.hasLanded && styles.arriving)}>
         <Main {...parts} />
       </div>
-    ) : (
-      <Main {...parts} />
     ),
   };
 }
@@ -73,7 +84,7 @@ export function Facts({ appointment, moment }: Part) {
   );
 }
 
-/** Mudar, cancelar e falar com alguém. Depois do prazo, uma linha diz por que só sobrou a conversa. */
+/** Mudar, cancelar, falar com alguém e pôr no calendário. Depois do prazo, uma linha diz por que só sobrou a conversa. */
 function Changes({ visit, appointment, moment, isArriving }: Part & { visit: Visit; isArriving: boolean }) {
   const { reschedule, cancel } = words;
   const { canChange, limit } = moment;
@@ -104,13 +115,14 @@ function Changes({ visit, appointment, moment, isArriving }: Part & { visit: Vis
             message={isTooLate ? words.changeMessage(appointment) : words.talkMessage(appointment)}
           />
         )}
+        {!isArriving && mainActionOf(appointment, moment) !== "calendar" && <Calendar visit={visit} look="text" />}
       </div>
       {limit && <p className={styles.limit}>{held(words.changeUntil(limit))}</p>}
     </div>
   );
 }
 
-/** Para celular emprestado e link que foi parar na mão errada. É raro: mora no fim e fala baixo. */
+/** Para celular emprestado e link que foi parar na mão errada. É raro: mora no fim, com o link. */
 function Private({ visit, canHide }: { visit: Visit; canHide: boolean }) {
   const { hide, wrongPerson } = words;
   const waitingFor = (what: Visit["waiting"], label: string) => (visit.waiting === what ? label : null);

@@ -10,6 +10,11 @@ export const NOW = "2027-01-12T12:10:00.000Z";
 vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) as never;
 Element.prototype.scrollIntoView ??= () => {};
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 globalThis.IntersectionObserver ??= class {
   observe() {}
   disconnect() {}
@@ -71,8 +76,11 @@ export async function mountFor(
 }
 
 /** Usa um hook sozinho e devolve sempre o que ele diz agora. */
-export async function mountHook<Input, Output>(
-  staff: Partial<StaffGateway>,
+export const mountHook = <Input, Output>(staff: Partial<StaffGateway>, hook: (input: Input) => Output, input: Input) =>
+  mountHookFor({ staff }, hook, input);
+
+export async function mountHookFor<Input, Output>(
+  gateways: Parameters<typeof mountFor>[0],
   hook: (input: Input) => Output,
   input: Input,
 ) {
@@ -81,11 +89,18 @@ export async function mountHook<Input, Output>(
     seen.now = hook(value);
     return null;
   }
-  const { paint, refresh } = await mount(staff, <Host value={input} />);
+  const { paint, refresh } = await mountFor(gateways, <Host value={input} />);
   return { now: () => seen.now!, refresh, give: (value: Input) => paint(<Host value={value} />) };
 }
 
 export const settle = (milliseconds = 0) => act(() => new Promise<void>((done) => setTimeout(done, milliseconds)));
+
+/** Quem pede espera até `open`: dá tempo de tocar de novo com o primeiro pedido no caminho. */
+export function gate() {
+  const waiting: { open?: () => void } = {};
+  const opened = new Promise<void>((open) => (waiting.open = open));
+  return { opened, open: () => waiting.open!() };
+}
 
 /** O servidor faz o que foi pedido, e a resposta se perde no caminho, tantas vezes. */
 export function losingAnswer<Input extends unknown[], Output>(method: (...input: Input) => Promise<Output>, times = 1) {

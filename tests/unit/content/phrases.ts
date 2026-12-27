@@ -38,6 +38,7 @@ const samples: Record<string, unknown[][]> = {
   "agenda.agenda.block.affected": amounts,
   "agenda.agenda.block.holiday": [["Tiradentes"]],
   "agenda.agenda.block.period": [[{ start: 540, end: 750 }]],
+  "agenda.agenda.block.tellWhom": [["Ana Paula Ribeiro"]],
   "agenda.agenda.day": [[day]],
   "agenda.agenda.fitIn.crosses.buffer": [[15]],
   "agenda.agenda.fitIn.done": [[patient, SLOT]],
@@ -97,6 +98,7 @@ const samples: Record<string, unknown[][]> = {
   "intake.intake.send": name,
   "notices.nearChangeMail": mails,
   "notices.notices.due": amounts,
+  "notices.notices.later": amounts,
   "notices.notices.openFor": [[patient]],
   "notices.notices.sendOn": [
     [day, day],

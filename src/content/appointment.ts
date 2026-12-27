@@ -46,6 +46,8 @@ export const appointment = {
   tooLate: "Está perto da hora. Para mudar, fale com o consultório.",
 
   link: {
+    /** O que se faz uma vez ou nunca. */
+    more: "Guardar ou trocar o link",
     saveToWhatsapp: "Guardar no meu WhatsApp",
     copy: "Copiar o link",
     copied: "Link copiado",
@@ -110,7 +112,7 @@ export const appointment = {
   },
 
   hide: {
-    open: "Esconder minhas respostas neste celular",
+    open: "Esconder minhas respostas neste aparelho",
     question: "Esconder agora? Para ver de novo, digite os 4 números.",
     confirm: "Esconder",
     keep: "Deixar à vista",

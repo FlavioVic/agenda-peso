@@ -112,6 +112,8 @@
   display: block;
   flex: none;
   width: 11rem;
+  max-width: 100%;
+  height: auto;
   border-radius: var(--corner);
 }
 
@@ -182,4 +184,17 @@
 
 .told:focus {
   outline: none;
+}
+
+/* Letra do sistema muito grande: as horas ficam lado a lado, e o botão desce. */
+@media (max-width: 18em) {
+  .period {
+    grid-template-columns: repeat(2, minmax(0, 6.5rem));
+  }
+
+  .period > button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 0;
+  }
 }

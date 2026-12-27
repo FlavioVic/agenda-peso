@@ -42,6 +42,13 @@
   }
 }
 
+/* Letra do sistema muito grande: as palavras do alto cairiam em cima da agenda clara. Sem mesa, como na tela do paciente. */
+@media (max-width: 18em) {
+  .desk {
+    display: none;
+  }
+}
+
 @media (forced-colors: active) {
   .desk {
     display: none;

@@ -126,7 +126,8 @@ export function useQueue(initial: NoticeView[]) {
   return {
     open,
     current,
-    amount: open.filter(isDue).length,
+    /** O mesmo número do menu, que só desconta depois de gravar: os dois mudam juntos. */
+    amount: initial.filter(isDue).length,
     /** Quantos já saíram da fila aqui: muda, e o foco vai para o próximo. */
     settled: settled.size,
     stepOf,

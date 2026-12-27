@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import type { Day, Minutes, Mode, PatientListItem, Slot, VisitKind, WeekView } from "@/application/contracts";
+import type { Day, Minutes, Mode, Slot, VisitKind, WeekView } from "@/application/contracts";
 import { agenda } from "@/content/agenda";
 import { parseName } from "@/domain/patient/name";
 import { parsePhone } from "@/domain/patient/phone";
 import { useGateway } from "@/features/shell";
 import { useAction } from "@/features/staff/shell";
+import type { Known } from "./called";
 import { checkFitIn, type Sketch } from "./sketch";
 
 const { errors } = agenda.fitIn;
@@ -19,7 +20,7 @@ export interface Newcomer {
 interface Written {
   query: string;
   /** Quem já tem ficha. */
-  known: PatientListItem | null;
+  known: Known | null;
   /** Quem ainda não tem. */
   newcomer: Newcomer | null;
   /** Nulo enquanto a pessoa não escolhe: vale o palpite. */
