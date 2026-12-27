@@ -23,3 +23,10 @@
   font-size: var(--text-hour);
   font-variant-numeric: tabular-nums;
 }
+
+/* Celular estreito ou letra grande: dois lado a lado sairiam da tela. */
+@media (max-width: 22.4em) {
+  .codes {
+    grid-template-columns: max-content;
+  }
+}

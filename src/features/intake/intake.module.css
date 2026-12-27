@@ -109,6 +109,13 @@
   outline: none;
 }
 
+/* Aberta, a pergunta deixa a barra com o dobro da altura: a resposta em foco não fica atrás dela. */
+@media (min-height: 30.01em) {
+  html:has(.leave[tabindex]) {
+    scroll-padding-bottom: 16rem;
+  }
+}
+
 .others {
   display: flex;
   flex-wrap: wrap;

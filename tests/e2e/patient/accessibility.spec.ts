@@ -1,10 +1,20 @@
 import type { Page } from "@playwright/test";
 import { hasNoBarrier } from "../support/axe";
 import { doublesTheLetter, fits } from "../support/fit";
-import { accepts, choose, choosesTime, mark, seesItSaved, unlocks, writesBirthDate } from "../support/patient-steps";
+import {
+  accepts,
+  answersOnlyWhatIsRequired,
+  choose,
+  choosesTime,
+  leavesForTheVisit,
+  mark,
+  seesItSaved,
+  unlocks,
+  writesBirthDate,
+} from "../support/patient-steps";
 import { ANA, anaBooked, NEXT_WEEK } from "../support/people";
 import { reads } from "../support/reading";
-import { test } from "../support/test";
+import { expect, test } from "../support/test";
 
 test("nenhuma barreira do primeiro toque até a consulta marcada, nem nas páginas de sistema", async ({ page }) => {
   await page.goto("/");
@@ -94,3 +104,48 @@ for (const [who, prepare] of [
     await fits(page);
   });
 }
+
+test("num celular de 320 px, Salvo fica na linha do nome, fora da foto", async ({ page, clinic }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const ana = await anaBooked(clinic, NEXT_WEEK);
+  await page.goto(await ana.link());
+  await reads(page, "Quinta, 12 de setembro, 14h");
+  await page.getByRole("link", { name: "Responder agora" }).click();
+  await unlocks(page, ANA.lastDigits);
+  await accepts(page);
+  await answersOnlyWhatIsRequired(page);
+  // Da décima em diante o andamento tem um número a mais.
+  for (const title of ["Tem comida que você não come?", "Faz alguma atividade física?"]) {
+    await reads(page, title);
+    await leavesForTheVisit(page);
+  }
+  await reads(page, "O que você come num dia comum?");
+  await page.getByRole("textbox", { name: "Manhã" }).fill("Café");
+  await page.getByRole("textbox", { name: "Almoço" }).focus();
+  await seesItSaved(page);
+  const name = (await page.getByRole("img", { name: "Agenda Peso" }).boundingBox())!;
+  const saved = (await page.getByText("Salvo", { exact: true }).boundingBox())!;
+  expect(saved.y).toBeLessThan(name.y + name.height);
+  await fits(page);
+});
+
+test("com a pergunta de sair aberta, a resposta em foco não fica atrás dela", async ({ page, clinic }) => {
+  const ana = await anaBooked(clinic, NEXT_WEEK);
+  await page.goto(await ana.link());
+  await reads(page, "Quinta, 12 de setembro, 14h");
+  await page.getByRole("link", { name: "Responder agora" }).click();
+  await unlocks(page, ANA.lastDigits);
+  await accepts(page);
+  await reads(page, "O que você quer alcançar?");
+  await page.getByRole("button", { name: "Sair" }).click();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.getByRole("checkbox").first().focus();
+  for (let left = (await page.getByRole("checkbox").count()) - 1; left > 0; left--) {
+    await page.keyboard.press("Tab");
+    const isInSight = await page.evaluate(() => {
+      const { left, top, width, height } = document.activeElement!.getBoundingClientRect();
+      return document.elementFromPoint(left + width / 2, top + height / 2) === document.activeElement;
+    });
+    expect(isInSight, await page.evaluate(() => document.activeElement!.closest("label")!.textContent)).toBe(true);
+  }
+});
