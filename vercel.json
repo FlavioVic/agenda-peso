@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["gru1"],
+  "buildCommand": "npm run build:hosting",
+  "crons": [{ "path": "/api/vitrine/renovar", "schedule": "0 7 * * *" }]
+}

@@ -5,7 +5,14 @@ import { calendarFile } from "./calendar";
 import type { Environment } from "./env";
 import { createMailer } from "./mail";
 import { intakeDocument } from "./pdf";
-import { createUnitOfWork, type Database, findProfessionalId, openDatabase, purgeExpired } from "./postgres";
+import {
+  createUnitOfWork,
+  createWaker,
+  type Database,
+  findProfessionalId,
+  openDatabase,
+  purgeExpired,
+} from "./postgres";
 import type { PurgeReport } from "./postgres";
 import { createCipher } from "./security/cipher";
 import { createPasswordHasher } from "./security/password-hasher";
@@ -22,6 +29,8 @@ export interface Server {
   /** Para o cookie do aparelho que já entrou. */
   deviceSigner: ValueSigner;
   purge(): Promise<PurgeReport>;
+  /** No começo de cada pedido: troca as conexões que morreram enquanto o servidor dormia. */
+  wake(): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -51,6 +60,7 @@ export async function openServer(environment: Environment, createLinks: (site: s
       policy: { requireTotp },
       deviceSigner: createValueSigner(lookupKey),
       purge: () => purgeExpired(db, clock.now()),
+      wake: createWaker(db),
       close: () => db.$client.end(),
     };
   } catch (error) {

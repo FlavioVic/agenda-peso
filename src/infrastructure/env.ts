@@ -1,3 +1,5 @@
+import { DEMO_ACCESS } from "@/fixtures/demo-access";
+import { fromHosting } from "./hosting";
 import { createMailer, type MailEnvironment } from "./mail";
 import { readKeys, type SecurityKeys } from "./security/keyring";
 
@@ -17,6 +19,8 @@ export interface Environment {
    * produção a resposta é obrigatória, seja qual for.
    */
   trustsProxy: boolean;
+  /** `SHOWCASE=1`: site aberto com pacientes inventados, replantado toda madrugada. Consultório de verdade não usa. */
+  showcase: { ownerUrl: string; staffPassword: string } | null;
 }
 
 type Variables = Record<string, string | undefined>;
@@ -29,7 +33,7 @@ export class EnvironmentError extends Error {
   }
 }
 
-export function readEnvironment(env: Variables): Environment {
+export function readEnvironment(variables: Variables): Environment {
   const problems: string[] = [];
   const attempt = <T>(read: () => T): T | null => {
     try {
@@ -40,6 +44,7 @@ export function readEnvironment(env: Variables): Environment {
     }
   };
 
+  const env = attempt(() => fromHosting(variables)) ?? variables;
   const isProduction = env["NODE_ENV"] === "production";
   const { SMTP_URL, MAIL_FROM, MAIL_TO } = env;
   const mail = { SMTP_URL, MAIL_FROM, MAIL_TO };
@@ -50,6 +55,8 @@ export function readEnvironment(env: Variables): Environment {
   const requireTotp = attempt(() => readSwitch(env, "REQUIRE_TOTP"));
   const trustsProxy = attempt(() => readSwitch(env, "TRUSTED_PROXY"));
 
+  const showcase = attempt(() => (readSwitch(env, "SHOWCASE") ? readShowcase(env) : null));
+
   // Sem saber, todas as visitas dividem um limite, e cinco senhas erradas de qualquer lugar trancam a entrada.
   if (isProduction && site?.protocol === "https:" && !env["TRUSTED_PROXY"]) {
     problems.push("Falta TRUSTED_PROXY: 1 com um proxy seu na frente, 0 sem nenhum.");
@@ -59,13 +66,13 @@ export function readEnvironment(env: Variables): Environment {
     throw new EnvironmentError(problems);
   }
   const isSecure = site.protocol === "https:";
-  return { isProduction, site: site.origin, isSecure, databaseUrl, keys, mail, requireTotp, trustsProxy };
+  return { isProduction, site: site.origin, isSecure, databaseUrl, keys, mail, requireTotp, trustsProxy, showcase };
 }
 
-function readDatabaseUrl(text: string | undefined): string {
-  if (!text) throw new Error("Falta DATABASE_URL.");
+function readDatabaseUrl(text: string | undefined, name = "DATABASE_URL"): string {
+  if (!text) throw new Error(`Falta ${name}.`);
   const isPostgres = URL.canParse(text) && /^postgres(ql)?:$/.test(new URL(text).protocol);
-  if (!isPostgres) throw new Error("DATABASE_URL precisa começar com postgres://.");
+  if (!isPostgres) throw new Error(`${name} precisa começar com postgres://.`);
   return text;
 }
 
@@ -81,6 +88,16 @@ function readSite(text: string | undefined, isProduction: boolean): URL {
     throw new Error("APP_URL precisa de https:// em produção.");
   }
   return url;
+}
+
+function readShowcase(env: Variables) {
+  const ownerUrl = readDatabaseUrl(env["DATABASE_OWNER_URL"], "DATABASE_OWNER_URL");
+  const staffPassword = env["STAFF_PASSWORD"] ?? "";
+  // A dos dados fictícios está no repositório: com ela, qualquer leitor do código abriria o painel do site.
+  if (staffPassword.length < 15 || staffPassword === DEMO_ACCESS.staff.password) {
+    throw new Error("STAFF_PASSWORD precisa de 15 letras ou mais, e não pode ser a do repositório.");
+  }
+  return { ownerUrl, staffPassword };
 }
 
 /** "true" ligaria a proteção na cabeça de quem escreveu e a deixaria desligada aqui. Melhor não subir. */

@@ -24,11 +24,13 @@ export const server: Server = {
     mail: {},
     requireTotp: false,
     trustsProxy: true,
+    showcase: null,
   },
   dependencies: deps,
   policy: { requireTotp: false },
   deviceSigner: createValueSigner(lookupKey),
   purge: vi.fn(),
+  wake: () => Promise.resolve(),
   close: async () => {},
 };
 export { clock };

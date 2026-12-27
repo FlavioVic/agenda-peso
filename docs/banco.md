@@ -46,7 +46,7 @@ Estas regras valem mesmo que o código da aplicação tenha um defeito, ou que a
 | dono      | `DATABASE_OWNER_URL` | migração, seed e scripts de manutenção |
 | aplicação | `DATABASE_URL`       | o produto rodando                      |
 
-A aplicação não muda tabela, não esvazia tabela e não apaga registro de prontuário. O que ela pode fazer em cada tabela está em [`grants.ts`](../src/infrastructure/postgres/grants.ts), e tabela nova sem linha ali derruba um teste. O servidor de produção não precisa conhecer o endereço do dono.
+A aplicação não muda tabela, não esvazia tabela e não apaga registro de prontuário. O que ela pode fazer em cada tabela está em [`grants.ts`](../src/infrastructure/postgres/grants.ts), e tabela nova sem linha ali derruba um teste. O servidor de produção não precisa conhecer o endereço do dono. A exceção é a [vitrine](no-ar.md#a-vitrine), que só tem paciente inventado.
 
 ## Comandos
 

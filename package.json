@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:hosting": "tsx scripts/install.ts && next build",
     "start": "next start",
     "demo": "vite demo",
     "demo:build": "vite build demo",

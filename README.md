@@ -78,8 +78,8 @@ art                  a mesa e os objetos, em Blender por código
 O domínio não importa nenhum pacote e não lê o relógio. `npm run lint:layers` falha se alguém furar uma camada. Para seguir uma marcação da tela até o banco, em sete passos, comece por [`docs/arquitetura.md`](docs/arquitetura.md#o-caminho-de-uma-marcação).
 
 ```bash
-npm run check        # tipos, lint, camadas e 1.930 testes de unidade
-npm run test:db      # 572 testes num Postgres de verdade: concorrência, permissões, prazos
+npm run check        # tipos, lint, camadas e 1.937 testes de unidade
+npm run test:db      # 578 testes num Postgres de verdade: concorrência, permissões, prazos
 npm run test:e2e     # 43 histórias no navegador, em celular e computador
 ```
 
@@ -90,7 +90,7 @@ O último pede `npx playwright install chromium` na primeira vez.
 - **Segundo fator obrigatório.** Ele existe, mas vem opcional para a demonstração abrir. Com paciente de verdade, use `REQUIRE_TOTP=1`: sem isso, uma senha só separa a internet de todas as anamneses.
 - **Advogado.** O texto do aceite, a guarda do prontuário e o atendimento a menor ainda não foram revisados. [O que perguntar](docs/privacidade.md#o-que-só-um-advogado-resolve).
 - **Nutricionista formado.** As opções das perguntas e os pontos de atenção são rascunho. São lembretes de leitura, não diagnóstico.
-- **Hospedagem.** Falta escolher onde roda, com HTTPS, os segredos fora do repositório e um agendador que chame `/api/avisos/despachar` a cada minuto. O servidor não sobe sem o nome e o CRN de quem atende, um contato para privacidade e `TRUSTED_PROXY`, que diz se há um proxy na frente. É essa chamada que manda os e-mails e apaga o que venceu.
+- **Hospedagem para consultório.** O site de demonstração sobe sozinho na Vercel com a Neon ([como](docs/no-ar.md)). Para atender gente, falta contratar um plano que chame `/api/avisos/despachar` a cada minuto: é essa chamada que manda os e-mails e apaga o que venceu. O servidor não sobe sem o nome e o CRN de quem atende, um contato para privacidade e `TRUSTED_PROXY`, que diz se há um proxy na frente.
 - **Cópia de segurança.** Não há nenhuma pronta. Precisa ser diária, cifrada, fora do servidor e com a restauração testada. A chave das respostas fica guardada em outro lugar: sem ela, a cópia não abre.
 - **Teste fora daqui.** Ninguém de fora tentou invadir, e o link ainda não foi aberto dentro do WhatsApp num celular de verdade.
 
@@ -113,6 +113,6 @@ O id está no endereço da ficha, no painel. A exclusão recusa quem tem prontu�
 
 ## Documentos
 
-[Arquitetura](docs/arquitetura.md) · [Banco](docs/banco.md) · [A mesa e a luz](docs/cena.md) · [Privacidade](docs/privacidade.md) · [Decisões](docs/decisoes) · [Licenças](docs/licencas.md)
+[Arquitetura](docs/arquitetura.md) · [Banco](docs/banco.md) · [A mesa e a luz](docs/cena.md) · [Privacidade](docs/privacidade.md) · [No ar](docs/no-ar.md) · [Decisões](docs/decisoes) · [Licenças](docs/licencas.md)
 
 As imagens desta página saem do produto rodando: `npx tsx docs/images/capture.ts` refaz todas.

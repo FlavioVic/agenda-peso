@@ -6,11 +6,13 @@ import { createLinks } from "./links";
 /** Em desenvolvimento cada mudança recarrega este arquivo, e uma variável daqui abriria dez conexões por vez. */
 const shared = globalThis as { agendaPeso?: Promise<Server> | undefined };
 
-export function getServer(): Promise<Server> {
+export async function getServer(): Promise<Server> {
   shared.agendaPeso ??= openServer(readEnvironment(process.env), createLinks).catch((error: unknown) => {
     // O banco pode voltar: a próxima visita tenta de novo.
     shared.agendaPeso = undefined;
     throw error;
   });
-  return shared.agendaPeso;
+  const server = await shared.agendaPeso;
+  await server.wake();
+  return server;
 }

@@ -31,6 +31,14 @@ export const APPLICATION_GRANTS: Record<string, Command[]> = {
   audit_log: ["select", "insert"],
 };
 
+/** Para o banco que chega só com o dono, como o da hospedagem. Rodar de novo troca a senha. */
+export async function ensureApplicationRole(db: Database, role: string, password: string): Promise<void> {
+  const [known] = await db.execute(sql`select 1 from pg_roles where rolname = ${role}`);
+  const command = sql.raw(known ? "alter role" : "create role");
+  // Comando de papel não aceita parâmetro. A senha só tem letra, número, - e _, conferidos na leitura do ambiente.
+  await db.execute(sql`${command} ${sql.identifier(role)} login password ${sql.raw(`'${password}'`)}`);
+}
+
 /** Pode rodar de novo a qualquer hora: tira tudo e devolve só o que está na lista. */
 export async function grantApplication(db: Database, role: string): Promise<void> {
   const application = sql.identifier(role);

@@ -1,5 +1,5 @@
-import { createHash, timingSafeEqual } from "node:crypto";
 import { openStaffDevice } from "@/app/_server/device-session";
+import { isScheduler } from "@/app/_server/scheduler";
 import { getServer } from "@/app/_server/server";
 import { dispatchOutbox } from "@/application/notices";
 import { codeOf, log } from "@/infrastructure/log";
@@ -9,17 +9,11 @@ const ROUTE = "/api/avisos/despachar";
 /** Uma limpeza por dia, seja qual for o ritmo do agendador. A conta fica no banco e vale para todos os servidores. */
 const DAILY = { max: 1, windowSeconds: 24 * 3600 };
 
-const digest = (text: string) => createHash("sha256").update(text).digest();
-
-/** O resumo iguala o tamanho dos dois lados, e a comparação leva o mesmo tempo com uma letra certa ou com todas. */
-const isAllowed = (header: string | null, secret: Buffer) =>
-  timingSafeEqual(digest(header ?? ""), digest(`Bearer ${secret.toString("hex")}`));
-
 /** O agendador do servidor chama a cada minuto: manda os e-mails ao nutricionista e apaga o que venceu. */
 export async function POST(request: Request): Promise<Response> {
   const server = await getServer();
   // Sem limite de tentativas: o segredo tem 32 bytes sorteados, e trancar aqui deixaria qualquer um calar os avisos.
-  if (!isAllowed(request.headers.get("authorization"), server.environment.keys.schedulerSecret)) {
+  if (!isScheduler(request, server.environment)) {
     return reply(401, { error: "unauthorized" });
   }
   const { origin } = await openStaffDevice(server);

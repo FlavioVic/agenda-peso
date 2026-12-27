@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { drizzle, type PostgresJsDatabase, type PostgresJsTransaction } from "drizzle-orm/postgres-js";
 import type { ExtractTablesWithRelations } from "drizzle-orm";
 import postgres from "postgres";
@@ -32,4 +33,36 @@ export function openDatabase(url: string, { max = 10, hasTimeLimit = true, onQue
     onnotice: () => {},
   });
   return drizzle({ client, ...(onQuery && { logger: { logQuery: onQuery } }) });
+}
+
+/** Parado por mais que isto, o banco da hospedagem pode ter dormido e soltado as conexões. */
+const NAP = 10_000;
+const ATTEMPTS = 3;
+
+/**
+ * Servidor que congela entre visitas acorda com conexões mortas na mão, e a primeira pessoa veria um erro. Antes de
+ * trabalhar, uma consulta à toa descobre isso: repetir a consulta à toa não repete marcação de ninguém.
+ */
+export function createWaker(db: Database, now: () => number = Date.now): () => Promise<void> {
+  let usedAt = now();
+  let waking: Promise<void> | null = null;
+
+  const knock = async () => {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        await db.execute(sql`select 1`);
+        return;
+      } catch (error) {
+        if (attempt === ATTEMPTS) throw error;
+      }
+    }
+  };
+
+  return async () => {
+    const slept = now() - usedAt > NAP;
+    usedAt = now();
+    // Quem chega junto espera a mesma resposta, em vez de pegar outra conexão morta.
+    if (slept) waking ??= knock().finally(() => (waking = null));
+    if (waking) await waking;
+  };
 }

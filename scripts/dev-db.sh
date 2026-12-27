@@ -73,6 +73,8 @@ do \$\$ begin
     create role $APP login password '$APP';
   end if;
 end \$\$;
+-- Na hospedagem o dono também cria o papel da aplicação. Aqui ele precisa poder o mesmo.
+alter role $OWNER createrole;
 SQL
 
 for name in dev test "$@"; do
