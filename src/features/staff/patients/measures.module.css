@@ -3,6 +3,10 @@
   font-size: var(--text-small);
 }
 
+.status:not(:empty) {
+  padding-bottom: var(--space-3);
+}
+
 .nothing {
   color: var(--ink-soft);
 }

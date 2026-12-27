@@ -222,6 +222,30 @@
   }
 }
 
+/* Com o painel ao lado numa janela estreita: "Primeira..." não diz nada, e o nome ganha a linha dela. */
+@container (max-width: 6.5rem) {
+  .visit .type {
+    display: none;
+  }
+
+  .visit .line:has(+ .type) {
+    height: auto;
+    padding-top: 0.125rem;
+  }
+
+  .visit .line:has(+ .type) .name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+  }
+
+  .reason {
+    inset-inline: 0.25rem;
+    hyphens: auto;
+  }
+}
+
 /* No tablet a hora é alta, e o nome cortado tem para onde ir. */
 @media (pointer: coarse) {
   @container (max-width: 12rem) {

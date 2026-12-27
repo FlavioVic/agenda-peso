@@ -131,8 +131,21 @@
     align-self: start;
   }
 
+  /* Duas linhas: quem e quando em cima, por que embaixo. Em quatro colunas aqui, todas se partiriam. */
+  .visit {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .asking {
+    grid-row: 2;
+    text-align: right;
+  }
+}
+
+@media (min-width: 88em) {
   .line {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.05fr) 4.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.98fr) minmax(0, 1.12fr) 4rem;
   }
 
   .reason,
@@ -151,7 +164,6 @@
 
   .asking {
     grid-column: 4;
-    text-align: right;
   }
 }
 

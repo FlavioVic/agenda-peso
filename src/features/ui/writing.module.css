@@ -34,9 +34,14 @@
 .measured {
   flex: none;
   width: auto;
-  min-width: var(--touch);
+  min-width: 1.5rem;
   max-width: 7ch;
   field-sizing: content;
+}
+
+/* Vazio, a unidade espera no começo da linha: no meio dela, parece solta. */
+.measured[value=""] {
+  margin-right: -1.5rem;
 }
 
 .unit {

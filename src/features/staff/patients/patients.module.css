@@ -177,7 +177,7 @@
 }
 
 /* O telefone só entra quando cabe sem partir o dia em duas linhas. */
-@media (min-width: 64em) {
+@media (min-width: 80em) {
   .line {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr) 9.5rem;
   }

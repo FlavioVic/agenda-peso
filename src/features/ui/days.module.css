@@ -9,7 +9,7 @@
 /* Onde não há margem para as setas morarem do lado de fora, quem usa abre uma aqui dentro. */
 @media (hover: hover) and (min-width: 44em) {
   .frame {
-    margin-inline: var(--arrow-room, 0);
+    margin-inline: var(--arrow-room, 0) var(--later-room, var(--arrow-room, 0));
   }
 }
 

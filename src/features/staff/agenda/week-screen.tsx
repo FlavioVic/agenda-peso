@@ -136,12 +136,14 @@ export function WeekScreen({ initial }: ScreenProps<"WeekScreen">) {
       actions={
         <>
           <Turns monday={monday} current={mondayOf(now.day)} onTurn={turn} />
-          <Button look="quiet" onClick={() => show(blankFitIn())}>
-            {words.fitIn.open}
-          </Button>
-          <Button look="quiet" onClick={() => show({ name: "newBlock" })}>
-            {words.block.open}
-          </Button>
+          <div className={styles.pair}>
+            <Button look="quiet" onClick={() => show(blankFitIn())}>
+              {words.fitIn.open}
+            </Button>
+            <Button look="quiet" onClick={() => show({ name: "newBlock" })}>
+              {words.block.open}
+            </Button>
+          </div>
         </>
       }
     >

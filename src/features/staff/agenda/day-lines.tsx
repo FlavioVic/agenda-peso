@@ -74,8 +74,10 @@ function Line({ line, agenda: { day, blocks }, progress, onEmpty, onVisit, onBlo
         <button {...shared} data-cell={visitKey(line.appointment.id)} onClick={() => onVisit(line.appointment.id)}>
           <span className={styles.hour}>{clock(line.start)}</span>
           <span className={styles.name}>{line.appointment.patient.name}</span>
-          <span className={styles.detail}>{appointmentWords.type(line.appointment.kind, line.appointment.mode)}</span>
-          <span className={styles.aside}>{situationOf(line.appointment)}</span>
+          <span className={styles.about}>
+            <span className={styles.detail}>{appointmentWords.type(line.appointment.kind, line.appointment.mode)}</span>
+            <span className={styles.aside}>{situationOf(line.appointment)}</span>
+          </span>
           {blocks.some((block) => overlaps(block, line)) && <span className={styles.blocked}>{words.insideBlock}</span>}
         </button>
       )}

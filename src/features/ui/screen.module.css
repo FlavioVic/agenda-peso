@@ -101,6 +101,8 @@
   .screen {
     --side: 6vw;
     --column: 26.25rem;
+    /* Medida da coluna, que é de 40vw: "30 de dezembro, 8h30" cabe em uma linha em qualquer janela. */
+    --text-question: clamp(1.875rem, 3.9vw, 3.25rem);
   }
 
   /* Tela de ler e responder: ao lado de uma mesa grande, letra de formulário some. Ela cresce com a altura que houver. */
@@ -131,6 +133,13 @@
   .content {
     max-width: var(--column);
     margin-top: var(--space-6);
+  }
+}
+
+/* Janela estreita: a agenda começa logo depois da coluna, e a seta dos dias cairia em cima do papel. */
+@media (min-width: 44em) and (max-width: 74em) and (min-aspect-ratio: 1/1) {
+  .screen {
+    --later-room: 1.75rem;
   }
 }
 

@@ -14,7 +14,7 @@ interface PanelProps {
 }
 
 /** A partir daqui o painel cabe ao lado da semana. O mesmo número está em `week-screen.module.css`. */
-const BESIDE = "(min-width: 68em)";
+const BESIDE = "(min-width: 64em)";
 
 /** O que se abre ao lado da semana. No celular toma o lugar do dia, e nunca fica por cima dele. */
 export function Panel({ title, about, onClose, children }: PanelProps) {

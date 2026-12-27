@@ -40,7 +40,7 @@ interface ScreenProps {
 export function Screen(props: ScreenProps) {
   const { id, direction, title, hint, progress, saved, exit, children } = props;
   const { back, leave, action, status, hasField, isRoomy, onSubmit } = props;
-  const { end, isStuck } = useStuck();
+  const { end, isStuck } = useStuck(id);
   const ignoreSecondTap = useSecondTap(id);
   const submit = (event: FormEvent) => {
     event.preventDefault();

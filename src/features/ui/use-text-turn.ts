@@ -23,7 +23,8 @@ export function useTextTurn(id: string, children: ReactNode) {
   const [isQuick, setQuick] = useState(false);
 
   if (current.id !== id) {
-    setLeaving(current);
+    // Rolada, a página volta ao alto num quadro só: as palavras antigas reapareceriam lá, por cima da ação.
+    setLeaving(window.scrollY > 0 ? null : current);
     setCurrent({ id, children });
     setTurns(turns + 1);
     setQuick(isRecent);

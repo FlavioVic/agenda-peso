@@ -15,6 +15,7 @@ import { Link, paths, useNavigation } from "@/features/shell";
 import { called } from "@/features/staff/agenda/called";
 import { Page } from "@/features/staff/shell";
 import { Button, ButtonLink, Disclosure, Section, Unfold } from "@/features/ui";
+import { tie } from "@/features/ui/tie";
 import { EditPerson } from "./edit-person";
 import { History } from "./history";
 import { Measures } from "./measures";
@@ -129,7 +130,7 @@ function Next({ next }: { next: StaffAppointment }) {
       <h2 id="next-visit" className={styles.label}>
         {words.next}
       </h2>
-      <p className={styles.when}>{visitWords.when(next)}</p>
+      <p className={styles.when}>{tie(visitWords.when(next))}</p>
       <p className={styles.soft}>{appointmentWords.type(kind, mode)}</p>
       {kind === "first" && intake !== "sent" && <p className={styles.soft}>{visitWords.report.missing[intake]}</p>}
       <div className={styles.open}>

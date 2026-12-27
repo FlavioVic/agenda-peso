@@ -35,6 +35,12 @@
   gap: var(--space-1);
 }
 
+/* Quando não cabem ao lado das setas, descem as duas. */
+.pair {
+  display: flex;
+  gap: var(--space-5);
+}
+
 .turn {
   display: grid;
   place-items: center;
@@ -76,7 +82,7 @@
   }
 }
 
-@media (min-width: 68em) {
+@media (min-width: 64em) {
   .table {
     gap: 0;
     transition:

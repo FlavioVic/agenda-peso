@@ -24,7 +24,8 @@
 
 .how {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  /* Lado a lado só quando "Balança e fita do consultório" cabe inteiro. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: var(--space-1) var(--space-6);
 }
 
@@ -45,8 +46,7 @@
 }
 
 @media (min-width: 40em) {
-  .person,
-  .how {
+  .person {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
