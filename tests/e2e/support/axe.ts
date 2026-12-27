@@ -6,7 +6,12 @@ export async function hasNoBarrier(page: Page) {
   // Texto no meio da entrada ainda está meio transparente, e o axe mediria isso como falta de contraste.
   await page.evaluate(async () => {
     await new Promise((next) => requestAnimationFrame(next));
-    const arriving = document.getAnimations().filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity);
+    // A que não tem fim fica de fora, e a que anda com a rolagem também: ela não acaba sozinha.
+    const arriving = document
+      .getAnimations()
+      .filter(
+        ({ effect, timeline }) => timeline === document.timeline && effect?.getComputedTiming().endTime !== Infinity,
+      );
     await Promise.allSettled(arriving.map(({ finished }) => finished));
   });
   // O axe traz a própria cópia dos tipos do Playwright, de outra versão.

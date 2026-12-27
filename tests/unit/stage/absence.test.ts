@@ -23,7 +23,7 @@ describe("a cena que não veio", () => {
     show({ scene: "goals", minutes: 480 });
     run(1100);
     show({ scene: "obstacles", minutes: 600 });
-    const frames = run(500);
+    const frames = run(900);
     for (const { table: side, arriving } of frames) {
       expect([side.power, side.air, arriving?.power ?? 1]).toEqual([1, 1, 1]);
     }

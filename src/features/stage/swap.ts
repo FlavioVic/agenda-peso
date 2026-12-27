@@ -2,7 +2,7 @@ import { DURATION, lookAt, type ChangeKind, type ChangeLook } from "./change";
 import { emptyFor, type Placed } from "./placed";
 
 /** Quanto a mesa de antes espera pela cena nova antes de dar lugar à pedra vazia. */
-const PATIENCE = 200;
+const PATIENCE = 600;
 const HURRY = 2.5;
 /** Nem a pedra veio: quanto insistir na cena antes de tentar a pedra outra vez. */
 const INSIST = 1000;
