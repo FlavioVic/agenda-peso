@@ -7,7 +7,7 @@ Agenda e anamnese para consultório de nutrição. O paciente escolhe a hora, e 
 Para ver o produto inteiro na sua máquina, com pacientes fictícios, basta o Node 22:
 
 ```bash
-git clone https://github.com/flaviovic/veronese.git agenda-peso && cd agenda-peso
+git clone https://github.com/FlavioVic/agenda-peso.git && cd agenda-peso
 npm ci
 npm run demo
 ```
