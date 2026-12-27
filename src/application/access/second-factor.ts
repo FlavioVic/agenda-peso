@@ -78,7 +78,7 @@ export function createSecondFactorMethods(
         await repositories.audit.append(trail.allowed(current.id));
         return ok(await forgetOtherDevices(repositories, current.id, now));
       });
-      if (!confirmed.ok) return confirmed;
+      if (!confirmed.ok) return trail.deny(current.id);
       await counted.value.giveBack();
       await rememberDevice(session, deps, { bornAt: confirmed.value, own: false });
       return ok({ recoveryCodes });

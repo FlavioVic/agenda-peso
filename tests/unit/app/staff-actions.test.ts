@@ -101,11 +101,22 @@ describe("o que a ação devolve", () => {
   });
 
   it("a linha do log leva o mesmo número que a trilha de acesso", async () => {
-    newRequest({ cookies: { [SESSION]: await signIn() }, headers: { "x-request-id": "pedido-7" } });
+    const requestId = "5fc0c729-2961-4dc6-9ed4-307d96d7553f";
+    newRequest({ cookies: { [SESSION]: await signIn() }, headers: { "x-request-id": requestId } });
     vi.mocked(log).mockClear();
     await actions.changePassword({ current: "chute", next: PASSWORD });
-    expect(log).toHaveBeenCalledWith(expect.objectContaining({ route: "changePassword", requestId: "pedido-7" }));
+    expect(log).toHaveBeenCalledWith(expect.objectContaining({ route: "changePassword", requestId }));
     const [entry] = await server.dependencies.unitOfWork.run(({ audit }) => audit.recent(1));
-    expect(entry).toMatchObject({ action: "password_changed", outcome: "denied", requestId: "pedido-7" });
+    expect(entry).toMatchObject({ action: "password_changed", outcome: "denied", requestId });
+  });
+
+  it("o que alguém de fora escreve no número do pedido não entra no log nem na trilha, que não se apaga", async () => {
+    newRequest({ headers: { "x-request-id": "Lívia Prado 11 99999-0000" } });
+    vi.mocked(log).mockClear();
+    await actions.patient("9e4da000-0000-4000-8001-000000000003");
+    expect(JSON.stringify(vi.mocked(log).mock.calls)).not.toContain("Lívia");
+    const [entry] = await server.dependencies.unitOfWork.run(({ audit }) => audit.recent(1));
+    expect(entry).toMatchObject({ action: "patient_read", outcome: "denied" });
+    expect(entry!.requestId).not.toContain("Lívia");
   });
 });

@@ -41,7 +41,8 @@ describe("segundo fator", () => {
     expect(await reception.confirmTotp("000000")).toEqual({ ok: false, error: "wrong" });
     expect(await open("celular").enter()).toEqual({ ok: true, value: "signed_in" });
     const denied = (await trail()).filter(({ action }) => action === "second_factor_on");
-    expect(denied).toMatchObject([{ outcome: "denied" }, { outcome: "denied" }]);
+    // As duas senhas e o código: cada tentativa deixa a sua linha.
+    expect(denied.map(({ outcome }) => outcome)).toEqual(["denied", "denied", "denied"]);
   });
 
   it("senha errada para ligar trava com hora para voltar", async () => {

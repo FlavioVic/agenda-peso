@@ -14,8 +14,16 @@ const COOKIES = {
   knownDevice: "ap_conhecido",
 } as const;
 
-/** Quem escreve é o proxy.ts, por cima do que vier de fora. */
-export const REQUEST_ID = "x-request-id";
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+/**
+ * Quem escreve é o proxy.ts, por cima do que vier de fora. Nem todo endereço passa por ele, e isto vai para o log e para
+ * a trilha, que não se apaga: o que não tem a forma dele não entra.
+ */
+export function readRequestId(sent: Pick<Headers, "get">): string | null {
+  const id = sent.get("x-request-id");
+  return id !== null && UUID.test(id) ? id : null;
+}
 
 async function originOf({ environment, dependencies }: Server): Promise<Origin> {
   const sent = await headers();
@@ -27,7 +35,7 @@ async function originOf({ environment, dependencies }: Server): Promise<Origin> 
       trustProxy: environment.trustsProxy,
     }),
     device: describeDevice(sent.get("user-agent")),
-    requestId: sent.get(REQUEST_ID) ?? dependencies.ids.next(),
+    requestId: readRequestId(sent) ?? dependencies.ids.next(),
   };
 }
 
