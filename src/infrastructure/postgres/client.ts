@@ -54,6 +54,8 @@ export function createWaker(db: Database, now: () => number = Date.now): () => P
         return;
       } catch (error) {
         if (attempt === ATTEMPTS) throw error;
+        // Se uma morreu, as outras também: um toque em cada uma, ao mesmo tempo, troca todas.
+        await Promise.allSettled(Array.from({ length: db.$client.options.max }, () => db.execute(sql`select 1`)));
       }
     }
   };

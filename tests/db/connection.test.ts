@@ -17,12 +17,15 @@ test("o Postgres dos testes tem o que o produto exige: versão 16 e btree_gist",
 });
 
 test("depois de um sono em que o banco soltou as conexões, a primeira visita não vê erro", async () => {
-  const db = openDatabase(process.env.TEST_DATABASE_URL!, { max: 3 });
+  // Tantas conexões quanto o site abre: descobrir uma morta não basta, tem de trocar todas.
+  const db = openDatabase(process.env.TEST_DATABASE_URL!);
   let now = 0;
   const wake = createWaker(db, () => now);
   try {
     const pids = await Promise.all(
-      [1, 2, 3].map(() => db.execute<{ pid: number }>(query`select pg_backend_pid() as pid, pg_sleep(0.05)`)),
+      Array.from({ length: 10 }, () =>
+        db.execute<{ pid: number }>(query`select pg_backend_pid() as pid, pg_sleep(0.05)`),
+      ),
     );
     for (const [row] of pids) await sql`select pg_terminate_backend(${row!.pid})`;
     now = 60_000;
