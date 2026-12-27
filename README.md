@@ -78,9 +78,9 @@ art                  a mesa e os objetos, em Blender por código
 O domínio não importa nenhum pacote e não lê o relógio. `npm run lint:layers` falha se alguém furar uma camada. Para seguir uma marcação da tela até o banco, em sete passos, comece por [`docs/arquitetura.md`](docs/arquitetura.md#o-caminho-de-uma-marcação).
 
 ```bash
-npm run check        # tipos, lint, camadas e 1.848 testes de unidade
+npm run check        # tipos, lint, camadas e 1.930 testes de unidade
 npm run test:db      # 572 testes num Postgres de verdade: concorrência, permissões, prazos
-npm run test:e2e     # 30 histórias no navegador, em celular e computador
+npm run test:e2e     # 43 histórias no navegador, em celular e computador
 ```
 
 O último pede `npx playwright install chromium` na primeira vez.

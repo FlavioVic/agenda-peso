@@ -43,7 +43,7 @@ const JOBS: Record<string, (studio: Studio) => Promise<void>> = {
 
   async celular(studio) {
     const page = await studio.open("/", PHONE);
-    await chooseTime(page, DAY, "10h30");
+    await chooseTime(page, DAY, "9h30");
     await shoot(page, "celular-marcar");
     await book(page);
     await answerUntilMedication(page);
