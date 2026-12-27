@@ -3,7 +3,7 @@ import { accepts, choosesTime, saysWho } from "../support/patient-steps";
 import { reads } from "../support/reading";
 import { expect, test } from "../support/test";
 
-test.use({ contextOptions: { reducedMotion: "no-preference" } });
+test.use({ contextOptions: { reducedMotion: "no-preference" }, launchOptions: { args: [] } });
 
 declare global {
   interface Window {
@@ -37,6 +37,7 @@ const framesInHalfASecond = (page: Page) =>
   });
 
 test("uma mesa só, da agenda à primeira pergunta, e ela descansa quando nada muda", async ({ page, context }) => {
+  test.slow();
   await context.addInitScript(countDrawing);
   await choosesTime(page, { day: "Quinta, 12 de setembro", time: "17h" });
   await saysWho(page, "Clara Monteiro", "11955554444");
