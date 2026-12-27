@@ -3,6 +3,7 @@ import postgres from "postgres";
 
 export const UNIQUE_VIOLATION = "23505";
 export const EXCLUSION_VIOLATION = "23P01";
+export const DEADLOCK = "40P01";
 
 /**
  * O que sai daqui quando o Postgres recusa um comando. O erro original traz os valores na mensagem, no `detail`

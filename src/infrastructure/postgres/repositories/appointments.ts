@@ -2,7 +2,7 @@ import { and, asc, count, desc, eq, gte, lte, sql } from "drizzle-orm";
 import type { AppointmentChange, AppointmentRepository, Change } from "@/application/ports";
 import { fail, ok } from "@/domain/result";
 import type { AppointmentStatus, Slot } from "@/domain/scheduling/types";
-import { EXCLUSION_VIOLATION, violates } from "../errors";
+import { DEADLOCK, EXCLUSION_VIOLATION, violates } from "../errors";
 import { appointmentChanges, appointments, patients } from "../schema";
 import { selectAppointments, toAppointment, withAppointments } from "./appointment-records";
 import type { Scope } from "./scope";
@@ -57,7 +57,8 @@ export function createAppointmentRepository(scope: Scope): AppointmentRepository
             .where(isOne(id)),
         );
       } catch (error) {
-        if (violates(error, EXCLUSION_VIOLATION)) return fail("slot_taken");
+        // Sem a trava da agenda, dois que chegam juntos podem esperar um pelo outro: o banco solta um, e a hora é do outro.
+        if (violates(error, EXCLUSION_VIOLATION) || violates(error, DEADLOCK)) return fail("slot_taken");
         throw error;
       }
       await record(id, "rescheduled", change, to);
