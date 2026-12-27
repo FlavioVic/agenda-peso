@@ -3,7 +3,7 @@ import type { Agenda, Booked } from "@/domain/scheduling/agenda";
 import { staffDays } from "@/domain/scheduling/availability";
 import { nationalHolidays } from "@/domain/scheduling/holidays";
 import { openingOn } from "@/domain/scheduling/openings";
-import { addDays, compareSlots, DAY_MINUTES, instantOf, slotAt } from "@/domain/scheduling/time";
+import { addDays, compareSlots, DAY_MINUTES, instantOf, slotAt, weekdayOf } from "@/domain/scheduling/time";
 import type { Block, Day, Instant, Minutes, Period, Slot, VisitKind } from "@/domain/scheduling/types";
 import { fixtureId } from "./ids";
 import { practiceSettings } from "./practice";
@@ -30,13 +30,20 @@ export interface Planner {
   hold(slot: Slot, kind: VisitKind): Slot;
 }
 
+export interface PlannerOptions {
+  /** Atende hoje mesmo que seja domingo ou feriado, com o expediente de segunda. */
+  opensToday?: boolean;
+}
+
 /** Quem decide se a hora está livre é o domínio, com a mesma conta que o produto faz. */
-export function createPlanner(now: Instant): Planner {
+export function createPlanner(now: Instant, { opensToday = false }: PlannerOptions = {}): Planner {
   const today = slotAt(now);
-  const holidays = yearsAround(today.day).map((year) => ({ year, blocks: holidayBlocks(year) }));
+  const isKept = ({ fromDay }: Block) => !(opensToday && fromDay === today.day);
+  const holidays = yearsAround(today.day).map((year) => ({ year, blocks: holidayBlocks(year).filter(isKept) }));
   const settings = settingsWithRoomForNext(
     now,
     holidays.flatMap(({ blocks }) => blocks),
+    opensToday ? [weekdayOf(today.day)] : [],
   );
   const agenda: Agenda = { rules: settings.rules, blocks: holidays.flatMap(({ blocks }) => blocks), appointments: [] };
   const next = findNext(agenda, now);
@@ -76,8 +83,8 @@ function freeStarts(agenda: Agenda, day: Day, duration: Minutes): Minutes[] {
 }
 
 /** O almoço muda de lugar quando esconderia a próxima consulta. */
-function settingsWithRoomForNext(now: Instant, blocks: Block[]): Settings {
-  const options = PAUSES.map(practiceSettings);
+function settingsWithRoomForNext(now: Instant, blocks: Block[], openWeekdays: number[]): Settings {
+  const options = PAUSES.map((pause) => practiceSettings(pause, openWeekdays));
   const hasRoom = ({ rules }: Settings) => soonStarts({ rules, blocks, appointments: [] }, now, "return").length > 0;
   return options.find(hasRoom) ?? options[0]!;
 }

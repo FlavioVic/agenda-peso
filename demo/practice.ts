@@ -1,6 +1,8 @@
 import type { Clock, Dependencies, Links, Origin } from "@/application/ports";
 import { calendarFile, createPatientUseCases, openPrivateLink } from "@/application/patient-use-cases";
 import { createIntakePdf, createStaffUseCases } from "@/application/staff-use-cases";
+import { openingOn } from "@/domain/scheduling/openings";
+import { slotAt } from "@/domain/scheduling/time";
 import type { Instant } from "@/domain/scheduling/types";
 import { paths, type Gateways, type Path } from "@/features/shell";
 import { createClinic, DEMO_ACCESS, plantClinic } from "@/fixtures";
@@ -58,7 +60,7 @@ export function createPractice({ storage, clock, address, shareable = address, v
 
   /** O painel já nasce aberto neste aparelho. Depois de sair, a entrada pede a senha como em qualquer lugar. */
   async function open() {
-    const planted = await plantClinic(deps, createClinic(deps.clock.now()));
+    const planted = await plantClinic(deps, clinicAt(deps.clock.now()));
     if (planted) await gateways.staff.signIn({ password: DEMO_ACCESS.staff.password, trustDevice: true });
   }
 
@@ -69,10 +71,16 @@ export function createPractice({ storage, clock, address, shareable = address, v
   }
 
   /** Agenda de semanas atrás abriria com o dia vazio, e a gravada por outra versão pode nem abrir. */
-  const isFresh = (kept: Label | null) =>
-    kept?.version === version && Date.parse(deps.clock.now()) - Date.parse(kept.plantedAt) < WEEK;
+  async function start() {
+    const kept = label.read();
+    const now = deps.clock.now();
+    if (kept?.version !== version || Date.parse(now) - Date.parse(kept.plantedAt) >= WEEK) return restart();
+    // Gravada na sexta e reaberta no domingo: o dia estaria vazio. Mas consulta que a pessoa marcou não some por isso.
+    if (!opensOn(kept.plantedAt, now) && !(await gateways.patient.appointment())) return restart();
+    return open();
+  }
 
-  let ready = isFresh(label.read()) ? open() : restart();
+  let ready = start();
 
   return {
     gateways,
@@ -83,6 +91,15 @@ export function createPractice({ storage, clock, address, shareable = address, v
     calendarFile: calendarFile(deps, patientSession),
     intakePdf: createIntakePdf(deps, staffSession, policy),
   };
+}
+
+/** Atende no dia em que é aberto pela primeira vez, domingo e feriado também, para Hoje ter o que mostrar. */
+const clinicAt = (now: Instant) => createClinic(now, { opensToday: true });
+
+function opensOn(plantedAt: Instant, now: Instant): boolean {
+  const { settings, blocks, holidays } = clinicAt(plantedAt);
+  const calendar = { rules: settings.rules, blocks: [...blocks, ...holidays.flatMap((year) => year.blocks)] };
+  return openingOn(calendar, slotAt(now).day) !== null;
 }
 
 /** Quando e por qual versão o consultório foi gravado. Sem depósito não há o que lembrar: toda visita é a primeira. */

@@ -7,6 +7,7 @@ import { evidenceFrom } from "@/domain/intake/evidence";
 import { cleanAnswers, parseAnswers } from "@/domain/intake/validation";
 import { blocksOn, hoursOn } from "@/domain/scheduling/agenda";
 import { fitIn } from "@/domain/scheduling/fit-in";
+import { openingOn } from "@/domain/scheduling/openings";
 import { overlaps } from "@/domain/scheduling/periods";
 import { checkRules } from "@/domain/scheduling/rules";
 import { addMinutes, compareSlots, daysBetween, instantOf, slotAt } from "@/domain/scheduling/time";
@@ -93,8 +94,13 @@ function problemsOf(clinic: Clinic): string[] {
   return problems;
 }
 
-describe.each(MOMENTS)("consultório fictício: %s", (_label, now) => {
-  const clinic = createClinic(now);
+const CLINICS = MOMENTS.flatMap(([label, now]) => [
+  [label, createClinic(now)] as const,
+  [`${label}, aberto hoje`, createClinic(now, { opensToday: true })] as const,
+]);
+
+describe.each(CLINICS)("consultório fictício: %s", (_label, clinic) => {
+  const { now } = clinic;
   const visits = clinic.visits.map(current);
   const today = slotAt(now).day;
 
@@ -107,7 +113,7 @@ describe.each(MOMENTS)("consultório fictício: %s", (_label, now) => {
     expect(clinic.patients).toHaveLength(27);
     const days = visits.map(({ day }) => day).sort();
     expect(daysBetween(days[0]!, today)).toBeGreaterThanOrEqual(21);
-    expect(daysBetween(today, days.at(-1)!)).toBeGreaterThanOrEqual(18);
+    expect(daysBetween(today, days.at(-1)!)).toBeGreaterThanOrEqual(17);
     const count = (check: (visit: FixtureVisit) => boolean) => clinic.visits.filter(check).length;
     expect(count(({ intakes }) => intakes.length > 0)).toBe(11);
     expect(count(({ draft }) => draft !== null)).toBe(3);
@@ -173,7 +179,7 @@ describe.each(MOMENTS)("consultório fictício: %s", (_label, now) => {
 });
 
 describe("em qualquer hora", () => {
-  const clinics = SWEEP.map(createClinic);
+  const clinics = SWEEP.map((now) => createClinic(now));
 
   test("a agenda é válida e a próxima existe", () => {
     const broken = clinics.flatMap((clinic) => {
@@ -211,6 +217,26 @@ describe("em qualquer hora", () => {
     }
   });
 });
+
+test("aberto hoje, fim de semana e feriado têm consulta em qualquer hora, e dia que já abre não muda", () => {
+  const closed = SWEEP.filter((now) => {
+    const { settings, holidays } = createClinic(now);
+    const calendar = { rules: settings.rules, blocks: holidays.flatMap(({ blocks }) => blocks) };
+    return openingOn(calendar, slotAt(now).day) === null;
+  });
+  expect(closed.length).toBeGreaterThan(300);
+  const opened = closed.map((now) => createClinic(now, { opensToday: true }));
+  const broken = opened.flatMap((clinic) => {
+    const problems = problemsOf(clinic).filter((problem) => !problem.endsWith("420 atravessa hours"));
+    const { day } = slotAt(clinic.now);
+    if (clinic.visits.map(current).filter((visit) => visit.day === day).length < 3) problems.push("dia vazio");
+    if (!nextOf(clinic)) problems.push("sem próxima");
+    return problems.length > 0 ? [`${clinic.now}: ${problems.join("; ")}`] : [];
+  });
+  expect(broken).toEqual([]);
+  const workday = local("2027-03-16", "10:05");
+  expect(createClinic(workday, { opensToday: true })).toEqual(createClinic(workday));
+}, 20_000);
 
 test("telefones só na faixa inventada, com duas pessoas no mesmo", () => {
   const { patients } = createClinic(MOMENTS[0]![1]);

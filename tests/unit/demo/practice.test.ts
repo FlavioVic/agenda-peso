@@ -128,6 +128,35 @@ describe("consultório no navegador", () => {
     expect((await weekLater.gateways.staff.today()).next).not.toBeNull();
   });
 
+  test.each([
+    ["domingo", "2026-12-27T14:00:00.000Z"],
+    ["domingo à noite", "2026-12-27T23:30:00.000Z"],
+    ["Natal", "2026-12-25T13:00:00.000Z"],
+    ["ano-novo, de madrugada", "2027-01-01T03:30:00.000Z"],
+  ])("aberto pela primeira vez no %s, Hoje tem consultas", async (_label, now) => {
+    const { staff } = (await open({ clock: clockAt(now) })).gateways;
+    const { days } = await staff.week(slotAt(now).day);
+    const today = days.find(({ day }) => day === slotAt(now).day)!;
+    expect(today.items.filter((item) => "patient" in item).length).toBeGreaterThanOrEqual(3);
+    expect((await staff.today()).next).not.toBeNull();
+  });
+
+  test("reaberto num dia fechado recomeça, menos para quem já marcou", async () => {
+    const [friday, sunday] = ["2026-12-18T13:00:00.000Z", "2026-12-20T13:00:00.000Z"].map(clockAt);
+    const countToday = async ({ gateways: { staff } }: Practice) =>
+      (await staff.week("2026-12-20")).days.find(({ day }) => day === "2026-12-20")?.items.length ?? 0;
+
+    const untouched = createStorage();
+    await open({ storage: untouched, clock: friday! });
+    expect(await countToday(await open({ storage: untouched, clock: sunday! }))).toBeGreaterThan(0);
+
+    const booked = createStorage();
+    const { day } = await book(await open({ storage: booked, clock: friday! }));
+    const reopened = await open({ storage: booked, clock: sunday! });
+    await reopened.gateways.staff.signIn({ password: DEMO_ACCESS.staff.password, trustDevice: true });
+    expect(await findJoana(reopened, day)).toBeDefined();
+  });
+
   test("depósito que recusa tudo não atrapalha", async () => {
     const refuse = () => {
       throw new Error("SecurityError");

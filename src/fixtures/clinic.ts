@@ -7,7 +7,7 @@ import type { AppointmentStatus, Block, Day, Instant, Period, Slot } from "@/dom
 import { answersOnReturn, draftAnswers, sentAnswers } from "./answers";
 import { fixtureId } from "./ids";
 import { PEOPLE, PERSON_IDS, type PersonId, phoneOf } from "./people";
-import { createPlanner, type Planner } from "./planner";
+import { createPlanner, type Planner, type PlannerOptions } from "./planner";
 import { eveningOf, recently } from "./timeline";
 import { NEXT_CANDIDATES, type VisitPlan, visitPlans } from "./visits";
 
@@ -41,8 +41,8 @@ export interface Clinic {
   recentWorkdays: Day[];
 }
 
-export function createClinic(now: Instant): Clinic {
-  const planner = createPlanner(now);
+export function createClinic(now: Instant, options?: PlannerOptions): Clinic {
+  const planner = createPlanner(now, options);
   const visits = createVisits(now, planner);
   return {
     now,
