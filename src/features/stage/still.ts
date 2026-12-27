@@ -51,6 +51,9 @@ export function drawStill(canvas: HTMLCanvasElement, assets: string): Still | nu
   const steps = (now: number): WalkStep[] => {
     const position = hourPosition(now);
     const before = Math.floor(position);
+    // Do anoitecer em diante só a cor muda: o abajur não anda.
+    if (position > SUNSET)
+      return [{ cell: before, weight: 1, light: daylight(position).light, key: slotOf(before), sharp: 1 }];
     const edges = position === before ? [before] : [before, before + 1];
     return edges.map((cell) => ({
       cell,

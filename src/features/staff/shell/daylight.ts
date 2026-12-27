@@ -2,7 +2,7 @@ import type { Minutes } from "@/application/contracts";
 
 type Color = readonly [number, number, number];
 
-/** O papel da agenda em cada luz, medido na cena já pintada. */
+/** O papel da agenda em cada luz, medido na cena já pintada. Do pôr do sol em diante ele para antes, para a tinta ler. */
 const PAPER: readonly (readonly [Minutes, Color])[] = [
   [420, [229, 218, 199]],
   [540, [231, 224, 210]],
@@ -13,10 +13,11 @@ const PAPER: readonly (readonly [Minutes, Color])[] = [
   [840, [232, 222, 201]],
   [900, [231, 221, 198]],
   [930, [231, 220, 196]],
-  [1020, [235, 219, 186]],
-  [1050, [235, 217, 178]],
-  [1080, [235, 210, 168]],
-  [1110, [213, 189, 155]],
+  [1020, [230, 209, 171]],
+  [1050, [226, 197, 156]],
+  [1080, [222, 183, 146]],
+  [1110, [196, 186, 184]],
+  [1140, [212, 181, 146]],
 ];
 
 const NOON = 750;

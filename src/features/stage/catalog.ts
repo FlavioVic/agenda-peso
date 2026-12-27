@@ -1,5 +1,5 @@
 import type { Orientation } from "./framing";
-import { hourPosition, LAMP_AT, SUNSET } from "./light";
+import { hourPosition, NIGHT, SUNSET } from "./light";
 import { SUN } from "./light.generated";
 import { MANIFEST } from "./manifest.generated";
 import type { CellId, SceneId, StageState } from "./types";
@@ -36,7 +36,7 @@ export const hasWholeDay = (info: SceneInfo) => info.keys.length > SUNSET;
 export const posterKey = (info: SceneInfo): KeyHour => info.keys[0] ?? "lamp";
 
 /** Lugar de um quadro na linha do dia, e o caminho de volta. */
-export const keyPosition = (key: KeyHour) => (key === "lamp" ? LAMP_AT : hourPosition(key));
+export const keyPosition = (key: KeyHour) => (key === "lamp" ? NIGHT : hourPosition(key));
 export const keyAt = (position: number): KeyHour =>
   position > SUNSET ? "lamp" : (SUN[Math.round(position)]?.minutes ?? "lamp");
 

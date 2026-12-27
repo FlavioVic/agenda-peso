@@ -25,8 +25,9 @@ from lib.lights import HOURS, LAMP, entry
 QUIET_INK = "#a29c92"
 CONTRAST, PERCENTILE = 4.6, 99.9
 SCREENS = {"portrait": [(390, 844), (360, 640), (820, 1180)], "landscape": [(740, 360), (1440, 900), (1920, 1080)]}
-DAY_MEAN, LAMP_MEAN = (20, 34), (15, 34)
-LIGHT_BEHIND_TEXT = (10, 25)
+# Sunset and night are darker than day, but the stone still has to be seen on a dim screen.
+DAY_MEAN, DARK_MEAN = (20, 34), (8, 34)
+LIGHT_BEHIND_TEXT, NIGHT_BEHIND_TEXT = (10, 25), (5, 25)
 SHADOW_SCREENS = [(390, 844), (360, 800)]
 SHADOW_MARGIN_PX = 8
 KNOB_CM = 1.12
@@ -124,7 +125,7 @@ def check_shadow(module) -> list[str]:
 def check_picture(name: str, data: dict, view: Frame, when, opening: float) -> list[str]:
     problems, orientation = [], view.orientation
     picture = compose.picture(data, when, view, opening=opening)
-    low, high = LAMP_MEAN if when == LAMP else DAY_MEAN
+    low, high = DARK_MEAN if when in (HOURS[-1], LAMP) else DAY_MEAN
     for screen in SCREENS[orientation]:
         place = f"{name} {orientation} {when} on {screen[0]}x{screen[1]}"
         for what, area in text_on(view, screen).items():
@@ -138,8 +139,8 @@ def check_picture(name: str, data: dict, view: Frame, when, opening: float) -> l
         soft = cv2.GaussianBlur(luma, (0, 0), 0.5 / view.cm_per_px)
         dark, light = np.percentile(soft, [3, 97])
         # Shutters half closed leave no bars to look for.
-        least = LIGHT_BEHIND_TEXT[0] if opening == 1 else 0
-        if not least <= light - dark <= LIGHT_BEHIND_TEXT[1]:
+        least, most = NIGHT_BEHIND_TEXT if when == LAMP else LIGHT_BEHIND_TEXT
+        if not (least if opening == 1 else 0) <= light - dark <= most:
             problems.append(f"{place}: light and dark behind the text differ by {light - dark:.1f}")
         if when != LAMP and opening == 1 and not bar_crosses(when, view, area):
             problems.append(f"{place}: no bar of the window crosses the text")

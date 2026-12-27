@@ -234,8 +234,8 @@ export const SUN = [
     "minutes": 990,
     "azimuth": 30.4,
     "elevation": 35.5,
-    "sun": [4.924, 3.598, 1.866],
-    "sky": [1.926, 2.106, 2.523],
+    "sun": [4.8, 3.4, 1.65],
+    "sky": [1.85, 2.03, 2.45],
     "wall": 69.1,
     "leaves": 0.8,
     "edge": { "landscape": -10.5, "portrait": 9.9 },
@@ -246,8 +246,8 @@ export const SUN = [
     "minutes": 1020,
     "azimuth": 22.9,
     "elevation": 35.2,
-    "sun": [4.965, 3.525, 1.677],
-    "sky": [1.808, 1.964, 2.385],
+    "sun": [4.7, 2.95, 1.15],
+    "sky": [1.55, 1.75, 2.3],
     "wall": 66.5,
     "leaves": 0.79,
     "edge": { "landscape": -10.0, "portrait": 10.0 },
@@ -258,46 +258,55 @@ export const SUN = [
     "minutes": 1050,
     "azimuth": 15.5,
     "elevation": 35.0,
-    "sun": [5.062, 3.374, 1.384],
-    "sky": [1.62, 1.8, 2.304],
+    "sun": [4.1, 2.15, 0.63],
+    "sky": [1.12, 1.33, 1.98],
     "wall": 63.9,
     "leaves": 0.75,
     "edge": { "landscape": -9.5, "portrait": 10.0 },
     "veil": { "landscape": 0.191, "portrait": 0.163 },
-    "lift": { "landscape": 0.62, "portrait": 1.05 }
+    "lift": { "landscape": 0.75, "portrait": 1.2 }
   },
   {
     "minutes": 1080,
     "azimuth": 8.0,
     "elevation": 35.0,
-    "sun": [4.876, 2.868, 1.033],
-    "sky": [1.408, 1.6, 2.176],
+    "sun": [2.5, 0.95, 0.2],
+    "sky": [0.62, 0.82, 1.45],
     "wall": 61.3,
     "leaves": 0.65,
     "edge": { "landscape": -9.0, "portrait": 10.0 },
     "veil": { "landscape": 0.191, "portrait": 0.163 },
-    "lift": { "landscape": 0.62, "portrait": 1.05 }
+    "lift": { "landscape": 1.1, "portrait": 1.7 }
   }
 ] as const;
 
 /** The lamp, from `fromMinutes` on. */
 export const LAMP = {
   "fromMinutes": 1110,
+  "nightMinutes": 1140,
   "azimuth": 62.6,
   "elevation": 50,
-  "sun": [20.0, 12.0, 5.5],
-  "sky": [1.15, 1.28, 1.5],
+  "sun": [12.0, 6.0, 2.1],
+  "sky": [0.3, 0.41, 0.74],
   "wall": 90,
   "leaves": 0,
   "edge": { "landscape": 17, "portrait": 8 },
-  "veil": { "landscape": 0.218, "portrait": 0.306 },
-  "lift": { "landscape": 1.35, "portrait": 1.9 },
+  "veil": { "landscape": 0.1, "portrait": 0.14 },
+  "lift": { "landscape": 2.3, "portrait": 3.2 },
   "positionCm": [17, 28, 38],
   "pool": {
     "centerCm": [3.0, 1.0],
-    "innerCm": [7, 20],
-    "haloCm": [25, 33]
+    "innerCm": [2.5, 16.5],
+    "haloCm": [18, 30]
   }
+} as const;
+
+/** What changes in the lamp while the window is still blue. */
+export const DUSK = {
+  "sun": [4.6, 2.35, 0.85],
+  "sky": [1.0, 1.36, 2.45],
+  "veil": { "landscape": 0.12, "portrait": 0.17 },
+  "lift": { "landscape": 1.15, "portrait": 1.6 }
 } as const;
 
 /** A candle, multiplied by the `glow` layer. */

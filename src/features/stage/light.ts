@@ -1,5 +1,5 @@
 import type { Box, Orientation } from "./framing";
-import { CAMERA, LAMP, SUN, WINDOW } from "./light.generated";
+import { CAMERA, DUSK, LAMP, SUN, WINDOW } from "./light.generated";
 
 type Triple = readonly [number, number, number];
 
@@ -34,10 +34,13 @@ const FIRST = SUN[0].minutes;
 export const SUNSET = SUN.length - 1;
 /** O abajur fica depois do pôr do sol, com espaço para a luz do dia sair antes de ele acender. */
 export const LAMP_AT = SUNSET + 5;
+/** Com o abajur já aceso, o azul da janela ainda escurece até a noite fechada. */
+export const NIGHT = LAMP_AT + 1;
 
 /** Lugar de uma hora na linha do dia, contado em meias horas desde a primeira. */
 export function hourPosition(minutes: number): number {
-  if (minutes >= LAMP.fromMinutes) return LAMP_AT;
+  const night = (minutes - LAMP.fromMinutes) / (LAMP.nightMinutes - LAMP.fromMinutes);
+  if (night >= 0) return LAMP_AT + Math.min(1, night);
   return Math.min(SUNSET, Math.max(0, (minutes - FIRST) / HALF_HOUR));
 }
 
@@ -95,14 +98,23 @@ function sunAt(position: number): Light {
   };
 }
 
+/** O abajur aceso com um resto de céu na janela: 0 é o anoitecer, 1 é a noite. */
+const TWILIGHT: Light = { ...LAMP, ...DUSK };
+const lampAt = (t: number): Light => ({
+  ...LAMP,
+  ...mixShade(TWILIGHT, LAMP, t),
+  sun: mixTriple(TWILIGHT.sun, LAMP.sun, t),
+});
+
 /** A luz em qualquer ponto do dia. No escurecer, o sol sai por inteiro antes de o abajur acender. */
 export function daylight(position: number): Daylight {
   if (position <= SUNSET) return { light: sunAt(Math.max(0, position)), power: 1 };
-  if (position >= LAMP_AT) return { light: LAMP, power: 1 };
+  if (position >= NIGHT) return { light: LAMP, power: 1 };
+  if (position >= LAMP_AT) return { light: lampAt(position - LAMP_AT), power: 1 };
   const dusk = (position - SUNSET) / (LAMP_AT - SUNSET);
   const lastSun = sunAt(SUNSET);
   return {
-    light: { ...(dusk < 0.5 ? lastSun : LAMP), ...mixShade(lastSun, LAMP, smooth(dusk)) },
+    light: { ...(dusk < 0.5 ? lastSun : TWILIGHT), ...mixShade(lastSun, TWILIGHT, smooth(dusk)) },
     power: smooth(Math.abs(dusk * 2 - 1)),
   };
 }

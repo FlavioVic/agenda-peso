@@ -36,7 +36,7 @@ describe("a folha debaixo da mesma luz da mesa", () => {
     const warmth = (minutes: number) => channels(minutes)[0]! - channels(minutes)[2]!;
     expect(warmth(1050)).toBeGreaterThan(warmth(720) + 20);
     expect(channels(300)).toEqual(channels(420));
-    expect(channels(1300)).toEqual(channels(1110));
+    expect(channels(1300)).toEqual(channels(1140));
   });
 });
 

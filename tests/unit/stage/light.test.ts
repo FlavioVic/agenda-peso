@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { foliage, hash01 } from "@/features/stage/foliage";
 import { crop, density, textBox } from "@/features/stage/framing";
-import { daylight, hourPosition, LAMP_AT, pathTo, positionOn, SUNSET } from "@/features/stage/light";
-import { CAMERA, LAMP, SUN } from "@/features/stage/light.generated";
+import { daylight, hourPosition, LAMP_AT, NIGHT, pathTo, positionOn, SUNSET } from "@/features/stage/light";
+import { CAMERA, DUSK, LAMP, SUN } from "@/features/stage/light.generated";
 
 describe("a hora na linha do dia", () => {
   it("cada meia hora vale um passo, e o abajur vem depois do pôr do sol", () => {
@@ -21,6 +21,19 @@ describe("a hora na linha do dia", () => {
       expect(light.azimuth).toBeCloseTo(sun.azimuth, 6);
       expect(light.sun).toEqual(sun.sun.map((value) => expect.closeTo(value, 6)));
     }
+  });
+
+  it("às 18h30 o abajur acende com azul na janela, e às 19h já é noite", () => {
+    expect(hourPosition(1140)).toBe(NIGHT);
+    expect(hourPosition(1290)).toBe(NIGHT);
+    expect(daylight(LAMP_AT).light.sky).toEqual(DUSK.sky);
+    expect(daylight(NIGHT).light.sky).toEqual(LAMP.sky);
+  });
+
+  it("do meio da tarde até a noite o céu só escurece", () => {
+    const sky = [960, 990, 1020, 1050, 1080, 1140].map((minutes) => daylight(hourPosition(minutes)).light.sky[1]);
+    expect(sky).toEqual([...sky].sort((a, b) => b - a));
+    expect(sky.at(-1)).toBeLessThan((sky[0] ?? 0) / 4);
   });
 
   it("no escurecer o sol sai inteiro antes de o abajur acender, sem degrau no céu", () => {
@@ -81,7 +94,7 @@ describe("o caminho da luz", () => {
   const everyStep = Array.from({ length: SUNSET * 20 }, (_, index) => index / 20);
 
   it("vai e volta entre hora e caminho, sem buraco nem degrau", () => {
-    for (const position of [...everyStep, SUNSET, SUNSET + 2, LAMP_AT])
+    for (const position of [...everyStep, SUNSET, SUNSET + 2, LAMP_AT, NIGHT])
       expect(positionOn(pathTo(position))).toBeCloseTo(position, 6);
   });
 

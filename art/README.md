@@ -9,7 +9,7 @@ objects/ + scenes/ ──farm.py──> EXR por camada de luz ──export.py─
 | Arquivo | O que decide |
 |---|---|
 | `camera.json` | tamanho dos quadros, centímetros que cada um mostra, área do texto |
-| `light.json` | direção, altura e cor do sol a cada meia hora, abajur, vela, inclinação da borda da sombra, e quanto de janela (`veil`) e de céu (`lift`) sobra atrás do texto |
+| `light.json` | direção, altura e cor do sol a cada meia hora, abajur (`dusk` às 18h30, `lamp` da noite em diante), vela, inclinação da borda da sombra, e quanto de janela (`veil`) e de céu (`lift`) sobra atrás do texto |
 | `lib/stone.py` | a pedra, pintada em três mapas: cor, brilho e relevo |
 | `lib/lights.py`, `lib/passes.py` | uma luz por camada: `amb`, `key-<minutos>`, `key-lamp`, `glow`, `height` |
 | `lib/compose.py` | janela, folhagem, vidro, curva de tom, teto atrás do texto e grão. É a referência do shader |

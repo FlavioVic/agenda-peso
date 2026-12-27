@@ -283,6 +283,7 @@ def write_data() -> None:
             [
                 _typescript("SUN", LIGHT["sun"], "Light of each half hour. Angles in degrees, colours linear."),
                 _typescript("LAMP", LIGHT["lamp"], "The lamp, from `fromMinutes` on."),
+                _typescript("DUSK", LIGHT["dusk"], "What changes in the lamp while the window is still blue."),
                 _typescript("FLAME", flame, "A candle, multiplied by the `glow` layer."),
                 _typescript("CAMERA", camera, "Which centimetres of the table each picture covers."),
                 _typescript("WINDOW", window, "Shape of the window in lib/compose.py."),
