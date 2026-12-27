@@ -25,7 +25,7 @@ export interface Phone {
 }
 
 /** Um celular novo, sem nada guardado. */
-export async function openPhone(browser: Browser, { isCalm = false } = {}): Promise<Phone> {
+export async function openPhone(browser: Browser, { isCalm = false, isDrawing = true } = {}): Promise<Phone> {
   const context = await browser.newContext({
     ...PHONE,
     locale: "pt-BR",
@@ -33,7 +33,7 @@ export async function openPhone(browser: Browser, { isCalm = false } = {}): Prom
     reducedMotion: isCalm ? "reduce" : "no-preference",
   });
   // O tsx marca as funções com `__name`, que só existe do lado de cá.
-  await context.addInitScript({ content: `globalThis.__name = (named) => named; (${probe.toString()})()` });
+  await context.addInitScript({ content: `globalThis.__name = (named) => named; (${probe.toString()})(${isDrawing})` });
   const page = await context.newPage();
   page.setDefaultTimeout(30_000);
   const chrome = await context.newCDPSession(page);

@@ -26,7 +26,8 @@ declare global {
 
 type Shift = PerformanceEntry & { value: number; hadRecentInput: boolean };
 
-export function probe(): void {
+/** Com `isDrawing` falso a mesa faz todas as contas e só não pinta: sem placa de vídeo, pintar custa 100 ms por quadro. */
+export function probe(isDrawing: boolean): void {
   const seen: Seen = (window.seen = {
     paint: 0,
     largest: 0,
@@ -97,7 +98,7 @@ export function probe(): void {
   const sizes = new WeakMap<WebGLTexture, number>();
   gl.drawArrays = function (...asked) {
     seen.draws += 1;
-    drawArrays.apply(this, asked);
+    if (isDrawing) drawArrays.apply(this, asked);
   };
   gl.texStorage2D = function (...asked) {
     const [, , format, width, height] = asked;

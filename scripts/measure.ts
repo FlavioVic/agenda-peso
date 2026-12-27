@@ -2,10 +2,12 @@
  * Quanto custa abrir e usar o produto num celular de entrada, em 4G. Mede o que está montado, não o código:
  *
  *   npm run build && npm start            em um banco com `npm run db:seed -- --demo`
- *   npx tsx scripts/measure.ts [--url http://localhost:3000] [--runs 5]
+ *   npx tsx scripts/measure.ts [--url http://localhost:3000] [--runs 5] [--skip-drawing]
  *
- * Marca uma consulta por rodada. Sem placa de vídeo, quem desenha é o processador: o tempo entre quadros só serve para
- * comparar antes e depois na mesma máquina. Com outra coisa rodando nela, nenhum tempo vale: confira a carga no fim.
+ * Marca uma consulta por rodada. Sem placa de vídeo, quem desenha é o processador: a resposta ao toque e o tempo entre
+ * quadros só servem para comparar antes e depois na mesma máquina. Com `--skip-drawing` a mesa faz as contas e não pinta:
+ * é a resposta ao toque de um celular com placa, menos os poucos milissegundos dela. Com outra coisa rodando na máquina,
+ * nenhum tempo vale: confira a carga no fim.
  */
 import { loadavg } from "node:os";
 import { parseArgs } from "node:util";
@@ -14,12 +16,17 @@ import { chooseHour, settles, walkThrough } from "./measure/journey";
 import { openPhone, type Phone } from "./measure/phone";
 
 const { values } = parseArgs({
-  options: { url: { type: "string", default: "http://localhost:3000" }, runs: { type: "string", default: "5" } },
+  options: {
+    url: { type: "string", default: "http://localhost:3000" },
+    runs: { type: "string", default: "5" },
+    "skip-drawing": { type: "boolean", default: false },
+  },
 });
 const KB = 1024;
 /** Horas espalhadas pelo dia: o sol anda pouco, muito e volta. */
 const HOURS = [0.2, 1, 0, 0.8];
 const QUIET = 5000;
+const phoneOptions = { isDrawing: !values["skip-drawing"] };
 
 const median = (numbers: number[]) => numbers.sort((a, b) => a - b)[Math.floor(numbers.length / 2)] ?? 0;
 type Row = Record<string, number>;
@@ -100,7 +107,7 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 const load = [loadavg()[0]];
 const runs: Row[] = [];
 for (let run = 0; run < Number(values.runs); run += 1) {
-  const phone = await openPhone(browser);
+  const phone = await openPhone(browser, phoneOptions);
   await phone.chrome.send("Performance.enable");
   runs.push({
     ...(await opening(phone)),
@@ -112,7 +119,7 @@ for (let run = 0; run < Number(values.runs); run += 1) {
 }
 show(`Abrir e escolher a hora: mediana de ${values.runs}`, medians(runs));
 
-const phone = await openPhone(browser);
+const phone = await openPhone(browser, phoneOptions);
 await phone.page.goto(values.url);
 const stops = await walkThrough(phone);
 console.log("\nDe marcar ao fim da anamnese\n     tela ms    nosso ms    cenas KB  memória MB    vídeo MB");
