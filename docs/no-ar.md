@@ -21,7 +21,7 @@ O endereço do site, o proxy e o resto saem do que a Vercel já informa. Quem tr
 
 ## A vitrine
 
-Com `SHOWCASE=1`, toda madrugada, por volta das 4h, o que os visitantes escreveram é jogado fora e o consultório fictício volta em torno do dia de hoje. Ela só mexe em banco vazio ou que já era vitrine: com um paciente de verdade dentro, recusa e não apaga nada. Para renovar, ela usa o papel dono do banco, que um consultório de verdade não deve deixar ao alcance do servidor.
+Com `SHOWCASE=1`, toda madrugada, por volta das 4h, o que os visitantes escreveram é jogado fora e o consultório fictício volta em torno do dia de hoje. Ela só mexe em banco vazio ou que já era vitrine: com um paciente de verdade dentro, recusa e não apaga nada. Um deploy novo não mexe no que já está lá, então uma `STAFF_PASSWORD` trocada só passa a valer na madrugada seguinte. Para renovar, ela usa o papel dono do banco, que um consultório de verdade não deve deixar ao alcance do servidor.
 
 ## Com paciente de verdade é outra instalação
 

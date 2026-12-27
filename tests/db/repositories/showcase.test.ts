@@ -41,6 +41,12 @@ describe("a vitrine", { timeout: 60_000 }, () => {
     expect(last > "2027-01-13").toBe(true);
   });
 
+  it("subir uma versão nova não apaga o que um visitante deixou", async () => {
+    await owner`update settings set city = 'Cidade do visitante'`;
+    await renewShowcase({ ownerUrl, cipher, staffPassword: PASSWORD, now: NOW, onlyIfEmpty: true });
+    expect(await owner`select 1 from settings where city = 'Cidade do visitante'`).toHaveLength(1);
+  });
+
   it("a trilha volta a recusar mudança depois da troca", async () => {
     await expect(owner`delete from audit_log`).rejects.toThrow();
   });

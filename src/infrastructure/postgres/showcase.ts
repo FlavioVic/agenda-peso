@@ -17,21 +17,26 @@ interface Showcase {
   cipher: Cipher;
   staffPassword: string;
   now: string;
+  /** Subir uma versão nova não pode apagar o que um visitante está preenchendo. */
+  onlyIfEmpty?: boolean;
 }
 
 /**
  * O site aberto para quem quer conhecer o produto: joga fora o que os visitantes escreveram e replanta o consultório
  * fictício em volta de hoje. Só mexe em banco vazio ou que já era vitrine.
  */
-export async function renewShowcase({ ownerUrl, cipher, staffPassword, now }: Showcase): Promise<void> {
+export async function renewShowcase({ ownerUrl, cipher, staffPassword, now, onlyIfEmpty }: Showcase): Promise<void> {
   const db = openDatabase(ownerUrl, { max: 1, hasTimeLimit: false });
   try {
     const { id: professionalId } = await ensureProfessional(db);
-    await db.transaction(async (tx) => {
-      if (!(await isShowcase(tx, now)))
-        throw new Error("Este banco tem consultório de verdade. A vitrine não entra aqui.");
+    const isReady = await db.transaction(async (tx) => {
+      const found = await inspect(tx, now);
+      if (found === "real") throw new Error("Este banco tem consultório de verdade. A vitrine não entra aqui.");
+      if (onlyIfEmpty && found === "showcase") return true;
       await empty(tx);
+      return false;
     });
+    if (isReady) return;
     const hasher = createPasswordHasher();
     // A senha dos dados fictícios está no repositório. A do site no ar vem do ambiente.
     const passwords = { ...hasher, hash: () => hasher.hash(staffPassword) };
@@ -43,13 +48,14 @@ export async function renewShowcase({ ownerUrl, cipher, staffPassword, now }: Sh
 }
 
 /** Pelo paciente inventado, e não pelos ajustes: quem entra no painel pode mudar nome e CRN. */
-async function isShowcase(tx: Transaction, now: string): Promise<boolean> {
+async function inspect(tx: Transaction, now: string): Promise<"showcase" | "empty" | "real"> {
   const [invented] = createClinic(now).patients;
   const [found] = await tx.execute<{ fictitious: boolean; empty: boolean }>(sql`
     select exists (select from patients where id = ${invented!.id}) as fictitious,
            not exists (select from patients)
              and not exists (select from professionals where password_hash is not null) as empty`);
-  return found!.fictitious || found!.empty;
+  if (found!.fictitious) return "showcase";
+  return found!.empty ? "empty" : "real";
 }
 
 async function empty(tx: Transaction): Promise<void> {

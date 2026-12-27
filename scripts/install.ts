@@ -2,7 +2,7 @@
  * Roda antes de cada build na hospedagem: npm run build:hosting
  *
  * Deixa o banco em dia para a versão que vai subir: papel da aplicação, migrações, permissões e a conta. Com `SHOWCASE=1`
- * replanta o consultório fictício. Repetir não estraga nada. Sem banco ligado ao projeto ainda, só avisa.
+ * planta o consultório fictício, se ele ainda não estiver lá. Repetir não estraga nada. Sem banco ligado ao projeto ainda, só avisa.
  */
 import { initialSettings } from "@/application/shared/initial-settings";
 import { readEnvironment } from "@/infrastructure/env";
@@ -37,7 +37,7 @@ async function install(owner: string) {
   } finally {
     await db.$client.end();
   }
-  if (showcase) await renewShowcase({ ...showcase, cipher, now: new Date().toISOString() });
+  if (showcase) await renewShowcase({ ...showcase, cipher, now: new Date().toISOString(), onlyIfEmpty: true });
   console.log(showcase ? "Banco em dia, com o consultório fictício." : "Banco em dia.");
 }
 
