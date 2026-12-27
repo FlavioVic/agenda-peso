@@ -66,9 +66,33 @@
   gap: var(--space-2);
   height: var(--head);
   padding: 0.5rem 0.125rem 0;
-  background: var(--ground);
   color: var(--ink-soft);
   white-space: nowrap;
+}
+
+/* Parado, deixa ver a pedra. Preso no alto, tapa o que passa por baixo. Navegador sem linha do tempo de rolagem: sempre tapa. */
+.day::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ground);
+  content: "";
+}
+
+@supports (animation-timeline: scroll()) {
+  .day::before {
+    /* Página que não rola não tem linha do tempo: fica sem fundo. */
+    opacity: 0;
+    animation: cover linear both;
+    animation-timeline: scroll();
+    animation-range: 3rem 8rem;
+  }
+}
+
+@keyframes cover {
+  to {
+    opacity: 1;
+  }
 }
 
 .date b {

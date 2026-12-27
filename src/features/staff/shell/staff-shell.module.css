@@ -3,6 +3,7 @@
   --bar: 3.75rem;
   --head: 3.75rem;
   position: relative;
+  isolation: isolate;
   min-height: 100dvh;
   /* O fundo é da moldura: na demo ela vive dentro da mesa do paciente, que é de outro cinza. */
   background: var(--ground);

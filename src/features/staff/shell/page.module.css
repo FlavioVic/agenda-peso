@@ -1,8 +1,33 @@
 /* A letra do painel é de trabalho: o título diz onde se está e sai da frente. */
 .page {
   --text-question: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  --ink-quiet: #b0aaa0;
   max-width: 110rem;
   padding: var(--space-3) var(--side) 0;
+}
+
+/*
+ * A luz entra pelo alto à direita e a pedra some na sombra antes da lista. Fica atrás de tudo: a moldura isola a pilha.
+ * No ponto mais claro da foto a letra apagada fica em 4,8 de contraste: quem clarear o véu clareia a letra.
+ */
+.stone {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: min(44rem, 100vh);
+  pointer-events: none;
+}
+
+/* A pedra do paciente é cinza. No fim da tarde ela puxa para o verde, e aqui não há latão que explique. */
+.stone > img {
+  filter: saturate(0.5);
+}
+
+.stone::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(23 25 27 / 0.68), rgb(23 25 27 / 0.7) 45%, var(--ground) 96%);
+  content: "";
 }
 
 .top {

@@ -41,7 +41,8 @@ function scenes({ from, cache }: { from: string; cache: string }): Plugin {
 
     transform(code, id) {
       // O endereço padrão é a raiz do servidor, e aqui o produto mora numa pasta qualquer.
-      if (id.includes("/features/stage/still-light.")) return code.replace('assets = "/"', 'assets = "./"');
+      if (/\/features\/stage\/(still-light|bare-stone)\./.test(id))
+        return code.replace('assets = "/"', 'assets = "./"');
       if (!id.includes("/features/stage/catalog.")) return null;
       if (!code.includes(".avif")) this.error("O catálogo das cenas não fala mais em .avif: confira esta troca.");
       return code.replaceAll(".avif", ".webp");

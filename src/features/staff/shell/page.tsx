@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BareStone } from "@/features/stage";
 import { Title } from "@/features/ui";
 import styles from "./page.module.css";
 
@@ -12,10 +13,11 @@ interface PageProps {
   children: ReactNode;
 }
 
-/** Uma página lisa do painel: a margem da moldura, o título e o que vem embaixo. Hoje não usa, porque tem a mesa. */
+/** Uma página do painel na pedra vazia: a margem da moldura, o título e o que vem embaixo. Hoje não usa, porque tem a mesa. */
 export function Page({ id, title, hint, actions, children }: PageProps) {
   return (
     <div className={styles.page}>
+      <BareStone className={styles.stone ?? ""} />
       <div className={styles.top}>
         <Title screenId={id} hint={hint}>
           {title}
