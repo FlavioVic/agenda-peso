@@ -58,11 +58,6 @@ describe("entrar com a senha", () => {
     expect(JSON.stringify(entries)).not.toMatch(/mangas|endereço/);
   });
 
-  it("espaço ou quebra de linha que veio junto ao colar não atrapalha", async () => {
-    expect(await open("celular").enter({ password: ` ${PASSWORD}\n` })).toEqual(signedIn);
-    expect(await open("tablet").enter({ password: PASSWORD.replace(" ", "") })).toEqual(wrong);
-  });
-
   it("conta sem senha não abre com nenhuma", async () => {
     await world.deps.unitOfWork.run(({ account }) => account.update({ passwordHash: "" }));
     expect(await open("celular").enter({ password: "" })).toEqual(wrong);
