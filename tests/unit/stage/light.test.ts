@@ -26,6 +26,9 @@ describe("a hora na linha do dia", () => {
   it("às 18h30 o abajur acende com azul na janela, e às 19h já é noite", () => {
     expect(hourPosition(1140)).toBe(NIGHT);
     expect(hourPosition(1290)).toBe(NIGHT);
+    // Uma da manhã: quem abre o site de madrugada não vê sol.
+    expect(hourPosition(60)).toBe(NIGHT);
+    expect(hourPosition(0)).toBe(NIGHT);
     expect(daylight(LAMP_AT).light.sky).toEqual(DUSK.sky);
     expect(daylight(NIGHT).light.sky).toEqual(LAMP.sky);
   });

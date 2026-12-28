@@ -28,6 +28,8 @@ export interface Light {
 }
 
 const HALF_HOUR = 30;
+/** Antes disto ainda é a noite de ontem. */
+const DAWN = 5 * 60;
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 const FIRST = SUN[0].minutes;
 /** Posição da última meia hora de sol. Cada meia hora vale 1. */
@@ -38,7 +40,8 @@ export const LAMP_AT = SUNSET + 5;
 export const NIGHT = LAMP_AT + 1;
 
 /** Lugar de uma hora na linha do dia, contado em meias horas desde a primeira. */
-export function hourPosition(minutes: number): number {
+export function hourPosition(clock: number): number {
+  const minutes = clock < DAWN ? clock + 24 * 60 : clock;
   const night = (minutes - LAMP.fromMinutes) / (LAMP.nightMinutes - LAMP.fromMinutes);
   if (night >= 0) return LAMP_AT + Math.min(1, night);
   return Math.min(SUNSET, Math.max(0, (minutes - FIRST) / HALF_HOUR));

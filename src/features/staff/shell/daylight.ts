@@ -22,6 +22,9 @@ const PAPER: readonly (readonly [Minutes, Color])[] = [
 
 const NOON = 750;
 const LAMP = 1110;
+/** Antes disto ainda é a noite de ontem, como na mesa. */
+const DAWN = 300;
+const NIGHT = 1140;
 /** Até onde a sombra de uma folha se afasta dela, em pontos, com o sol mais baixo. */
 const REACH = 9;
 
@@ -37,7 +40,8 @@ function paperAt(minutes: Minutes): Color {
 }
 
 /** A cor de uma folha sobre a mesa e para que lado a sombra dela cai: de manhã para a direita, à tarde para a esquerda. */
-export function sheetLight(minutes: Minutes): { paper: string; shade: string } {
+export function sheetLight(clock: Minutes): { paper: string; shade: string } {
+  const minutes = clock < DAWN ? NIGHT : clock;
   const isLamp = minutes >= LAMP;
   const turn = isLamp ? -0.4 : Math.min(1, Math.max(-1, (NOON - minutes) / 330));
   return { paper: `rgb(${paperAt(minutes).join(" ")})`, shade: `${Math.round(turn * REACH)}px` };
