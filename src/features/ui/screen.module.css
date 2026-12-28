@@ -24,9 +24,14 @@
   gap: var(--space-4);
 }
 
-.aside > button {
+.aside > :is(a, button) {
   justify-content: flex-end;
   margin-block: calc(-0.5 * var(--touch));
+}
+
+/* Sozinho, sem o andamento ao lado, ele se alinha ao nome. */
+.aside > :is(a, button):only-child {
+  margin-bottom: calc(0.625rem - 0.5 * var(--touch));
 }
 
 .progress,
@@ -76,7 +81,7 @@
   }
 
   /* "Sair" já traz folga à esquerda, do alvo de toque. Sem usá-la, "Salvo" quebraria a linha para cima da foto. */
-  .aside > button {
+  .aside > :is(a, button) {
     margin-left: calc(-1 * var(--space-2));
   }
 

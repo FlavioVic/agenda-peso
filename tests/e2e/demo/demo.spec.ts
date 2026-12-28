@@ -13,6 +13,7 @@ import { reads } from "../support/reading";
 
 test("sem servidor nenhum, marca, responde, e a consulta aparece no painel ao lado", async ({ page, context }) => {
   await page.goto("./");
+  await page.getByRole("link", { name: "Sou paciente" }).click();
   await reads(page, "Marque sua consulta com Marina Lopes");
   await page.getByRole("radiogroup", { name: "Hora" }).getByRole("radio").first().check();
   await goesOn(page);

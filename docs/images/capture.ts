@@ -34,7 +34,7 @@ const DAY = "Quinta, 14 de janeiro";
 
 const JOBS: Record<string, (studio: Studio) => Promise<void>> = {
   async sol(studio) {
-    const page = await studio.open("/", DESKTOP);
+    const page = await studio.open("/marcar", DESKTOP);
     await tap(page, "radio", DAY);
     // A última hora é a do começo: o filme emenda.
     const gestures = ["13h", "17h30", "19h", "8h"].map((hour) => ({ hour, lasts: 1600 }));
@@ -42,7 +42,7 @@ const JOBS: Record<string, (studio: Studio) => Promise<void>> = {
   },
 
   async celular(studio) {
-    const page = await studio.open("/", PHONE);
+    const page = await studio.open("/marcar", PHONE);
     await chooseTime(page, DAY, "9h30");
     await shoot(page, "celular-marcar");
     await book(page);

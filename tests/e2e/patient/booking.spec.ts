@@ -71,6 +71,11 @@ test("marca no celular, responde tudo, e o consultório lê no painel e no PDF",
   await sends(page);
   await reads(page, "Pronto. Marina recebeu suas respostas.");
 
+  // Voltou pela primeira página, no mesmo celular.
+  await page.goto("/");
+  await page.getByRole("link", { name: "Ver a consulta que já marquei" }).click();
+  await reads(page, /^Quinta, 12 de setembro, 10h30/);
+
   const office = await anotherDevice(COMPUTER);
   await signsIn(office);
   await opensVisitOf(office, "Clara Monteiro");

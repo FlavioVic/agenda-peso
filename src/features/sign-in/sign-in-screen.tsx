@@ -5,10 +5,11 @@ import type { ScreenProps } from "@/application/contracts";
 import { signIn as words } from "@/content/sign-in";
 import { system } from "@/content/system";
 import { staffShell } from "@/content/today";
+import { welcome } from "@/content/welcome";
 import { slotAt } from "@/domain/scheduling/time";
-import { useNavigation, useNow } from "@/features/shell";
+import { paths, useNavigation, useNow } from "@/features/shell";
 import { Stage } from "@/features/stage";
-import { Button, DigitsField, focusFirstProblem, Screen, Stack, Switch, TextField } from "@/features/ui";
+import { Button, ButtonLink, DigitsField, focusFirstProblem, Screen, Stack, Switch, TextField } from "@/features/ui";
 import { destinationIn, wasSentHere } from "./destination";
 import styles from "./sign-in.module.css";
 import { useSignIn } from "./use-sign-in";
@@ -45,6 +46,11 @@ export function SignInScreen(_: ScreenProps<"SignInScreen">) {
       <Screen
         id={isCode ? "sign-in-code" : "sign-in"}
         hasField
+        exit={
+          <ButtonLink look="text" to={paths.home}>
+            {welcome.home}
+          </ButtonLink>
+        }
         title={isCode ? words.code.title : words.title}
         hint={!isCode && isReturning ? staffShell.sessionEnded : null}
         onSubmit={() => isReady && void entry.submit()}
@@ -70,18 +76,27 @@ export function SignInScreen(_: ScreenProps<"SignInScreen">) {
 type Entry = ReturnType<typeof useSignIn>;
 
 function PasswordFields({ password, setPassword, problem, isOwn, setOwn }: Entry) {
+  const [isShown, setShown] = useState(false);
+  const { word, name } = isShown ? words.hide : words.show;
   return (
     <Stack gap="tight">
       {/* O gerenciador de senhas guarda um par. Aqui só existe uma conta, e o nome dela é o do produto. */}
       <input autoComplete="username" value={system.productName} readOnly tabIndex={-1} hidden />
       <TextField
-        type="password"
+        type={isShown ? "text" : "password"}
         label={words.password}
         autoComplete="current-password"
+        autoCapitalize="none"
+        spellCheck={false}
         enterKeyHint="go"
         value={password}
         onChange={setPassword}
         problem={problem}
+        aside={
+          <Button look="text" aria-label={name} reserve={[words.hide.word]} onClick={() => setShown(!isShown)}>
+            {word}
+          </Button>
+        }
       />
       <Switch label={words.trustDevice} isOn={isOwn} onChange={setOwn} />
       {problem === words.errors.wrong && <p className={styles.forgot}>{words.forgot}</p>}

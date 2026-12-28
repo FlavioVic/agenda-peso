@@ -76,6 +76,7 @@ async function intakeFile(id: string) {
 
 /** Os endereços do produto, depois do `#`. A ordem importa: o primeiro que casa vence. */
 export const routes: Route[] = [
+  screen(paths.home, "WelcomeScreen", async () => ({ hasAppointment: (await patient.appointment()) !== null })),
   screen(paths.booking, "BookingScreen", () => patient.bookingOptions()),
   {
     // Certo ou errado, o caminho é o mesmo: quem diz o que há para ver é a tela da consulta.

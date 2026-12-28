@@ -20,6 +20,8 @@ import type { PatientError } from "./errors";
  * objeto, com a primeira pintura inteira: a tela não busca nada ao abrir.
  */
 export interface ScreenInitials {
+  /** Este aparelho já abriu uma consulta: a porta leva direto a ela. */
+  WelcomeScreen: { hasAppointment: boolean };
   BookingScreen: BookingOptions;
   /** Nulo: link ausente, errado ou vencido. */
   AppointmentScreen: PatientAppointment | null;

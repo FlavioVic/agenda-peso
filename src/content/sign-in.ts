@@ -4,6 +4,8 @@ import { tryAgainAt } from "./system";
 export const signIn = {
   title: "Entrar",
   password: "Senha",
+  show: { word: "Mostrar", name: "Mostrar a senha" },
+  hide: { word: "Esconder", name: "Esconder a senha" },
   trustDevice: "Este aparelho é só meu",
   submit: "Entrar",
   submitting: "Entrando",
@@ -19,7 +21,7 @@ export const signIn = {
   },
 
   errors: {
-    wrong: "Senha errada. Confira e tente de novo.",
+    wrong: "Senha errada. Toque em Mostrar e confira.",
     /** O contrato tem um código só; quem sabe em que passo está é a tela. */
     wrongCode: "Esse código não serviu. Espere o próximo e tente de novo.",
     wrongRecovery: "Esse código não serviu ou já foi usado. Tente outro.",

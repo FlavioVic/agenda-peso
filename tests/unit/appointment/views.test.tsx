@@ -95,7 +95,7 @@ describe("o que acabou", () => {
   });
 
   test("cancelada por ela marca outra; pelo consultório, escolhe outra hora para a mesma", () => {
-    expect(visit({ status: "cancelled" })).toMatch(/href="\/"[^>]*>[\s\S]*Marcar outra/);
+    expect(visit({ status: "cancelled" })).toMatch(/href="\/marcar"[^>]*>[\s\S]*Marcar outra/);
     const page = visit({ status: "cancelled", cancelledByPractice: true });
     expect(page).toContain("O consultório precisou cancelar");
     expect(page).toMatch(/href="\/consulta\/remarcar"[^>]*>[\s\S]*Escolher outro horário/);

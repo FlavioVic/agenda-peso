@@ -48,7 +48,7 @@ export const noLinkView = (practicePhone: string | null): ScreenView => ({
   hint: words.noLink.hint,
   children: (
     <div className={styles.row}>
-      <ButtonLink look="quiet" to={paths.booking}>
+      <ButtonLink look="quiet" to={paths.home}>
         {system.notFound.home}
       </ButtonLink>
     </div>

@@ -9,6 +9,7 @@ import writing from "./writing.module.css";
 
 type Native = Pick<
   ComponentPropsWithRef<"input">,
+  | "autoCapitalize"
   | "autoComplete"
   | "enterKeyHint"
   | "inputMode"

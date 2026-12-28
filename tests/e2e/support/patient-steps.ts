@@ -10,7 +10,7 @@ interface Choice {
 }
 
 export async function choosesTime(page: Page, { kind = "Primeira", mode = "Presencial", day, time }: Choice) {
-  await page.goto("/");
+  await page.goto("/marcar");
   await page.getByRole("radio", { name: kind }).check();
   await page.getByRole("radio", { name: mode }).check();
   await page.getByRole("radio", { name: day }).check();

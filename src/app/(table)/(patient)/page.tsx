@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
-import { busy, findBookingOptions } from "@/app/_server/pages";
+import { patientGateway } from "@/app/_server/gateways";
 import { SHARE_IMAGE } from "@/app/share-image";
-import { booking } from "@/content/booking";
-import { BookingScreen } from "@/features/booking";
+import { system } from "@/content/system";
+import { welcome } from "@/content/welcome";
+import { WelcomeScreen } from "@/features/welcome";
 
-/** A prévia do link diz de quem é a agenda: endereço sem nome parece golpe. */
-export async function generateMetadata(): Promise<Metadata> {
-  const options = await findBookingOptions();
-  if (!options) return {};
-  const { title, description } = booking.meta(options.responsible.professionalName);
-  const openGraph = { title, description, url: "/", locale: "pt_BR", images: [SHARE_IMAGE] };
-  return { title: { absolute: title }, description, openGraph };
-}
+const title = system.productName;
+const { description } = welcome;
 
-export default async function BookingPage() {
-  const options = await findBookingOptions();
-  return options ? <BookingScreen initial={options} /> : busy();
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description,
+  openGraph: { title, description, url: "/", locale: "pt_BR", images: [SHARE_IMAGE] },
+};
+
+export default async function WelcomePage() {
+  const appointment = await (await patientGateway()).appointment();
+  return <WelcomeScreen initial={{ hasAppointment: appointment !== null }} />;
 }

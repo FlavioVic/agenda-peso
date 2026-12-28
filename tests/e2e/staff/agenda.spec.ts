@@ -44,7 +44,7 @@ test("bloqueia um dia com gente marcada: ninguém é cancelado, e o paciente nã
   await expect(page.getByRole("button", { name: /^15h, Ana Souza/ })).toBeVisible();
 
   const stranger = await anotherDevice();
-  await stranger.goto("/");
+  await stranger.goto("/marcar");
   await expect(stranger.getByRole("radio", { name: "Quarta, 4 de setembro" })).toBeEnabled();
   await expect(stranger.getByRole("radio", { name: "Terça, 3 de setembro" })).toHaveCount(0);
 });

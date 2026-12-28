@@ -24,12 +24,26 @@ test("quem não entrou não vê o painel, e depois de entrar cai onde queria", a
   await expect(page.getByText("Ana Souza")).toHaveCount(0);
 });
 
+test("pela primeira página, quem é nutricionista confere a senha escrita, entra e volta direto", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sou nutricionista" }).click();
+  await reads(page, "Entrar");
+  await page.getByRole("button", { name: "Mostrar a senha" }).click();
+  await expect(page.getByLabel("Senha", { exact: true })).toHaveAttribute("type", "text");
+  await typesPassword(page, ` ${PASSWORD} `);
+  await expect(page.getByRole("navigation", { name: "Painel" })).toBeVisible();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Sou nutricionista" }).click();
+  await expect(page.getByRole("navigation", { name: "Painel" })).toBeVisible();
+});
+
 test("cinco senhas erradas travam a entrada por um tempo", async ({ page, travelTo }) => {
   await page.goto("/painel");
   await reads(page, "Entrar");
   for (let attempt = 1; attempt <= 5; attempt++) {
     await typesPassword(page, `senha errada número ${attempt}`);
-    await expect(page.getByText("Senha errada. Confira e tente de novo.")).toBeVisible();
+    await expect(page.getByText("Senha errada. Toque em Mostrar e confira.")).toBeVisible();
     await expect(page.getByRole("button", { name: "Entrar" })).toBeEnabled();
   }
   await typesPassword(page);

@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { system } from "@/content/system";
+import { paths } from "@/features/shell";
 import { Stage } from "@/features/stage";
 import { Button, ButtonLink, Screen } from "@/features/ui";
 
@@ -25,7 +26,7 @@ export const NotFoundScreen = () => (
     title={system.notFound.title}
     hint={system.notFound.hint}
     action={
-      <ButtonLink wide to="/">
+      <ButtonLink wide to={paths.home}>
         {system.notFound.home}
       </ButtonLink>
     }

@@ -3,6 +3,7 @@ import type { ScreenName, ScreenProps } from "@/application/contracts";
 
 /** Onde mora cada tela. O `index.ts` da pasta exporta o componente com este nome. */
 const folders: Record<ScreenName, string> = {
+  WelcomeScreen: "welcome",
   BookingScreen: "booking",
   AppointmentScreen: "appointment",
   RescheduleScreen: "appointment",

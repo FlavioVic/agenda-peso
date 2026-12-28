@@ -18,6 +18,9 @@ import { expect, test } from "../support/test";
 
 test("nenhuma barreira do primeiro toque até a consulta marcada, nem nas páginas de sistema", async ({ page }) => {
   await page.goto("/");
+  await reads(page, "Como você quer entrar?");
+  await hasNoBarrier(page);
+  await page.getByRole("link", { name: "Sou paciente" }).click();
   await reads(page, "Marque sua consulta com Marina Lopes");
   await hasNoBarrier(page);
   await choosesTime(page, { day: "Quinta, 12 de setembro", time: "10h30" });
@@ -84,6 +87,9 @@ for (const [who, prepare] of [
   test(`com ${who}, tudo cabe e nenhuma resposta encosta na outra`, async ({ page, clinic }) => {
     await prepare(page);
     await page.goto("/");
+    await reads(page, "Como você quer entrar?");
+    await fits(page);
+    await page.getByRole("link", { name: "Sou paciente" }).click();
     await reads(page, "Marque sua consulta com Marina Lopes");
     // Dia cheio: é quando as horas se apertam.
     await choose(page, "Quinta, 12 de setembro");

@@ -21,7 +21,7 @@ export const system = {
   notFound: {
     title: "Essa página não existe",
     hint: "O endereço pode ter vindo incompleto.",
-    home: "Marcar uma consulta",
+    home: "Ir para o início",
   },
   crash: {
     title: "Essa página não abriu",

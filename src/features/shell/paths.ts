@@ -2,7 +2,8 @@ export type Path = `/${string}`;
 
 /** Todos os endereços do produto. Nenhuma tela escreve um à mão. */
 export const paths = {
-  booking: "/",
+  home: "/",
+  booking: "/marcar",
   /** Quem junta o token é a porta `Links`. */
   privateLink: "/c",
   appointment: "/consulta",

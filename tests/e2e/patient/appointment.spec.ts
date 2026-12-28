@@ -16,7 +16,7 @@ test("muda o horário, e a hora antiga volta para a agenda", async ({ page, clin
   await reads(page, /^Sexta, 13 de setembro, 9h30/);
 
   const stranger = await anotherDevice();
-  await stranger.goto("/");
+  await stranger.goto("/marcar");
   await choose(stranger, "Quinta, 12 de setembro");
   await expect(stranger.getByRole("radio", { name: "14h", exact: true })).toBeEnabled();
   await choose(stranger, "Sexta, 13 de setembro");

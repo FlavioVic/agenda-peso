@@ -7,6 +7,8 @@ interface Response {
   production: boolean;
 }
 
+/** O que um buscador pode mostrar: a porta do site e a agenda para marcar. */
+const PUBLIC = ["/", "/marcar"];
 const NONCE = /^[A-Za-z0-9+/]{22}==$/;
 
 export const createNonce = () => randomBytes(16).toString("base64");
@@ -25,7 +27,7 @@ export function responseHeaders({ path, nonce, production }: Response): Record<s
     "Cross-Origin-Opener-Policy": "same-origin",
     "Cross-Origin-Resource-Policy": "same-origin",
     "Cache-Control": "private, no-store",
-    ...(path !== "/" && { "X-Robots-Tag": "noindex, nofollow" }),
+    ...(!PUBLIC.includes(path) && { "X-Robots-Tag": "noindex, nofollow" }),
   };
 }
 

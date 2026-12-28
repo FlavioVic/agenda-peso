@@ -12,7 +12,7 @@ npm ci
 npm run demo
 ```
 
-Abra <http://127.0.0.1:5173> para marcar uma consulta e <http://127.0.0.1:5173/#/painel> para vê-la chegar do outro lado. Não há servidor nem banco por trás: são os mesmos casos de uso da versão com PostgreSQL, rodando no navegador.
+Abra <http://127.0.0.1:5173>, entre como paciente para marcar uma consulta e como nutricionista para vê-la chegar do outro lado. Não há servidor nem banco por trás: são os mesmos casos de uso da versão com PostgreSQL, rodando no navegador.
 
 O projeto nasceu do pedido de um amigo que estuda nutrição. Ele via os colegas mandarem um Google Formulários comprido, separado da agenda, e queria outra coisa para quando for atender. Ainda não há paciente de verdade usando.
 
@@ -61,8 +61,8 @@ npm run dev
 
 A segunda linha copia o `.env.example` e sorteia os três segredos. Depois, em <http://localhost:3000>:
 
-- **Paciente:** marque uma consulta, ou abra a de Helena em [`/c#helena-abre-a-propria-consulta-por-aqui-000`](http://localhost:3000/c#helena-abre-a-propria-consulta-por-aqui-000). O final do WhatsApp é `0001`.
-- **Nutricionista:** [`/painel`](http://localhost:3000/painel), senha `uma mesa perto da janela`.
+- **Paciente:** toque em "Sou paciente" e marque uma consulta, ou abra a de Helena em [`/c#helena-abre-a-propria-consulta-por-aqui-000`](http://localhost:3000/c#helena-abre-a-propria-consulta-por-aqui-000). O final do WhatsApp é `0001`.
+- **Nutricionista:** toque em "Sou nutricionista", senha `uma mesa perto da janela`.
 
 ## Por onde ler o código
 

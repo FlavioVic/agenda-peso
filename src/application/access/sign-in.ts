@@ -28,8 +28,12 @@ export const signIn =
 
     // Fora da transação: a conta da senha demora de propósito e seguraria uma conexão.
     const { passwords, clock } = deps;
-    if (!(await passwords.verify(password, checked.passwordHash))) return trail.deny(null);
-    const renewedHash = passwords.isOutdated?.(checked.passwordHash) ? await passwords.hash(password) : null;
+    let accepted: string | null = null;
+    // Senha colada costuma trazer um espaço ou uma quebra de linha junto. Vale só se a digitada não servir.
+    for (const attempt of new Set([password, password.trim()]))
+      if (accepted === null && (await passwords.verify(attempt, checked.passwordHash))) accepted = attempt;
+    if (accepted === null) return trail.deny(null);
+    const renewedHash = passwords.isOutdated?.(checked.passwordHash) ? await passwords.hash(accepted) : null;
     const now = clock.now();
     const opened = await createSession(deps, { device: session.origin.device, own: trustDevice });
     const replacedToken = (await session.read()).session;

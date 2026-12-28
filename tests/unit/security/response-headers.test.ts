@@ -24,9 +24,9 @@ describe("cabeçalhos em produção", () => {
     });
   });
 
-  it("só a primeira página pode aparecer em buscador", () => {
-    expect(headers("/")).not.toHaveProperty("X-Robots-Tag");
-    for (const path of ["/c", "/consulta", "/anamnese", "/entrar", "/painel/avisos", "//"]) {
+  it("só a porta e a agenda podem aparecer em buscador", () => {
+    for (const path of ["/", "/marcar"]) expect(headers(path)).not.toHaveProperty("X-Robots-Tag");
+    for (const path of ["/c", "/marcarei", "/consulta", "/anamnese", "/entrar", "/painel/avisos", "//"]) {
       expect(headers(path)).toHaveProperty("X-Robots-Tag", "noindex, nofollow");
     }
   });
