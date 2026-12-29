@@ -6,6 +6,7 @@
  */
 import { initialSettings } from "@/application/shared/initial-settings";
 import { readEnvironment } from "@/infrastructure/env";
+import { checkInstallation } from "@/infrastructure/start-up";
 import { APPLICATION_ROLE, fromHosting, readApplicationPassword } from "@/infrastructure/hosting";
 import { createUnitOfWork, ensureProfessional, openDatabase } from "@/infrastructure/postgres";
 import { ensureApplicationRole } from "@/infrastructure/postgres/grants";
@@ -38,6 +39,8 @@ async function install(owner: string) {
     await db.$client.end();
   }
   if (showcase) await renewShowcase({ ...showcase, cipher, now: new Date().toISOString(), onlyIfEmpty: true });
+  // O servidor da hospedagem não confere o banco ao acordar: o que faltar tem de parar aqui.
+  await checkInstallation({ ...process.env, NODE_ENV: "production" });
   console.log(showcase ? "Banco em dia, com o consultório fictício." : "Banco em dia.");
 }
 

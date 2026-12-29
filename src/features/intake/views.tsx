@@ -3,7 +3,7 @@ import type { IntakeState, PatientAppointment } from "@/application/contracts";
 import { consent as consentWords, consentFootnote, fullConsent } from "@/content/consent";
 import { intake as words } from "@/content/intake";
 import { firstName } from "@/domain/patient/name";
-import { Button, Disclosure, Notice, type Screen } from "@/features/ui";
+import { Button, HomeLink, Disclosure, Notice, type Screen } from "@/features/ui";
 import styles from "./intake.module.css";
 import type { Intake } from "./use-intake";
 
@@ -80,6 +80,7 @@ export function doneView({ intake, appointment }: ViewOptions): ScreenView {
       </Button>
     ),
     onSubmit: intake.exit,
+    exit: <HomeLink />,
     action: (
       <Button type="submit" wide>
         {words.done.seeAppointment}

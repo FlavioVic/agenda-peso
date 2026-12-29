@@ -6,7 +6,7 @@ import { CalendarIcon, WhatsAppIcon } from "@/design";
 import { progressAt } from "@/domain/intake/screens";
 import { whatsappUrl } from "@/domain/notices/whatsapp";
 import { paths } from "@/features/shell";
-import { Button, ButtonLink } from "@/features/ui";
+import { Button, ButtonLink, HomeLink } from "@/features/ui";
 import styles from "./booking.module.css";
 import type { ScreenView } from "./time-view";
 import type { Booking } from "./use-booking";
@@ -33,6 +33,7 @@ export function bookedView({ person, take }: Booking, appointment: PatientAppoin
     ),
     // A mesma coluna em todos os passos: sem isto a tela seria outra, e o texto trocaria sem a luz passar.
     onSubmit: () => {},
+    exit: <HomeLink />,
     hint: <Place {...appointment} />,
     children: (
       <div className={styles.booked}>

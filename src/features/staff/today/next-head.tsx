@@ -47,7 +47,7 @@ function Person({ next, moment, now }: { next: NextVisit; moment: Exclude<Moment
     <>
       <div className={classes(styles.name, patient.name.length > LONG_NAME && styles.long)}>
         <Title screenId="today">
-          <span className={styles.unseen}>{isAhead ? words.next.heading : words.next.now}: </span>
+          <span className={styles.which}>{isAhead ? words.next.heading : words.next.now} </span>
           {patient.name}
         </Title>
       </div>

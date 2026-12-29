@@ -38,6 +38,8 @@ export async function checkInstallation(env: Record<string, string | undefined>)
 /** Servidor que sobe pela metade engana quem olha: ou está pronto, ou sai com código 1. */
 export async function startUp(): Promise<void> {
   try {
+    // Na hospedagem quem confere o banco é o `install.ts`, antes de a versão subir. Aqui a primeira visita está esperando.
+    if (process.env["VERCEL"] === "1") return void readEnvironment(process.env);
     await checkInstallation(process.env);
   } catch (error) {
     console.error(error instanceof EnvironmentError ? error.message : `O servidor não subiu (${codeOf(error)}).`);

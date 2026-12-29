@@ -2,10 +2,19 @@ import type { ComponentProps } from "react";
 import type { Mode, VisitKind } from "@/application/contracts";
 import { appointment } from "@/content/appointment";
 import { booking as words, kindNames, modeNames } from "@/content/booking";
-import { welcome } from "@/content/welcome";
 import { whatsappUrl } from "@/domain/notices/whatsapp";
-import { paths } from "@/features/shell";
-import { Beside, Button, ButtonLink, ChooseOne, Days, Hours, Notice, type DayOption, type Screen } from "@/features/ui";
+import {
+  Beside,
+  Button,
+  ButtonLink,
+  ChooseOne,
+  Days,
+  HomeLink,
+  Hours,
+  Notice,
+  type DayOption,
+  type Screen,
+} from "@/features/ui";
 import { byPeriod, strip } from "@/features/ui/open-times";
 import styles from "./booking.module.css";
 import { startsOn, takenOn } from "./choice";
@@ -28,11 +37,7 @@ export function timeView(booking: Booking): ScreenView {
   const isEmpty = offer === undefined || offer.days.length === 0;
   return {
     ...view,
-    exit: (
-      <ButtonLink look="text" to={paths.home}>
-        {welcome.home}
-      </ButtonLink>
-    ),
+    exit: <HomeLink />,
     onSubmit: () => start !== null && booking.go("person"),
     children: (
       <div className={styles.time}>

@@ -7,6 +7,7 @@ export { dayOf, NO_DATE, partsOf, type DateParts } from "./date-parts";
 export { Days, type DayOption } from "./days";
 export { DigitsField } from "./digits-field";
 export { Disclosure } from "./disclosure";
+export { HomeLink } from "./home-link";
 export { HourField } from "./hour-field";
 export { Hours, type HourGroup } from "./hours";
 export { LongField } from "./long-field";

@@ -11,17 +11,14 @@ export function DayStrip({ report }: { report: IntakeReport }) {
   return (
     <Block title={day.title}>
       {day.rows.length > 0 && (
-        // No celular corre para o lado: quem usa teclado precisa parar aqui para correr junto.
-        <div className={styles.along} tabIndex={0} role="group" aria-label={day.title}>
-          <dl className={styles.strip}>
-            {day.rows.map(({ fieldId, label, value }) => (
-              <div key={fieldId} className={classes(styles.moment, styles[fieldId])}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <dl className={styles.strip}>
+          {day.rows.map(({ fieldId, label, value }) => (
+            <div key={fieldId} className={classes(styles.moment, styles[fieldId])}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
       )}
       {day.unanswered.length > 0 && <p className={styles.missing}>{words.report.unanswered(day.unanswered)}</p>}
     </Block>

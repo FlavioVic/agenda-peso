@@ -47,7 +47,7 @@ test("sem servidor nenhum, marca, responde, e a consulta aparece no painel ao la
 
 test("o painel já abre com gente dentro, baixa o PDF, e depois de sair a senha vem escrita", async ({ page }) => {
   await page.goto("./#painel");
-  await reads(page, /^(Agora|A próxima)/);
+  await reads(page, /^(Agora|Próxima consulta)/);
   await page.getByRole("link", { name: "Abrir consulta" }).click();
   await expect(page.getByLabel("Anotações")).toBeVisible();
   const name = await page.getByRole("heading", { level: 1 }).innerText();
@@ -60,5 +60,5 @@ test("o painel já abre com gente dentro, baixa o PDF, e depois de sair a senha 
   await page.getByRole("button", { name: "Sair" }).click();
   await reads(page, "Entrar");
   await page.getByRole("button", { name: "Entrar" }).click();
-  await reads(page, /^(Agora|A próxima)/);
+  await reads(page, /^(Agora|Próxima consulta)/);
 });

@@ -2,7 +2,7 @@
   position: relative;
 }
 
-/* No celular, na ordem em que se resolve: a próxima, o que ficou para trás, o dia, as novidades. */
+/* No celular, na ordem em que se resolve: a próxima, o dia, o que ficou para trás, as novidades. */
 .table {
   position: relative;
   display: grid;

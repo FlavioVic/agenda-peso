@@ -44,7 +44,7 @@ export const today = {
   loading: "Abrindo o dia",
 
   next: {
-    heading: "A próxima",
+    heading: "Próxima consulta",
     now: "Agora",
     startsIn: (minutes: Minutes) =>
       minutes === 0 ? "agora" : minutes > 0 ? `em ${duration(minutes)}` : `começou há ${duration(-minutes)}`,

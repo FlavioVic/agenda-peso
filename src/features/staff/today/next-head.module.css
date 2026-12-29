@@ -2,13 +2,13 @@
   --text-question: clamp(1.875rem, 1.45rem + 1.9vw, 3.25rem);
 }
 
-.unseen {
-  position: absolute;
-  overflow: hidden;
-  width: 1px;
-  height: 1px;
-  clip-path: inset(50%);
-  white-space: nowrap;
+/* Nome sozinho em cima da tela não diz de quem se trata. */
+.which {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  letter-spacing: 0;
 }
 
 .name {

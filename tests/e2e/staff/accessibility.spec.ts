@@ -21,7 +21,7 @@ test("nenhuma barreira em nenhuma tela do painel, com um dia de trabalho dentro"
   await reads(page, "Entrar");
   await hasNoBarrier(page);
   await signsIn(page);
-  await reads(page, "Agora: Ana Souza");
+  await reads(page, "Agora Ana Souza");
   await hasNoBarrier(page);
 
   await page.getByRole("link", { name: "Abrir consulta" }).click();

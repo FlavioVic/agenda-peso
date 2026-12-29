@@ -42,10 +42,10 @@ export function TodayScreen({ initial }: ScreenProps<"TodayScreen">) {
           <NextHead next={next} moment={moment} now={now} />
           <NextNotes next={next} moment={moment} />
         </div>
-        <Unresolved appointments={initial.unresolved} today={now.day} />
         <Sheet minutes={light} className={styles.sheet}>
           <DayList agenda={initial} now={now} next={next?.appointment.id ?? null} />
         </Sheet>
+        <Unresolved appointments={initial.unresolved} today={now.day} />
         <News items={initial.news} />
       </div>
     </div>

@@ -2,7 +2,7 @@
 
 import type { ScreenProps } from "@/application/contracts";
 import { Stage, type StageState } from "@/features/stage";
-import { Screen } from "@/features/ui";
+import { HomeLink, Screen } from "@/features/ui";
 import { stageFor } from "./moment";
 import { noLinkView, overView } from "./over-view";
 import type { ScreenView } from "./screen-view";
@@ -22,7 +22,7 @@ export function AppointmentScreen({ initial }: ScreenProps<"AppointmentScreen">)
   const { id, view } = shown(visit, practicePhone);
   return (
     <Stage state={appointment && moment ? stageFor(appointment, moment) : NOTHING_BOOKED}>
-      <Screen id={`appointment/${id}`} direction={steps.direction} {...view} />
+      <Screen id={`appointment/${id}`} direction={steps.direction} exit={<HomeLink />} {...view} />
     </Stage>
   );
 }

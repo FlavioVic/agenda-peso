@@ -5,18 +5,17 @@ import type { ScreenProps } from "@/application/contracts";
 import { signIn as words } from "@/content/sign-in";
 import { system } from "@/content/system";
 import { staffShell } from "@/content/today";
-import { welcome } from "@/content/welcome";
 import { slotAt } from "@/domain/scheduling/time";
-import { paths, useNavigation, useNow } from "@/features/shell";
+import { useNavigation, useNow } from "@/features/shell";
 import { Stage } from "@/features/stage";
-import { Button, ButtonLink, DigitsField, focusFirstProblem, Screen, Stack, Switch, TextField } from "@/features/ui";
+import { Button, DigitsField, focusFirstProblem, HomeLink, Screen, Stack, Switch, TextField } from "@/features/ui";
 import { destinationIn, wasSentHere } from "./destination";
 import styles from "./sign-in.module.css";
 import { useSignIn } from "./use-sign-in";
 
 const CODE_LENGTH = 6;
-/** O tempo de a janela abrir. Menos que isso a luz é cortada no meio; mais, vira espera. */
-const WINDOW_OPENS = 700;
+/** A janela começa a abrir e já se pede o painel: o resto da luz corre enquanto ele vem. */
+const WINDOW_OPENS = 300;
 
 export function SignInScreen(_: ScreenProps<"SignInScreen">) {
   const entry = useSignIn();
@@ -46,11 +45,7 @@ export function SignInScreen(_: ScreenProps<"SignInScreen">) {
       <Screen
         id={isCode ? "sign-in-code" : "sign-in"}
         hasField
-        exit={
-          <ButtonLink look="text" to={paths.home}>
-            {welcome.home}
-          </ButtonLink>
-        }
+        exit={<HomeLink />}
         title={isCode ? words.code.title : words.title}
         hint={!isCode && isReturning ? staffShell.sessionEnded : null}
         onSubmit={() => isReady && void entry.submit()}

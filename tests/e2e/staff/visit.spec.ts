@@ -8,7 +8,7 @@ test("no fim da consulta, marca que veio e o retorno em dois toques", async ({ p
   await sentAnswers(await anaBooked(clinic, TUESDAY));
   await travelTo(at("2030-09-03", "11h20"));
   await signsIn(page);
-  await reads(page, "Agora: Ana Souza");
+  await reads(page, "Agora Ana Souza");
   await page.getByRole("link", { name: "Abrir consulta" }).click();
   await reads(page, ANA.name);
   await page.getByRole("button", { name: "Veio" }).click();

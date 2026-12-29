@@ -1,28 +1,13 @@
-/* No celular o dia corre para o lado, e o que sobra na beirada diz que tem mais. */
-.along {
-  overflow-x: auto;
-  margin-inline: calc(-1 * var(--side));
-  padding-inline: var(--side);
-  scroll-padding-inline: var(--side);
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;
-}
-
-.along:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
+/* No celular, duas em cima e duas embaixo: o dia inteiro à vista, sem correr para o lado. */
 .strip {
   display: grid;
-  grid-auto-columns: minmax(8.75rem, 1fr);
-  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: var(--space-4);
 }
 
 .moment {
   position: relative;
   padding: 0.5rem var(--space-4) 0 0;
-  scroll-snap-align: start;
 }
 
 /* Os quatro fios se emendam: o dia é um só, e a luz anda nele. */
@@ -74,6 +59,12 @@
 }
 
 @container (min-width: 40rem) {
+  .strip {
+    grid-template-columns: none;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
   .moment {
     padding-right: var(--space-5);
   }
