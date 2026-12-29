@@ -10,7 +10,7 @@ import { booking } from "../application/steps";
 const PASSWORD = "cinco jacas na varanda";
 const SESSION = "__Host-ap_equipe";
 /** Valem antes de entrar. Todas as outras, inclusive a que alguém criar amanhã, precisam de sessão. */
-const OPEN = ["signIn", "signOut"];
+const OPEN = ["signIn", "signOut", "recoverPassword"];
 
 const guarded = Object.entries(actions).filter(([name]) => !OPEN.includes(name)) as [
   string,

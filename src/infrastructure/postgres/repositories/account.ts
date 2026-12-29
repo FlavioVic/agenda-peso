@@ -65,5 +65,8 @@ export function createAccountRepository({ tx, professionalId, cipher }: Scope): 
         .returning({ hash: recoveryCodes.hash });
       return used.length > 0;
     },
+
+    countRecoveryCodes: () =>
+      tx.$count(recoveryCodes, and(eq(recoveryCodes.professionalId, professionalId), isNull(recoveryCodes.usedAt))),
   };
 }

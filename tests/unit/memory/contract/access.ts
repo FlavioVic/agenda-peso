@@ -75,7 +75,9 @@ export function describeAccess(open: OpenPractice) {
       await run(({ account }) => account.replaceRecoveryCodes([first, second]));
       expect((await Promise.all([use(first), use(first), use(first)])).filter(Boolean)).toHaveLength(1);
       await run(({ account }) => account.replaceRecoveryCodes([third]));
+      expect(await run(({ account }) => account.countRecoveryCodes())).toBe(1);
       expect([await use(second), await use(third), await use(third)]).toEqual([false, true, false]);
+      expect(await run(({ account }) => account.countRecoveryCodes())).toBe(0);
     });
 
     test("sessão cai no vencimento, parada demais ou encerrada", async () => {

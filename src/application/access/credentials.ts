@@ -39,7 +39,10 @@ export async function countTry(
 export function accountTrail(
   deps: Pick<AccessDependencies, "unitOfWork" | "ids" | "clock">,
   session: StaffSession,
-  action: Extract<AuditAction, "signed_in" | "password_changed" | "second_factor_on" | "second_factor_off">,
+  action: Extract<
+    AuditAction,
+    "signed_in" | "password_changed" | "recovery_codes_created" | "second_factor_on" | "second_factor_off"
+  >,
 ) {
   const entry = (outcome: "ok" | "denied", sessionId: string | null) =>
     trailEntry(

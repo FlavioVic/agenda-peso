@@ -10,18 +10,22 @@ import { useNavigation, useNow } from "@/features/shell";
 import { Stage } from "@/features/stage";
 import { Button, DigitsField, focusFirstProblem, HomeLink, Screen, Stack, Switch, TextField } from "@/features/ui";
 import { destinationIn, wasSentHere } from "./destination";
+import { RecoveryFields } from "./recovery-fields";
 import styles from "./sign-in.module.css";
+import { useRecovery } from "./use-recovery";
 import { useSignIn } from "./use-sign-in";
 
 const CODE_LENGTH = 6;
 /** A janela começa a abrir e já se pede o painel: o resto da luz corre enquanto ele vem. */
 const WINDOW_OPENS = 300;
 
-export function SignInScreen(_: ScreenProps<"SignInScreen">) {
+export function SignInScreen({ initial }: ScreenProps<"SignInScreen">) {
   const entry = useSignIn();
+  const recovery = useRecovery();
   const navigation = useNavigation();
   const table = { scene: "booking", minutes: slotAt(useNow()).start } as const;
-  const { step, code, password, problem, locked, isSending, isIn } = entry;
+  const { step, code, password, problem, locked, isSending } = entry;
+  const isIn = entry.isIn || recovery.isIn;
 
   // A tela que recebeu a senha é a mesma que abre a janela: o endereço de destino não muda no meio.
   const [destination] = useState(() => destinationIn(navigation.path));
@@ -33,15 +37,51 @@ export function SignInScreen(_: ScreenProps<"SignInScreen">) {
   }, [isIn, navigation, destination]);
 
   useEffect(() => {
-    if (problem) focusFirstProblem();
-  }, [problem]);
+    if (problem || Object.keys(recovery.problems).length > 0) focusFirstProblem();
+  }, [problem, recovery.problems]);
 
   const isCode = step !== "password";
   const isReady =
     step === "password" ? password !== "" : step === "app-code" ? code.length === CODE_LENGTH : code !== "";
+  // Fresta de manhã cedo. Entrou, a janela abre inteira sobre a mesa do dia, na luz de agora.
+  const stage = { state: isIn ? table : ({ scene: "sign-in", minutes: 420 } as const), next: table };
+  if (recovery.isOpen) {
+    const { written, asksApp } = recovery;
+    const canSend = asksApp ? written.appCode.length === CODE_LENGTH : written.code !== "" && written.next !== "";
+    return (
+      <Stage {...stage}>
+        <Screen
+          id={asksApp ? "recover-code" : "recover"}
+          hasField
+          exit={<HomeLink />}
+          title={asksApp ? words.code.title : words.recover.title}
+          hint={asksApp ? null : words.recover.hint}
+          onSubmit={() => canSend && void recovery.submit()}
+          status={recovery.locked}
+          back={
+            <Button look="text" onClick={recovery.close}>
+              {words.recover.back}
+            </Button>
+          }
+          action={
+            <Button
+              type="submit"
+              wide
+              disabled={!canSend || recovery.locked !== null}
+              waiting={recovery.isSending || isIn ? words.recover.submitting : null}
+              reserve={[words.recover.submitting]}
+            >
+              {words.recover.submit}
+            </Button>
+          }
+        >
+          <RecoveryFields {...recovery} />
+        </Screen>
+      </Stage>
+    );
+  }
   return (
-    // Fresta de manhã cedo. Entrou, a janela abre inteira sobre a mesa do dia, na luz de agora.
-    <Stage state={isIn ? table : { scene: "sign-in", minutes: 420 }} next={table}>
+    <Stage {...stage}>
       <Screen
         id={isCode ? "sign-in-code" : "sign-in"}
         hasField
@@ -62,7 +102,11 @@ export function SignInScreen(_: ScreenProps<"SignInScreen">) {
           </Button>
         }
       >
-        {isCode ? <CodeFields {...entry} step={step} /> : <PasswordFields {...entry} />}
+        {isCode ? (
+          <CodeFields {...entry} step={step} />
+        ) : (
+          <PasswordFields {...entry} isShared={initial.isShared} onForget={recovery.open} />
+        )}
       </Screen>
     </Stage>
   );
@@ -70,7 +114,12 @@ export function SignInScreen(_: ScreenProps<"SignInScreen">) {
 
 type Entry = ReturnType<typeof useSignIn>;
 
-function PasswordFields({ password, setPassword, problem, isOwn, setOwn }: Entry) {
+interface PasswordFieldsProps extends Entry {
+  isShared: boolean;
+  onForget: () => void;
+}
+
+function PasswordFields({ password, setPassword, problem, isOwn, setOwn, isShared, onForget }: PasswordFieldsProps) {
   const [isShown, setShown] = useState(false);
   const { word, name } = isShown ? words.hide : words.show;
   return (
@@ -94,7 +143,12 @@ function PasswordFields({ password, setPassword, problem, isOwn, setOwn }: Entry
         }
       />
       <Switch label={words.trustDevice} isOn={isOwn} onChange={setOwn} />
-      {problem === words.errors.wrong && <p className={styles.forgot}>{words.forgot}</p>}
+      {!isShared && (
+        <Button look="text" onClick={onForget}>
+          {words.forgot}
+        </Button>
+      )}
+      {isShared && problem === words.errors.wrong && <p className={styles.forgot}>{words.forgotShared}</p>}
     </Stack>
   );
 }

@@ -1,6 +1,7 @@
 import type { StaffSession } from "@/application/ports";
 import { changePassword } from "./change-password";
 import type { AccessGateway } from "./guard";
+import { createRecoveryMethods } from "./recovery";
 import { createSecondFactorMethods } from "./second-factor";
 import { type AccessDependencies, type AccessPolicy, createSessionMethods } from "./sessions";
 import { signIn } from "./sign-in";
@@ -21,4 +22,5 @@ export const createAccessUseCases = (
   changePassword: changePassword(deps, session, policy),
   ...createSessionMethods(deps, session, policy),
   ...createSecondFactorMethods(deps, session, policy),
+  ...createRecoveryMethods(deps, session, policy),
 });

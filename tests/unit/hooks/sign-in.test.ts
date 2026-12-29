@@ -3,6 +3,7 @@ import { act } from "react";
 import { expect, test, vi } from "vitest";
 import type { StaffGateway } from "@/application/contracts";
 import { ok } from "@/domain/result";
+import { useRecovery } from "@/features/sign-in/use-recovery";
 import { useSignIn } from "@/features/sign-in/use-sign-in";
 import { gate, losingAnswer, mountHookFor, settle } from "./render";
 
@@ -53,4 +54,23 @@ test("toque duplo em entrar: a senha é conferida uma vez, e depois de entrar ne
   expect(now().isIn).toBe(true);
   await act(() => now().submit());
   expect(signIn).toHaveBeenCalledOnce();
+});
+
+test("esqueceu a senha: a resposta se perde, o que foi escrito fica, e o aplicativo só é pedido quando precisa", async () => {
+  const recover = losingAnswer(async () => ok("needs_code" as const));
+  const recoverPassword = vi.fn<StaffGateway["recoverPassword"]>(async (input) =>
+    input.appCode ? ok("signed_in") : recover(),
+  );
+  const { now } = await mountHookFor({ staff: { recoverPassword } }, useRecovery, undefined);
+  await act(async () => now().open());
+  await act(async () => now().write({ code: "AAAAA-BBBBB", next: PASSWORD }));
+  await act(() => now().submit());
+  expect(now()).toMatchObject({ isIn: false, asksApp: false, written: { code: "AAAAA-BBBBB", next: PASSWORD } });
+  expect(now().problems.code).toBeTruthy();
+  await act(() => now().submit());
+  expect(now().asksApp).toBe(true);
+  await act(async () => now().write({ appCode: "123456" }));
+  await act(() => now().submit());
+  expect(now().isIn).toBe(true);
+  expect(recoverPassword).toHaveBeenLastCalledWith({ code: "AAAAA-BBBBB", next: PASSWORD, appCode: "123456" });
 });

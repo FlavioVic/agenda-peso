@@ -107,6 +107,20 @@ export const security = {
     },
   },
 
+  /** Para trocar a senha esquecida sem depender de ninguém. */
+  forgotten: {
+    heading: "Se esquecer a senha",
+    none: "Guarde 8 códigos. Um deles troca a senha sem precisar de ninguém.",
+    some: (left: number) => `Você tem ${count(left, "código guardado", "códigos guardados")} para trocar a senha.`,
+    withApp: "Seus códigos guardados também trocam a senha, junto com o do aplicativo.",
+    create: "Fazer códigos",
+    createAgain: "Fazer códigos novos",
+    askPassword: "Continuar",
+    why: "Cada um troca a senha uma vez. Os de antes não valem mais.",
+    done: "Pronto. Guarde bem os códigos.",
+    errors: currentPassword,
+  },
+
   totp: {
     heading: "Código ao entrar",
     off: "Além da senha, pedir um código do seu celular.",
@@ -160,6 +174,7 @@ export const security = {
       summary_read: "viu o resumo em Hoje",
       measurement_removed: "apagou uma medida",
       password_changed: "trocou a senha",
+      recovery_codes_created: "fez códigos de recuperação",
       second_factor_on: "ligou o código ao entrar",
       second_factor_off: "desligou o código ao entrar",
       patient_exported: "tirou uma cópia dos dados",

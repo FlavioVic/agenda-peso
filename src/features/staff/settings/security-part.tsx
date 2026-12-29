@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import type { SecurityView } from "@/application/contracts";
 import { security as words } from "@/content/settings";
 import { AccessList } from "./access-list";
+import { Forgotten } from "./forgotten";
 import { PasswordForm } from "./password-form";
 import { SecondFactor } from "./second-factor";
 import styles from "./settings.module.css";
@@ -23,10 +24,21 @@ export function SecurityPart({ initial }: { initial: SecurityView }) {
         {words.heading}
       </h2>
       <div className={styles.parts}>
-        <div className={styles.part}>
-          <PasswordForm onChange={() => keepOnlyThis()} />
-          <SecondFactor isOn={security.totpEnabled} onSwitch={(totpEnabled) => keepOnlyThis({ totpEnabled })} />
-        </div>
+        {!security.isShared && (
+          <div className={styles.part}>
+            <PasswordForm onChange={() => keepOnlyThis()} />
+            <Forgotten
+              left={security.recoveryCodesLeft}
+              hasTotp={security.totpEnabled}
+              onCreate={(recoveryCodesLeft) => setSecurity((before) => ({ ...before, recoveryCodesLeft }))}
+            />
+            <SecondFactor
+              isOn={security.totpEnabled}
+              // Ligar entrega oito códigos novos; desligar apaga os que havia.
+              onSwitch={(totpEnabled) => keepOnlyThis({ totpEnabled, recoveryCodesLeft: totpEnabled ? 8 : 0 })}
+            />
+          </div>
+        )}
         <div className={styles.part}>
           <Sessions
             sessions={security.sessions}

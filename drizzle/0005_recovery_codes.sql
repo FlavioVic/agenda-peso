@@ -1,0 +1,1 @@
+ALTER TYPE "public"."audit_action" ADD VALUE 'recovery_codes_created' BEFORE 'second_factor_on';

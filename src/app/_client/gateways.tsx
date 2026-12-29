@@ -52,6 +52,11 @@ function connectStaff(refuse: (refusal: Refusal) => Promise<never>): StaffGatewa
       if (result.ok && result.value === "signed_in") setOwnDevice(input.trustDevice);
       return result;
     },
+    async recoverPassword(input) {
+      const result = await gateway.recoverPassword(input);
+      if (result.ok && result.value === "signed_in") setOwnDevice(false);
+      return result;
+    },
   };
 }
 

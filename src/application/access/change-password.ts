@@ -10,6 +10,7 @@ import {
   type AccessPolicy,
   createSession,
   forgetOtherDevices,
+  refuseIfShared,
   requireStaff,
 } from "./sessions";
 
@@ -19,6 +20,7 @@ export const changePassword =
   (deps: AccessDependencies, session: StaffSession, policy: AccessPolicy): StaffGateway["changePassword"] =>
   async (request) => {
     const signedIn = await requireStaff(deps, session, policy);
+    refuseIfShared(policy);
     const parsed = input.safeParse(request);
     // Antes de conferir a atual: senha nova fraca não gasta tentativa.
     if (!parsed.success || !isAcceptablePassword(parsed.data.next) || parsed.data.next === parsed.data.current) {

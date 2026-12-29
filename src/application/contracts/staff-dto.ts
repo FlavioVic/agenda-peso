@@ -247,13 +247,24 @@ export interface SessionView {
 }
 
 export interface SecurityView {
+  /** Vitrine: senha e códigos não mudam por aqui. */
+  isShared: boolean;
   totpEnabled: boolean;
+  recoveryCodesLeft: number;
   sessions: SessionView[];
 }
 
 export interface PasswordChange {
   current: string;
   next: string;
+}
+
+export interface PasswordRecovery {
+  /** Um dos oito guardados. */
+  code: string;
+  next: string;
+  /** Só quando a conta tem segundo fator. */
+  appCode?: string;
 }
 
 export interface TotpSetup {

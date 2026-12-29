@@ -5,6 +5,8 @@ import { codeAt } from "@/infrastructure/security/totp";
 import { PASSWORD, type World } from "./world";
 
 export const OPEN: AccessPolicy = { requireTotp: false };
+/** A vitrine: todo mundo entra com a mesma senha. */
+export const SHARED: AccessPolicy = { requireTotp: false, isShared: true };
 export const STRICT: AccessPolicy = { requireTotp: true };
 
 /** O código que o aplicativo mostraria agora. */

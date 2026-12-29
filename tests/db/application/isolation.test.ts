@@ -64,6 +64,8 @@ const ATTEMPTS: Record<keyof StaffGateway, Attempt | null> = {
   endSession: (gateway, { session }) => gateway.endSession(session),
   endOtherSessions: null,
   changePassword: null,
+  createRecoveryCodes: null,
+  recoverPassword: null,
   recentAccess: null,
 };
 

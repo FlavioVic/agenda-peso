@@ -43,11 +43,18 @@ const signIn: Gateways["staff"]["signIn"] = async (input) => {
   return result;
 };
 
+const recoverPassword: Gateways["staff"]["recoverPassword"] = async (input) => {
+  const result = await staff.recoverPassword(input);
+  if (result.ok && result.value === "signed_in") setOwnDevice(false);
+  return result;
+};
+
 /** O único lugar que escolhe quem responde às telas. */
 export const gateways: Gateways = {
   patient,
   staff: Object.assign({}, ...Object.entries(staff).map(([name, method]) => ({ [name]: orSignIn(method) })), {
     signIn,
+    recoverPassword,
   }),
 };
 

@@ -52,6 +52,8 @@ export interface AccountRepository {
   replaceRecoveryCodes(hashes: string[]): Promise<void>;
   /** `true` uma única vez por código, mesmo com dois pedidos ao mesmo tempo. */
   useRecoveryCode(hash: string, at: Instant): Promise<boolean>;
+  /** Quantos ainda valem. */
+  countRecoveryCodes(): Promise<number>;
 }
 
 export interface StaffSessionRecord {

@@ -28,7 +28,8 @@ export interface ScreenInitials {
   RescheduleScreen: { appointment: PatientAppointment; days: DayStarts[] };
   IntakeScreen: { appointment: PatientAppointment; intake: Result<IntakeState, PatientError<"intake">> };
 
-  SignInScreen: null;
+  /** Vitrine: a senha é a mesma para todos, e quem esqueceu pede de novo a quem mandou o link. */
+  SignInScreen: { isShared: boolean };
   TodayScreen: TodayView;
   WeekScreen: WeekView;
   VisitScreen: VisitView;

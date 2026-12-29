@@ -21,6 +21,13 @@ export interface AccessDependencies extends Pick<
 export interface AccessPolicy {
   /** `REQUIRE_TOTP=1`: sem segundo fator ligado, só dá para ligar ou sair. */
   requireTotp: boolean;
+  /** Vitrine: a senha é de todo mundo que visita, e nenhum deles pode trocá-la e trancar os outros. */
+  isShared?: boolean;
+}
+
+/** As telas nem mostram estes botões na vitrine. Quem chegou aqui chamou o endereço à mão. */
+export function refuseIfShared({ isShared }: AccessPolicy): void {
+  if (isShared) throw new Error("A senha deste endereço é compartilhada, e a conta não muda por aqui.");
 }
 
 /** `signed_out` leva para a entrada. `totp_required` leva para ligar o segundo fator. */
@@ -117,7 +124,9 @@ export function createSessionMethods(
       return unitOfWork.run(async ({ sessions, account }) => {
         const open = await sessions.active(clock.now());
         return {
+          isShared: policy.isShared === true,
           totpEnabled: (await account.read()).totpSecret !== null,
+          recoveryCodesLeft: await account.countRecoveryCodes(),
           sessions: open
             .toSorted((a, b) => (a.startedAt < b.startedAt ? 1 : -1))
             .map(({ id, device, startedAt, expiresAt }) => ({

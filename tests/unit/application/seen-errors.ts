@@ -2,7 +2,15 @@ import { PATIENT_ERRORS, STAFF_ERRORS } from "@/application/contracts";
 import { isFailure } from "@/domain/result";
 
 /** Entrar, senha e segundo fator têm casos próprios, em `tests/unit/security`. */
-const TESTED_ELSEWHERE = ["signIn", "beginTotp", "confirmTotp", "disableTotp", "changePassword"];
+const TESTED_ELSEWHERE = [
+  "signIn",
+  "beginTotp",
+  "confirmTotp",
+  "disableTotp",
+  "changePassword",
+  "createRecoveryCodes",
+  "recoverPassword",
+];
 
 const seen = new Set<string>();
 

@@ -13,6 +13,7 @@ import type {
   NoteInput,
   NoticeView,
   PasswordChange,
+  PasswordRecovery,
   PatientAppointment,
   PatientInput,
   PatientListItem,
@@ -130,6 +131,12 @@ export interface StaffGateway {
   endOtherSessions(): Promise<void>;
   /** Encerra as outras sessões e zera os aparelhos que dispensam o código. */
   changePassword(input: PasswordChange): Promise<Result<null, StaffError<"changePassword">>>;
+  /** Oito novos para o dia em que a senha for esquecida. Os de antes deixam de valer. */
+  createRecoveryCodes(
+    password: string,
+  ): Promise<Result<{ recoveryCodes: string[] }, StaffError<"createRecoveryCodes">>>;
+  /** Quem esqueceu a senha: troca, encerra tudo o que estava aberto e já entra. */
+  recoverPassword(input: PasswordRecovery): Promise<Result<"signed_in" | "needs_code", StaffError<"recoverPassword">>>;
   /** Os 50 mais novos. */
   recentAccess(): Promise<AccessEntry[]>;
 }

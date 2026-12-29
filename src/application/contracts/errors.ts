@@ -32,6 +32,9 @@ export const STAFF_ERRORS = {
   confirmTotp: ["wrong", "locked"],
   disableTotp: ["wrong", "locked"],
   changePassword: ["wrong", "weak", "locked"],
+  createRecoveryCodes: ["wrong", "locked"],
+  /** `wrong` traz em `fieldId` qual dos dois códigos não serviu. */
+  recoverPassword: ["wrong", "weak", "locked"],
 } as const;
 
 /** `PatientError<"cancel">` é `"too_late" | "not_found"`. */

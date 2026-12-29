@@ -14,6 +14,8 @@ export type AccessGateway = Pick<
   | "endSession"
   | "endOtherSessions"
   | "changePassword"
+  | "createRecoveryCodes"
+  | "recoverPassword"
 >;
 /** Todo o resto do painel. */
 export type GuardedGateway = Omit<StaffGateway, keyof AccessGateway>;

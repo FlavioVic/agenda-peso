@@ -42,6 +42,14 @@ async function originOf({ environment, dependencies }: Server): Promise<Origin> 
 /** `Lax` e não `Strict`: o paciente chega pelo WhatsApp, e o nutricionista, pelo e-mail. */
 const attributes = (isSecure: boolean) => ({ httpOnly: true, secure: isSecure, sameSite: "lax", path: "/" }) as const;
 
+const nameOf = (name: CookieName, isSecure: boolean) => `${isSecure ? "__Host-" : ""}${COOKIES[name]}`;
+
+/** Sem link guardado neste aparelho não há consulta para procurar, e nem se acorda o banco. */
+export async function hasPatientLink(): Promise<boolean> {
+  const jar = await cookies();
+  return [true, false].some((isSecure) => Boolean(jar.get(nameOf("link", isSecure))?.value));
+}
+
 async function openDevice<const Name extends CookieName>(
   server: Server,
   names: readonly Name[],
@@ -49,7 +57,7 @@ async function openDevice<const Name extends CookieName>(
   const { isSecure } = server.environment;
   const { deviceSigner } = server;
   const jar = await cookies();
-  const cookieOf = (name: Name) => `${isSecure ? "__Host-" : ""}${COOKIES[name]}`;
+  const cookieOf = (name: Name) => nameOf(name, isSecure);
   const valueOf = (name: Name) => {
     const value = jar.get(cookieOf(name))?.value || null;
     return name === "knownDevice" ? deviceSigner.read(value) : value;

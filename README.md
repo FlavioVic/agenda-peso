@@ -99,7 +99,7 @@ O que fica guardado, por quanto tempo e o que continua arriscado está em [`docs
 ## Tarefas de quem cuida da instalação
 
 ```bash
-# trocar a senha esquecida, ou criar a primeira (encerra todas as sessões)
+# sem os códigos de recuperação: trocar a senha esquecida, ou criar a primeira (encerra todas as sessões)
 npx tsx --env-file-if-exists=.env scripts/reset-password.ts
 
 # entregar a um paciente tudo o que o sistema guarda dele: JSON e PDFs

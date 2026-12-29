@@ -57,7 +57,7 @@ export async function openServer(environment: Environment, createLinks: (site: s
         calendar: calendarFile,
         links: createLinks(site),
       },
-      policy: { requireTotp },
+      policy: { requireTotp, isShared: environment.showcase !== null },
       deviceSigner: createValueSigner(lookupKey),
       purge: () => purgeExpired(db, clock.now()),
       wake: createWaker(db),

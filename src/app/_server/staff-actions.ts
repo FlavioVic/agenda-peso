@@ -139,6 +139,14 @@ export async function endOtherSessions() {
   return answer("endOtherSessions", async () => (await staffGateway()).endOtherSessions());
 }
 
+export async function createRecoveryCodes(...input: Input<"createRecoveryCodes">) {
+  return answer("createRecoveryCodes", async () => (await staffGateway()).createRecoveryCodes(...input));
+}
+
+export async function recoverPassword(...input: Input<"recoverPassword">) {
+  return answer("recoverPassword", async () => (await staffGateway()).recoverPassword(...input));
+}
+
 export async function changePassword(...input: Input<"changePassword">) {
   return answer("changePassword", async () => (await staffGateway()).changePassword(...input));
 }

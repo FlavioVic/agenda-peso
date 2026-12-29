@@ -69,6 +69,7 @@ export function createAccountRepository(state: MemoryState, cipher: Cipher): Acc
       if (code) code.usedAt = at;
       return code !== undefined;
     },
+    countRecoveryCodes: async () => state.recoveryCodes.filter(({ usedAt }) => usedAt === null).length,
   };
 }
 

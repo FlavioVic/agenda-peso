@@ -3,6 +3,8 @@ import { expect, type Page } from "@playwright/test";
 
 /** O que o axe consegue ver sozinho. Contraste sobre a foto da mesa ele não mede, e avisa que não mediu. */
 export async function hasNoBarrier(page: Page) {
+  // O Next manda o título por último, depois da página já desenhada.
+  await expect(page).toHaveTitle(/./);
   // Texto no meio da entrada ainda está meio transparente, e o axe mediria isso como falta de contraste.
   await page.evaluate(async () => {
     await new Promise((next) => requestAnimationFrame(next));

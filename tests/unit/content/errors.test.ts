@@ -43,6 +43,8 @@ const staffErrors: Record<keyof typeof STAFF_ERRORS, Phrases> = {
   confirmTotp: security.totp.errors.confirm,
   disableTotp: security.totp.errors.disable,
   changePassword: security.password.errors,
+  createRecoveryCodes: security.forgotten.errors,
+  recoverPassword: signIn.recover.errors,
 };
 
 const listCodes = (codes: Record<string, readonly string[]>, phrases: Record<string, Phrases>) =>

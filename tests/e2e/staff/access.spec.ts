@@ -1,4 +1,5 @@
 import { totpCode } from "../support/authenticator";
+import { hasNoBarrier } from "../support/axe";
 import { PASSWORD } from "../support/clinic";
 import { at } from "../support/moment";
 import { anaBooked, NEXT_WEEK } from "../support/people";
@@ -98,5 +99,37 @@ test("trocar a senha põe para fora o outro computador", async ({ page, anotherD
   await forgotten.getByRole("link", { name: "Pacientes" }).click();
   await reads(forgotten, "Entrar");
   await page.getByRole("link", { name: "Pacientes" }).click();
+  await reads(page, "Pacientes");
+});
+
+test("esqueceu a senha: um código guardado troca, entra e põe os outros para fora", async ({ page, anotherDevice }) => {
+  await signsIn(page, "/painel/ajustes");
+  await page.getByRole("button", { name: "Fazer códigos" }).click();
+  await page.getByRole("textbox", { name: "Senha de hoje" }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByRole("heading", { name: "Guarde estes 8 códigos" })).toBeVisible();
+  const [paper] = await page
+    .getByRole("listitem")
+    .filter({ hasText: /^[A-Z2-7 -]{10,12}$/ })
+    .allInnerTexts();
+  await page.getByRole("button", { name: "Já guardei" }).click();
+  await expect(page.getByText("Pronto. Guarde bem os códigos.")).toBeVisible();
+
+  const home = await anotherDevice();
+  await home.goto("/entrar");
+  await home.getByRole("button", { name: "Esqueci a senha" }).click();
+  await reads(home, "Troque a senha");
+  await hasNoBarrier(home);
+  await home.getByLabel("Código de recuperação").fill("AAAAA-AAAAA");
+  await home.getByLabel("Senha nova").fill("outra mesa, agora no quintal");
+  await home.getByRole("button", { name: "Trocar e entrar" }).click();
+  await expect(home.getByText(/^Esse código não serviu ou já foi usado/)).toBeVisible();
+  await home.getByLabel("Código de recuperação").fill(paper!);
+  await home.getByRole("button", { name: "Trocar e entrar" }).click();
+  await expect(home.getByRole("navigation", { name: "Painel" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Pacientes" }).click();
+  await reads(page, "Entrar");
+  await typesPassword(page, "outra mesa, agora no quintal");
   await reads(page, "Pacientes");
 });

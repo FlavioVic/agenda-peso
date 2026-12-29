@@ -9,7 +9,14 @@ import styles from "./recovery-codes.module.css";
 
 const words = security.totp.recovery;
 
-export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void }) {
+interface RecoveryCodesProps {
+  codes: string[];
+  /** Para que serve cada um. */
+  why?: string;
+  onDone: () => void;
+}
+
+export function RecoveryCodes({ codes, why = words.why, onDone }: RecoveryCodesProps) {
   const title = useRef<HTMLHeadingElement>(null);
   const [status, setStatus] = useState<string | null>(null);
 
@@ -28,7 +35,7 @@ export function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () =
       <h4 ref={title} tabIndex={-1} className={styles.title}>
         {words.title}
       </h4>
-      <p>{`${words.hint} ${words.why}`}</p>
+      <p>{`${words.hint} ${why}`}</p>
       <ol className={styles.list}>
         {codes.map((code) => (
           <li key={code}>{`${code.slice(0, 5)} ${code.slice(5)}`}</li>

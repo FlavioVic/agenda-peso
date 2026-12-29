@@ -3,7 +3,13 @@ import type { Dependencies, Repositories, StaffSession } from "@/application/por
 import { fail, ok } from "@/domain/result";
 import { accountTrail, countTry } from "./credentials";
 import { rememberDevice } from "./known-device";
-import { type AccessDependencies, type AccessPolicy, forgetOtherDevices, requireStaff } from "./sessions";
+import {
+  type AccessDependencies,
+  type AccessPolicy,
+  forgetOtherDevices,
+  refuseIfShared,
+  requireStaff,
+} from "./sessions";
 
 /** Código do aplicativo ou de recuperação, cada um uma vez só. Chame dentro de `changeAgenda`, que é uma por vez. */
 export async function proveSecondFactor(
@@ -37,6 +43,7 @@ export function createSecondFactorMethods(
   return {
     async beginTotp(password) {
       const current = await requireSetup();
+      refuseIfShared(policy);
       const counted = await countTry(deps, session);
       if (!counted.ok) return counted;
       const { account: checked, giveBack } = counted.value;
@@ -57,6 +64,7 @@ export function createSecondFactorMethods(
 
     async confirmTotp(code) {
       const current = await requireSetup();
+      refuseIfShared(policy);
       const counted = await countTry(deps, session);
       if (!counted.ok) return counted;
       const trail = accountTrail(deps, session, "second_factor_on");
