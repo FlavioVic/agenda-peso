@@ -41,4 +41,28 @@ O endereço está em Ajustes, no painel: `https://<seu site>/api/mcp`. No Claude
 
 ## Com paciente de verdade é outra instalação
 
-O plano grátis da Vercel é para uso pessoal e chama o agendador uma vez por dia, às 9h. Isso basta para o lembrete da vitrine. Um consultório precisa de plano pago ou servidor próprio, de `POST /api/avisos/despachar` a cada poucos minutos, para repetir logo o que falhou, de `REQUIRE_TOTP=1`, de cópia de segurança testada e do que está em [Privacidade](privacidade.md).
+Suba outro projeto, com outro banco e outros segredos, **sem** `SHOWCASE` nem `STAFF_PASSWORD`, e com mais estas:
+
+| Variável                           | O que é                                                                                   |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| `SETUP_CODE`                       | de `openssl rand -hex 16`. Entregue a quem atende: é com ele que se entra na primeira vez |
+| `REQUIRE_TOTP`                     | `1`: o painel só abre com o código do aplicativo                                          |
+| `SMTP_URL`, `MAIL_FROM`, `MAIL_TO` | opcional: avisa quem atende quando um paciente mexe em consulta de hoje ou de amanhã      |
+
+Quem atende abre o site, toca em "Sou nutricionista", digita o código, cria a senha, diz quem é e cai direto nos horários de atendimento. Enquanto isso não acontece, ninguém consegue marcar. Com a senha criada, o código não abre mais nada.
+
+O plano grátis da Vercel é para uso pessoal e chama o agendador uma vez por dia, às 9h. Isso basta para o lembrete da vitrine. Um consultório precisa de plano pago ou servidor próprio, e de `POST /api/avisos/despachar` a cada poucos minutos, para repetir logo o que falhou.
+
+## Cópia de segurança
+
+Num computador que não seja o do site, com as ferramentas do Postgres da mesma versão do banco, uma vez por dia:
+
+```bash
+npm run db:backup -- /caminho/da/pasta --guardar 30
+```
+
+Pede `DATABASE_OWNER_URL` e `BACKUP_KEY`, de `openssl rand -hex 32`. Guarde a `BACKUP_KEY` e a `ENCRYPTION_KEYS` longe da pasta: sem a primeira a cópia não abre, e sem a segunda as respostas dentro dela também não.
+
+Para voltar, crie um banco vazio, aponte `DATABASE_OWNER_URL` e `DATABASE_URL` para ele e rode `npm run db:restore -- <arquivo>`. Banco com tabela é recusado. Quem foi apagado depois do dia da cópia volta com ela: apague de novo.
+
+Antes do primeiro paciente, leia [Privacidade](privacidade.md).

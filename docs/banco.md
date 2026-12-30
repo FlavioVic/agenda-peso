@@ -39,6 +39,7 @@ Estas regras valem mesmo que o código da aplicação tenha um defeito, ou que a
 | O mesmo aviso não entra duas vezes                      | chave única por profissional                                                    | [`guarantees.test.ts`](../tests/db/schema/guarantees.test.ts)                                                                        |
 | Link, sessão e código só entram como hash de 32 bytes   | `CHECK` em cada coluna                                                          | [`guarantees.test.ts`](../tests/db/schema/guarantees.test.ts)                                                                        |
 | Quem copia o banco não lê resposta, anotação nem medida | cifra feita antes de gravar, com o nome da chave ao lado                        | [`privacy.test.ts`](../tests/db/repositories/privacy.test.ts)                                                                        |
+| Quem tem prontuário não é apagado por engano            | a aplicação só alcança `erase_on_request`, que confere os 20 anos de novo       | [`erase.test.ts`](../tests/db/schema/erase.test.ts)                                                                                  |
 | A aplicação não apaga antes da hora                     | os prazos moram em `purge_expired`, que recusa data no futuro                   | [`purge.test.ts`](../tests/db/schema/purge.test.ts)                                                                                  |
 
 ## Dois papéis
@@ -56,6 +57,8 @@ A aplicação não muda tabela, não esvazia tabela e não apaga registro de pro
 npm run db:migrate            # cria ou atualiza as tabelas e refaz as permissões
 npm run db:seed               # cria a conta; rodar de novo só preenche o que está vazio
 npm run db:seed -- --demo     # põe também o consultório fictício, só em banco novo
+npm run db:backup -- <pasta>  # cópia inteira, cifrada; ver "No ar"
+npm run db:restore -- <arq>   # volta uma cópia para um banco vazio
 npm run db:generate           # escreve a próxima migração depois de mudar o esquema
 ```
 

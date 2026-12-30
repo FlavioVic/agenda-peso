@@ -4,19 +4,20 @@ O produto guarda dado de saúde, que a LGPD trata como sensível. Este documento
 
 ## O que fica guardado
 
-| Dado                                 | Como                                                                    | Por quanto tempo                                                         |
-| ------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Nome e WhatsApp                      | legível, a agenda precisa                                               | sem prontuário, 12 meses depois da última consulta                       |
-| Dia, hora e tipo da consulta         | legível                                                                 | igual ao cadastro; depois de apagar, sobra o horário sem dizer de quem   |
-| Rascunho da anamnese                 | cifrado                                                                 | some no envio, ou 7 dias depois do horário da consulta                   |
-| Respostas enviadas, todas as versões | cifrado                                                                 | consulta cancelada ou falta: 30 dias. Consulta atendida: vira prontuário |
-| Resumo feito por IA                  | cifrado, um para cada versão das respostas                              | junto com as respostas                                                   |
-| Medidas, anotações e combinados      | valor, método e texto cifrados; o tipo da medida e o dia ficam legíveis | prontuário                                                               |
-| Aceite                               | versão, data e hash do texto lido                                       | junto com as respostas                                                   |
-| Link do paciente                     | só o hash                                                               | 30 dias depois de vencer                                                 |
-| Chave do assistente ligado por MCP   | só o hash                                                               | 90 dias, ou até alguém desligar em Ajustes                               |
-| Senha do painel                      | scrypt, N=131072                                                        | enquanto a conta existir                                                 |
-| Trilha de acesso                     | ids, sem nome                                                           | não se apaga                                                             |
+| Dado                                   | Como                                                                    | Por quanto tempo                                                         |
+| -------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Nome e WhatsApp                        | legível, a agenda precisa                                               | sem prontuário, 12 meses depois da última consulta                       |
+| Dia, hora e tipo da consulta           | legível                                                                 | igual ao cadastro; depois de apagar, sobra o horário sem dizer de quem   |
+| Rascunho da anamnese                   | cifrado                                                                 | some no envio, ou 7 dias depois do horário da consulta                   |
+| Respostas enviadas, todas as versões   | cifrado                                                                 | consulta cancelada ou falta: 30 dias. Consulta atendida: vira prontuário |
+| Resumo feito por IA                    | cifrado, um para cada versão das respostas                              | junto com as respostas                                                   |
+| Medidas, anotações e combinados        | valor, método e texto cifrados; o tipo da medida e o dia ficam legíveis | prontuário                                                               |
+| Aceite                                 | versão, data e hash do texto lido                                       | junto com as respostas                                                   |
+| Link do paciente                       | só o hash                                                               | 30 dias depois de vencer                                                 |
+| Chave do assistente ligado por MCP     | só o hash                                                               | 90 dias, ou até alguém desligar em Ajustes                               |
+| Senha do painel                        | scrypt, N=131072                                                        | enquanto a conta existir                                                 |
+| Último dia em que foi chamado a voltar | legível                                                                 | igual ao cadastro                                                        |
+| Trilha de acesso                       | ids, sem nome                                                           | não se apaga                                                             |
 
 Prontuário nunca é apagado sozinho. Vinte anos depois do último registro, quem decide é uma pessoa: a limpeza já calcula quais cadastros passaram do prazo, mas nenhuma tela mostra essa lista ainda. Os prazos moram em [`0003_expire_and_erase.sql`](../drizzle/0003_expire_and_erase.sql) e em [`0008_agreements_are_record.sql`](../drizzle/0008_agreements_are_record.sql), e são testados em [`purge.test.ts`](../tests/db/schema/purge.test.ts), [`retention.test.ts`](../tests/db/schema/retention.test.ts) e [`erase.test.ts`](../tests/db/schema/erase.test.ts). A limpeza roda uma vez por dia, quando o agendador do servidor chama `POST /api/avisos/despachar`. Sem o agendador, nada vence.
 
@@ -25,6 +26,10 @@ Prontuário nunca é apagado sozinho. Vinte anos depois do último registro, que
 Respostas, rascunho, anotações, combinados, medidas e o segredo do segundo fator passam por AES-256-GCM antes de chegar ao banco. O nome da tabela, o id da linha e a versão entram na autenticação, então um texto cifrado levado para outra linha não abre. [`privacy.test.ts`](../tests/db/repositories/privacy.test.ts) planta respostas, copia o banco inteiro e procura por elas.
 
 A chave tem nome e pode ser trocada com o produto no ar. O passo a passo está no começo de [`rotate-key.ts`](../scripts/rotate-key.ts). Perder a chave é perder as anamneses: guarde uma cópia fora do servidor.
+
+## A cópia de segurança
+
+`npm run db:backup -- <pasta> --guardar 30` tira uma cópia inteira, cifrada com uma chave só dela, relê o arquivo para conferir que abre e apaga as que passaram de 30 dias. Quem levar a cópia e a `BACKUP_KEY` vê nome, telefone e agenda, mas não as respostas, que têm outra chave. [`backup.test.ts`](../tests/db/access/backup.test.ts) tira a cópia, restaura num banco vazio e compara os dois, linha por linha e permissão por permissão.
 
 ## Quem entra
 
@@ -52,20 +57,19 @@ Quando o nutricionista escreve o que ficou combinado, o link daquela consulta pa
 - O resumo da IA pode errar ou deixar algo de fora. Ele não troca a leitura das respostas.
 - Quem tem acesso ao servidor e à chave lê tudo, e isso não aparece na trilha.
 - Com `TRUSTED_PROXY=0`, todas as visitas dividem o mesmo contador: cinco senhas erradas de um estranho travam por 15 minutos a entrada em aparelho novo. O aparelho que já entrou não é afetado. Com `TRUSTED_PROXY=1` cada endereço tem a sua conta, e ainda assim 30 erros por hora, somados, fecham a entrada em aparelho novo por até uma hora.
-- O limite geral é de 40 marcações por dia. Cada endereço marca 10 por hora, então uma pessoa só, com nomes e números inventados, enche a conta em umas quatro horas e fecha a agenda pública até o dia seguinte.
+- O limite geral é de 40 marcações por dia, e cada rede marca até 10. Uma pessoa sozinha não fecha mais a agenda dos outros, mas quem tiver quatro redes, com nomes e números inventados, ainda fecha a agenda pública até o dia seguinte.
 - A anotação que ainda não foi salva fica legível no aparelho do nutricionista até o servidor confirmar. Depois de 12 horas ela não vale mais, mas só é apagada quando alguém abre o painel ou a tela de entrada naquele aparelho.
 - Nada aqui substitui um teste de invasão feito por alguém de fora.
 
 ## Pedidos do paciente
 
-Cópia e exclusão são scripts, sem botão no painel. O id está no endereço da ficha.
+Os dois ficam no fim da ficha, no painel. **Baixar uma cópia de tudo** entrega um arquivo com a ficha e as anamneses em PDF, para ler, e os dados em JSON, para levar a outro lugar. O que a pessoa começou a responder e não enviou vai à parte, num arquivo que diz isso no nome. Ali nada está cifrado: apague do computador depois de entregar.
+
+**Apagar o cadastro** recusa quando há prontuário com menos de 20 anos, e o banco confere de novo por conta própria. Os dois pedidos ficam na trilha. Ordem da Justiça é a única coisa que passa por cima do prazo, e só por script, com o papel dono do banco:
 
 ```bash
-npx tsx --env-file-if-exists=.env scripts/export-patient.ts <id> [pasta]
-npx tsx --env-file-if-exists=.env scripts/erase-patient.ts <id>
+npx tsx --env-file-if-exists=.env scripts/erase-patient.ts <id> --motivo legal_order
 ```
-
-O primeiro grava os dados em JSON e os PDFs numa pasta que só o dono lê. Escolha uma pasta fora do repositório, porque ali nada está cifrado, e apague-a depois de entregar. O segundo recusa quando há prontuário com menos de 20 anos, e o pedido fica na trilha. `--motivo legal_order` é só para ordem da Justiça.
 
 Conferir se quem pede é mesmo o paciente continua sendo tarefa de gente. Depois de restaurar uma cópia de segurança, repita as exclusões feitas desde então.
 

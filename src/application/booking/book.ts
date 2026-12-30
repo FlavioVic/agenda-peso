@@ -61,7 +61,10 @@ async function bookOnce(deps: Deps, session: PatientSession, input: BookingInput
   // `too_many` não diz qual limite foi: quem testa números alheios não aprende nada.
   const fromAddress = await attempt(deps.limiter, [["book", session.origin.address]]);
   if (!fromAddress.allowed) return fail("too_many");
-  const today = await attempt(deps.limiter, [["bookAll", "practice"]]);
+  const today = await attempt(deps.limiter, [
+    ["bookDay", session.origin.address],
+    ["bookAll", "practice"],
+  ]);
   if (!today.allowed) return fail("too_many");
 
   const booked = await deps.unitOfWork.changeAgenda(

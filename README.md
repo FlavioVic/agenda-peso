@@ -26,7 +26,7 @@ O projeto nasceu do pedido de um amigo que estuda nutrição. Ele via os colegas
 
 ![O painel de hoje: a próxima consulta, os pontos de atenção da anamnese e a agenda do dia sobre a mesa](docs/images/computador-hoje.webp)
 
-**Nutricionista.** Abre o dia na próxima consulta, com os pontos de atenção em primeiro lugar. Tem semana, encaixe, bloqueio, evolução das medidas, anotações, o que ficou combinado (o paciente lê pelo link) e PDF da anamnese.
+**Nutricionista.** Abre o dia na próxima consulta, com os pontos de atenção em primeiro lugar. Tem semana, encaixe, bloqueio, evolução das medidas, anotações, o que ficou combinado (o paciente lê pelo link) e PDF da anamnese. Quem veio e não marcou o retorno é chamado de volta com um toque. Pela ficha dá para juntar dois cadastros da mesma pessoa, entregar a ela uma cópia de tudo e apagar o que a lei deixa apagar.
 
 **Sozinho.** Confirmação, mudança e lembrete saem pelo WhatsApp sem ninguém apertar nada, e o "eu vou" do paciente aparece na agenda. A IA resume a anamnese antes da consulta. Por MCP, o nutricionista liga o Claude e pede por lá: ver a semana, marcar, mudar. WhatsApp e IA são opcionais e pedem [contas próprias](docs/no-ar.md#ligar-o-whatsapp). No site de demonstração o envio é simulado.
 
@@ -80,9 +80,9 @@ art                  a mesa e os objetos, em Blender por código
 O domínio não importa nenhum pacote e não lê o relógio. `npm run lint:layers` falha se alguém furar uma camada. Para seguir uma marcação da tela até o banco, em sete passos, comece por [`docs/arquitetura.md`](docs/arquitetura.md#o-caminho-de-uma-marcação).
 
 ```bash
-npm run check        # tipos, lint, camadas e 2.041 testes de unidade
-npm run test:db      # 651 testes num Postgres de verdade: concorrência, permissões, prazos
-npm run test:e2e     # 47 histórias no navegador, em celular e computador
+npm run check        # tipos, lint, camadas e 2.112 testes de unidade
+npm run test:db      # 699 testes num Postgres de verdade: concorrência, permissões, prazos
+npm run test:e2e     # 49 histórias no navegador, em celular e computador
 ```
 
 O último pede `npx playwright install chromium` na primeira vez.
@@ -93,8 +93,8 @@ O último pede `npx playwright install chromium` na primeira vez.
 - **WhatsApp e IA de verdade.** Os dois foram testados contra servidores de mentira, que respondem como os da Meta e da Anthropic. Falta ligar as contas e mandar a primeira mensagem real.
 - **Advogado.** O texto do aceite, a guarda do prontuário e o atendimento a menor ainda não foram revisados. [O que perguntar](docs/privacidade.md#o-que-só-um-advogado-resolve).
 - **Nutricionista formado.** As opções das perguntas e os pontos de atenção são rascunho. São lembretes de leitura, não diagnóstico.
-- **Hospedagem para consultório.** O site de demonstração sobe sozinho na Vercel com a Neon ([como](docs/no-ar.md)). Para atender gente, falta contratar um plano que chame `/api/avisos/despachar` a cada poucos minutos: é essa chamada que manda o lembrete, repete o que falhou e apaga o que venceu. O servidor não sobe sem o nome e o CRN de quem atende, um contato para privacidade e `TRUSTED_PROXY`, que diz se há um proxy na frente.
-- **Cópia de segurança.** Não há nenhuma pronta. Precisa ser diária, cifrada, fora do servidor e com a restauração testada. A chave das respostas fica guardada em outro lugar: sem ela, a cópia não abre.
+- **Hospedagem para consultório.** O site de demonstração sobe sozinho na Vercel com a Neon. Para atender gente é [outra instalação](docs/no-ar.md#com-paciente-de-verdade-é-outra-instalação), num plano que chame `/api/avisos/despachar` a cada poucos minutos: é essa chamada que manda o lembrete, repete o que falhou e apaga o que venceu. Nela, quem atende cria a própria senha pelo site.
+- **Cópia de segurança todo dia.** O comando está pronto, cifra o arquivo e tem a volta [testada](tests/db/access/backup.test.ts). Falta escolher onde guardar, quem fica com as chaves e agendar.
 - **Teste fora daqui.** Ninguém de fora tentou invadir, e o link ainda não foi aberto dentro do WhatsApp num celular de verdade.
 
 O que fica guardado, por quanto tempo e o que continua arriscado está em [`docs/privacidade.md`](docs/privacidade.md).
@@ -102,17 +102,18 @@ O que fica guardado, por quanto tempo e o que continua arriscado está em [`docs
 ## Tarefas de quem cuida da instalação
 
 ```bash
+# cópia de segurança cifrada, e a volta num banco vazio
+npm run db:backup -- <pasta> --guardar 30
+npm run db:restore -- <arquivo>
+
 # sem os códigos de recuperação: trocar a senha esquecida, ou criar a primeira (encerra todas as sessões)
 npx tsx --env-file-if-exists=.env scripts/reset-password.ts
 
-# entregar a um paciente tudo o que o sistema guarda dele: JSON e PDFs
-npx tsx --env-file-if-exists=.env scripts/export-patient.ts <id>
-
-# apagar os dados de um paciente, sem volta
-npx tsx --env-file-if-exists=.env scripts/erase-patient.ts <id>
+# trocar a chave das respostas, com o produto no ar
+npx tsx --env-file-if-exists=.env scripts/rotate-key.ts
 ```
 
-O id está no endereço da ficha, no painel. A exclusão recusa quem tem prontuário com menos de 20 anos, porque a norma do conselho manda guardar. Sem o celular e sem os códigos de recuperação, a troca de senha aceita `--remove-second-factor`.
+Sem o celular e sem os códigos de recuperação, a troca de senha aceita `--remove-second-factor`.
 
 ## Documentos
 

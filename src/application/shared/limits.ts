@@ -11,6 +11,8 @@ export const LIMITS = {
   bookingOptions: { max: 60, windowSeconds: MINUTE },
   /** Endereço. Folgado porque operadora de celular divide um endereço entre muita gente. */
   book: { max: 10, windowSeconds: HOUR },
+  /** Endereço, só o que marcou. Bem abaixo do teto do consultório: sozinha, uma rede não tranca a agenda dos outros. */
+  bookDay: { max: 10, windowSeconds: DAY },
   /** O consultório inteiro. */
   bookAll: { max: 40, windowSeconds: DAY },
   /** Endereço. */

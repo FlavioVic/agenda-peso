@@ -206,6 +206,15 @@ export function bookingCases(open: OpenWorld) {
       expect(sameNetwork).toEqual(sameNumber);
     });
 
+    it("esperar uma hora não abre mais dez para a mesma rede, e as outras seguem marcando", async () => {
+      for (let index = 0; index < 10; index++) valueOf(await attempt(index, personOf(index), "praça"));
+      world.clock.advance(61);
+      expect(await attempt(10, personOf(10), "praça")).toEqual({ ok: false, error: "too_many" });
+      valueOf(await attempt(10, personOf(10), "outra rede"));
+      world.clock.advance(24 * 60);
+      valueOf(await attempt(20, personOf(20), "praça"));
+    });
+
     it("a 41ª do dia também, venha de onde vier", async () => {
       for (let index = 0; index < 40; index++) {
         valueOf(await attempt(index % 40, personOf(index), `rede ${index}`));
