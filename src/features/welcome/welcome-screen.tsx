@@ -16,11 +16,15 @@ export function WelcomeScreen({ initial: { hasAppointment } }: ScreenProps<"Welc
     <Stage state={table} next={{ scene: "sign-in", minutes: 420 }}>
       <Screen id="welcome" title={words.title}>
         <div className={styles.doors}>
-          <Door look="main" to={paths.booking} {...words.patient} />
-          {hasAppointment && (
-            <ButtonLink look="quiet" to={paths.appointment}>
-              {words.mine}
-            </ButtonLink>
+          {hasAppointment ? (
+            <>
+              <Door look="main" to={paths.appointment} {...words.mine} />
+              <ButtonLink look="quiet" to={paths.booking}>
+                {words.another}
+              </ButtonLink>
+            </>
+          ) : (
+            <Door look="main" to={paths.booking} {...words.patient} />
           )}
           <Door look="hollow" to={paths.signIn} {...words.staff} />
         </div>

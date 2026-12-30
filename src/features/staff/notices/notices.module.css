@@ -28,6 +28,10 @@
   margin-top: var(--space-6);
 }
 
+.more {
+  margin-top: var(--space-3);
+}
+
 .heading {
   margin-bottom: var(--space-1);
   font-weight: var(--weight-question);

@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { NoticeView, ScreenProps, SendingView } from "@/application/contracts";
+import type { NoticeView, ScreenProps } from "@/application/contracts";
 import { consent } from "@/content/consent";
 import { notices as words } from "@/content/notices";
 import { isDue, waitsForPerson } from "@/domain/notices/queue";
-import { slotAt } from "@/domain/scheduling/time";
 import { Page } from "@/features/staff/shell";
 import { Button, Disclosure, Notice } from "@/features/ui";
 import { groupNotices } from "./line-up";
 import styles from "./notices.module.css";
+import { OnTheirOwn } from "./on-their-own";
 import { Turn } from "./turn";
 import { useQueue, type Queue } from "./use-queue";
 
@@ -115,45 +115,6 @@ function split(notices: NoticeView[], isAutomatic: boolean): [NoticeView[], Noti
   if (!isAutomatic) return [notices, []];
   const forPerson = notices.filter((notice) => waitsForPerson(notice, isAutomatic));
   return [forPerson, notices.filter((notice) => !forPerson.includes(notice))];
-}
-
-/** O que ainda vai e o que já foi, para quem quer conferir. Nada aqui pede um toque. */
-function OnTheirOwn({ waiting, sent }: { waiting: NoticeView[]; sent: SendingView["sent"] }) {
-  return (
-    <>
-      {sent.length > 0 && (
-        <section aria-labelledby="notices-sent" className={styles.group}>
-          <h2 id="notices-sent" className={styles.heading}>
-            {words.automatic.sent}
-          </h2>
-          <ul>
-            {sent.map(({ id, kind, sentAt, appointment }) => (
-              <li key={id} className={styles.line}>
-                <span className={styles.name}>{appointment.patient.name}</span>
-                <span className={styles.reason}>{words.reasons[kind]}</span>
-                <span className={styles.visit}>{words.automatic.sentAt(slotAt(sentAt))}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {waiting.length > 0 && (
-        <section className={styles.group}>
-          <Disclosure open={words.automatic.waiting(waiting.length)} close={consent.readLess}>
-            <ul>
-              {waiting.map(({ id, kind, appointment }) => (
-                <li key={id} className={styles.line}>
-                  <span className={styles.name}>{appointment.patient.name}</span>
-                  <span className={styles.reason}>{words.reasons[kind]}</span>
-                  <span className={styles.visit}>{words.visit(appointment)}</span>
-                </li>
-              ))}
-            </ul>
-          </Disclosure>
-        </section>
-      )}
-    </>
-  );
 }
 
 interface NoticeLineProps {

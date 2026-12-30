@@ -1,6 +1,6 @@
 import type { NoticeUrgency, PatientNoticeKind } from "@/domain/notices/types";
 import type { Day, Slot } from "@/domain/scheduling/types";
-import { capitalize, count, longDay, longSlot, nearDay, shortSlot, spokenSlot } from "./format";
+import { capitalize, count, longDay, longSlot, nearDay, recentSlot, spokenSlot } from "./format";
 
 export interface VisitMessage extends Slot {
   /** Só o primeiro nome: a mensagem aparece na tela bloqueada. */
@@ -145,6 +145,8 @@ export const notices = {
   copy: "Copiar a mensagem",
   copied: "Mensagem copiada",
   didYouSend: "Mandou?",
+  /** Quem volta mais tarde não lembra de ter aberto. */
+  openedAndSent: "Você abriu a conversa. Mandou?",
   sent: "Mandei",
   notYet: "Ainda não",
   dismiss: "Dispensar",
@@ -154,7 +156,7 @@ export const notices = {
   empty: "Nenhum aviso para mandar.",
   automatic: {
     automatic: "As mensagens saem sozinhas, das 8h às 20h.",
-    simulated: "Neste site de exemplo as mensagens saem sozinhas, mas nenhuma chega ao telefone de ninguém.",
+    simulated: "Envio de teste: nenhuma mensagem chega ao telefone de ninguém.",
     empty: "Nada parado. As próximas saem sozinhas.",
     waiting: (amount: number) => `Ainda vão ${count(amount, "mensagem", "mensagens")}`,
     /** Onde antes havia um botão de mandar. */
@@ -169,7 +171,17 @@ export const notices = {
     /** Já tentou e o WhatsApp não aceitou. */
     stuck: "Esta não saiu sozinha. Se tiver pressa, mande por aqui.",
     sent: "Já foram",
-    sentAt: (slot: Slot) => `Foi ${shortSlot(slot)}`,
+    sentAt: (slot: Slot, today: Day) => recentSlot(slot, today),
+    moreSent: (amount: number) => `Ver mais ${amount}`,
+    /** O que é cada uma, para quem só confere. */
+    names: {
+      booked: "Confirmação",
+      reminder: "Lembrete",
+      rescheduled: "Mudança de horário",
+      cancelled: "Cancelamento",
+      link: "Link da consulta",
+      missed: "Convite para remarcar",
+    } satisfies Record<PatientNoticeKind, string>,
   },
   due: (amount: number) => `${count(amount, "aviso", "avisos")} para mandar`,
 };

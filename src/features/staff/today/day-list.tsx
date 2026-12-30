@@ -120,7 +120,7 @@ function Visit({ appointment, now }: { appointment: StaffAppointment; now: strin
   );
 }
 
-/** No retorno as respostas são opcionais: "Não começou" em toda linha ensinaria a não ler nenhuma. */
+/** No retorno as respostas são opcionais: "Sem anamnese" em toda linha ensinaria a não ler nenhuma. */
 function situationOf({ status, kind, intake, saidComing }: StaffAppointment) {
   if (status !== "confirmed") return statusNames[status];
   const answers = kind === "return" && intake === "not_started" ? null : intakeStatusNames[intake];

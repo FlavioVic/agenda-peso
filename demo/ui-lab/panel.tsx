@@ -28,7 +28,7 @@ export function PanelSheet() {
                 lead="9h"
                 title="Caio Nunes"
                 detail="Primeira consulta, on-line"
-                aside="Mandou"
+                aside="Anamnese pronta"
                 to="/painel"
                 isCurrent
               />
@@ -36,7 +36,7 @@ export function PanelSheet() {
                 lead="10h30"
                 title="Ana Souza"
                 detail="Primeira consulta, presencial"
-                aside="Não começou"
+                aside="Sem anamnese"
                 to="/painel"
               />
               <Row lead="12h" title="Livre" onPress={() => {}} />

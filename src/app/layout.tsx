@@ -16,6 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(environment.site),
     title: { default: system.productName, template: `%s · ${system.productName}` },
     applicationName: system.productName,
+    appleWebApp: { title: system.productName, capable: false },
     // O iPhone sublinharia sozinho datas e horas no meio do texto.
     formatDetection: { telephone: false, date: false, address: false, email: false },
   };

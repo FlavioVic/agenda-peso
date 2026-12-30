@@ -61,7 +61,7 @@ export function Turn({ notice, queue }: { notice: NoticeView; queue: Queue }) {
             </div>
           )}
           <p ref={question} tabIndex={-1} className={styles.question}>
-            {words.didYouSend}
+            {step.blocked ? words.didYouSend : words.openedAndSent}
           </p>
           <div className={styles.answers}>
             <Button wide waiting={queue.isWorking ? system.working : null} onClick={() => queue.markSent(notice)}>

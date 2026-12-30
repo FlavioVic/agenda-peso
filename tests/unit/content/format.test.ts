@@ -10,6 +10,7 @@ import {
   atClock,
   longSlot,
   nearDay,
+  recentSlot,
   shortSlot,
   spokenSlot,
 } from "@/content/format";
@@ -55,4 +56,11 @@ test("duração sem conta para quem lê", () => {
 
 test("lista com e no fim", () => {
   expect([listed([]), listed(["leite"]), listed(["leite", "ovo", "soja"])]).toEqual(["", "leite", "leite, ovo e soja"]);
+});
+
+test("o que já aconteceu: hoje, ontem ou o dia da semana", () => {
+  const today = "2027-01-12";
+  expect(recentSlot({ day: today, start: 568 }, today)).toBe("Hoje, 9h28");
+  expect(recentSlot({ day: "2027-01-11", start: 505 }, today)).toBe("Ontem, 8h25");
+  expect(recentSlot({ day: "2027-01-09", start: 840 }, today)).toBe("Sábado, 14h");
 });

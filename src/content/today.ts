@@ -23,9 +23,9 @@ export const staffShell = {
 
 /** Em palavra, e não em cor. */
 export const intakeStatusNames: Record<IntakeStatus, string> = {
-  not_started: "Não começou",
-  draft: "Começou e não mandou",
-  sent: "Mandou",
+  not_started: "Sem anamnese",
+  draft: "Anamnese começada",
+  sent: "Anamnese pronta",
 };
 
 /** Respondeu ao lembrete. */

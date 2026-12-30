@@ -65,6 +65,12 @@ export function nearDay(day: Day, today: Day) {
   return distance === 0 ? "hoje" : distance === 1 ? "amanhã" : longDay(day);
 }
 
+/** "Hoje, 9h28", "Ontem, 8h25", "Segunda, 14h": o que já aconteceu, na última semana. */
+export function recentSlot({ day, start }: Slot, today: Day) {
+  const ago = (time(today) - time(day)) / DAY_LENGTH;
+  return `${ago === 0 ? "Hoje" : ago === 1 ? "Ontem" : capitalize(weekday(day))}, ${clock(start)}`;
+}
+
 /** "40 min", "1 hora", "1h30", "24 horas", "2 dias" */
 export function duration(minutes: Minutes) {
   if (minutes < 60) return `${minutes} min`;

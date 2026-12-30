@@ -29,7 +29,7 @@ interface RowProps {
   lead?: ReactNode;
   title: ReactNode;
   detail?: ReactNode;
-  /** À direita, a situação em palavra: "Mandou". */
+  /** À direita, a situação em palavra: "Anamnese pronta". */
   aside?: ReactNode;
   /** Botões da linha. Com eles, só o nome é que leva à outra tela. */
   actions?: ReactNode;

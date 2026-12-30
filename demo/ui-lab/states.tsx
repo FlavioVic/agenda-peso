@@ -122,10 +122,10 @@ function Lists() {
             lead="10h30"
             title="Maria Aparecida do Nascimento Albuquerque Vasconcelos"
             detail="Primeira consulta, presencial"
-            aside="Começou e não mandou"
+            aside="Anamnese começada"
             onPress={nothing}
           />
-          <Row title="Zé" aside="Mandou" actions={<Button look="quiet">Avisar</Button>} />
+          <Row title="Zé" aside="Anamnese pronta" actions={<Button look="quiet">Avisar</Button>} />
         </Rows>
       </Case>
     </Group>

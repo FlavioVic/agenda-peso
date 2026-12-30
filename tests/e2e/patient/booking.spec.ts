@@ -73,7 +73,7 @@ test("marca no celular, responde tudo, e o consultório lê no painel e no PDF",
 
   // Voltou pela primeira página, no mesmo celular.
   await page.goto("/");
-  await page.getByRole("link", { name: "Ver a consulta que já marquei" }).click();
+  await page.getByRole("link", { name: "Ver minha consulta" }).click();
   await reads(page, /^Quinta, 12 de setembro, 10h30/);
 
   const office = await anotherDevice(COMPUTER);
