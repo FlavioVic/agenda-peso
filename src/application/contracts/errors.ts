@@ -16,6 +16,8 @@ export const PATIENT_ERRORS = {
 
 export const STAFF_ERRORS = {
   signIn: ["wrong", "locked"],
+  /** `invalid` traz em `fieldId` o que falta sobre quem atende. */
+  firstAccess: ["wrong", "weak", "locked", "invalid"],
   createAppointment: ["slot_taken", "past_midnight", "invalid_name", "invalid_phone", "not_found"],
   /** `too_late` é só hora nova que já passou. */
   reschedule: ["slot_taken", "past_midnight", "not_found", "too_late"],

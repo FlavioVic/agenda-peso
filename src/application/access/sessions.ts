@@ -31,6 +31,8 @@ export interface AccessPolicy {
   requireTotp: boolean;
   /** Vitrine: a senha é de todo mundo que visita, e nenhum deles pode trocá-la e trancar os outros. */
   isShared?: boolean;
+  /** `SETUP_CODE`: abre a primeira entrada, enquanto ninguém criou a senha. */
+  setupCode?: string | null;
 }
 
 /** As telas nem mostram estes botões na vitrine. Quem chegou aqui chamou o endereço à mão. */

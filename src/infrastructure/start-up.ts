@@ -24,6 +24,8 @@ export async function checkInstallation(env: Record<string, string | undefined>)
       throw new EnvironmentError([`O banco não respondeu como devia (${codeOf(error)}). Rode npm run db:migrate.`]);
     });
     if (!professionalId) throw new EnvironmentError(["O banco ainda não tem conta. Rode npm run db:seed."]);
+    // Com o código de instalação, quem diz quem atende é a primeira entrada, e até lá ninguém marca.
+    if (environment.setupCode) return;
     const cipher = createCipher(environment.keys.keyring);
     const { practice } = await createUnitOfWork(db, { professionalId, cipher }).run(({ settings }) => settings.read());
     const missing = Object.entries(RESPONSIBLE).filter(([field]) => !practice[field as keyof typeof RESPONSIBLE]);

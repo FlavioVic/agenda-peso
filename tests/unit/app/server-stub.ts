@@ -25,6 +25,7 @@ export const server: Server = {
     whatsapp: null,
     ai: {},
     requireTotp: false,
+    setupCode: null,
     trustsProxy: true,
     showcase: null,
   },

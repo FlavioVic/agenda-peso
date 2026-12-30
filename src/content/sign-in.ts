@@ -13,6 +13,34 @@ export const signIn = {
   /** Site aberto a visitas: a senha é uma só, e ninguém a troca. */
   forgotShared: "Esqueceu a senha? Peça de novo a quem mandou o link.",
 
+  /** O consultório acabou de ser instalado. */
+  first: {
+    title: "Crie a sua senha",
+    hint: "É a primeira vez que alguém entra aqui.",
+    setupCode: "Código de instalação",
+    password: "Senha",
+    next: "Continuar",
+    who: "Quem atende aqui?",
+    whoHint: "É o que o paciente lê antes de marcar.",
+    contactHint: "Para quem quiser ver ou apagar os próprios dados.",
+    submit: "Abrir o consultório",
+    submitting: "Abrindo",
+    missing: {
+      setupCode: "Digite o código que veio com a instalação.",
+      password: "Escreva uma senha.",
+      professionalName: "Escreva o seu nome.",
+      professionalCrn: "Escreva o seu CRN.",
+      city: "Escreva a cidade.",
+      privacyContact: "Escreva um e-mail ou telefone.",
+    },
+    errors: {
+      wrong: "Esse código não serviu. Confira com quem instalou o sistema.",
+      weak: "Use pelo menos 15 letras, sem repetir a mesma 4 vezes e sem o nome do sistema.",
+      invalid: "Confira este campo.",
+      locked: (until: Minutes | null) => `Foram muitas tentativas. ${tryAgainAt(until)}.`,
+    },
+  },
+
   recover: {
     title: "Troque a senha",
     hint: "Use um dos códigos que você guardou.",

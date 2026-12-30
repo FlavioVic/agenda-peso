@@ -10,6 +10,7 @@ import { useNavigation, useNow } from "@/features/shell";
 import { Stage } from "@/features/stage";
 import { Button, DigitsField, focusFirstProblem, HomeLink, Screen, Stack, Switch, TextField } from "@/features/ui";
 import { destinationIn, wasSentHere } from "./destination";
+import { FirstAccessScreen } from "./first-access-screen";
 import { RecoveryFields } from "./recovery-fields";
 import styles from "./sign-in.module.css";
 import { useRecovery } from "./use-recovery";
@@ -20,6 +21,12 @@ const CODE_LENGTH = 6;
 const WINDOW_OPENS = 300;
 
 export function SignInScreen({ initial }: ScreenProps<"SignInScreen">) {
+  // Criada a senha, o servidor já redesenha esta página como a de entrar. Quem está criando fica até o fim.
+  const [isFirst] = useState(initial.isFirst);
+  return isFirst ? <FirstAccessScreen /> : <EntryScreen initial={initial} />;
+}
+
+function EntryScreen({ initial }: ScreenProps<"SignInScreen">) {
   const entry = useSignIn();
   const recovery = useRecovery();
   const navigation = useNavigation();

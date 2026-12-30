@@ -6,6 +6,7 @@ import { type AccessPolicy, requireStaff } from "./sessions";
 export type AccessGateway = Pick<
   StaffGateway,
   | "signIn"
+  | "firstAccess"
   | "signOut"
   | "security"
   | "beginTotp"

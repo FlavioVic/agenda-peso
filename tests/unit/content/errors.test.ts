@@ -30,6 +30,7 @@ const patientErrors: Record<keyof typeof PATIENT_ERRORS, Phrases> = {
 };
 const staffErrors: Record<keyof typeof STAFF_ERRORS, Phrases> = {
   signIn: signIn.errors,
+  firstAccess: signIn.first.errors,
   createAppointment: agenda.fitIn.errors,
   reschedule: agenda.reschedule.errors,
   setStatus: visit.outcome.errors,

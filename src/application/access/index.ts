@@ -1,6 +1,7 @@
 import type { StaffSession } from "@/application/ports";
 import { changePassword } from "./change-password";
 import { createConnectorMethods } from "./connector";
+import { firstAccess } from "./first-access";
 import type { AccessGateway } from "./guard";
 import { createRecoveryMethods } from "./recovery";
 import { createSecondFactorMethods } from "./second-factor";
@@ -14,6 +15,7 @@ export {
   registerConnector,
   requireConnector,
 } from "./connector";
+export { isFirstAccess } from "./first-access";
 export { type AccessGateway, type GuardedGateway, guardStaff } from "./guard";
 export { findLink, issueLink, adjustLinks, revokeLinks } from "./links";
 export { isAcceptablePassword } from "./password-rules";
@@ -27,6 +29,7 @@ export const createAccessUseCases = (
   policy: AccessPolicy,
 ): AccessGateway => ({
   signIn: signIn(deps, session),
+  firstAccess: firstAccess(deps, session, policy),
   changePassword: changePassword(deps, session, policy),
   ...createSessionMethods(deps, session, policy),
   ...createSecondFactorMethods(deps, session, policy),

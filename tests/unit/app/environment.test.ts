@@ -42,6 +42,7 @@ describe("ambiente", () => {
     ["DATABASE_URL", "mysql://segredo@db/agenda"],
     ["LOOKUP_KEY", "curta-demais"],
     ["REQUIRE_TOTP", "sim"],
+    ["SETUP_CODE", "facil"],
     ["TRUSTED_PROXY", "true"],
     ["SMTP_URL", "servidor-de-email"],
   ])("%s com %s não sobe, e o valor não aparece", (name, value) => {

@@ -16,6 +16,10 @@ export async function signIn(...input: Input<"signIn">) {
   return answer("signIn", async () => (await staffGateway()).signIn(...input));
 }
 
+export async function firstAccess(...input: Input<"firstAccess">) {
+  return answer("firstAccess", async () => (await staffGateway()).firstAccess(...input));
+}
+
 export async function signOut() {
   return answer("signOut", async () => (await staffGateway()).signOut());
 }

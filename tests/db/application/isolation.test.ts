@@ -25,6 +25,7 @@ const tomorrow = { day: addDays(MONDAY, 1), start: at(9) };
 /** Nulo é o método que não recebe id. Método novo no contrato não compila até alguém decidir aqui. */
 const ATTEMPTS: Record<keyof StaffGateway, Attempt | null> = {
   signIn: null,
+  firstAccess: null,
   signOut: null,
   today: null,
   week: null,

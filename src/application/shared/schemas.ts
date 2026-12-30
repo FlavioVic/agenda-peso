@@ -27,6 +27,8 @@ export const line = (maxLength: number) =>
         .trim(),
     )
     .pipe(z.string().max(maxLength));
+/** O mesmo, em campo que não pode ficar vazio. */
+export const requiredLine = (maxLength: number) => line(maxLength).refine((text) => text !== "");
 /** O mesmo, em campo que pode ficar vazio. */
 export const optionalLine = (maxLength: number) =>
   line(maxLength)

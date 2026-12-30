@@ -9,6 +9,7 @@ import type {
   ConnectorRequest,
   ConnectorView,
   DraftInput,
+  FirstAccessInput,
   IntakeState,
   MeasurementsInput,
   NewBlockInput,
@@ -67,6 +68,8 @@ export interface PatientGateway {
 /** Tudo o que o painel pede. Toda implementação confere a sessão em cada chamada, não só na página. */
 export interface StaffGateway {
   signIn(input: SignInInput): Promise<Result<"signed_in" | "needs_code", StaffError<"signIn">>>;
+  /** Consultório recém-instalado: cria a senha, diz quem atende e já entra. Depois disso, é sempre `wrong`. */
+  firstAccess(input: FirstAccessInput): Promise<Result<null, StaffError<"firstAccess">>>;
   signOut(): Promise<void>;
 
   today(day?: Day): Promise<TodayView>;

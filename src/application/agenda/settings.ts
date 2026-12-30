@@ -3,7 +3,7 @@ import type { SettingsInput, StaffGateway } from "@/application/contracts";
 import { replanReminders } from "@/application/notices";
 import type { Dependencies } from "@/application/ports";
 import { parseRequest } from "@/application/shared/request";
-import { line, mode, optionalLine, revision as revisionSchema } from "@/application/shared/schemas";
+import { mode, optionalLine, requiredLine, revision as revisionSchema } from "@/application/shared/schemas";
 import { parsePhone } from "@/domain/patient/phone";
 import { fail, ok, type Result } from "@/domain/result";
 import { isSame } from "@/domain/same";
@@ -15,7 +15,7 @@ import type { Day, Period } from "@/domain/scheduling/types";
 import { loadAgenda } from "./load-agenda";
 import { toStaffAppointment } from "@/application/shared/staff-appointment";
 
-const required = line(200).refine((text) => text !== "");
+const required = requiredLine(200);
 const optional = optionalLine(500);
 
 const kindRules = z.object({ durationMinutes: z.number(), modes: z.array(mode) });

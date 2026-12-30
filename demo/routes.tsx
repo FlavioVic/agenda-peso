@@ -109,7 +109,7 @@ export const routes: Route[] = [
       const Screen = await findScreen("SignInScreen");
       return (
         <FilledPassword>
-          <Screen initial={{ isShared: false }} />
+          <Screen initial={{ isShared: false, isFirst: false }} />
         </FilledPassword>
       );
     },

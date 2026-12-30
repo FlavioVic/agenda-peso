@@ -32,7 +32,8 @@ export interface ScreenInitials {
   IntakeScreen: { appointment: PatientAppointment; intake: Result<IntakeState, PatientError<"intake">> };
 
   /** Vitrine: a senha é a mesma para todos, e quem esqueceu pede de novo a quem mandou o link. */
-  SignInScreen: { isShared: boolean };
+  /** `isFirst`: ninguém criou a senha ainda. */
+  SignInScreen: { isShared: boolean; isFirst: boolean };
   TodayScreen: TodayView;
   WeekScreen: WeekView;
   VisitScreen: VisitView;

@@ -19,6 +19,8 @@ export interface Environment {
   ai: AiEnvironment;
   /** `REQUIRE_TOTP=1`: o painel só abre com o segundo fator ligado. */
   requireTotp: boolean;
+  /** `SETUP_CODE`: com ele, quem atende cria a senha pelo site na primeira vez. Nulo: a senha nasce por script. */
+  setupCode: string | null;
   /**
    * `TRUSTED_PROXY=1`: há um proxy nosso na frente, e o último endereço de `X-Forwarded-For` foi ele que escreveu. Em
    * produção a resposta é obrigatória, seja qual for.
@@ -62,6 +64,7 @@ export function readEnvironment(variables: Variables): Environment {
   const requireTotp = attempt(() => readSwitch(env, "REQUIRE_TOTP"));
   const trustsProxy = attempt(() => readSwitch(env, "TRUSTED_PROXY"));
 
+  const setupCode = attempt(() => readSetupCode(env["SETUP_CODE"]));
   const showcase = attempt(() => (readSwitch(env, "SHOWCASE") ? readShowcase(env) : null));
 
   // Sem saber, todas as visitas dividem um limite, e cinco senhas erradas de qualquer lugar trancam a entrada.
@@ -83,6 +86,7 @@ export function readEnvironment(variables: Variables): Environment {
     whatsapp,
     ai,
     requireTotp,
+    setupCode,
     trustsProxy,
     showcase,
   };
@@ -107,6 +111,14 @@ function readSite(text: string | undefined, isProduction: boolean): URL {
     throw new Error("APP_URL precisa de https:// em produção.");
   }
   return url;
+}
+
+/** Curto, alguém adivinharia antes do dono. */
+function readSetupCode(text: string | undefined): string | null {
+  const code = text?.trim();
+  if (!code) return null;
+  if (code.length < 16) throw new Error("SETUP_CODE precisa de 16 letras ou mais, como em openssl rand -hex 16.");
+  return code;
 }
 
 function readShowcase(env: Variables) {

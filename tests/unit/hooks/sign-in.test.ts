@@ -2,7 +2,8 @@
 import { act } from "react";
 import { expect, test, vi } from "vitest";
 import type { StaffGateway } from "@/application/contracts";
-import { ok } from "@/domain/result";
+import { fail, ok } from "@/domain/result";
+import { useFirstAccess } from "@/features/sign-in/use-first-access";
 import { useRecovery } from "@/features/sign-in/use-recovery";
 import { useSignIn } from "@/features/sign-in/use-sign-in";
 import { gate, losingAnswer, mountHookFor, settle } from "./render";
@@ -73,4 +74,56 @@ test("esqueceu a senha: a resposta se perde, o que foi escrito fica, e o aplicat
   await act(() => now().submit());
   expect(now().isIn).toBe(true);
   expect(recoverPassword).toHaveBeenLastCalledWith({ code: "AAAAA-BBBBB", next: PASSWORD, appCode: "123456" });
+});
+
+const FIRST = {
+  setupCode: "0f2c4b6a8d1e3f50",
+  password: PASSWORD,
+  professionalName: "Marina Lopes",
+  professionalCrn: "CRN-3 00000",
+  city: "Recife",
+  privacyContact: "contato@exemplo.com.br",
+};
+
+/** Tudo escrito, no segundo passo. */
+async function readyToOpen(answer: StaffGateway["firstAccess"]) {
+  const firstAccess = vi.fn(answer);
+  const { now } = await mountHookFor({ staff: { firstAccess } }, useFirstAccess, undefined);
+  const write = async (names: readonly (keyof typeof FIRST)[]) => {
+    for (const name of names) await act(async () => now().write(name)(FIRST[name]));
+  };
+  await write(["setupCode", "password"]);
+  await act(() => now().submit());
+  await write(["professionalName", "professionalCrn", "city", "privacyContact"]);
+  return { now, firstAccess };
+}
+
+test("primeira entrada: campo vazio segura o passo, e só o fim vai ao servidor", async () => {
+  const firstAccess = vi.fn(async () => ok(null));
+  const { now } = await mountHookFor({ staff: { firstAccess } }, useFirstAccess, undefined);
+  await act(() => now().submit());
+  expect(now().step).toBe("secret");
+  expect(Object.keys(now().problems)).toEqual(["setupCode", "password"]);
+
+  const ready = await readyToOpen(async () => ok(null));
+  expect(ready.now().step).toBe("person");
+  expect(ready.firstAccess).not.toHaveBeenCalled();
+  await act(() => ready.now().submit());
+  expect(ready.firstAccess).toHaveBeenCalledWith(FIRST);
+  expect(ready.now().isIn).toBe(true);
+});
+
+test("primeira entrada recusada volta ao passo em que o problema está, com tudo escrito", async () => {
+  const { now } = await readyToOpen(async () => fail("weak"));
+  await act(() => now().submit());
+  expect(now()).toMatchObject({ step: "secret", written: FIRST, isIn: false });
+  expect(now().problems.password).toBeTruthy();
+});
+
+test("a resposta da primeira entrada se perde depois de criar a senha: o segundo toque segue para o painel", async () => {
+  const { now } = await readyToOpen(losingAnswer(async () => fail("wrong")));
+  await act(() => now().submit());
+  expect(now()).toMatchObject({ isIn: false, step: "person" });
+  await act(() => now().submit());
+  expect(now().isIn).toBe(true);
 });

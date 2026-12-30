@@ -150,6 +150,7 @@ const samples: Record<string, unknown[][]> = {
   "settings.settings.visits.horizonDays": amounts,
   "settings.settings.visits.minutes": [[0], [15]],
   "sign-in.signIn.errors.locked": until,
+  "sign-in.signIn.first.errors.locked": until,
   "sign-in.signIn.recover.errors.locked": until,
   "system.system.lettersLeft": [[20], [1], [-1], [-3]],
   "system.tryAgainAt": until,

@@ -39,7 +39,7 @@ export interface Server {
 
 /** Quem conhece os endereços das telas é a rota, então os links chegam prontos. */
 export async function openServer(environment: Environment, createLinks: (site: string) => Links): Promise<Server> {
-  const { ai, databaseUrl, keys, mail, requireTotp, showcase, site, whatsapp } = environment;
+  const { ai, databaseUrl, keys, mail, requireTotp, setupCode, showcase, site, whatsapp } = environment;
   const { lookupKey } = keys;
   const db = openDatabase(databaseUrl);
   try {
@@ -64,7 +64,7 @@ export async function openServer(environment: Environment, createLinks: (site: s
         calendar: calendarFile,
         links: createLinks(site),
       },
-      policy: { requireTotp, isShared: showcase !== null },
+      policy: { requireTotp, isShared: showcase !== null, setupCode: showcase ? null : setupCode },
       deviceSigner: createValueSigner(lookupKey),
       purge: () => purgeExpired(db, clock.now()),
       wake: createWaker(db),

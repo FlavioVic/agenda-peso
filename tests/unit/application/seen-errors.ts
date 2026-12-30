@@ -4,6 +4,7 @@ import { isFailure } from "@/domain/result";
 /** Entrar, senha e segundo fator têm casos próprios, em `tests/unit/security`. */
 const TESTED_ELSEWHERE = [
   "signIn",
+  "firstAccess",
   "beginTotp",
   "confirmTotp",
   "disableTotp",
