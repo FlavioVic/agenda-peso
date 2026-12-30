@@ -99,6 +99,8 @@ export const measurements = pgTable(
     insertionOrder: insertionOrder(),
     professionalId: professionalId(),
     patientId: uuid("patient_id").notNull(),
+    /** De que ficha veio, quando duas foram juntadas. */
+    movedFrom: uuid("moved_from"),
     measureId: text("measure_id").notNull(),
     day: date().notNull(),
     /** Uma por vez que alguém preencheu o formulário. Várias medidas dividem a mesma. */

@@ -35,7 +35,7 @@ export function requireRow<Row extends { id: string }>(rows: Row[], id: string):
 }
 
 export function readAppointment(state: MemoryState, row: AppointmentRow): AppointmentRecord {
-  const { patientId, idempotencyKey: _key, comingSequence, ...appointment } = row;
+  const { patientId, idempotencyKey: _key, movedFrom: _from, comingSequence, ...appointment } = row;
   return {
     ...appointment,
     patient: toPatientRecord(requireRow(state.patients, patientId)),

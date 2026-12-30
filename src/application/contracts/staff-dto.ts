@@ -1,6 +1,7 @@
 import type { Actor, AuditAction } from "@/domain/audit";
 import type { IntakeReport, IntakeStatus, IntakeSummary, ReportAlert, ReportChange } from "@/domain/intake/types";
 import type { NoticeUrgency, PatientNoticeKind } from "@/domain/notices/types";
+import type { Keeping } from "@/domain/patient/retention";
 import type { Measure } from "@/domain/patient/types";
 import type {
   AgendaRules,
@@ -196,6 +197,10 @@ export interface PatientView {
   measures: MeasureSeries[];
   /** Outros cadastros com o mesmo WhatsApp. */
   samePhone: { id: string; name: string }[];
+  /** As fichas que foram juntadas nesta. */
+  joined: { id: string; name: string }[];
+  /** Se dá para apagar o cadastro hoje. */
+  keeping: Keeping;
 }
 
 export type PatientInput = Pick<PatientView, "name" | "phone">;

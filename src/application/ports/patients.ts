@@ -1,5 +1,10 @@
 import type { Result } from "@/domain/result";
 import type { Day, Instant, Slot } from "@/domain/scheduling/types";
+import type { AccessToken } from "./access";
+import type { AppointmentChange } from "./agenda";
+import type { AuditEntry } from "./audit";
+import type { Consent } from "./intake";
+import type { NoticeStatus } from "@/domain/notices/types";
 
 export interface PatientRecord {
   id: string;
@@ -19,6 +24,20 @@ export interface PatientSummary extends PatientRecord {
   lastVisit: Day | null;
 }
 
+/** O que ficou anotado em volta das consultas de uma pessoa. De link, só as datas: o código não diz nada a ninguém. */
+export interface PatientFootprint {
+  changes: (Pick<AppointmentChange, "type" | "by" | "at"> & { appointmentId: string })[];
+  consents: Consent[];
+  links: (Pick<AccessToken, "appointmentId" | "use" | "createdBy" | "createdAt" | "expiresAt"> & {
+    revokedAt: Instant | null;
+  })[];
+  notices: { appointmentId: string; kind: string; dueAt: Instant; status: NoticeStatus; statusAt: Instant | null }[];
+  accesses: (Pick<AuditEntry, "at" | "action" | "actor" | "intakeVersion" | "outcome"> & { subjectId: string })[];
+}
+
+/** `kept_record` e `unresolved_visit`: ver `Keeping`, no domínio. */
+export type ErasureOutcome = "erased" | "kept_record" | "unresolved_visit" | "not_found";
+
 /** A mesma chave devolve sempre o mesmo cadastro, mesmo com dois pedidos ao mesmo tempo. */
 export interface PatientRepository {
   findOrAdd(patient: NewPatient): Promise<PatientRecord>;
@@ -28,6 +47,15 @@ export interface PatientRepository {
   samePhone(phone: string): Promise<PatientRecord[]>;
   /** `text` vem sem acento e em minúsculas e procura no nome e no telefone. Vazio traz todos. */
   search(text: string, moment: Slot): Promise<PatientSummary[]>;
+  /** As fichas que foram juntadas nesta. Fora daqui elas não aparecem em lugar nenhum. */
+  joinedTo(id: string): Promise<PatientRecord[]>;
+  /** Consultas e medidas de `id` passam para `into`. Quem marcar com os dados antigos cai na ficha que ficou. */
+  join(id: string, into: string): Promise<void>;
+  /** Cada consulta e cada medida volta para a ficha de onde veio. */
+  separate(id: string): Promise<void>;
+  footprint(id: string): Promise<PatientFootprint>;
+  /** Sem volta. Leva junto as fichas juntadas, e quem tem prontuário a guardar é recusado. */
+  erase(id: string): Promise<ErasureOutcome>;
 }
 
 export interface Measurement {

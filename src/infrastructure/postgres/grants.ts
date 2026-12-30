@@ -26,7 +26,7 @@ export const APPLICATION_GRANTS: Record<string, Command[]> = {
   intake_versions: ["select", "insert"],
   intake_summaries: ["select", "insert"],
   intake_drafts: ["select", "insert", "update", "delete"],
-  measurements: ["select", "insert", "delete"],
+  measurements: ["select", "insert", "update", "delete"],
   notes: ["select", "insert", "update"],
   agreements: ["select", "insert", "update"],
   outbox: ["select", "insert", "update"],
@@ -52,5 +52,7 @@ export async function grantApplication(db: Database, role: string): Promise<void
       await tx.execute(sql`grant ${sql.raw(commands.join(", "))} on table ${sql.identifier(table)} to ${application}`);
     }
     await tx.execute(sql`grant execute on function purge_expired(timestamptz) to ${application}`);
+    // Só o pedido comum, que recusa quem tem prontuário. Ordem da Justiça é com o dono do banco, por script.
+    await tx.execute(sql`grant execute on function erase_on_request(uuid) to ${application}`);
   });
 }

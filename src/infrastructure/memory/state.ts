@@ -29,7 +29,7 @@ export interface MemoryState {
   settings: StoredSettings;
   blocks: BlockRow[];
   holidayYears: number[];
-  patients: NewPatient[];
+  patients: PatientRow[];
   appointments: AppointmentRow[];
   changes: ChangeRow[];
   tokens: TokenRow[];
@@ -61,13 +61,24 @@ export interface BlockRow extends Block {
   idempotencyKey: string | null;
 }
 
-export type MeasurementRow = SealedRow<Measurement, "value" | "method"> & { idempotencyKey: string };
+/** Os três campos opcionais faltam no que foi gravado antes de existirem. */
+export interface PatientRow extends NewPatient {
+  mergedInto?: string | null;
+  erased?: boolean;
+}
+
+export type MeasurementRow = SealedRow<Measurement, "value" | "method"> & {
+  idempotencyKey: string;
+  movedFrom?: string | null;
+};
 
 export interface AppointmentRow extends NewAppointment {
   status: AppointmentStatus;
   cancelledBy: Actor | null;
   sequence: number;
   comingSequence: number | null;
+  /** De que ficha veio, quando duas foram juntadas. */
+  movedFrom?: string | null;
   createdAt: Instant;
 }
 

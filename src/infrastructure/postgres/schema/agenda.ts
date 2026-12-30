@@ -39,11 +39,22 @@ export const patients = pgTable(
     createdAt: instant("created_at").notNull(),
     /** Depois disso a linha só segura o histórico da agenda, sem dizer de quem era. */
     erasedAt: instant("erased_at"),
+    /** A ficha em que esta foi juntada. A linha fica: quem marcar de novo com estes dados cai na ficha certa. */
+    mergedInto: uuid("merged_into"),
   },
   (table) => [
     unique("patients_key").on(table.professionalId, table.key),
     unique("patients_owner").on(table.professionalId, table.id),
     index("patients_by_phone").on(table.professionalId, table.phone),
+    foreignKey({
+      name: "patients_merged_into",
+      columns: [table.professionalId, table.mergedInto],
+      foreignColumns: [table.professionalId, table.id],
+    }),
+    check("patients_merged_into_other", sql`${table.mergedInto} <> ${table.id}`),
+    index("patients_merged")
+      .on(table.mergedInto)
+      .where(sql`${table.mergedInto} is not null`),
     check("patients_name", sql`${table.name} <> ''`),
     check("patients_phone", sql`${table.phone} ~ '^[0-9]{10,11}$'`),
     check("patients_phone_until_erased", sql`(${table.phone} is null) = (${table.erasedAt} is not null)`),
@@ -60,6 +71,8 @@ export const appointments = pgTable(
     id: uuid().primaryKey(),
     professionalId: professionalId().references(() => professionals.id),
     patientId: uuid("patient_id").notNull(),
+    /** De que ficha veio, quando duas foram juntadas. É por aqui que se separa de novo. */
+    movedFrom: uuid("moved_from"),
     kind: visitKind().notNull(),
     mode: mode().notNull(),
     day: date().notNull(),

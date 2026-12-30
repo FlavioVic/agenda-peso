@@ -11,7 +11,7 @@ import { Chart } from "./chart";
 import { hasChart } from "./chart-scale";
 import { MeasureForm } from "./measure-form";
 import { MeasureTable } from "./measure-table";
-import { measureText } from "./measure-text";
+import { measureText } from "@/domain/patient/measure-text";
 import styles from "./measures.module.css";
 
 /** Uma medida por vez: o desenho a partir de três pontos, e a tabela sempre. Nada aqui diz se o número é bom. */

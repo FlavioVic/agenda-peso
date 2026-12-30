@@ -1,4 +1,4 @@
-import type { Measure } from "@/domain/patient/types";
+import type { Measure } from "./types";
 
 type Written = Pick<Measure, "unit" | "decimals">;
 

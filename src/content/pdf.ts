@@ -1,4 +1,4 @@
-import type { Day } from "@/domain/scheduling/types";
+import type { AppointmentStatus, Day } from "@/domain/scheduling/types";
 import { fullDate } from "./format";
 
 /** O documento que o nutricionista lê, imprime e guarda. */
@@ -20,4 +20,21 @@ export const pdf = {
     `antes ${before ?? "sem resposta"}, agora ${after ?? "sem resposta"}`,
   notes: "Anotações",
   page: (current: number, total: number) => `Página ${current} de ${total}`,
+
+  /** A ficha inteira, que o paciente pode pedir. */
+  record: {
+    title: "Ficha",
+    takenOn: (day: Day) => `Cópia de ${fullDate(day)}`,
+    visits: "Consultas",
+    measures: "Medidas",
+    status: {
+      confirmed: "Marcada.",
+      completed: "Veio.",
+      no_show: "Faltou.",
+      cancelled: "Cancelada.",
+    } satisfies Record<AppointmentStatus, string>,
+    answersApart: "As respostas estão em outra folha.",
+    agreed: "Ficou combinado",
+    note: "Anotações do nutricionista",
+  },
 };

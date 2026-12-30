@@ -12,6 +12,7 @@ import { privateLinkCases } from "./cases/private-link";
 import { settingsCases } from "./cases/settings";
 import { todayCases } from "./cases/today";
 import { trailCases } from "./cases/trail";
+import { wholeRecordCases } from "./cases/whole-record";
 import { unseenErrors } from "./seen-errors";
 import type { OpenWorld } from "./world";
 
@@ -26,6 +27,7 @@ export function describeUseCases(environment: string, open: OpenWorld) {
     describe("ajustes e bloqueios", () => settingsCases(open));
     describe("hoje", () => todayCases(open));
     describe("pacientes", () => patientsCases(open));
+    describe("ficha inteira", () => wholeRecordCases(open));
     describe("combinados", () => agreementCases(open));
     describe("sozinho", () => automationCases(open));
     describe("IA", () => aiCases(open));

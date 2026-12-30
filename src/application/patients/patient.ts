@@ -6,6 +6,7 @@ import type {
   IntakeVersion,
   Measurement,
   Note,
+  PatientRecord,
   Repositories,
 } from "@/application/ports";
 import { findPatient } from "@/application/shared/find";
@@ -15,6 +16,7 @@ import { agreementItems } from "@/domain/patient/agreement";
 import { MEASURES } from "@/domain/patient/measures";
 import { endsAt } from "@/domain/scheduling/appointment";
 import type { Instant } from "@/domain/scheduling/types";
+import { readKeeping } from "./keeping";
 
 export const patient =
   (deps: Pick<Dependencies, "unitOfWork" | "clock" | "ids">, reader: Reader): StaffGateway["patient"] =>
@@ -33,14 +35,19 @@ export const patient =
       const intakes = await repositories.intakes.ofPatient(id);
       const next = findNext(visits, deps.clock.now());
       const samePhone = await repositories.patients.samePhone(person.phone);
+      const joined = await repositories.patients.joinedTo(id);
       return {
         ...person,
         ...(await toHistory(repositories, id, visits, intakes, next)),
         changes: compareLastTwo(intakes),
         measures: toSeries(await repositories.measurements.ofPatient(id)),
-        samePhone: samePhone.filter((other) => other.id !== id).map((other) => ({ id: other.id, name: other.name })),
+        samePhone: samePhone.filter((other) => other.id !== id).map(toName),
+        joined: joined.map(toName),
+        keeping: await readKeeping(repositories, id, deps.clock.now()),
       };
     });
+
+const toName = ({ id, name }: PatientRecord) => ({ id, name });
 
 /** `visits` vem da mais nova para a mais velha: a próxima é a última que ainda não terminou. */
 const findNext = (visits: AppointmentRecord[], now: Instant) =>

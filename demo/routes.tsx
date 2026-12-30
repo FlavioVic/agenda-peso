@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
 import type { ScreenInitials, ScreenName } from "@/application/contracts";
 import { appointment, calendarText } from "@/content/appointment";
+import { patient as patientWords } from "@/content/patients";
 import { visit } from "@/content/visit";
 import { isDue } from "@/domain/notices/queue";
 import { mondayOf, slotAt } from "@/domain/scheduling/time";
 import { paths } from "@/features/shell";
-import { intakeFileName } from "@/infrastructure/pdf";
+import { copyFileName, intakeFileName } from "@/infrastructure/pdf";
 import { FileView } from "./file-view";
 import { FilledPassword } from "./filled-password";
-import { gateways, intakePdf, practice } from "./gateways";
+import { gateways, intakePdf, patientCopy, practice } from "./gateways";
 import { Restart } from "./restart";
 import { leaveTo } from "./hash-navigation";
 import { findScreen, findStaffNotFound, findStaffShell } from "./screens";
@@ -74,6 +75,11 @@ async function intakeFile(id: string) {
   return new File([new Uint8Array(pdf.bytes)], intakeFileName(pdf), { type: "application/pdf" });
 }
 
+async function copyFile(id: string) {
+  const copy = await patientCopy(id);
+  return copy && new File([new Uint8Array(copy.bytes)], copyFileName(copy.day), { type: "application/zip" });
+}
+
 /** Os endereços do produto, depois do `#`. A ordem importa: o primeiro que casa vence. */
 export const routes: Route[] = [
   screen(paths.home, "WelcomeScreen", async () => ({ hasAppointment: (await patient.appointment()) !== null })),
@@ -114,6 +120,7 @@ export const routes: Route[] = [
   fileRoute(paths.intakePdf(":id"), visit.report.pdf, intakeFile),
   staffScreen(paths.patients, "PatientsScreen", () => staff.patients("")),
   staffScreen(paths.patient(":id"), "PatientScreen", async (id) => (await staff.patient(id)) ?? undefined),
+  fileRoute(paths.patientCopy(":id"), patientWords.whole.copy, copyFile),
   staffScreen(paths.notices, "NoticesScreen", async () => {
     const [notices, sending] = await Promise.all([staff.notices(), staff.sending()]);
     return { notices, sending };

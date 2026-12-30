@@ -2,7 +2,7 @@
  * domain → application → infrastructure e features → app e demo.
  * Cada regra diz de onde, para onde e por quê. `npm run lint:layers` falha se alguém passar por cima.
  */
-const BROWSER_SAFE = "^src/(fixtures|infrastructure/(memory|pdf|calendar))/";
+const BROWSER_SAFE = "^src/(fixtures|infrastructure/(memory|pdf|calendar|zip))/";
 /** Módulo do Node não tem extensão: "crypto", "fs/promises". Arquivo sempre tem. */
 const NODE_MODULE = "^(node:)?[a-z_/]+$";
 const SHARED_FEATURES = "shell|ui|stage";

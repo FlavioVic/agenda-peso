@@ -28,6 +28,36 @@ export const patient = {
   samePhone: (name: string) => `Mesmo WhatsApp: ${name}`,
   duplicate: "Mesmo nome e WhatsApp de uma ficha sua",
 
+  /** Duas fichas da mesma pessoa. */
+  join: {
+    open: "É a mesma pessoa",
+    question: (name: string) => `Juntar a ficha de ${name} nesta?`,
+    detail: "As consultas e as medidas dela vêm para cá.",
+    confirm: "Juntar as fichas",
+    keep: "Voltar",
+    joinedWith: (name: string) => `Juntada com a ficha de ${name}`,
+    undo: "Separar",
+    errors: { not_found: "Atualize a página: uma das fichas mudou em outro lugar." },
+  },
+
+  /** O que a pessoa pode pedir sobre os próprios dados. */
+  whole: {
+    heading: "Dados do paciente",
+    copy: "Baixar uma cópia de tudo",
+    erase: "Apagar o cadastro",
+    question: (name: string) => `Apagar tudo de ${name}? Não dá para desfazer.`,
+    alsoCancels: "A consulta marcada é cancelada, e a hora volta a ficar livre.",
+    confirm: "Apagar tudo",
+    keep: "Deixar como está",
+    keptUntil: (day: Day) => `O prontuário precisa ficar guardado até ${fullDate(day)}.`,
+    unresolved: "Para apagar, marque antes se a pessoa veio na consulta que passou.",
+    errors: {
+      kept_record: "Volte para a ficha: há prontuário, e ele precisa ficar guardado.",
+      unresolved_visit: "Marque antes se a pessoa veio na consulta que passou.",
+      not_found: "Essa ficha não existe mais. Volte para pacientes.",
+    },
+  },
+
   history: {
     heading: "Consultas",
     empty: "Nenhuma consulta antes desta.",
@@ -52,6 +82,7 @@ export const patient = {
     keep: "Deixar como está",
     done: "Ficha corrigida.",
     openOther: "Abrir a outra ficha",
+    joinOther: "Juntar as duas",
     errors: {
       not_found: "Essa ficha não existe mais. Volte para pacientes.",
       invalid_name: "Escreva o nome do paciente.",

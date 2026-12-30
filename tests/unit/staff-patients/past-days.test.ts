@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { MeasureSeries, PatientVisit, StaffAppointment } from "@/application/contracts";
-import { measureText } from "@/features/staff/patients/measure-text";
+import { measureText } from "@/domain/patient/measure-text";
 import { pastYears } from "@/features/staff/patients/past-days";
 
 const visit = (id: string, day: string, status: StaffAppointment["status"] = "completed"): PatientVisit => ({

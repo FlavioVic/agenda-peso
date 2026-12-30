@@ -64,6 +64,20 @@
       "when": 1798635031036,
       "tag": "0008_agreements_are_record",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798650825924,
+      "tag": "0009_join_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798650826505,
+      "tag": "0010_erase_on_request",
+      "breakpoints": true
     }
   ]
 }

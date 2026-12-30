@@ -12,9 +12,12 @@ import { freeSlots, week } from "./agenda/week";
 import type { StaffGateway } from "./contracts";
 import { type IntakePdf, intakePdf } from "./intake/intake-pdf";
 import { markNotice, notices, prepareMessage, sending, sendNow } from "./notices";
+import { erasePatient } from "./patients/erase-patient";
+import { joinPatients, separatePatient } from "./patients/join-patients";
 import { patients } from "./patients/list";
 import { addMeasurements, removeMeasurement } from "./patients/measurements";
 import { patient } from "./patients/patient";
+import { type CopyNames, type PatientCopy, patientCopy } from "./patients/patient-copy";
 import { saveAgreement } from "./patients/save-agreement";
 import { saveNote } from "./patients/save-note";
 import { updatePatient } from "./patients/update-patient";
@@ -44,6 +47,9 @@ export function createStaffUseCases(deps: Dependencies, session: StaffSession, p
       patients: patients(deps),
       patient: patient(deps, reader),
       updatePatient: updatePatient(deps, reader),
+      erasePatient: erasePatient(deps, reader),
+      joinPatients: joinPatients(deps, reader),
+      separatePatient: separatePatient(deps, reader),
       addMeasurements: addMeasurements(deps),
       removeMeasurement: removeMeasurement(deps, reader),
       saveNote: saveNote(deps),
@@ -65,6 +71,14 @@ export function createStaffUseCases(deps: Dependencies, session: StaffSession, p
     patient: refused("patient_read", guarded.patient),
   };
 }
+
+/** Tudo sobre uma pessoa num arquivo só, com a mesma porta. */
+export const createPatientCopy = (deps: Dependencies, session: StaffSession, policy: AccessPolicy, names: CopyNames) =>
+  recordRefusedReads(deps, session)("patient_exported", async (patientId): Promise<PatientCopy | null> => {
+    const { id } = await requireStaff(deps, session, policy);
+    const reader: Reader = { actor: "professional", sessionId: id, requestId: session.origin.requestId };
+    return patientCopy(deps, reader, names)(patientId);
+  });
 
 /** O PDF da anamnese, com a mesma porta do painel. Fora do contrato: quem chama é a rota do arquivo. */
 export const createIntakePdf = (deps: Dependencies, session: StaffSession, policy: AccessPolicy) =>

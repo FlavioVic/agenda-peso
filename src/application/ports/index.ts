@@ -1,5 +1,6 @@
 import type { PasswordHasher, RateLimiter, TokenService, Totp } from "./access";
 import type { IntakeDocument } from "./intake";
+import type { Archive } from "./archive";
 import type { Assistant } from "./assistant";
 import type { Mailer, Messenger } from "./notices";
 import type { CalendarFile, Clock, IdGenerator, Links } from "./system";
@@ -7,6 +8,7 @@ import type { UnitOfWork } from "./unit-of-work";
 
 export type * from "./access";
 export type * from "./agenda";
+export type * from "./archive";
 export type * from "./assistant";
 export type * from "./audit";
 export type * from "./intake";
@@ -31,6 +33,7 @@ export interface Dependencies {
   /** Nulo: sem chave de IA, nada muda nas telas. */
   assistant: Assistant | null;
   document: IntakeDocument;
+  archive: Archive;
   calendar: CalendarFile;
   links: Links;
 }

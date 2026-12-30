@@ -8,47 +8,61 @@ import type {
 } from "@/application/ports";
 import { fail, ok } from "@/domain/result";
 import { isConfirmed, notOver, requireRow, toPatientRecord } from "./appointments";
+import { createWholeRecord } from "./whole-record";
 import { bySlot, oldestFirst } from "./order";
 import { openRow, sealRow } from "./sealed-rows";
 import type { MeasurementRow, MemoryState, SealedRow } from "./state";
 
-export const createPatientRepository = (state: MemoryState): PatientRepository => ({
-  async findOrAdd(patient) {
-    const known = state.patients.find((row) => row.key === patient.key);
-    if (!known) state.patients.push({ ...patient });
-    return toPatientRecord(known ?? patient);
-  },
-  async update({ id, name, phone, key }) {
-    const other = state.patients.find((row) => row.key === key && row.id !== id);
-    if (other) return fail("already_exists", { existingId: other.id });
-    const row = state.patients.find((patient) => patient.id === id);
-    if (row) Object.assign(row, { name, phone, key });
-    return ok(null);
-  },
-  async find(id) {
-    const row = state.patients.find((patient) => patient.id === id);
-    return row ? toPatientRecord(row) : null;
-  },
-  samePhone: async (phone) => state.patients.filter((patient) => patient.phone === phone).map(toPatientRecord),
-  search: async (text, moment) =>
-    state.patients
-      .filter((patient) => patient.key.includes(text))
-      .toSorted((a, b) => a.name.localeCompare(b.name, "pt-BR"))
-      .map((patient) => {
-        const visits = state.appointments.filter((row) => row.patientId === patient.id).sort(bySlot);
-        const next = visits.filter(isConfirmed).find(notOver(moment));
-        return {
-          ...toPatientRecord(patient),
-          next: next ? { appointmentId: next.id, day: next.day, start: next.start } : null,
-          lastVisit: visits.findLast((visit) => visit.status === "completed")?.day ?? null,
-        };
-      }),
-});
+export function createPatientRepository(state: MemoryState): PatientRepository {
+  const known = () => state.patients.filter((row) => !row.erased);
+  /** A que foi juntada em outra só serve para reconhecer quem volta. */
+  const shown = () => known().filter((row) => !row.mergedInto);
+  const find = (id: string) => shown().find((patient) => patient.id === id);
+
+  return {
+    ...createWholeRecord(state),
+    async findOrAdd(patient) {
+      const row = known().find(({ key }) => key === patient.key);
+      if (!row) state.patients.push({ ...patient });
+      return toPatientRecord((row?.mergedInto && find(row.mergedInto)) || row || patient);
+    },
+    async update({ id, name, phone, key }) {
+      const row = find(id);
+      const other = known().find((patient) => patient.key === key && patient.id !== id);
+      if (other && other.mergedInto !== id) return fail("already_exists", { existingId: other.mergedInto ?? other.id });
+      // Era o nome de uma ficha juntada nesta: ela fica com o antigo.
+      if (row && other) Object.assign(other, { name: row.name, phone: row.phone, key: row.key });
+      if (row) Object.assign(row, { name, phone, key });
+      return ok(null);
+    },
+    async find(id) {
+      const row = find(id);
+      return row ? toPatientRecord(row) : null;
+    },
+    samePhone: async (phone) =>
+      shown()
+        .filter((patient) => patient.phone === phone)
+        .map(toPatientRecord),
+    search: async (text, moment) =>
+      shown()
+        .filter((patient) => patient.key.includes(text))
+        .toSorted((a, b) => a.name.localeCompare(b.name, "pt-BR"))
+        .map((patient) => {
+          const visits = state.appointments.filter((row) => row.patientId === patient.id).sort(bySlot);
+          const next = visits.filter(isConfirmed).find(notOver(moment));
+          return {
+            ...toPatientRecord(patient),
+            next: next ? { appointmentId: next.id, day: next.day, start: next.start } : null,
+            lastVisit: visits.findLast((visit) => visit.status === "completed")?.day ?? null,
+          };
+        }),
+  };
+}
 
 const measurementContext = ({ id }: { id: string }) => ({ table: "measurements", id, version: 1 });
 
 export function createMeasurementRepository(state: MemoryState, cipher: Cipher): MeasurementRepository {
-  const open = ({ idempotencyKey: _key, ...row }: MeasurementRow) =>
+  const open = ({ idempotencyKey: _key, movedFrom: _from, ...row }: MeasurementRow) =>
     openRow<Measurement, "value" | "method">(cipher, row, measurementContext(row));
 
   return {

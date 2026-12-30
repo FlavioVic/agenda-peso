@@ -24,6 +24,10 @@ export const STAFF_ERRORS = {
   saveSettings: ["invalid", "conflict"],
   /** `already_exists` traz `existingId`. */
   updatePatient: ["not_found", "invalid_name", "invalid_phone", "already_exists"],
+  /** Há prontuário a guardar, ou uma consulta que já passou e ninguém disse se a pessoa veio. */
+  erasePatient: ["kept_record", "unresolved_visit", "not_found"],
+  joinPatients: ["not_found"],
+  separatePatient: ["not_found"],
   addMeasurements: ["invalid", "not_found"],
   removeMeasurement: ["not_found"],
   saveNote: ["conflict"],

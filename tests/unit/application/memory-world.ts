@@ -1,14 +1,19 @@
 import type { Clock, Dependencies } from "@/application/ports";
 import { calendarFile } from "@/infrastructure/calendar";
 import { createMemoryBackend } from "@/infrastructure/memory";
+import { zip } from "@/infrastructure/zip";
 import { createTestClock, createWorld, type OpenWorld } from "./world";
 
 const text = new TextEncoder();
 
 /** O que não é banco: igual nos dois ambientes. */
-export const outerDependencies: Pick<Dependencies, "calendar" | "document" | "links" | "totp"> = {
+export const outerDependencies: Pick<Dependencies, "archive" | "calendar" | "document" | "links" | "totp"> = {
   calendar: calendarFile,
-  document: { render: async (input) => text.encode(JSON.stringify(input)) },
+  document: {
+    render: async (input) => text.encode(JSON.stringify(input)),
+    renderRecord: async (input) => text.encode(JSON.stringify(input)),
+  },
+  archive: zip,
   links: {
     privateLink: (token) => `https://agenda.example.com/c#${token}`,
     calendar: async () => "https://agenda.example.com/consulta.ics",

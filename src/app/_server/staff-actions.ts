@@ -88,6 +88,18 @@ export async function updatePatient(...input: Input<"updatePatient">) {
   return answer("updatePatient", async () => (await staffGateway()).updatePatient(...input));
 }
 
+export async function erasePatient(...input: Input<"erasePatient">) {
+  return answer("erasePatient", async () => (await staffGateway()).erasePatient(...input));
+}
+
+export async function joinPatients(...input: Input<"joinPatients">) {
+  return answer("joinPatients", async () => (await staffGateway()).joinPatients(...input));
+}
+
+export async function separatePatient(...input: Input<"separatePatient">) {
+  return answer("separatePatient", async () => (await staffGateway()).separatePatient(...input));
+}
+
 export async function addMeasurements(...input: Input<"addMeasurements">) {
   return answer("addMeasurements", async () => (await staffGateway()).addMeasurements(...input));
 }

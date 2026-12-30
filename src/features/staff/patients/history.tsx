@@ -9,7 +9,7 @@ import { Link, paths } from "@/features/shell";
 import { Section } from "@/features/ui";
 import { classes } from "@/features/ui/classes";
 import styles from "./history.module.css";
-import { measureText } from "./measure-text";
+import { measureText } from "@/domain/patient/measure-text";
 import { pastYears, type PastDay } from "./past-days";
 
 /** O que já aconteceu, do mais novo para o mais velho: a consulta, o que ficou escrito e o que se mediu. */

@@ -59,3 +59,4 @@ export const gateways: Gateways = {
 };
 
 export const intakePdf = orSignIn(practice.intakePdf);
+export const patientCopy = orSignIn(practice.patientCopy);

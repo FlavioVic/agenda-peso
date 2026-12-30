@@ -21,5 +21,7 @@ export const AUDIT_ACTIONS = [
   "connector_added",
   "patient_exported",
   "patient_erased",
+  "patient_joined",
+  "patient_separated",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

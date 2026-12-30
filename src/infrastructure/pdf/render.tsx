@@ -1,9 +1,10 @@
 import { pdf } from "@react-pdf/renderer";
-import type { IntakeDocumentInput } from "@/application/ports";
+import type { IntakeDocumentInput, RecordDocumentInput } from "@/application/ports";
 import { printable } from "./printable";
+import { RecordSheet } from "./record-sheet";
 import { IntakeSheet, type Landing, type Turn } from "./sheet";
 
-const readable = (input: IntakeDocumentInput): IntakeDocumentInput =>
+const readable = <Input,>(input: Input): Input =>
   JSON.parse(JSON.stringify(input), (_, value: unknown) => (typeof value === "string" ? printable(value) : value));
 
 /** A primeira folha se lê e a segunda se escreve. Texto que já passou da primeira segue corrido, sem buraco. */
@@ -21,4 +22,9 @@ export async function renderIntake(input: IntakeDocumentInput): Promise<Uint8Arr
   const turn = turnFor(landing);
   const best = turn === null ? running : await draw(turn);
   return new Uint8Array(await best.arrayBuffer());
+}
+
+export async function renderRecord(input: RecordDocumentInput): Promise<Uint8Array> {
+  const drawn = await pdf(<RecordSheet {...readable(input)} />).toBlob();
+  return new Uint8Array(await drawn.arrayBuffer());
 }

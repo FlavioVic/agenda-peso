@@ -182,6 +182,8 @@ export const security = {
       second_factor_off: "desligou o código ao entrar",
       patient_exported: "tirou uma cópia dos dados",
       patient_erased: "apagou os dados",
+      patient_joined: "juntou duas fichas",
+      patient_separated: "separou duas fichas",
     } satisfies Record<AuditAction, string>,
     denied: "não conseguiu",
   },

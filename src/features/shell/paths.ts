@@ -14,6 +14,8 @@ export const paths = {
   today: "/painel",
   week: "/painel/semana",
   visit: (appointmentId: string): Path => `/painel/consultas/${appointmentId}`,
+  /** Um arquivo só, com tudo o que há sobre a pessoa. */
+  patientCopy: (id: string): Path => `/painel/pacientes/${id}/copia`,
   intakePdf: (appointmentId: string): Path => `/painel/consultas/${appointmentId}/pdf`,
   patients: "/painel/pacientes",
   patient: (patientId: string): Path => `/painel/pacientes/${patientId}`,

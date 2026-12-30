@@ -43,6 +43,9 @@ const ATTEMPTS: Record<keyof StaffGateway, Attempt | null> = {
   patients: null,
   patient: (gateway, { patient }) => gateway.patient(patient),
   updatePatient: (gateway, { patient }) => gateway.updatePatient(patient, { ...LIA, name: "Outra Pessoa" }),
+  erasePatient: (gateway, { patient }) => gateway.erasePatient(patient),
+  joinPatients: (gateway, { patient }) => gateway.joinPatients(patient, patient),
+  separatePatient: (gateway, { patient }) => gateway.separatePatient(patient, patient),
   addMeasurements: (gateway, { patient }) =>
     gateway.addMeasurements(patient, {
       day: TODAY,

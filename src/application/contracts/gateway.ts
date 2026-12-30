@@ -109,6 +109,12 @@ export interface StaffGateway {
   patient(id: string): Promise<PatientView | null>;
   /** Corrige nome ou WhatsApp. Trocar o número cancela os links que já saíram. */
   updatePatient(id: string, input: PatientInput): Promise<Result<null, StaffError<"updatePatient">>>;
+  /** Sem volta, e só de quem não tem prontuário a guardar: ver `keeping` na ficha. */
+  erasePatient(id: string): Promise<Result<null, StaffError<"erasePatient">>>;
+  /** As consultas e as medidas de `otherId` passam para `id`. `separatePatient` desfaz. */
+  joinPatients(id: string, otherId: string): Promise<Result<null, StaffError<"joinPatients">>>;
+  /** Desfaz: cada consulta volta para a ficha de onde veio. */
+  separatePatient(id: string, joinedId: string): Promise<Result<null, StaffError<"separatePatient">>>;
   addMeasurements(patientId: string, input: MeasurementsInput): Promise<Result<null, StaffError<"addMeasurements">>>;
   removeMeasurement(id: string): Promise<Result<null, StaffError<"removeMeasurement">>>;
   saveNote(appointmentId: string, input: NoteInput): Promise<Result<{ revision: number }, StaffError<"saveNote">>>;

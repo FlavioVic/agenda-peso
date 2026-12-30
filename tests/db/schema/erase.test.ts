@@ -160,9 +160,17 @@ test("apagar um não mexe no outro, e motivo inventado é recusado", async () =>
   expect(await unitOfWork.run(({ intakes }) => intakes.ofPatient(lia.patientId))).toHaveLength(1);
 });
 
-test("a aplicação não apaga paciente: só o dono, por script", async () => {
+test("a aplicação só apaga quem não tem prontuário, e a ordem da Justiça é do dono", async () => {
   const practice = await database.createPractice();
   const { patientId } = await bookWithEverything(practice, 10);
+  const kept = await bookWithEverything(practice, -3, patient("Lia Prado"));
+  await practice.unitOfWork.run(({ appointments }) => appointments.setStatus(kept.id, "completed", by));
+  const { unitOfWork } = practice;
+  expect(await unitOfWork.run(({ patients }) => patients.erase(kept.patientId))).toBe("kept_record");
+  expect(await unitOfWork.run(({ patients }) => patients.find(kept.patientId))).not.toBeNull();
+  await expect(database.application.$client`select erase_checked(${patientId}, true)`).rejects.toMatchObject({
+    code: "42501",
+  });
   await expect(database.application.$client`select erase_patient(${patientId}, 'legal_order')`).rejects.toMatchObject({
     code: "42501",
   });

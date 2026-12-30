@@ -1,6 +1,6 @@
 import type { Answers, IntakeReport, IntakeSummary, ScreenId } from "@/domain/intake/types";
 import type { Result } from "@/domain/result";
-import type { Day, Instant, Mode, Slot, VisitKind } from "@/domain/scheduling/types";
+import type { AppointmentStatus, Day, Instant, Mode, Slot, VisitKind } from "@/domain/scheduling/types";
 
 export interface IntakeVersion {
   appointmentId: string;
@@ -77,7 +77,27 @@ export interface IntakeDocumentInput extends Slot {
   report: IntakeReport;
 }
 
+export interface RecordDocumentInput {
+  patientName: string;
+  phone: string;
+  /** O dia em que a cópia foi tirada. */
+  day: Day;
+  /** Da mais nova para a mais velha. */
+  visits: (Slot & {
+    kind: VisitKind;
+    mode: Mode;
+    status: AppointmentStatus;
+    hasAnswers: boolean;
+    note: string | null;
+    agreement: string[];
+  })[];
+  /** Da mais velha para a mais nova. */
+  measurements: { measureId: string; day: Day; value: number; method: string | null }[];
+}
+
 /** Devolve um PDF completo. O mesmo código roda no Node e no navegador e não grava nada em disco. */
 export interface IntakeDocument {
   render(input: IntakeDocumentInput): Promise<Uint8Array>;
+  /** A ficha inteira, para entregar à pessoa. */
+  renderRecord(input: RecordDocumentInput): Promise<Uint8Array>;
 }

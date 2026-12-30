@@ -11,7 +11,7 @@ import { useAction } from "@/features/staff/shell";
 import { Button, Confirm } from "@/features/ui";
 import { classes } from "@/features/ui/classes";
 import type { MeasurePoint } from "./chart-scale";
-import { measureText } from "./measure-text";
+import { measureText } from "@/domain/patient/measure-text";
 import styles from "./table.module.css";
 
 /** Quantas linhas cabem sem empurrar o resto da ficha. As outras abrem no lugar. */

@@ -8,6 +8,7 @@ import type { Dependencies, PatientSession } from "@/application/ports";
 import { createLinks } from "@/app/_server/links";
 import type { Instant } from "@/domain/scheduling/types";
 import { calendarFile } from "@/infrastructure/calendar";
+import { zip } from "@/infrastructure/zip";
 import { createUnitOfWork, findProfessionalId, openDatabase } from "@/infrastructure/postgres";
 import { createCipher } from "@/infrastructure/security/cipher";
 import { createPasswordHasher } from "@/infrastructure/security/password-hasher";
@@ -55,6 +56,7 @@ export async function openClinic(index: number) {
     tokens: tokenService,
     limiter: createPostgresRateLimiter(db, { clock, lookupKey }),
     calendar: calendarFile,
+    archive: zip,
     links: createLinks(url),
     messenger: null,
     assistant: null,

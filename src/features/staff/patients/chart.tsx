@@ -7,7 +7,7 @@ import { measures as words } from "@/content/patients";
 import { classes } from "@/features/ui/classes";
 import styles from "./chart.module.css";
 import { draw, labelPlace, nearest, type Spot } from "./chart-scale";
-import { measureText } from "./measure-text";
+import { measureText } from "@/domain/patient/measure-text";
 
 interface ChartProps {
   series: MeasureSeries;

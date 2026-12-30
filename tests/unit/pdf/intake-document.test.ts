@@ -215,3 +215,38 @@ describe("o que não pode se perder", () => {
     expect(Buffer.from(first).equals(Buffer.from(second))).toBe(true);
   });
 });
+
+describe("a ficha inteira", () => {
+  const visit = { start: 600, kind: "return", mode: "in_person", status: "completed", hasAnswers: true } as const;
+  const visits = Array.from({ length: 14 }, (_, index) => ({
+    ...visit,
+    day: `2027-${String(12 - Math.floor(index / 2)).padStart(2, "0")}-${index % 2 ? "05" : "20"}`,
+    note: `Anotação ${index} 🙂 ${"come tarde ".repeat(20)}`,
+    agreement: [`Combinado ${index}`],
+  }));
+  const measurements = [
+    { measureId: "weight", day: "2027-01-05", value: 71.4, method: "Balança" },
+    { measureId: "waist", day: "2027-01-05", value: 80, method: null },
+  ];
+  const record = { patientName: "Joel Pires", phone: "11900000003", day: "2027-12-30", visits, measurements };
+
+  it("traz cada consulta com o que foi escrito, as medidas e o número da folha", async () => {
+    const { pages, text, raw } = readPdf(await intakeDocument.renderRecord(record));
+    const all = letters(text);
+    for (const index of visits.keys()) {
+      expect(all).toContain(letters(`Anotação ${index} come`));
+      expect(all).toContain(letters(`Combinado ${index}`));
+    }
+    expect(all).toContain(letters("Peso: 71,4 kg (Balança)"));
+    expect(all).toContain(letters("Cintura: 80,0 cm"));
+    expect(all).toContain(letters(pdf.page(1, pages.length)));
+    expect(pages.length).toBeGreaterThan(1);
+    expect(raw).not.toContain("Joel");
+  }, 30_000);
+
+  it("de quem ainda não tem nada, é uma folha com o nome", async () => {
+    const { pages, text } = readPdf(await intakeDocument.renderRecord({ ...record, visits: [], measurements: [] }));
+    expect(pages).toHaveLength(1);
+    expect(letters(text)).toContain("JoelPires");
+  });
+});

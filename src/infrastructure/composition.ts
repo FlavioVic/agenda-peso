@@ -7,6 +7,7 @@ import { createAssistant } from "./ai";
 import { createMailer } from "./mail";
 import { createMessenger, simulatedMessenger } from "./whatsapp";
 import { intakeDocument } from "./pdf";
+import { zip } from "./zip";
 import {
   createUnitOfWork,
   createWaker,
@@ -59,6 +60,7 @@ export async function openServer(environment: Environment, createLinks: (site: s
         messenger: showcase ? simulatedMessenger : whatsapp && createMessenger(whatsapp),
         assistant: createAssistant(ai),
         document: intakeDocument,
+        archive: zip,
         calendar: calendarFile,
         links: createLinks(site),
       },

@@ -11,7 +11,7 @@ const PER_ADDRESS = { max: 5, windowSeconds: 900 };
 export const recordRefusedReads =
   (deps: Pick<Dependencies, "unitOfWork" | "clock" | "ids" | "limiter">, { origin }: StaffSession) =>
   <Output>(
-    action: Extract<AuditAction, "intake_read" | "patient_read" | "intake_pdf">,
+    action: Extract<AuditAction, "intake_read" | "patient_read" | "patient_exported" | "intake_pdf">,
     read: (id: string) => Promise<Output>,
   ) =>
   async (id: string): Promise<Output> => {
@@ -20,7 +20,7 @@ export const recordRefusedReads =
     } catch (error) {
       const isRefused = error instanceof AccessDenied;
       if (isRefused && (await deps.limiter.hit(`refusedRead:${origin.address}`, PER_ADDRESS)).allowed) {
-        const type = action === "patient_read" ? "patient" : "appointment";
+        const type = action.startsWith("patient_") ? "patient" : "appointment";
         const subject = { type, id: idSchema.safeParse(id).data ?? null } as const;
         const reader = { actor: "professional", sessionId: null, requestId: origin.requestId } as const;
         const entry = trailEntry(deps, reader, { action, subject, outcome: "denied" });

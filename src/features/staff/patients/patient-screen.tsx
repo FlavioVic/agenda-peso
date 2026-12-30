@@ -11,7 +11,7 @@ import { WhatsAppIcon } from "@/design";
 import type { ReportChange } from "@/domain/intake/types";
 import { whatsappUrl } from "@/domain/notices/whatsapp";
 import { formatPhone } from "@/domain/patient/phone";
-import { Link, paths, useNavigation } from "@/features/shell";
+import { paths, useNavigation } from "@/features/shell";
 import { called } from "@/features/staff/agenda/called";
 import { Page } from "@/features/staff/shell";
 import { Button, ButtonLink, Disclosure, Section, Unfold } from "@/features/ui";
@@ -20,13 +20,15 @@ import { EditPerson } from "./edit-person";
 import { History } from "./history";
 import { Measures } from "./measures";
 import styles from "./patient.module.css";
+import { SamePhone } from "./same-person";
+import { WholeRecord } from "./whole-record";
 
 /** Quantas mudanças cabem antes de a lista empurrar a história para fora da tela. */
 const SHOWN_CHANGES = 4;
 
 /** A ficha: o que vem agora, o que mudou, como as medidas andaram e tudo o que já aconteceu. */
 export function PatientScreen({ initial }: ScreenProps<"PatientScreen">) {
-  const { id, name, phone, next, visits, changes, measures, samePhone } = initial;
+  const { id, name, phone, next, visits, changes, measures } = initial;
   const [isEditing, setEditing] = useState(false);
   const [isCorrected, setCorrected] = useState(false);
 
@@ -60,15 +62,7 @@ export function PatientScreen({ initial }: ScreenProps<"PatientScreen">) {
         </>
       }
     >
-      {samePhone.length > 0 && (
-        <ul className={styles.samePhone}>
-          {samePhone.map((other) => (
-            <li key={other.id}>
-              <Link to={paths.patient(other.id)}>{words.samePhone(other.name)}</Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <SamePhone patient={initial} />
       <Unfold id="edit-person" isOpen={isEditing}>
         {/* Fechou sem salvar: da próxima vez, abre com o que está na ficha. */}
         <EditPerson
@@ -95,6 +89,7 @@ export function PatientScreen({ initial }: ScreenProps<"PatientScreen">) {
         </div>
         <div className={styles.history}>
           <History visits={visits} measures={measures} />
+          <WholeRecord patient={initial} />
         </div>
       </div>
     </Page>

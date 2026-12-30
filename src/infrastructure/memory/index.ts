@@ -12,7 +12,7 @@ import { createMemoryUnitOfWork } from "./unit-of-work";
 export { browserStorage, type KeyValueStorage } from "./text-slot";
 
 /** O que falta para `Dependencies` depende de quem monta: endereços, arquivos e segundo fator. */
-export type MemoryDependencies = Omit<Dependencies, "totp" | "document" | "calendar" | "links">;
+export type MemoryDependencies = Omit<Dependencies, "totp" | "document" | "archive" | "calendar" | "links">;
 
 export interface MemoryBackend {
   dependencies: MemoryDependencies;

@@ -55,6 +55,14 @@ export function EditPerson({ patient, isOpen, onKeep, onDone }: EditPersonProps)
       setExistingId(result.existingId ?? null);
     });
 
+  /** Fica a outra, que já tem o nome e o número certos. */
+  const joinInto = (otherId: string) =>
+    run(async () => {
+      const result = await gateway.joinPatients(otherId, patient.id);
+      if (!result.ok) return setProblem(words.join.errors[result.error]);
+      navigation.replace(paths.patient(otherId));
+    });
+
   return (
     <form
       ref={form}
@@ -87,9 +95,14 @@ export function EditPerson({ patient, isOpen, onKeep, onDone }: EditPersonProps)
       </div>
       <div className={styles.answers}>
         {existingId ? (
-          <ButtonLink look="quiet" to={paths.patient(existingId)}>
-            {words.edit.openOther}
-          </ButtonLink>
+          <>
+            <Button look="quiet" waiting={isWorking ? system.working : null} onClick={() => void joinInto(existingId)}>
+              {words.edit.joinOther}
+            </Button>
+            <ButtonLink look="text" to={paths.patient(existingId)}>
+              {words.edit.openOther}
+            </ButtonLink>
+          </>
         ) : (
           <Button type="submit" look="quiet" waiting={isWorking ? system.working : null} reserve={[system.working]}>
             {words.edit.submit}

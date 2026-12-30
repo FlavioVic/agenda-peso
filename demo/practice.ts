@@ -1,6 +1,6 @@
 import type { Clock, Dependencies, Links, Origin } from "@/application/ports";
 import { calendarFile, createPatientUseCases, openPrivateLink } from "@/application/patient-use-cases";
-import { createIntakePdf, createStaffUseCases } from "@/application/staff-use-cases";
+import { createIntakePdf, createPatientCopy, createStaffUseCases } from "@/application/staff-use-cases";
 import { openingOn } from "@/domain/scheduling/openings";
 import { slotAt } from "@/domain/scheduling/time";
 import type { Instant } from "@/domain/scheduling/types";
@@ -8,7 +8,8 @@ import { paths, type Gateways, type Path } from "@/features/shell";
 import { createClinic, DEMO_ACCESS, plantClinic } from "@/fixtures";
 import { calendarFile as calendar } from "@/infrastructure/calendar";
 import { createMemoryBackend, type KeyValueStorage } from "@/infrastructure/memory";
-import { intakeDocument as document } from "@/infrastructure/pdf";
+import { copyNames, intakeDocument as document } from "@/infrastructure/pdf";
+import { zip as archive } from "@/infrastructure/zip";
 import { describeDevice } from "@/infrastructure/security/device-name";
 import { browserTotp as totp } from "./totp";
 
@@ -45,7 +46,7 @@ export function createPractice({ storage, clock, address, shareable = address, v
     connector: null,
     staffVisit: (appointmentId) => address(paths.visit(appointmentId)),
   };
-  const deps: Dependencies = { ...backend.dependencies, totp, calendar, document, links };
+  const deps: Dependencies = { ...backend.dependencies, totp, calendar, document, archive, links };
   const origin: Origin = {
     address: "browser",
     device: describeDevice(globalThis.navigator?.userAgent ?? null),
@@ -92,6 +93,7 @@ export function createPractice({ storage, clock, address, shareable = address, v
     openLink: openPrivateLink(deps, patientSession),
     calendarFile: calendarFile(deps, patientSession),
     intakePdf: createIntakePdf(deps, staffSession, policy),
+    patientCopy: createPatientCopy(deps, staffSession, policy, copyNames),
   };
 }
 
