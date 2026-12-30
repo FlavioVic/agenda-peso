@@ -3,7 +3,9 @@ import type { Dependencies, Links } from "@/application/ports";
 import { randomUUID } from "node:crypto";
 import { calendarFile } from "./calendar";
 import type { Environment } from "./env";
+import { createAssistant } from "./ai";
 import { createMailer } from "./mail";
+import { createMessenger, simulatedMessenger } from "./whatsapp";
 import { intakeDocument } from "./pdf";
 import {
   createUnitOfWork,
@@ -36,7 +38,7 @@ export interface Server {
 
 /** Quem conhece os endereços das telas é a rota, então os links chegam prontos. */
 export async function openServer(environment: Environment, createLinks: (site: string) => Links): Promise<Server> {
-  const { databaseUrl, keys, mail, requireTotp, site } = environment;
+  const { ai, databaseUrl, keys, mail, requireTotp, showcase, site, whatsapp } = environment;
   const { lookupKey } = keys;
   const db = openDatabase(databaseUrl);
   try {
@@ -53,11 +55,14 @@ export async function openServer(environment: Environment, createLinks: (site: s
         totp: createTotp({ lookupKey }),
         limiter: createPostgresRateLimiter(db, { clock, lookupKey }),
         mailer: createMailer(mail),
+        // Vitrine vem primeiro: nem com as chaves certas ela escreve para o número que um visitante digitou.
+        messenger: showcase ? simulatedMessenger : whatsapp && createMessenger(whatsapp),
+        assistant: createAssistant(ai),
         document: intakeDocument,
         calendar: calendarFile,
         links: createLinks(site),
       },
-      policy: { requireTotp, isShared: environment.showcase !== null },
+      policy: { requireTotp, isShared: showcase !== null },
       deviceSigner: createValueSigner(lookupKey),
       purge: () => purgeExpired(db, clock.now()),
       wake: createWaker(db),

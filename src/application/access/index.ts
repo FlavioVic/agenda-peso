@@ -1,11 +1,19 @@
 import type { StaffSession } from "@/application/ports";
 import { changePassword } from "./change-password";
+import { createConnectorMethods } from "./connector";
 import type { AccessGateway } from "./guard";
 import { createRecoveryMethods } from "./recovery";
 import { createSecondFactorMethods } from "./second-factor";
 import { type AccessDependencies, type AccessPolicy, createSessionMethods } from "./sessions";
 import { signIn } from "./sign-in";
 
+export {
+  connectorSession,
+  isAssistantAddress,
+  redeemConnectorCode,
+  registerConnector,
+  requireConnector,
+} from "./connector";
 export { type AccessGateway, type GuardedGateway, guardStaff } from "./guard";
 export { findLink, issueLink, moveLinks, revokeLinks } from "./links";
 export { isAcceptablePassword } from "./password-rules";
@@ -23,4 +31,5 @@ export const createAccessUseCases = (
   ...createSessionMethods(deps, session, policy),
   ...createSecondFactorMethods(deps, session, policy),
   ...createRecoveryMethods(deps, session, policy),
+  ...createConnectorMethods(deps, session, policy),
 });

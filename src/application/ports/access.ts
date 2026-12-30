@@ -59,6 +59,11 @@ export interface AccountRepository {
 export interface StaffSessionRecord {
   id: string;
   hash: string;
+  /**
+   * `panel` é o cookie do navegador. `code` é o passe de dois minutos que o assistente troca pela chave, e `connector` é
+   * a chave dele. Um nunca vale pelo outro.
+   */
+  use: "panel" | "code" | "connector";
   device: string;
   startedAt: Instant;
   expiresAt: Instant;

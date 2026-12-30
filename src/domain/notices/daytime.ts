@@ -11,7 +11,7 @@ export function toDaytime(instant: Instant): Instant {
   return start < FROM ? instantOf({ day, start: FROM }) : instant;
 }
 
-const isDaytime = (minutes: Minutes) => FROM <= minutes && minutes < UNTIL;
+export const isDaytime = (minutes: Minutes) => FROM <= minutes && minutes < UNTIL;
 
 /** Para o que não pode mudar de dia: a hora fica, se for de dia, ou vai para as 8h desse mesmo dia. */
 export const daytimeOfSameDay = (minutes: Minutes): Minutes => (isDaytime(minutes) ? minutes : FROM);

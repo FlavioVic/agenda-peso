@@ -54,4 +54,6 @@ export interface Links {
   calendar(): Promise<string>;
   intakePdf(appointmentId: string): Promise<string>;
   staffVisit(appointmentId: string): string;
+  /** O que se cola num assistente de IA. Nulo onde não há servidor para ele chamar. */
+  connector: string | null;
 }

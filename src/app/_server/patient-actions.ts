@@ -2,6 +2,7 @@
 
 import type { PatientGateway } from "@/application/contracts";
 import { patientGateway } from "./gateways";
+import { answerThenRun } from "./later";
 import { answer } from "./reply";
 
 type Input<Method extends keyof PatientGateway> = Parameters<PatientGateway[Method]>;
@@ -16,7 +17,7 @@ export async function bookingOptions() {
 }
 
 export async function book(...input: Input<"book">) {
-  return answer("book", async () => (await patientGateway()).book(...input));
+  return answerThenRun("book", async () => (await patientGateway()).book(...input));
 }
 
 export async function appointment() {
@@ -28,11 +29,11 @@ export async function rescheduleOptions() {
 }
 
 export async function reschedule(...input: Input<"reschedule">) {
-  return answer("reschedule", async () => (await patientGateway()).reschedule(...input));
+  return answerThenRun("reschedule", async () => (await patientGateway()).reschedule(...input));
 }
 
 export async function cancel() {
-  return answer("cancel", async () => (await patientGateway()).cancel());
+  return answerThenRun("cancel", async () => (await patientGateway()).cancel());
 }
 
 export async function privateLink() {
@@ -68,5 +69,5 @@ export async function saveDraft(...input: Input<"saveDraft">) {
 }
 
 export async function submitIntake(...input: Input<"submitIntake">) {
-  return answer("submitIntake", async () => (await patientGateway()).submitIntake(...input));
+  return answerThenRun("submitIntake", async () => (await patientGateway()).submitIntake(...input));
 }

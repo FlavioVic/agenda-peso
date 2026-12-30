@@ -10,9 +10,11 @@ O produto guarda dado de saúde, que a LGPD trata como sensível. Este documento
 | Dia, hora e tipo da consulta         | legível                                                                 | igual ao cadastro; depois de apagar, sobra o horário sem dizer de quem   |
 | Rascunho da anamnese                 | cifrado                                                                 | some no envio, ou 7 dias depois do horário da consulta                   |
 | Respostas enviadas, todas as versões | cifrado                                                                 | consulta cancelada ou falta: 30 dias. Consulta atendida: vira prontuário |
+| Resumo feito por IA                  | cifrado, um para cada versão das respostas                              | junto com as respostas                                                   |
 | Medidas e anotações                  | valor, método e texto cifrados; o tipo da medida e o dia ficam legíveis | prontuário                                                               |
 | Aceite                               | versão, data e hash do texto lido                                       | junto com as respostas                                                   |
 | Link do paciente                     | só o hash                                                               | 30 dias depois de vencer                                                 |
+| Chave do assistente ligado por MCP   | só o hash                                                               | 90 dias, ou até alguém desligar em Ajustes                               |
 | Senha do painel                      | scrypt, N=131072                                                        | enquanto a conta existir                                                 |
 | Trilha de acesso                     | ids, sem nome                                                           | não se apaga                                                             |
 
@@ -34,7 +36,9 @@ A chave tem nome e pode ser trocada com o produto no ar. O passo a passo está n
 
 ## O que sai do servidor
 
-- **WhatsApp:** nada é enviado sozinho. O painel deixa a mensagem pronta e o nutricionista aperta enviar. Ela leva primeiro nome, dia, hora e link.
+- **WhatsApp:** a mensagem leva primeiro nome, dia, hora e link, e passa pela Meta. Com a API ligada ela vai sozinha; sem a API, o painel deixa pronta e o nutricionista aperta enviar. O que o paciente responde não é guardado.
+- **IA:** com `ANTHROPIC_API_KEY`, as respostas da anamnese vão para a Anthropic, sem nome, telefone, nome do responsável nem data. Só as de quem aceitou o texto que conta isso, da versão 2026-12-29 em diante, e cada envio fica na trilha. O que o paciente escreveu num campo aberto vai como está, inclusive um nome. O recado de WhatsApp em texto solto também é lido por ela. A Anthropic guarda o que recebe por 30 dias, porque o modelo usado exige.
+- **Assistente ligado por MCP:** vê nome, dia e hora das consultas e o final do telefone, e pode marcar, mudar e cancelar. Não vê resposta, medida nem anotação.
 - **E-mail:** só para o nutricionista, quando um paciente mexe em consulta de hoje ou de amanhã. Sem nome e sem resposta.
 - **Log:** hora, rota, código e número do pedido. Erro do banco perde os valores antes de ser escrito.
 
@@ -42,6 +46,8 @@ A chave tem nome e pode ser trocada com o produto no ar. O passo a passo está n
 
 - Quem copia os cookies de um celular liberado entra como aquele celular até a hora da consulta.
 - Um parente que tem o link e sabe o número do WhatsApp lê as respostas.
+- Quem usa a conta do assistente que o nutricionista ligou mexe na agenda por ele. Celular perdido pede desligar o assistente em Ajustes.
+- O resumo da IA pode errar ou deixar algo de fora. Ele não troca a leitura das respostas.
 - Quem tem acesso ao servidor e à chave lê tudo, e isso não aparece na trilha.
 - Com `TRUSTED_PROXY=0`, todas as visitas dividem o mesmo contador: cinco senhas erradas de um estranho travam por 15 minutos a entrada em aparelho novo. O aparelho que já entrou não é afetado. Com `TRUSTED_PROXY=1` cada endereço tem a sua conta, e ainda assim 30 erros por hora, somados, fecham a entrada em aparelho novo por até uma hora.
 - O limite geral é de 40 marcações por dia. Cada endereço marca 10 por hora, então uma pessoa só, com nomes e números inventados, enche a conta em umas quatro horas e fecha a agenda pública até o dia seguinte.
@@ -66,5 +72,6 @@ Conferir se quem pede é mesmo o paciente continua sendo tarefa de gente. Depois
 - Se a base legal é o consentimento, a tutela da saúde ou as duas em momentos diferentes.
 - Se a anamnese enviada antes da consulta já é prontuário, e o que fazer depois dos 20 anos.
 - Atendimento a menor de idade.
-- Contrato com a hospedagem e servidor fora do Brasil.
+- Contrato com a hospedagem, a Meta e a Anthropic, e dado de saúde tratado fora do Brasil.
+- Se o aceite da anamnese basta para o resumo por IA, ou se ele pede um aceite só dele.
 - Se o consultório entra nas regras mais leves da ANPD para negócio pequeno, ou se o dado de saúde o tira delas.

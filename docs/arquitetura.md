@@ -33,7 +33,7 @@ flowchart LR
 | -------------------- | --------------------------------------------------------------- | -------------------------------------------------------- |
 | `src/domain`         | agenda, perguntas, avisos, telefone                             | importar qualquer coisa de fora dela; ler o relógio      |
 | `src/application`    | um arquivo por caso de uso, as portas e o contrato com as telas | conhecer banco, tela ou Next. De fora, só o Zod          |
-| `src/infrastructure` | Postgres, memória, cifra, senha, e-mail, PDF, calendário        | conhecer tela ou rota                                    |
+| `src/infrastructure` | Postgres, memória, cifra, e-mail, WhatsApp, IA, MCP, PDF        | conhecer tela ou rota                                    |
 | `src/features`       | as telas e o palco da luz                                       | conhecer caso de uso, banco ou Next; importar outra tela |
 | `src/content`        | todo texto que aparece na tela                                  | chamar regra                                             |
 | `src/fixtures`       | o consultório fictício                                          | depender do banco                                        |
@@ -61,6 +61,24 @@ Para entender o repositório, siga esta sequência.
 5. [`availability.ts`](../src/domain/scheduling/availability.ts) refaz, dentro da transação, a mesma conta que ofereceu os horários.
 6. [`change-visit.ts`](../src/application/agenda/change-visit.ts) grava a consulta, a mudança e os avisos juntos.
 7. Se duas pessoas chegaram até aqui ao mesmo tempo, [`0001_prevent_overlaps.sql`](../drizzle/0001_prevent_overlaps.sql) deixa passar uma.
+
+## O que acontece sem ninguém apertar nada
+
+```mermaid
+flowchart LR
+  change["Consulta marcada, mudada<br>ou cancelada"] --> outbox[("fila de avisos")]
+  cron["Agendador"] --> run["Manda os avisos,<br>resume e limpa"]
+  change -- "depois de responder" --> run
+  outbox --> run
+  run --> whatsapp["WhatsApp"]
+  run --> summary["Resumo da anamnese"]
+  whatsapp -- "o paciente responde" --> webhook["/api/whatsapp"]
+  webhook --> coming["Anota que vem,<br>ou manda o link"]
+```
+
+[`later.ts`](../src/app/_server/later.ts) faz o trabalho depois que a resposta já saiu, para ninguém esperar o WhatsApp na tela. O agendador chama `/api/avisos/despachar` e pega o que venceu ou falhou. Os dois rodam o mesmo caso de uso, e a reserva na fila impede mensagem em dobro.
+
+O assistente do nutricionista entra por outra porta, `/api/mcp`, e chama os mesmos casos de uso das telas. Os motivos estão em [aviso automático](decisoes/aviso-automatico.md), [assistente por MCP](decisoes/assistente-por-mcp.md) e [IA](decisoes/ia-le-e-nao-decide.md).
 
 ## Testes
 

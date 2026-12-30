@@ -63,7 +63,14 @@ describe("sessões abertas", () => {
       ["celular", true],
       ["recepção", false],
     ]);
-    expect(Object.keys(sessions[0]!).sort()).toEqual(["current", "device", "expiresAt", "id", "startedAt"]);
+    expect(Object.keys(sessions[0]!).sort()).toEqual([
+      "current",
+      "device",
+      "expiresAt",
+      "id",
+      "isAssistant",
+      "startedAt",
+    ]);
   });
 
   it("encerra uma, encerra as outras, e a atual fica", async () => {

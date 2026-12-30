@@ -1,3 +1,4 @@
+export { useAutomaticMessages } from "./automatic";
 export { BlockedMessage } from "./blocked-message";
 export { Desk } from "./desk";
 export { forgetOldNotes, noteStorage, SAVE_NOW, setOwnDevice, type NoteStorage } from "./own-device";

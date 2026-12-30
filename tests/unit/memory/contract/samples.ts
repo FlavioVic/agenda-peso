@@ -68,6 +68,7 @@ export const notice = (appointmentId: string, changes: Partial<NewNotice> = {}):
 export const staffSession = (changes: Partial<StaffSessionRecord> = {}): StaffSessionRecord => ({
   id: uuid(),
   hash: digest(),
+  use: "panel",
   device: "Safari no iPhone",
   startedAt: at("08:00"),
   expiresAt: at("20:00"),

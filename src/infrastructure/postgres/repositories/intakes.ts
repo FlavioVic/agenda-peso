@@ -1,8 +1,8 @@
-import { and, desc, eq, gt, gte } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, isNull } from "drizzle-orm";
 import type { IntakeRepository, IntakeVersion } from "@/application/ports";
-import type { Answers } from "@/domain/intake/types";
+import type { Answers, IntakeSummary } from "@/domain/intake/types";
 import { fail, ok } from "@/domain/result";
-import { appointments, intakes, intakeVersions } from "../schema";
+import { appointments, intakes, intakeSummaries, intakeVersions } from "../schema";
 import { openJson, sealedAt, sealJson } from "../sealing";
 import type { Scope } from "./scope";
 
@@ -79,5 +79,59 @@ export function createIntakeRepository({ tx, professionalId, cipher }: Scope): I
         .from(intakeVersions)
         .where(and(isMine, gt(intakeVersions.version, 1), gte(intakeVersions.submittedAt, at)))
         .orderBy(desc(intakeVersions.submittedAt)),
+
+    async addSummary({ appointmentId, version, summary, createdAt }) {
+      const sealed = await sealJson(cipher, summary, sealedAt.summary(appointmentId, version));
+      await tx
+        .insert(intakeSummaries)
+        .values({ appointmentId, version, professionalId, createdAt, ...sealed })
+        .onConflictDoNothing();
+    },
+
+    async summaryOf(appointmentId, version) {
+      const [row] = await tx
+        .select()
+        .from(intakeSummaries)
+        .where(
+          and(
+            eq(intakeSummaries.professionalId, professionalId),
+            eq(intakeSummaries.appointmentId, appointmentId),
+            eq(intakeSummaries.version, version),
+          ),
+        );
+      if (!row) return null;
+      const summary = await openJson<IntakeSummary>(cipher, row, sealedAt.summary(appointmentId, version));
+      return { appointmentId, version, summary, createdAt: row.createdAt };
+    },
+
+    withoutSummary: ({ from, consentedSince }) =>
+      tx
+        .select({ appointmentId: intakeVersions.appointmentId, version: intakeVersions.version })
+        .from(intakes)
+        .innerJoin(
+          intakeVersions,
+          and(
+            eq(intakeVersions.appointmentId, intakes.appointmentId),
+            eq(intakeVersions.version, intakes.latestVersion),
+          ),
+        )
+        .innerJoin(appointments, eq(appointments.id, intakes.appointmentId))
+        .leftJoin(
+          intakeSummaries,
+          and(
+            eq(intakeSummaries.appointmentId, intakeVersions.appointmentId),
+            eq(intakeSummaries.version, intakeVersions.version),
+          ),
+        )
+        .where(
+          and(
+            isMine,
+            eq(appointments.status, "confirmed"),
+            gte(appointments.day, from),
+            gte(intakeVersions.consentVersion, consentedSince),
+            isNull(intakeSummaries.version),
+          ),
+        )
+        .orderBy(asc(appointments.day), asc(appointments.startMinute)),
   };
 }

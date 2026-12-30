@@ -48,6 +48,8 @@ export function createMemoryBackend({
       passwords: createLocalPasswords(),
       limiter: createMemoryRateLimiter(slotFor("limits"), clock),
       mailer,
+      messenger: null,
+      assistant: null,
     },
     sentMail: mailer.sent,
     patientSession: (origin, device = "patient") =>

@@ -67,6 +67,8 @@ export const appointments = pgTable(
     status: appointmentStatus().notNull().default("confirmed"),
     cancelledBy: actor("cancelled_by"),
     sequence: integer().notNull().default(0),
+    /** A `sequence` em que o paciente disse que vem. Diferente da atual, a resposta era sobre outra hora. */
+    comingSequence: integer("coming_sequence"),
     idempotencyKey: uuid("idempotency_key").notNull(),
     createdAt: instant("created_at").notNull(),
   },

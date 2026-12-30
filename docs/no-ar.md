@@ -16,6 +16,8 @@ O site roda na Vercel, com o PostgreSQL da Neon, os dois em São Paulo. Cada pus
 | `APP_DATABASE_PASSWORD` | senha do papel da aplicação, de `openssl rand -hex 16`        |
 | `SHOWCASE`              | `1` para o site aberto com pacientes inventados               |
 | `STAFF_PASSWORD`        | só com `SHOWCASE=1`: a senha do painel, com 15 letras ou mais |
+| `WHATSAPP_*`            | opcional: [o envio automático](#ligar-o-whatsapp)             |
+| `ANTHROPIC_API_KEY`     | opcional: o resumo da anamnese e a leitura das respostas      |
 
 O endereço do site, o proxy e o resto saem do que a Vercel já informa. Quem traduz é [`hosting.ts`](../src/infrastructure/hosting.ts).
 
@@ -23,6 +25,20 @@ O endereço do site, o proxy e o resto saem do que a Vercel já informa. Quem tr
 
 Com `SHOWCASE=1`, toda madrugada, por volta das 4h, o que os visitantes escreveram é jogado fora e o consultório fictício volta em torno do dia de hoje. Ela só mexe em banco vazio ou que já era vitrine: com um paciente de verdade dentro, recusa e não apaga nada. Um deploy novo não mexe no que já está lá, então uma `STAFF_PASSWORD` trocada só passa a valer na madrugada seguinte. Para renovar, ela usa o papel dono do banco, que um consultório de verdade não deve deixar ao alcance do servidor.
 
+## Ligar o WhatsApp
+
+1. Em [developers.facebook.com](https://developers.facebook.com), crie um aplicativo do tipo empresa e adicione o WhatsApp. Cadastre um número que não esteja em uso no aplicativo do celular, e uma forma de pagamento.
+2. Crie um usuário do sistema, com a permissão `whatsapp_business_messaging` e a `whatsapp_business_management`, e gere um token que não vence. É o `WHATSAPP_TOKEN`.
+3. Copie o id do número para `WHATSAPP_PHONE_NUMBER_ID`, a chave secreta do aplicativo para `WHATSAPP_APP_SECRET`, e sorteie `WHATSAPP_VERIFY_TOKEN` com `openssl rand -hex 32`.
+4. Com o id da conta em `WHATSAPP_BUSINESS_ACCOUNT_ID`, rode `npm run whatsapp:templates`. Ele manda os textos para a Meta aprovar.
+5. Suba o site com as variáveis. No painel da Meta, aponte o webhook para `https://<seu site>/api/whatsapp`, com o mesmo token de verificação, e assine `messages`.
+
+Com `SHOWCASE=1` nada sai, mesmo com tudo preenchido.
+
+## Ligar um assistente
+
+O endereço está em Ajustes, no painel: `https://<seu site>/api/mcp`. No Claude, adicione um conector personalizado com ele. O painel abre, mostra o que o assistente vai poder fazer e pede a confirmação.
+
 ## Com paciente de verdade é outra instalação
 
-O plano grátis da Vercel é para uso pessoal e chama o agendador uma vez por dia. Um consultório precisa de plano pago ou servidor próprio, de `POST /api/avisos/despachar` a cada minuto, de `REQUIRE_TOTP=1`, de cópia de segurança testada e do que está em [Privacidade](privacidade.md).
+O plano grátis da Vercel é para uso pessoal e chama o agendador uma vez por dia, às 9h. Isso basta para o lembrete da vitrine. Um consultório precisa de plano pago ou servidor próprio, de `POST /api/avisos/despachar` a cada poucos minutos, para repetir logo o que falhou, de `REQUIRE_TOTP=1`, de cópia de segurança testada e do que está em [Privacidade](privacidade.md).

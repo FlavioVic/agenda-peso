@@ -51,6 +51,15 @@ export interface IntakeReport {
   changes: ReportChange[];
 }
 
+/** O que a IA escreveu depois de ler as respostas. Apoio de leitura: não entra no prontuário nem no PDF. */
+export interface IntakeSummary {
+  /** Duas ou três frases. */
+  overview: string;
+  /** O que ligar uma resposta à outra mostrou. */
+  points: string[];
+  questions: string[];
+}
+
 /** Peso, altura e IMC, como o paciente informou. `note` traz a faixa do IMC ou por que ele não foi classificado. */
 export interface ReportFigure {
   id: string;

@@ -5,15 +5,22 @@ import type {
   DraftRepository,
   IntakeRepository,
   IntakeVersion,
+  StoredSummary,
 } from "@/application/ports";
 import { fail, ok } from "@/domain/result";
-import { requireRow } from "./appointments";
-import { newestFirst } from "./order";
+import { isConfirmed, requireRow } from "./appointments";
+import { bySlot, newestFirst } from "./order";
 import { openRow, sealRow } from "./sealed-rows";
 import type { MemoryState, SealedRow } from "./state";
 
 const intakeContext = ({ appointmentId, version }: Pick<IntakeVersion, "appointmentId" | "version">) => ({
   table: "intake_versions",
+  id: appointmentId,
+  version,
+});
+
+const summaryContext = ({ appointmentId, version }: Pick<StoredSummary, "appointmentId" | "version">) => ({
+  table: "intake_summaries",
   id: appointmentId,
   version,
 });
@@ -25,6 +32,9 @@ export function createIntakeRepository(state: MemoryState, cipher: Cipher): Inta
         openRow<IntakeVersion, "answers">(cipher, row, intakeContext(row)),
       ),
     );
+
+  const findSummary = ({ appointmentId, version }: Pick<StoredSummary, "appointmentId" | "version">) =>
+    state.summaries.find((row) => row.appointmentId === appointmentId && row.version === version);
 
   return {
     async append(intake) {
@@ -49,6 +59,24 @@ export function createIntakeRepository(state: MemoryState, cipher: Cipher): Inta
         state.intakes.filter((row) => row.version > 1 && row.submittedAt >= at),
         (row) => row.submittedAt,
       ).map(({ appointmentId, version, submittedAt }) => ({ appointmentId, version, submittedAt })),
+    async addSummary(summary) {
+      const row = await sealRow(cipher, summary, ["summary"], summaryContext(summary));
+      if (!findSummary(summary)) state.summaries.push(row);
+    },
+    async summaryOf(appointmentId, version) {
+      const row = findSummary({ appointmentId, version });
+      return row ? openRow<StoredSummary, "summary">(cipher, row, summaryContext(row)) : null;
+    },
+    withoutSummary: async ({ from, consentedSince }) =>
+      state.appointments
+        .filter((row) => isConfirmed(row) && row.day >= from)
+        .sort(bySlot)
+        .flatMap(({ id }) => {
+          const versions = state.intakes.filter(({ appointmentId }) => appointmentId === id);
+          const latest = versions.find((row) => versions.every(({ version }) => version <= row.version));
+          if (!latest || latest.consentVersion < consentedSince || findSummary(latest)) return [];
+          return [{ appointmentId: id, version: latest.version }];
+        }),
   };
 }
 

@@ -2,7 +2,7 @@ import type { Booked } from "../scheduling/agenda";
 import { endsAt, startsAt } from "../scheduling/appointment";
 import { addMinutes, compareSlots, slotAt } from "../scheduling/time";
 import type { AppointmentStatus, Instant } from "../scheduling/types";
-import type { NoticeUrgency, PatientNoticeKind } from "./types";
+import type { NoticeStatus, NoticeUrgency, PatientNoticeKind } from "./types";
 
 /** Aviso ao paciente que ainda não saiu. */
 export interface OpenNotice {
@@ -30,10 +30,19 @@ export function makesSense(kind: PatientNoticeKind, appointment: Booked, now: In
   return appointment.status === status && now < limit;
 }
 
-/** Contado em dias: às 7h40, o que vence às 8h já é de hoje. */
 /** Atrasado ou de hoje: é o que o menu conta e o que entra na vez. */
 export const isDue = ({ urgency }: { urgency: NoticeUrgency }) => urgency !== "later";
 
+/**
+ * O que espera por uma pessoa. Com o envio automático, só o que não conseguiu sair e o que alguém abriu no WhatsApp sem
+ * dizer se mandou.
+ */
+export const waitsForPerson = (
+  notice: { urgency: NoticeUrgency; status: NoticeStatus; isStuck: boolean },
+  isAutomatic: boolean,
+) => isDue(notice) && (!isAutomatic || notice.isStuck || notice.status === "prepared");
+
+/** Contado em dias: às 7h40, o que vence às 8h já é de hoje. */
 export function urgencyOf(dueAt: Instant, now: Instant): NoticeUrgency {
   const due = slotAt(dueAt).day;
   const today = slotAt(now).day;

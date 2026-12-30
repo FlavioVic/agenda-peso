@@ -1,5 +1,5 @@
 export type { Failure, Result, Success } from "@/domain/result";
-export type { Answers, IntakeReport, IntakeStatus, ScreenId } from "@/domain/intake/types";
+export type { Answers, IntakeReport, IntakeStatus, IntakeSummary, ScreenId } from "@/domain/intake/types";
 export type {
   AppointmentStatus,
   Day,

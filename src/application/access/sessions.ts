@@ -1,5 +1,12 @@
 import type { StaffGateway } from "@/application/contracts";
-import type { Dependencies, PasswordHasher, Repositories, StaffSession, StaffSessionRecord } from "@/application/ports";
+import type {
+  Dependencies,
+  Links,
+  PasswordHasher,
+  Repositories,
+  StaffSession,
+  StaffSessionRecord,
+} from "@/application/ports";
 import { id as sessionId } from "@/application/shared/schemas";
 import { addMinutes } from "@/domain/scheduling/time";
 import type { Instant } from "@/domain/scheduling/types";
@@ -12,6 +19,7 @@ export interface AccessDependencies extends Pick<
   Dependencies,
   "unitOfWork" | "clock" | "ids" | "tokens" | "totp" | "limiter"
 > {
+  links: Pick<Links, "connector">;
   passwords: PasswordHasher & {
     /** Feito com parâmetros antigos. Refazer só dá enquanto a senha está à mão, que é na entrada. */
     isOutdated?(hash: string): boolean;
@@ -49,7 +57,9 @@ export async function requireStaff(
   const hash = await tokens.hash(token);
   const now = clock.now();
   const { current, hasTotp } = await unitOfWork.run(async ({ sessions, account }) => {
-    const found = await sessions.find(hash, now);
+    const open = await sessions.find(hash, now);
+    // Chave de assistente posta num cookie não abre o painel, nem o contrário.
+    const found = open?.use === (session.use ?? "panel") ? open : null;
     if (found?.idleUntil) await sessions.touch(found.id, idleLimit(now));
     return { current: found, hasTotp: !requireTotp || (await account.read()).totpSecret !== null };
   });
@@ -75,6 +85,7 @@ export async function createSession(
   const record = {
     id: ids.next(),
     hash: await tokens.hash(token),
+    use: "panel" as const,
     device,
     startedAt: now,
     expiresAt: addMinutes(now, HOURS_OPEN * 60),
@@ -105,7 +116,7 @@ export function createSessionMethods(
   session: StaffSession,
   policy: AccessPolicy,
 ): SessionMethods {
-  const { unitOfWork, clock, tokens } = deps;
+  const { unitOfWork, clock, tokens, links } = deps;
   return {
     async signOut() {
       const { session: token } = await session.read();
@@ -125,12 +136,15 @@ export function createSessionMethods(
         const open = await sessions.active(clock.now());
         return {
           isShared: policy.isShared === true,
+          connectorUrl: links.connector,
           totpEnabled: (await account.read()).totpSecret !== null,
           recoveryCodesLeft: await account.countRecoveryCodes(),
           sessions: open
+            .filter(({ use }) => use !== "code")
             .toSorted((a, b) => (a.startedAt < b.startedAt ? 1 : -1))
-            .map(({ id, device, startedAt, expiresAt }) => ({
+            .map(({ id, use, device, startedAt, expiresAt }) => ({
               id,
+              isAssistant: use === "connector",
               device,
               startedAt,
               expiresAt,

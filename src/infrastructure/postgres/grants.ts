@@ -24,6 +24,7 @@ export const APPLICATION_GRANTS: Record<string, Command[]> = {
   consents: ["select", "insert"],
   intakes: ["select", "insert", "update"],
   intake_versions: ["select", "insert"],
+  intake_summaries: ["select", "insert"],
   intake_drafts: ["select", "insert", "update", "delete"],
   measurements: ["select", "insert", "delete"],
   notes: ["select", "insert", "update"],

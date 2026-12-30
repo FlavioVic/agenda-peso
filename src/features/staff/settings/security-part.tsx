@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import type { SecurityView } from "@/application/contracts";
 import { security as words } from "@/content/settings";
 import { AccessList } from "./access-list";
+import { Assistant } from "./assistant";
 import { Forgotten } from "./forgotten";
 import { PasswordForm } from "./password-form";
 import { SecondFactor } from "./second-factor";
@@ -47,6 +48,7 @@ export function SecurityPart({ initial }: { initial: SecurityView }) {
             }
             onEndOthers={() => keepOnlyThis()}
           />
+          {security.connectorUrl && <Assistant url={security.connectorUrl} />}
           <p className={styles.soft}>{words.dataRequests}</p>
         </div>
         <div className={styles.part}>

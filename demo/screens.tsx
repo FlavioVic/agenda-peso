@@ -15,6 +15,7 @@ const folders: Record<ScreenName, string> = {
   PatientsScreen: "staff/patients",
   PatientScreen: "staff/patients",
   NoticesScreen: "staff/notices",
+  ConnectScreen: "staff/connect",
   SettingsScreen: "staff/settings",
 };
 

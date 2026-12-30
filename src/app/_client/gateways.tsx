@@ -29,7 +29,11 @@ function useRefuse() {
       async (refusal: Refusal): Promise<never> => {
         if (refusal === "too_many_requests") throw new TooManyRequests();
         if (refusal === "invalid_request") throw new Error("Pedido recusado.");
-        router.push(refusal === "signed_out" ? signInFor(window.location.pathname as Path) : paths.settings);
+        router.push(
+          refusal === "signed_out"
+            ? signInFor(`${window.location.pathname}${window.location.search}` as Path)
+            : paths.settings,
+        );
         return forever();
       },
     [router],

@@ -39,9 +39,14 @@ export async function exportPatient(db: Database, tools: Tools, patientId: strin
     });
     const visits = [];
     for (const { patient: _, ...visit } of await repositories.appointments.ofPatient(patientId)) {
+      const intakes = await repositories.intakes.ofAppointment(visit.id);
+      const summaries = [];
+      for (const { version } of intakes) summaries.push(await repositories.intakes.summaryOf(visit.id, version));
       visits.push({
         visit,
-        intakes: await repositories.intakes.ofAppointment(visit.id),
+        intakes,
+        // O que a IA escreveu sobre a pessoa também é dela.
+        summaries: summaries.filter((summary) => summary !== null),
         draft: await repositories.drafts.find(visit.id),
         note: await repositories.notes.find(visit.id),
       });
@@ -55,7 +60,7 @@ export async function exportPatient(db: Database, tools: Tools, patientId: strin
   const data = {
     exportedAt: now,
     patient,
-    appointments: visits.map(({ visit, intakes, note }) => ({ ...visit, intakes, note })),
+    appointments: visits.map(({ visit, intakes, summaries, note }) => ({ ...visit, intakes, summaries, note })),
     measurements,
     ...metadata,
   };

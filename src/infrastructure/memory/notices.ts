@@ -1,12 +1,15 @@
 import type { NoticeRepository } from "@/application/ports";
 import { PATIENT_NOTICE_KINDS, type NoticeKind } from "@/domain/notices/types";
+import type { Instant } from "@/domain/scheduling/types";
 import { readAppointment, requireRow } from "./appointments";
-import { oldestFirst } from "./order";
+import { newestFirst, oldestFirst } from "./order";
 import type { MemoryState, NoticeRow } from "./state";
 
 const FOR_PATIENTS: readonly NoticeKind[] = PATIENT_NOTICE_KINDS;
 
 const isOpen = ({ status }: NoticeRow) => status === "pending" || status === "prepared";
+
+const isFree = ({ leasedUntil }: NoticeRow, now: Instant) => leasedUntil === null || leasedUntil <= now;
 
 export function createNoticeRepository(state: MemoryState): NoticeRepository {
   const read = (row: NoticeRow) => {
@@ -45,7 +48,7 @@ export function createNoticeRepository(state: MemoryState): NoticeRepository {
       const wanted: readonly NoticeKind[] = kinds;
       const claimed = state.notices
         .filter((row) => row.status === "pending" && wanted.includes(row.kind) && row.dueAt <= now)
-        .filter((row) => row.leasedUntil === null || row.leasedUntil <= now)
+        .filter((row) => isFree(row, now))
         .sort(byDueDate)
         .slice(0, limit);
       for (const row of claimed) {
@@ -54,6 +57,24 @@ export function createNoticeRepository(state: MemoryState): NoticeRepository {
       }
       return claimed.map(read);
     },
+    async reserve(ids, { now, leaseUntil }) {
+      const reserved = ids.flatMap((id) =>
+        state.notices.filter((row) => row.id === id && row.status === "pending" && isFree(row, now)),
+      );
+      for (const row of reserved) {
+        row.leasedUntil = leaseUntil;
+        row.attempts += 1;
+      }
+      return reserved.map(read);
+    },
+    sentSince: async (at) =>
+      newestFirst(
+        state.notices.filter(
+          ({ status, kind, statusAt }) =>
+            status === "sent" && FOR_PATIENTS.includes(kind) && statusAt !== null && statusAt >= at,
+        ),
+        ({ statusAt }) => statusAt!,
+      ).map((row) => ({ ...read(row), sentAt: row.statusAt! })),
     async postpone(id, dueAt) {
       Object.assign(requireRow(state.notices, id), { dueAt, leasedUntil: null });
     },

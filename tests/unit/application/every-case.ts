@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { agendaCases } from "./cases/agenda";
+import { aiCases } from "./cases/ai";
+import { automationCases } from "./cases/automation";
 import { bookingCases } from "./cases/booking";
 import { changeCases } from "./cases/change-booking";
+import { connectorCases } from "./cases/connector";
 import { intakeCases } from "./cases/intake";
 import { patientsCases } from "./cases/patients";
 import { privateLinkCases } from "./cases/private-link";
@@ -22,6 +25,9 @@ export function describeUseCases(environment: string, open: OpenWorld) {
     describe("ajustes e bloqueios", () => settingsCases(open));
     describe("hoje", () => todayCases(open));
     describe("pacientes", () => patientsCases(open));
+    describe("sozinho", () => automationCases(open));
+    describe("IA", () => aiCases(open));
+    describe("assistente de fora", () => connectorCases(open));
     describe("trilha", () => trailCases(open));
 
     it("nenhum erro do contrato ficou sem um caso acima que o provoque", () => {

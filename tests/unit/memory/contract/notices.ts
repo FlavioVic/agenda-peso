@@ -41,6 +41,45 @@ export function describeNotices(open: OpenPractice) {
       });
     });
 
+    test("reservar soma a tentativa, e ninguém reserva o mesmo de novo antes do prazo", async () => {
+      const { run } = await open();
+      const [waiting, prepared, booked] = await run(async (repositories) => {
+        const { id } = await book(repositories);
+        const items = [notice(id), notice(id, { kind: "booked" })];
+        await repositories.notices.enqueue(items);
+        await repositories.notices.setStatus(items[1]!.id, "prepared", at("08:10"));
+        return [items[0]!.id, items[1]!.id, id];
+      });
+      const reserve = (now: string, leaseUntil: string) =>
+        run(({ notices }) => notices.reserve([waiting!, prepared!], { now: at(now), leaseUntil: at(leaseUntil) }));
+      const [first, second] = await Promise.all([reserve("09:00", "09:15"), reserve("09:00", "09:15")]);
+      expect([...first, ...second]).toMatchObject([{ id: waiting, attempts: 1, appointment: { id: booked } }]);
+      expect(await reserve("09:14", "09:30")).toEqual([]);
+      expect(await reserve("09:16", "09:30")).toMatchObject([{ id: waiting, attempts: 2 }]);
+      expect(await run(({ notices }) => notices.reserve([], { now: at("09:00"), leaseUntil: at("09:15") }))).toEqual(
+        [],
+      );
+    });
+
+    test("os que já foram ao paciente, do mais novo para o mais velho, a partir de uma hora", async () => {
+      const { run } = await open();
+      const ids = await run(async ({ notices, ...repositories }) => {
+        const { id } = await book({ notices, ...repositories });
+        const items = ["booked", "reminder", "link", "near_change"].map((kind) =>
+          notice(id, { kind: kind as "booked" }),
+        );
+        await notices.enqueue(items);
+        for (const [index, { id: noticeId }] of items.entries())
+          await notices.setStatus(noticeId, "sent", at(`0${index + 6}:00`));
+        return items.map((item) => item.id);
+      });
+      const sent = await run(({ notices }) => notices.sentSince(at("07:00")));
+      expect(sent.map(({ id, sentAt }) => ({ id, sentAt }))).toEqual([
+        { id: ids[2], sentAt: at("08:00") },
+        { id: ids[1], sentAt: at("07:00") },
+      ]);
+    });
+
     test("só o que está pendente se pega para mandar", async () => {
       const { run } = await open();
       const claimed = await run(async (repositories) => {

@@ -45,6 +45,9 @@
   min-height: 3.5rem;
   padding-block: 0.8125rem;
   text-align: start;
+}
+
+button.line {
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -109,11 +112,11 @@
 }
 
 @media (hover: hover) {
-  .line:hover::before {
+  button.line:hover::before {
     background: var(--ink-soft);
   }
 
-  .line:hover:not([aria-current]) .name {
+  button.line:hover:not([aria-current]) .name {
     font-weight: 550;
   }
 }

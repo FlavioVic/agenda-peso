@@ -6,6 +6,8 @@ import type {
   BlockInput,
   BookingInput,
   BookingOptions,
+  ConnectorRequest,
+  ConnectorView,
   DraftInput,
   IntakeState,
   MeasurementsInput,
@@ -20,6 +22,7 @@ import type {
   PatientView,
   PreparedNotice,
   SecurityView,
+  SendingView,
   SettingsInput,
   SettingsView,
   SignInInput,
@@ -112,6 +115,8 @@ export interface StaffGateway {
   intakePdfHref(appointmentId: string): Promise<string>;
 
   notices(): Promise<NoticeView[]>;
+  /** Como as mensagens saem e as que já foram. */
+  sending(): Promise<SendingView>;
   /**
    * Usa o aviso aberto desse tipo ou cria um. Soma um link sem cancelar os outros. Quem envia é a pessoa, no WhatsApp.
    */
@@ -119,6 +124,8 @@ export interface StaffGateway {
     appointmentId: string,
     kind: PatientNoticeKind,
   ): Promise<Result<PreparedNotice, StaffError<"prepareMessage">>>;
+  /** Com o envio automático ligado, o link vai para o paciente sem ninguém abrir o WhatsApp. */
+  sendLink(appointmentId: string): Promise<Result<void, StaffError<"sendLink">>>;
   markNotice(id: string, status: "sent" | "dismissed"): Promise<void>;
 
   security(): Promise<SecurityView>;
@@ -137,6 +144,10 @@ export interface StaffGateway {
   ): Promise<Result<{ recoveryCodes: string[] }, StaffError<"createRecoveryCodes">>>;
   /** Quem esqueceu a senha: troca, encerra tudo o que estava aberto e já entra. */
   recoverPassword(input: PasswordRecovery): Promise<Result<"signed_in" | "needs_code", StaffError<"recoverPassword">>>;
+  /** Quem é o assistente que pede para entrar. Não liga nada. */
+  connectorRequest(input: ConnectorRequest): Promise<Result<ConnectorView, StaffError<"connectorRequest">>>;
+  /** A pessoa disse que sim. Devolve o endereço que leva a resposta ao assistente. */
+  allowConnector(input: ConnectorRequest): Promise<Result<{ redirectTo: string }, StaffError<"allowConnector">>>;
   /** Os 50 mais novos. */
   recentAccess(): Promise<AccessEntry[]>;
 }

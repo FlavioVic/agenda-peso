@@ -22,12 +22,15 @@
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
     "test:e2e": "playwright test",
+    "whatsapp:templates": "tsx --env-file-if-exists=.env scripts/whatsapp-templates.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
     "check": "npm run typecheck && npm run lint && npm run lint:layers && npm test"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "@react-pdf/renderer": "^4.9.2",
     "drizzle-orm": "^0.45.4",
     "next": "^16.5.3",
@@ -42,6 +45,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@fontsource-variable/asap": "^5.3.1",
+    "@modelcontextprotocol/client": "^2.6.0",
     "@playwright/test": "1.63.0",
     "@types/node": "^22.20.8",
     "@types/nodemailer": "^8.0.2",

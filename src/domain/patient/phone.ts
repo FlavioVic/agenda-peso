@@ -47,3 +47,14 @@ export function cleanPhone(text: string, before = ""): string {
 export const formatPhone = (phone: string) => `(${phone.slice(0, 2)}) ${phone.slice(2, -4)}-${phone.slice(-4)}`;
 
 export const lastFourDigits = (phone: string) => phone.slice(-4);
+
+/**
+ * Como o WhatsApp escreve o número: só dígitos, com o 55 na frente. Conta antiga de vários DDDs ainda vem sem o nono
+ * dígito, e sem ele o cadastro não seria encontrado.
+ */
+export function parseWhatsappPhone(id: string): string | null {
+  const national = /^55(\d{10,11})$/.exec(id)?.[1];
+  if (!national) return null;
+  const isOldMobile = national.length === LONGEST - 1 && /[6-9]/.test(national.charAt(2));
+  return parsePhone(isOldMobile ? `${national.slice(0, 2)}9${national.slice(2)}` : national);
+}

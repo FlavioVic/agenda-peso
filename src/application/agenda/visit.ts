@@ -66,6 +66,7 @@ async function toView(repositories: Repositories, appointment: AppointmentRecord
     appointment: toStaffAppointment(practice)(appointment),
     report,
     olderReports,
+    summary: report && ((await repositories.intakes.summaryOf(appointment.id, report.version))?.summary ?? null),
     note: { text: note?.text ?? "", revision: note?.revision ?? 0, savedAt: note?.savedAt ?? null },
     previous: await findPrevious(repositories, appointment),
     lastIntake: last,

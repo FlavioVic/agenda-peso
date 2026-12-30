@@ -18,6 +18,7 @@ const byAppointment = { id: "appointment_id", sealed: "sealed", keyId: "key_id" 
 /** Todos os textos cifrados do banco. Coluna cifrada nova entra aqui, ou a chave antiga nunca poderá sair. */
 export const SEALED_PLACES: Place[] = [
   { ...byAppointment, table: "intake_versions", version: "version", context: sealedAt.intake },
+  { ...byAppointment, table: "intake_summaries", version: "version", context: sealedAt.summary },
   { ...byAppointment, table: "intake_drafts", version: "revision", context: sealedAt.draft },
   { ...byAppointment, table: "notes", version: "revision", context: sealedAt.note },
   { ...byAppointment, table: "measurements", id: "id", version: null, context: sealedAt.measurement },

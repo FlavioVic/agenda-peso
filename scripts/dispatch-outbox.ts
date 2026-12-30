@@ -1,7 +1,8 @@
 /**
  * Manda os e-mails ao nutricionista que já venceram e termina. Feito para o agendador do servidor chamar a cada
  * minuto: npx tsx --env-file-if-exists=.env scripts/dispatch-outbox.ts
- * Sai com 1 se algum e-mail não saiu, para o agendador reclamar. Mensagem a paciente não passa por aqui.
+ * Sai com 1 se algum e-mail não saiu, para o agendador reclamar. Só e-mail: as mensagens aos pacientes e os resumos da IA
+ * saem por `POST /api/avisos/despachar`, que faz tudo.
  */
 import { dispatchOutbox } from "@/application/notices";
 import { paths } from "@/features/shell/paths";

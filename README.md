@@ -26,7 +26,9 @@ O projeto nasceu do pedido de um amigo que estuda nutrição. Ele via os colegas
 
 ![O painel de hoje: a próxima consulta, os pontos de atenção da anamnese e a agenda do dia sobre a mesa](docs/images/computador-hoje.webp)
 
-**Nutricionista.** Abre o dia na próxima consulta, com os pontos de atenção em primeiro lugar. Tem semana, encaixe, bloqueio, evolução das medidas, anotações, PDF da anamnese e mensagens de WhatsApp prontas para enviar.
+**Nutricionista.** Abre o dia na próxima consulta, com os pontos de atenção em primeiro lugar. Tem semana, encaixe, bloqueio, evolução das medidas, anotações e PDF da anamnese.
+
+**Sozinho.** Confirmação, mudança e lembrete saem pelo WhatsApp sem ninguém apertar nada, e o "eu vou" do paciente aparece na agenda. A IA resume a anamnese antes da consulta. Por MCP, o nutricionista liga o Claude e pede por lá: ver a semana, marcar, mudar. WhatsApp e IA são opcionais e pedem [contas próprias](docs/no-ar.md#ligar-o-whatsapp). No site de demonstração o envio é simulado.
 
 ## Cinco decisões que valem conversa
 
@@ -45,7 +47,7 @@ O projeto nasceu do pedido de um amigo que estuda nutrição. Ele via os colegas
 **O mesmo código no servidor e no navegador.** As telas só conhecem um contrato. No Next ele chama Server Actions; na demonstração, os mesmos casos de uso sobre a memória. As duas bases passam pela mesma bateria de testes.
 [Decisão](docs/decisoes/mesmo-codigo-no-navegador.md) · [`gateway.ts`](src/application/contracts/gateway.ts) · [teste](tests/db/repositories/contract.test.ts)
 
-Há mais três em [`docs/decisoes`](docs/decisoes), cada uma com o que custou.
+Há mais cinco em [`docs/decisoes`](docs/decisoes), cada uma com o que custou. As mais novas: [o aviso que vai sozinho](docs/decisoes/aviso-automatico.md), [o assistente por MCP](docs/decisoes/assistente-por-mcp.md) e [a IA que lê e não decide](docs/decisoes/ia-le-e-nao-decide.md).
 
 ## Com servidor e banco
 
@@ -69,7 +71,7 @@ A segunda linha copia o `.env.example` e sorteia os três segredos. Depois, em <
 ```
 src/domain           regra pura: agenda, perguntas, avisos
 src/application      um arquivo por caso de uso, e as portas
-src/infrastructure   Postgres, memória, cifra, PDF, e-mail
+src/infrastructure   Postgres, memória, cifra, WhatsApp, IA, MCP, PDF
 src/features         telas e o palco da luz
 src/app  ·  demo     quem monta: Next com servidor, Vite sem
 art                  a mesa e os objetos, em Blender por código
@@ -78,9 +80,9 @@ art                  a mesa e os objetos, em Blender por código
 O domínio não importa nenhum pacote e não lê o relógio. `npm run lint:layers` falha se alguém furar uma camada. Para seguir uma marcação da tela até o banco, em sete passos, comece por [`docs/arquitetura.md`](docs/arquitetura.md#o-caminho-de-uma-marcação).
 
 ```bash
-npm run check        # tipos, lint, camadas e 1.937 testes de unidade
-npm run test:db      # 578 testes num Postgres de verdade: concorrência, permissões, prazos
-npm run test:e2e     # 43 histórias no navegador, em celular e computador
+npm run check        # tipos, lint, camadas e 2.041 testes de unidade
+npm run test:db      # 651 testes num Postgres de verdade: concorrência, permissões, prazos
+npm run test:e2e     # 47 histórias no navegador, em celular e computador
 ```
 
 O último pede `npx playwright install chromium` na primeira vez.
@@ -88,9 +90,10 @@ O último pede `npx playwright install chromium` na primeira vez.
 ## O que falta para uso real
 
 - **Segundo fator obrigatório.** Ele existe, mas vem opcional para a demonstração abrir. Com paciente de verdade, use `REQUIRE_TOTP=1`: sem isso, uma senha só separa a internet de todas as anamneses.
+- **WhatsApp e IA de verdade.** Os dois foram testados contra servidores de mentira, que respondem como os da Meta e da Anthropic. Falta ligar as contas e mandar a primeira mensagem real.
 - **Advogado.** O texto do aceite, a guarda do prontuário e o atendimento a menor ainda não foram revisados. [O que perguntar](docs/privacidade.md#o-que-só-um-advogado-resolve).
 - **Nutricionista formado.** As opções das perguntas e os pontos de atenção são rascunho. São lembretes de leitura, não diagnóstico.
-- **Hospedagem para consultório.** O site de demonstração sobe sozinho na Vercel com a Neon ([como](docs/no-ar.md)). Para atender gente, falta contratar um plano que chame `/api/avisos/despachar` a cada minuto: é essa chamada que manda os e-mails e apaga o que venceu. O servidor não sobe sem o nome e o CRN de quem atende, um contato para privacidade e `TRUSTED_PROXY`, que diz se há um proxy na frente.
+- **Hospedagem para consultório.** O site de demonstração sobe sozinho na Vercel com a Neon ([como](docs/no-ar.md)). Para atender gente, falta contratar um plano que chame `/api/avisos/despachar` a cada poucos minutos: é essa chamada que manda o lembrete, repete o que falhou e apaga o que venceu. O servidor não sobe sem o nome e o CRN de quem atende, um contato para privacidade e `TRUSTED_PROXY`, que diz se há um proxy na frente.
 - **Cópia de segurança.** Não há nenhuma pronta. Precisa ser diária, cifrada, fora do servidor e com a restauração testada. A chave das respostas fica guardada em outro lugar: sem ela, a cópia não abre.
 - **Teste fora daqui.** Ninguém de fora tentou invadir, e o link ainda não foi aberto dentro do WhatsApp num celular de verdade.
 

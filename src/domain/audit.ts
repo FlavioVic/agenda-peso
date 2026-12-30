@@ -11,11 +11,14 @@ export const AUDIT_ACTIONS = [
   "answers_unlocked",
   "signed_in",
   "summary_read",
+  /** As respostas foram à IA, sem nome nem telefone, e voltou um resumo. */
+  "summary_written",
   "measurement_removed",
   "password_changed",
   "recovery_codes_created",
   "second_factor_on",
   "second_factor_off",
+  "connector_added",
   "patient_exported",
   "patient_erased",
 ] as const;

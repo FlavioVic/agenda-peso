@@ -35,6 +35,7 @@ export function Turn({ notice, queue }: { notice: NoticeView; queue: Queue }) {
       <p className={styles.reason}>{words.reasons[kind]}</p>
       <p className={styles.when}>{words.visit(appointment)}</p>
       <p className={styles.phone}>{formatPhone(appointment.patient.phone)}</p>
+      {notice.isStuck && <p className={styles.phone}>{words.automatic.stuck}</p>}
       {!isDue(notice) && <p className={styles.phone}>{words.sendOn(slotAt(notice.dueAt).day, today)}</p>}
 
       {step.name === "ready" ? (

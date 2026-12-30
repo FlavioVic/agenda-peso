@@ -142,6 +142,20 @@ export function createAppointmentRepository(scope: Scope): AppointmentRepository
       return rows.map(toAppointment);
     },
 
+    async markComing(id) {
+      await tx.update(appointments).set({ comingSequence: appointments.sequence }).where(isOne(id));
+    },
+
+    async upcomingOf(phone, moment) {
+      const rows = await selectAppointments(
+        scope,
+        eq(patients.phone, phone),
+        isConfirmed,
+        sql`${endsAt} > ${at(moment)}`,
+      ).orderBy(asc(appointments.day), asc(appointments.startMinute), asc(appointments.createdAt));
+      return rows.map(toAppointment);
+    },
+
     async countUpcoming(phone, moment) {
       const [row] = await tx
         .select({ total: count() })

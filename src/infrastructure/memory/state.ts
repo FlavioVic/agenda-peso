@@ -14,6 +14,7 @@ import type {
   Sealed,
   StaffSessionRecord,
   StoredSettings,
+  StoredSummary,
 } from "@/application/ports";
 import { initialSettings } from "@/application/shared/initial-settings";
 import type { Actor } from "@/domain/audit";
@@ -34,6 +35,7 @@ export interface MemoryState {
   tokens: TokenRow[];
   consents: Consent[];
   intakes: SealedRow<IntakeVersion, "answers">[];
+  summaries: SealedRow<StoredSummary, "summary">[];
   drafts: SealedRow<Draft, "answers">[];
   notes: SealedRow<Note, "text">[];
   measurements: MeasurementRow[];
@@ -64,6 +66,7 @@ export interface AppointmentRow extends NewAppointment {
   status: AppointmentStatus;
   cancelledBy: Actor | null;
   sequence: number;
+  comingSequence: number | null;
   createdAt: Instant;
 }
 
@@ -104,6 +107,7 @@ export const emptyState = (): MemoryState => ({
   tokens: [],
   consents: [],
   intakes: [],
+  summaries: [],
   drafts: [],
   notes: [],
   measurements: [],

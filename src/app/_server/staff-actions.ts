@@ -2,6 +2,7 @@
 
 import type { StaffGateway } from "@/application/contracts";
 import { staffGateway } from "./gateways";
+import { answerThenRun } from "./later";
 import { answer } from "./reply";
 
 type Input<Method extends keyof StaffGateway> = Parameters<StaffGateway[Method]>;
@@ -36,15 +37,15 @@ export async function freeSlots(...input: Input<"freeSlots">) {
 }
 
 export async function createAppointment(...input: Input<"createAppointment">) {
-  return answer("createAppointment", async () => (await staffGateway()).createAppointment(...input));
+  return answerThenRun("createAppointment", async () => (await staffGateway()).createAppointment(...input));
 }
 
 export async function reschedule(...input: Input<"reschedule">) {
-  return answer("reschedule", async () => (await staffGateway()).reschedule(...input));
+  return answerThenRun("reschedule", async () => (await staffGateway()).reschedule(...input));
 }
 
 export async function setStatus(...input: Input<"setStatus">) {
-  return answer("setStatus", async () => (await staffGateway()).setStatus(...input));
+  return answerThenRun("setStatus", async () => (await staffGateway()).setStatus(...input));
 }
 
 export async function renewPrivateLink(...input: Input<"renewPrivateLink">) {
@@ -107,8 +108,16 @@ export async function notices() {
   return answer("notices", async () => (await staffGateway()).notices());
 }
 
+export async function sending() {
+  return answer("sending", async () => (await staffGateway()).sending());
+}
+
 export async function prepareMessage(...input: Input<"prepareMessage">) {
   return answer("prepareMessage", async () => (await staffGateway()).prepareMessage(...input));
+}
+
+export async function sendLink(...input: Input<"sendLink">) {
+  return answerThenRun("sendLink", async () => (await staffGateway()).sendLink(...input));
 }
 
 export async function markNotice(...input: Input<"markNotice">) {
@@ -149,6 +158,14 @@ export async function recoverPassword(...input: Input<"recoverPassword">) {
 
 export async function changePassword(...input: Input<"changePassword">) {
   return answer("changePassword", async () => (await staffGateway()).changePassword(...input));
+}
+
+export async function connectorRequest(...input: Input<"connectorRequest">) {
+  return answer("connectorRequest", async () => (await staffGateway()).connectorRequest(...input));
+}
+
+export async function allowConnector(...input: Input<"allowConnector">) {
+  return answer("allowConnector", async () => (await staffGateway()).allowConnector(...input));
 }
 
 export async function recentAccess() {

@@ -9,11 +9,13 @@ import { TIME } from "@/design/tokens";
 import type { PatientNoticeKind } from "@/domain/notices/types";
 import { useGateway } from "@/features/shell";
 import { Button } from "@/features/ui";
+import { useAutomaticMessages } from "./automatic";
+import { AutomaticMessage } from "./automatic-message";
 import { BlockedMessage } from "./blocked-message";
 import styles from "./send-message.module.css";
 import { useAction } from "./use-action";
 
-interface SendMessageProps {
+export interface SendMessageProps {
   appointmentId: string;
   kind: PatientNoticeKind;
   /** No lugar das palavras de sempre: "Pedir as respostas". */
@@ -33,17 +35,13 @@ interface SendMessageProps {
 
 type Step = { name: "ready" } | { name: "asking" | "blocked"; message: PreparedNotice } | { name: "sent" };
 
-/** A mensagem pronta, no lugar da ação. Abre o WhatsApp; quem envia é a pessoa, e só ela sabe se mandou. */
-export function SendMessage({
-  appointmentId,
-  kind,
-  label,
-  spoken,
-  look = "quiet",
-  wide,
-  before,
-  onSent,
-}: SendMessageProps) {
+/** A mensagem ao paciente, no lugar em que a ação aconteceu. */
+export function SendMessage(props: SendMessageProps) {
+  return useAutomaticMessages() ? <AutomaticMessage {...props} /> : <MessageByHand {...props} />;
+}
+
+/** A mensagem pronta. Abre o WhatsApp, quem envia é a pessoa, e só ela sabe se mandou. */
+function MessageByHand({ appointmentId, kind, label, spoken, look = "quiet", wide, before, onSent }: SendMessageProps) {
   const gateway = useGateway("staff");
   const { run, isWorking, problem, setProblem } = useAction();
   const [step, setStep] = useState<Step>({ name: "ready" });

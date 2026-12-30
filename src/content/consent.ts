@@ -3,7 +3,9 @@ import { longDay } from "./format";
 import { intake } from "./intake";
 
 /** Muda junto com o texto, sempre: quem aceitou o antigo precisa ler o novo. Um teste compara os dois. */
-export const CONSENT_VERSION = "2026-12-25";
+export const CONSENT_VERSION = "2026-12-29";
+/** A primeira versão que conta da IA. Resposta de quem aceitou outra não vai para ela. */
+export const AI_CONSENT_SINCE = "2026-12-29";
 
 /** Quem responde pelos dados. O mesmo `Responsible` do contrato. */
 type Responsible = Pick<Practice, "professionalName" | "professionalCrn" | "privacyContact" | "city">;
@@ -56,11 +58,11 @@ export const fullConsent = ({
   },
   {
     title: "Para quê.",
-    body: "Marcar, preparar e fazer a sua consulta, e cumprir as regras da profissão. Para mais nada: nem propaganda, nem venda, nem decisão automática sobre você.",
+    body: "Marcar, preparar e fazer a sua consulta, e cumprir as regras da profissão. Para mais nada: nem propaganda, nem venda, nem decisão automática sobre você. O resumo da inteligência artificial é só apoio de leitura, e quem decide é uma pessoa.",
   },
   {
     title: "Quem mais tem contato com os dados.",
-    body: `A empresa que hospeda o sistema e quem faz a manutenção trabalham para ${professionalName} e não podem usar seus dados para outra coisa. As mensagens vão pelo WhatsApp, com seu primeiro nome, dia, hora e link, sem as suas respostas. Fora isso, só com a sua autorização ou por ordem da Justiça.`,
+    body: `A empresa que hospeda o sistema e quem faz a manutenção trabalham para ${professionalName} e não podem usar seus dados para outra coisa. As mensagens vão pelo WhatsApp, com seu primeiro nome, dia, hora e link, sem as suas respostas. Um programa de inteligência artificial, de uma empresa de fora do Brasil, pode resumir as suas respostas para quem vai atender você. Seu nome e seu WhatsApp não vão junto, mas o que você escrever com as suas palavras vai. Fora isso, só com a sua autorização ou por ordem da Justiça.`,
   },
   {
     title: "Como protegemos.",
@@ -92,7 +94,7 @@ export const fullConsent = ({
   },
 ];
 
-export const consentFootnote = "Texto de 25 de dezembro de 2026. Se ele mudar, pedimos que você aceite de novo.";
+export const consentFootnote = "Texto de 29 de dezembro de 2026. Se ele mudar, pedimos que você aceite de novo.";
 
 /** O que a pessoa leu, numa linha de texto por parágrafo. É disto que se guarda o resumo criptográfico. */
 export const consentText = (responsible: Responsible) =>

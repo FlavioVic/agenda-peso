@@ -1,6 +1,6 @@
 import type { NoticeUrgency, PatientNoticeKind } from "@/domain/notices/types";
 import type { Day, Slot } from "@/domain/scheduling/types";
-import { capitalize, count, longDay, longSlot, nearDay, spokenSlot } from "./format";
+import { capitalize, count, longDay, longSlot, nearDay, shortSlot, spokenSlot } from "./format";
 
 export interface VisitMessage extends Slot {
   /** Só o primeiro nome: a mensagem aparece na tela bloqueada. */
@@ -14,6 +14,44 @@ export interface VisitMessage extends Slot {
 /** Uma ideia por parágrafo, e o link no fim da linha dele, para o aplicativo não juntar pontuação. */
 const message = ({ patientFirstName, professionalName }: VisitMessage, ...paragraphs: string[]) =>
   [`Oi, ${patientFirstName}. Aqui é ${professionalName}. ${paragraphs[0]}`, ...paragraphs.slice(1)].join("\n\n");
+
+/**
+ * As que saem sozinhas. O WhatsApp só entrega a quem não escreveu antes um texto que a Meta já aprovou, com lugares para
+ * o que muda. `npm run whatsapp:templates` manda estes para aprovação: mudou aqui, precisa aprovar de novo.
+ */
+export const automaticMessages: Record<
+  PatientNoticeKind,
+  { body: string; buttons?: Record<"coming" | "change", string> }
+> = {
+  booked: {
+    body: "Oi, {{nome}}. Aqui é o consultório de {{profissional}}. Sua consulta está marcada: {{quando}}.\n\nGuarde este link para ver, mudar ou cancelar: {{link}}\n\nMensagem automática.",
+  },
+  reminder: {
+    body: "Oi, {{nome}}. Aqui é o consultório de {{profissional}}. Lembrete da sua consulta: {{quando}}.\n\nPara ver o que falta ou mudar o horário: {{link}}\n\nMensagem automática.",
+    buttons: { coming: "Eu vou", change: "Preciso mudar" },
+  },
+  rescheduled: {
+    body: "Oi, {{nome}}. Aqui é o consultório de {{profissional}}. Sua consulta mudou. Agora é {{quando}}.\n\nPara ver, mudar ou cancelar: {{link}}\n\nMensagem automática.",
+  },
+  cancelled: {
+    body: "Oi, {{nome}}. Aqui é o consultório de {{profissional}}. A consulta de {{quando}}, foi cancelada.\n\nPara escolher outro horário: {{link}}\n\nMensagem automática.",
+  },
+  link: {
+    body: "Oi, {{nome}}. Aqui é o consultório de {{profissional}}. Este é o link da sua consulta: {{quando}}.\n\nPor ele você vê, muda ou cancela: {{link}}\n\nMensagem automática.",
+  },
+  missed: {
+    body: "Oi, {{nome}}. Aqui é o consultório de {{profissional}}. A consulta de {{quando}}, não deu certo.\n\nPara escolher outro horário: {{link}}\n\nMensagem automática.",
+  },
+};
+
+/** O que volta a quem respondeu. */
+export const automaticReplies = {
+  coming: (slot: Slot) => `Combinado. Sua consulta é ${spokenSlot(slot)}.`,
+  change: (link: string) => `Para mudar ou cancelar, abra o seu link:\n${link}`,
+  /** Ninguém lê este número. Calar faria a pessoa esperar por uma resposta que não vem. */
+  other: (phone: string | null) =>
+    `Este número só manda avisos, e ninguém lê as mensagens daqui. Fale com o consultório${phone ? `: ${phone}` : ""}.`,
+};
 
 /** Quem aperta enviar é quem atende: o texto fala como essa pessoa falaria. Nenhum diz de que é a consulta. */
 export const patientMessages: Record<PatientNoticeKind, (visit: VisitMessage) => string> = {
@@ -114,5 +152,24 @@ export const notices = {
   undo: "Desfazer",
   stale: "Um aviso saiu da lista: a consulta mudou.",
   empty: "Nenhum aviso para mandar.",
+  automatic: {
+    automatic: "As mensagens saem sozinhas, das 8h às 20h.",
+    simulated: "Neste site de exemplo as mensagens saem sozinhas, mas nenhuma chega ao telefone de ninguém.",
+    empty: "Nada parado. As próximas saem sozinhas.",
+    waiting: (amount: number) => `Ainda vão ${count(amount, "mensagem", "mensagens")}`,
+    /** Onde antes havia um botão de mandar. */
+    goes: {
+      booked: "A confirmação vai sozinha.",
+      reminder: "O lembrete vai sozinho.",
+      rescheduled: "O aviso da mudança vai sozinho.",
+      cancelled: "O aviso vai sozinho.",
+      link: "O link vai sozinho.",
+      missed: "Amanhã a pessoa recebe o link para remarcar.",
+    } satisfies Record<PatientNoticeKind, string>,
+    /** Já tentou e o WhatsApp não aceitou. */
+    stuck: "Esta não saiu sozinha. Se tiver pressa, mande por aqui.",
+    sent: "Já foram",
+    sentAt: (slot: Slot) => `Foi ${shortSlot(slot)}`,
+  },
   due: (amount: number) => `${count(amount, "aviso", "avisos")} para mandar`,
 };

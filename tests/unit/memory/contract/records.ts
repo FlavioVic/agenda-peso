@@ -98,6 +98,44 @@ export function describeRecords(open: OpenPractice) {
       expect(await run(({ intakes }) => intakes.correctedSince(at("10:01")))).toEqual([]);
     });
 
+    test("resumo é de uma versão, o segundo é ignorado, e falta só a quem aceitou o texto que fala dele", async () => {
+      const { run } = await open();
+      const SINCE = "2026-12-29";
+      const [far, near, old] = await run(async (repositories) => {
+        const visits = [
+          await book(repositories, { day: NEXT_DAY }),
+          await book(repositories),
+          await book(repositories, { start: 700, end: 760 }),
+        ];
+        for (const [index, { id }] of visits.entries()) {
+          const consentVersion = index === 2 ? "2026-12-24" : SINCE;
+          await repositories.intakes.append({ ...version(id, 1, "09:00"), consentVersion });
+        }
+        return visits.map(({ id }) => id);
+      });
+      const waiting = async () =>
+        (await run(({ intakes }) => intakes.withoutSummary({ from: DAY, consentedSince: SINCE }))).map(
+          ({ appointmentId }) => appointmentId,
+        );
+      expect(await waiting()).toEqual([near, far]);
+      const write = (appointmentId: string, overview: string) =>
+        run(({ intakes }) =>
+          intakes.addSummary({
+            appointmentId,
+            version: 1,
+            summary: { overview, points: [], questions: [] },
+            createdAt: at("09:30"),
+          }),
+        );
+      await write(near!, "primeiro");
+      await write(near!, "segundo");
+      expect((await run(({ intakes }) => intakes.summaryOf(near!, 1)))?.summary.overview).toBe("primeiro");
+      expect(await run(({ intakes }) => intakes.summaryOf(old!, 1))).toBeNull();
+      expect(await waiting()).toEqual([far]);
+      await run(({ intakes }) => intakes.append({ ...version(near!, 2, "10:00"), consentVersion: SINCE }));
+      expect(await waiting()).toEqual([near, far]);
+    });
+
     test("rascunho só avança uma revisão por vez, com dois aparelhos juntos", async () => {
       const { run } = await open();
       const { id } = await run((repositories) => book(repositories));

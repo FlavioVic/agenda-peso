@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: notices.title };
 export default async function NoticesPage() {
   return staffPage(
     paths.notices,
-    (staff) => staff.notices(),
+    async (staff) => {
+      const [notices, sending] = await Promise.all([staff.notices(), staff.sending()]);
+      return { notices, sending };
+    },
     (initial) => <NoticesScreen initial={initial} />,
   );
 }

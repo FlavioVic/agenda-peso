@@ -114,7 +114,10 @@ export const routes: Route[] = [
   fileRoute(paths.intakePdf(":id"), visit.report.pdf, intakeFile),
   staffScreen(paths.patients, "PatientsScreen", () => staff.patients("")),
   staffScreen(paths.patient(":id"), "PatientScreen", async (id) => (await staff.patient(id)) ?? undefined),
-  staffScreen(paths.notices, "NoticesScreen", () => staff.notices()),
+  staffScreen(paths.notices, "NoticesScreen", async () => {
+    const [notices, sending] = await Promise.all([staff.notices(), staff.sending()]);
+    return { notices, sending };
+  }),
   staffScreen(
     paths.settings,
     "SettingsScreen",

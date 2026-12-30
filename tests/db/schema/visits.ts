@@ -38,6 +38,8 @@ export async function visitWithIntake(
     consentVersion: "2026-12-24",
     submittedAt: at10(day, -500),
   });
+  const summary = { overview: "Quer mais energia.", points: [], questions: [] };
+  await repositories.intakes.addSummary({ appointmentId, version: 1, summary, createdAt: at10(day, -450) });
   await repositories.drafts.save({
     appointmentId,
     answers: { goals: ["sleep"] },
@@ -49,7 +51,8 @@ export async function visitWithIntake(
 }
 
 export const kept = async ({ intakes, consents, drafts }: Repositories, { id }: Visit) => ({
-  intake: (await intakes.ofAppointment(id)).length > 0,
+  // O resumo da IA vive e some junto com as respostas de que fala.
+  intake: (await intakes.ofAppointment(id)).length > 0 || (await intakes.summaryOf(id, 1)) !== null,
   consent: (await consents.latest(id)) !== null,
   draft: (await drafts.find(id)) !== null,
 });

@@ -12,5 +12,5 @@ export const wasSentHere = (address: string) => address.includes(`?${WANTED}=`);
 /** Só leva a um lugar do painel: o endereço veio da barra, e qualquer pessoa pode ter escrito outro ali. */
 export function destinationIn(address: string): Path {
   const wanted = new URLSearchParams(address.split("?")[1] ?? "").get(WANTED);
-  return wanted && /^\/painel(\/[\w-]+)*$/.test(wanted) ? (wanted as Path) : paths.today;
+  return wanted && /^\/painel(\/[\w-]+)*(\?[\w=&%.*+-]*)?$/.test(wanted) ? (wanted as Path) : paths.today;
 }

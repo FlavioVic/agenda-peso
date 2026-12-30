@@ -28,6 +28,7 @@ export const STAFF_ERRORS = {
   removeMeasurement: ["not_found"],
   saveNote: ["conflict"],
   prepareMessage: ["not_found", "stale"],
+  sendLink: ["not_found", "stale"],
   beginTotp: ["wrong", "locked"],
   confirmTotp: ["wrong", "locked"],
   disableTotp: ["wrong", "locked"],
@@ -35,6 +36,8 @@ export const STAFF_ERRORS = {
   createRecoveryCodes: ["wrong", "locked"],
   /** `wrong` traz em `fieldId` qual dos dois códigos não serviu. */
   recoverPassword: ["wrong", "weak", "locked"],
+  connectorRequest: ["invalid"],
+  allowConnector: ["invalid"],
 } as const;
 
 /** `PatientError<"cancel">` é `"too_late" | "not_found"`. */

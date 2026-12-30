@@ -7,6 +7,7 @@ import type { Scope } from "./scope";
 const fields = {
   id: staffSessions.id,
   hash: staffSessions.hash,
+  use: staffSessions.use,
   device: staffSessions.device,
   startedAt: staffSessions.startedAt,
   expiresAt: staffSessions.expiresAt,

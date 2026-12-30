@@ -112,6 +112,8 @@ test("a lista mostra todos, sem página, e a vazia diz por quê", async () => {
   expect(read(show(paths.patients, <PatientsScreen initial={[]} />))).toContain("Nenhum paciente ainda.");
 });
 
+const byHand = (notices: NoticeView[]) => ({ notices, sending: { mode: "manual" as const, sent: [] } });
+
 describe("os avisos", () => {
   let queue: NoticeView[];
   beforeAll(async () => {
@@ -133,15 +135,15 @@ describe("os avisos", () => {
 
   test("aviso que já foi aberto pergunta se mandou, e nunca afirma", () => {
     const [first] = queue;
-    const asking = read(show(paths.notices, <NoticesScreen initial={[{ ...first!, status: "prepared" }]} />));
+    const asking = read(show(paths.notices, <NoticesScreen initial={byHand([{ ...first!, status: "prepared" }])} />));
     expect(asking).toContain("Mandou?");
     expect(asking).toContain("Ainda não");
-    const ready = read(show(paths.notices, <NoticesScreen initial={[{ ...first!, status: "pending" }]} />));
+    const ready = read(show(paths.notices, <NoticesScreen initial={byHand([{ ...first!, status: "pending" }])} />));
     expect(ready).toContain("Abrir no WhatsApp");
     expect(ready).not.toMatch(/Mandou|Mandei|enviad/);
   });
 
   test("fila vazia", () => {
-    expect(read(show(paths.notices, <NoticesScreen initial={[]} />))).toContain("Nenhum aviso para mandar.");
+    expect(read(show(paths.notices, <NoticesScreen initial={byHand([])} />))).toContain("Nenhum aviso para mandar.");
   });
 });

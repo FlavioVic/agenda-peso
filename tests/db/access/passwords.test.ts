@@ -50,6 +50,7 @@ describe("reset-password", { timeout: 60_000 }, () => {
         await sessions.add({
           id: `0a1b2c3d-0000-4000-8000-00000000000${digit}`,
           hash: digit.repeat(64),
+          use: "panel",
           device: "Safari no iPhone",
           startedAt: NOW,
           expiresAt: later(12),

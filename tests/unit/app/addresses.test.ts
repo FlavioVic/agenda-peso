@@ -9,6 +9,8 @@ it("o segredo do link vem depois do #, que não chega a servidor nenhum", () => 
 
 it("depois da senha volta para onde a pessoa ia", () => {
   expect(destinationIn(signInFor("/painel/consultas/0a1b-2c"))).toBe("/painel/consultas/0a1b-2c");
+  const asked = "/painel/conectar?client_id=abc_-&redirect_uri=http%3A%2F%2Flocalhost%3A5353%2Fcallback" as const;
+  expect(destinationIn(signInFor(asked))).toBe(asked);
   expect(destinationIn("/entrar")).toBe("/painel");
 });
 

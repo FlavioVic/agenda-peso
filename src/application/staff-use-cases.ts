@@ -11,7 +11,7 @@ import { visit } from "./agenda/visit";
 import { freeSlots, week } from "./agenda/week";
 import type { StaffGateway } from "./contracts";
 import { type IntakePdf, intakePdf } from "./intake/intake-pdf";
-import { markNotice, notices, prepareMessage } from "./notices";
+import { markNotice, notices, prepareMessage, sending, sendLink } from "./notices";
 import { patients } from "./patients/list";
 import { addMeasurements, removeMeasurement } from "./patients/measurements";
 import { patient } from "./patients/patient";
@@ -48,7 +48,9 @@ export function createStaffUseCases(deps: Dependencies, session: StaffSession, p
       saveNote: saveNote(deps),
       intakePdfHref: async (appointmentId) => deps.links.intakePdf(parseRequest(idSchema, appointmentId)),
       notices: notices(deps),
+      sending: sending(deps),
       prepareMessage: prepareMessage(deps),
+      sendLink: sendLink(deps),
       markNotice: markNotice(deps),
       recentAccess: recentAccess(deps),
     };

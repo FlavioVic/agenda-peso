@@ -1,6 +1,6 @@
-import type { Answers, IntakeReport, ScreenId } from "@/domain/intake/types";
+import type { Answers, IntakeReport, IntakeSummary, ScreenId } from "@/domain/intake/types";
 import type { Result } from "@/domain/result";
-import type { Instant, Mode, Slot, VisitKind } from "@/domain/scheduling/types";
+import type { Day, Instant, Mode, Slot, VisitKind } from "@/domain/scheduling/types";
 
 export interface IntakeVersion {
   appointmentId: string;
@@ -9,6 +9,14 @@ export interface IntakeVersion {
   answers: Answers;
   consentVersion: string;
   submittedAt: Instant;
+}
+
+export interface StoredSummary {
+  appointmentId: string;
+  /** A versão das respostas que foi lida. */
+  version: number;
+  summary: IntakeSummary;
+  createdAt: Instant;
 }
 
 /** Versão enviada nunca muda nem some, e as respostas ficam cifradas; quem chama só vê o texto aberto. */
@@ -20,6 +28,14 @@ export interface IntakeRepository {
   ofPatient(patientId: string): Promise<IntakeVersion[]>;
   /** Segunda versão em diante. */
   correctedSince(at: Instant): Promise<Pick<IntakeVersion, "appointmentId" | "version" | "submittedAt">[]>;
+  /** Também cifrado. O segundo resumo da mesma versão é ignorado. */
+  addSummary(summary: StoredSummary): Promise<void>;
+  summaryOf(appointmentId: string, version: number): Promise<StoredSummary | null>;
+  /**
+   * A última versão de cada consulta confirmada, de `from` em diante, que ainda não tem resumo e cujo aceite é de
+   * `consentedSince` ou mais novo. Da consulta mais próxima para a mais distante.
+   */
+  withoutSummary(options: { from: Day; consentedSince: string }): Promise<{ appointmentId: string; version: number }[]>;
 }
 
 export interface Draft {

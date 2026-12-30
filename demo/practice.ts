@@ -41,6 +41,8 @@ export function createPractice({ storage, clock, address, shareable = address, v
     privateLink: (token) => shareable(`${paths.privateLink}/${token}`),
     calendar: async () => address(paths.calendar),
     intakePdf: async (appointmentId) => address(paths.intakePdf(appointmentId)),
+    // Aqui não há servidor para um assistente chamar.
+    connector: null,
     staffVisit: (appointmentId) => address(paths.visit(appointmentId)),
   };
   const deps: Dependencies = { ...backend.dependencies, totp, calendar, document, links };

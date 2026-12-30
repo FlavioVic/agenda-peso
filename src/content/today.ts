@@ -28,6 +28,9 @@ export const intakeStatusNames: Record<IntakeStatus, string> = {
   sent: "Mandou",
 };
 
+/** Respondeu ao lembrete. */
+export const saidComing = "Disse que vem";
+
 export const statusNames: Record<Exclude<AppointmentStatus, "confirmed">, string> = {
   cancelled: "Cancelada",
   completed: "Veio",

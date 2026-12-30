@@ -1,5 +1,5 @@
 import type { Actor, AuditAction } from "@/domain/audit";
-import type { IntakeReport, IntakeStatus, ReportAlert, ReportChange } from "@/domain/intake/types";
+import type { IntakeReport, IntakeStatus, IntakeSummary, ReportAlert, ReportChange } from "@/domain/intake/types";
 import type { NoticeUrgency, PatientNoticeKind } from "@/domain/notices/types";
 import type { Measure } from "@/domain/patient/types";
 import type {
@@ -36,6 +36,8 @@ export interface StaffAppointment {
   end: Minutes;
   status: AppointmentStatus;
   intake: IntakeStatus;
+  /** Respondeu ao aviso dizendo que vem, neste horário. */
+  saidComing: boolean;
   meetingUrl: string | null;
 }
 
@@ -133,6 +135,8 @@ export interface VisitView {
    * é nessa hora que se confere quem é a pessoa.
    */
   matchesFile: boolean;
+  /** O que a IA escreveu sobre `report`. Nulo sem IA, sem o aceite que fala dela ou enquanto não fica pronto. */
+  summary: IntakeSummary | null;
   /** Erraram demais os 4 números: só um link novo destrava. */
   answersLocked: boolean;
 }
@@ -226,6 +230,8 @@ export interface NoticeView {
   urgency: NoticeUrgency;
   dueAt: Instant;
   status: "pending" | "prepared";
+  /** O envio automático tentou e não conseguiu. */
+  isStuck: boolean;
   appointment: Pick<StaffAppointment, "id" | "patient" | "kind" | "mode" | "day" | "start">;
 }
 
@@ -239,6 +245,8 @@ export interface PreparedNotice {
 
 export interface SessionView {
   id: string;
+  /** Um assistente de IA, e não um navegador. */
+  isAssistant: boolean;
   /** Como o aparelho se apresentou, já resumido: "Chrome no Windows". */
   device: string;
   startedAt: Instant;
@@ -252,6 +260,8 @@ export interface SecurityView {
   totpEnabled: boolean;
   recoveryCodesLeft: number;
   sessions: SessionView[];
+  /** O que se cola no assistente. Nulo onde não há servidor. */
+  connectorUrl: string | null;
 }
 
 export interface PasswordChange {
