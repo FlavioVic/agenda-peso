@@ -68,3 +68,28 @@ test("faltou, foi remarcada, e as respostas continuam com ela", async ({ page, c
   await expect(page.getByText("Reação forte a comida: amendoim")).toBeVisible();
   await expect(page.getByRole("button", { name: "Faltou" })).toHaveCount(0);
 });
+
+test("na Semana do celular, passar o dedo troca o dia, e a tela que muda de tamanho não troca", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signsIn(page, "/painel/semana");
+  const [monday, tuesday] = ["Segunda, 2 de setembro", "Terça, 3 de setembro"];
+  const title = page.getByRole("heading", { level: 2, name: monday });
+  await expect(title).toBeVisible();
+  const slideTo = (left: number) =>
+    title.evaluate((heading, left) => {
+      let strip = heading.parentElement!;
+      while (strip.scrollWidth <= strip.clientWidth) strip = strip.parentElement!;
+      strip.scrollTo({ left, behavior: "instant" });
+    }, left);
+
+  // O navegador faz isto sozinho quando a largura muda e volta.
+  await slideTo(390);
+  await expect(page.getByRole("heading", { level: 2, name: tuesday })).toBeInViewport();
+  await expect(title).toBeInViewport();
+  await expect(page.getByRole("radio", { name: monday })).toBeChecked();
+
+  await title.hover();
+  await page.mouse.wheel(390, 0);
+  await expect(page.getByRole("heading", { level: 2, name: tuesday })).toBeInViewport();
+  await expect(page.getByRole("radio", { name: tuesday })).toBeChecked();
+});

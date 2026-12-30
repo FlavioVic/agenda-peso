@@ -80,12 +80,12 @@ art                  a mesa e os objetos, em Blender por código
 O domínio não importa nenhum pacote e não lê o relógio. `npm run lint:layers` falha se alguém furar uma camada. Para seguir uma marcação da tela até o banco, em sete passos, comece por [`docs/arquitetura.md`](docs/arquitetura.md#o-caminho-de-uma-marcação).
 
 ```bash
-npm run check        # tipos, lint, camadas e 2.112 testes de unidade
+npm run check        # tipos, lint, camadas e 2.114 testes de unidade
 npm run test:db      # 699 testes num Postgres de verdade: concorrência, permissões, prazos
-npm run test:e2e     # 49 histórias no navegador, em celular e computador
+npm run test:e2e     # 53 histórias no navegador, em celular e computador
 ```
 
-O último pede `npx playwright install chromium` na primeira vez.
+O último pede `npx playwright install chromium` na primeira vez. No CI as mesmas histórias rodam também no motor do Safari e no Firefox.
 
 ## O que falta para uso real
 
@@ -94,7 +94,7 @@ O último pede `npx playwright install chromium` na primeira vez.
 - **Advogado.** O texto do aceite, a guarda do prontuário e o atendimento a menor ainda não foram revisados. [O que perguntar](docs/privacidade.md#o-que-só-um-advogado-resolve).
 - **Nutricionista formado.** As opções das perguntas e os pontos de atenção são rascunho. São lembretes de leitura, não diagnóstico.
 - **Hospedagem para consultório.** O site de demonstração sobe sozinho na Vercel com a Neon. Para atender gente é [outra instalação](docs/no-ar.md#com-paciente-de-verdade-é-outra-instalação), num plano que chame `/api/avisos/despachar` a cada poucos minutos: é essa chamada que manda o lembrete, repete o que falhou e apaga o que venceu. Nela, quem atende cria a própria senha pelo site.
-- **Cópia de segurança todo dia.** O comando está pronto, cifra o arquivo e tem a volta [testada](tests/db/access/backup.test.ts). Falta escolher onde guardar, quem fica com as chaves e agendar.
+- **Cópia de segurança todo dia.** O comando está pronto, cifra o arquivo e tem a volta [testada](tests/db/access/backup.test.ts). A [rotina diária](docs/no-ar.md#cópia-de-segurança) está pronta e desligada: falta ligar e decidir quem fica com as chaves.
 - **Teste fora daqui.** Ninguém de fora tentou invadir, e o link ainda não foi aberto dentro do WhatsApp num celular de verdade.
 
 O que fica guardado, por quanto tempo e o que continua arriscado está em [`docs/privacidade.md`](docs/privacidade.md).

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { Day, DayAgenda, Slot } from "@/application/contracts";
 import { DayLines } from "./day-lines";
 import styles from "./day-pages.module.css";
@@ -17,6 +17,8 @@ interface DayPagesProps extends WeekActions {
 }
 
 const SETTLED_AFTER = 90;
+/** Do último toque até a faixa começar a andar, com folga para um celular lento. */
+const BY_HAND_FOR = 400;
 
 /** Um dia por vez, passando com o dedo. Quem rola é o navegador; aqui só se descobre onde parou. */
 export function DayPages({ days, day, now, isAside, isLoading, onDay, ...actions }: DayPagesProps) {
@@ -39,43 +41,38 @@ export function DayPages({ days, day, now, isAside, isLoading, onDay, ...actions
     current.scrollTo({ left, behavior: isBack ? "instant" : "auto" });
   }, [index, isAside]);
 
-  const width = useRef(0);
-  const place = useRef(index);
-  useLayoutEffect(() => {
-    place.current = index;
-  }, [index]);
-
-  // Girar o aparelho muda a largura, e o navegador rola sozinho atrás dela. Quem escolheu o dia foi a pessoa: ele fica.
-  useEffect(() => {
-    const { current } = strip;
-    if (!current) return;
-    width.current = current.clientWidth;
-    const observer = new ResizeObserver(() => {
-      if (current.clientWidth === width.current) return;
-      width.current = current.clientWidth;
-      clearTimeout(settling.current);
-      current.scrollTo({ left: place.current * current.clientWidth, behavior: "instant" });
-    });
-    observer.observe(current);
-    return () => {
-      observer.disconnect();
-      clearTimeout(settling.current);
-    };
-  }, []);
+  // O navegador também rola sozinho, quando a tela muda de tamanho. Só quem passa o dedo troca o dia.
+  const lastByHand = useRef(-Infinity);
+  const isByHand = () => performance.now() - lastByHand.current < BY_HAND_FOR;
+  const byHand = () => {
+    lastByHand.current = performance.now();
+  };
 
   const settle = () => {
+    // O dedo já saiu, e a faixa ainda desliza por causa dele.
+    if (isByHand()) byHand();
     clearTimeout(settling.current);
-    const startedAt = strip.current?.clientWidth;
     settling.current = setTimeout(() => {
       const { current } = strip;
-      if (!current?.clientWidth || current.clientWidth !== startedAt) return;
+      if (!current?.clientWidth) return;
       const reached = days[Math.round(current.scrollLeft / current.clientWidth)];
-      if (reached && reached.day !== day) onDay(reached.day);
+      if (!reached || reached.day === day) return;
+      if (isByHand()) onDay(reached.day);
+      else current.scrollTo({ left: index * current.clientWidth, behavior: "instant" });
     }, SETTLED_AFTER);
   };
 
   return (
-    <div ref={strip} className={styles.pages} hidden={isAside} aria-busy={isLoading || undefined} onScroll={settle}>
+    <div
+      ref={strip}
+      className={styles.pages}
+      hidden={isAside}
+      aria-busy={isLoading || undefined}
+      onScroll={settle}
+      onTouchMove={byHand}
+      onWheel={byHand}
+      onKeyDown={byHand}
+    >
       {days.map((agenda, position) => (
         <div
           key={agenda.day}

@@ -55,7 +55,15 @@ O plano grátis da Vercel é para uso pessoal e chama o agendador uma vez por di
 
 ## Cópia de segurança
 
-Num computador que não seja o do site, com as ferramentas do Postgres da mesma versão do banco, uma vez por dia:
+**Pelo GitHub, sem computador ligado.** A rotina [`copia.yml`](../.github/workflows/copia.yml) já está pronta e desligada. Toda madrugada ela tira a cópia, cifra, restaura num banco vazio para provar que volta e guarda o arquivo por 30 dias. Para ligar, no repositório, em Settings, Secrets and variables, Actions:
+
+1. Em Secrets, crie `DATABASE_OWNER_URL` (a do banco de verdade) e `BACKUP_KEY` (de `openssl rand -hex 32`, guardada também fora do GitHub).
+2. Em Variables, crie `BACKUP` com o valor `sim`.
+3. Em Actions, abra "Cópia de segurança" e toque em Run workflow para ver a primeira.
+
+Ela só roda em repositório fechado: num aberto, qualquer pessoa baixaria o arquivo.
+
+**Num computador seu.** Que não seja o do site, com as ferramentas do Postgres da mesma versão do banco, uma vez por dia:
 
 ```bash
 npm run db:backup -- /caminho/da/pasta --guardar 30

@@ -1,0 +1,74 @@
+name: Cópia de segurança
+
+# Desligada até alguém ligar. Como ligar: docs/no-ar.md, "Cópia de segurança".
+on:
+  schedule:
+    - cron: "23 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copia
+
+env:
+  # A mais nova abre banco de qualquer versão.
+  POSTGRES: 18
+
+jobs:
+  copiar:
+    name: Copiar e provar que volta
+    if: vars.BACKUP == 'sim'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Um banco vazio, que some no fim: é nele que a cópia prova que volta.
+    services:
+      ensaio:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: agenda_peso
+          POSTGRES_PASSWORD: agenda_peso
+          POSTGRES_DB: ensaio
+        ports: ["5433:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U agenda_peso -d ensaio"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      # Em repositório público qualquer pessoa baixa o que uma rodada guarda.
+      - name: Só em repositório fechado
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY" --jq .private)" = true
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y "postgresql-client-$POSTGRES"
+          echo "/usr/lib/postgresql/$POSTGRES/bin" >> "$GITHUB_PATH"
+      - name: Copiar
+        run: npm run -s db:backup -- copias
+        env:
+          DATABASE_OWNER_URL: ${{ secrets.DATABASE_OWNER_URL }}
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+      - name: Voltar no banco vazio
+        run: |
+          psql "$DATABASE_OWNER_URL" -v ON_ERROR_STOP=1 -f docker/create-roles.sql
+          npm run -s db:restore -- copias/*.copia
+        env:
+          DATABASE_OWNER_URL: postgres://agenda_peso:agenda_peso@127.0.0.1:5433/ensaio
+          DATABASE_URL: postgres://agenda_peso_app:agenda_peso_app@127.0.0.1:5433/ensaio
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+      # Trinta dias: é também o tempo que o dado de quem pediu para ser apagado ainda vive numa cópia.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: copia-de-seguranca
+          path: copias
+          if-no-files-found: error
+          retention-days: 30
