@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { classes } from "./classes";
 import styles from "./digits-field.module.css";
 import { FieldShell, type FieldProps } from "./field";
+import { useEarly } from "./use-early";
 
 interface DigitsFieldProps extends FieldProps {
   value: string;
@@ -18,6 +19,14 @@ interface DigitsFieldProps extends FieldProps {
 /** Quatro números do WhatsApp ou seis do aplicativo: um campo só por baixo, um fio por número por cima. */
 export function DigitsField({ value, onChange, length, onFull, isOneTime = false, ...shell }: DigitsFieldProps) {
   const [isFocused, setFocused] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const write = (typed: string) => {
+    const digits = typed.replace(/\D/g, "").slice(0, length);
+    if (digits === value) return;
+    onChange(digits);
+    if (digits.length === length) onFull?.();
+  };
+  useEarly(input, (early) => write(early.value));
   const current = Math.min(value.length, length - 1);
   return (
     <FieldShell {...shell}>
@@ -38,6 +47,7 @@ export function DigitsField({ value, onChange, length, onFull, isOneTime = false
           ))}
           <input
             {...control}
+            ref={input}
             className={styles.input}
             type="text"
             inputMode="numeric"
@@ -47,11 +57,7 @@ export function DigitsField({ value, onChange, length, onFull, isOneTime = false
             onBlur={() => setFocused(false)}
             // O cursor de verdade é invisível: fica sempre no fim, que é onde o fio aceso diz que ele está.
             onSelect={({ currentTarget }) => currentTarget.setSelectionRange(value.length, value.length)}
-            onChange={(event) => {
-              const digits = event.target.value.replace(/\D/g, "").slice(0, length);
-              onChange(digits);
-              if (digits.length === length && digits !== value) onFull?.();
-            }}
+            onChange={(event) => write(event.target.value)}
           />
         </div>
       )}

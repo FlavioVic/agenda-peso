@@ -25,6 +25,20 @@ test("quem não entrou não vê o painel, e depois de entrar cai onde queria", a
   await expect(page.getByText("Ana Souza")).toHaveCount(0);
 });
 
+test("a senha escrita antes de a página terminar de carregar vale, e o botão acende", async ({ page }) => {
+  let arrive = () => {};
+  const slow = new Promise<void>((done) => (arrive = done));
+  await page.route(/_next\/static\/.*\.js/, async (route) => {
+    await slow;
+    await route.continue();
+  });
+  await page.goto("/entrar", { waitUntil: "commit" });
+  await page.getByLabel("Senha", { exact: true }).fill(PASSWORD);
+  arrive();
+  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await expect(page.getByRole("navigation", { name: "Painel" })).toBeVisible();
+});
+
 test("pela primeira página, quem é nutricionista confere a senha escrita, entra e volta direto", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "Sou nutricionista" }).click();

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type ChangeEvent } from "react";
+import { useEarly } from "./use-early";
 
 const digitsOf = (text: string) => text.replace(/\D/g, "");
 
@@ -44,6 +45,10 @@ interface MaskOptions {
 /** Máscara que escreve em volta do que a pessoa digita e deixa o cursor onde ela o pôs. */
 export function useMask({ value, onChange, format, clean }: MaskOptions) {
   const input = useRef<HTMLInputElement>(null);
+  useEarly(input, (early) => {
+    const digits = clean(digitsOf(early.value), value);
+    if (digits !== value) onChange(digits);
+  });
   const position = useRef<number | null>(null);
 
   useLayoutEffect(() => {

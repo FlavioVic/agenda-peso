@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { CloseIcon, SearchIcon } from "@/design";
 import { cleanPhone } from "@/domain/patient/phone";
 import { classes } from "./classes";
@@ -9,6 +10,7 @@ import { cleanNumber } from "./number";
 import { maskPhone } from "./phone";
 import { TextField } from "./text-field";
 import { lightFromTouch } from "./thread";
+import { useEarly } from "./use-early";
 import { useMask } from "./use-mask";
 import writing from "./writing.module.css";
 
@@ -71,6 +73,8 @@ interface SearchFieldProps extends ValueProps {
 }
 
 export function SearchField({ value, onChange, example, clear, ...shell }: SearchFieldProps) {
+  const input = useRef<HTMLInputElement>(null);
+  useEarly(input, (early) => early.value !== value && onChange(early.value));
   return (
     <FieldShell {...shell}>
       {(control) => (
@@ -80,6 +84,7 @@ export function SearchField({ value, onChange, example, clear, ...shell }: Searc
           </span>
           <input
             {...control}
+            ref={input}
             type="search"
             enterKeyHint="search"
             autoComplete="off"

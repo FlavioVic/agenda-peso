@@ -1,8 +1,9 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useRef } from "react";
 import { classes } from "./classes";
 import styles from "./switch.module.css";
+import { useEarly } from "./use-early";
 
 interface SwitchProps {
   label: string;
@@ -17,6 +18,8 @@ interface SwitchProps {
 /** Um peso de latão que corre no fio, como o cursor de uma balança. À direita e aceso, está ligado. */
 export function Switch({ label, hint, isOn, onChange, isOff, isWaiting }: SwitchProps) {
   const id = useId();
+  const input = useRef<HTMLInputElement>(null);
+  useEarly(input, ({ checked }) => checked !== isOn && onChange(checked));
   return (
     <label className={styles.switch}>
       <span className={styles.words}>
@@ -28,6 +31,7 @@ export function Switch({ label, hint, isOn, onChange, isOff, isWaiting }: Switch
         )}
       </span>
       <input
+        ref={input}
         className={styles.input}
         type="checkbox"
         role="switch"

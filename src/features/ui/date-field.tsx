@@ -15,6 +15,7 @@ import {
 import { FieldShell, type FieldProps } from "./field";
 import field from "./field.module.css";
 import { lightFromTouch } from "./thread";
+import { useEarly } from "./use-early";
 import writing from "./writing.module.css";
 
 interface DateFieldProps extends FieldProps {
@@ -32,6 +33,15 @@ const HABIT = 600;
 export function DateField({ value, onChange, names, isBirthday = false, ...shell }: DateFieldProps) {
   const inputs = useRef(new Map<PartName, HTMLInputElement | null>());
   const movedAt = useRef(-Infinity);
+  const group = useRef<HTMLDivElement>(null);
+  useEarly(group, (early) => {
+    const typed = [...early.querySelectorAll("input")].map((input) => input.value);
+    if (PART_NAMES.every((part, index) => typed[index] === value[part])) return;
+    const [day, month, year] = PART_NAMES.map((part, index) =>
+      typed[index]!.replace(/\D/g, "").slice(0, PART_LENGTH[part]),
+    );
+    onChange({ day: day!, month: month!, year: year! });
+  });
   const wrong = wrongParts(value);
   const focus = (index: number) => {
     const part = PART_NAMES[index];
@@ -64,7 +74,7 @@ export function DateField({ value, onChange, names, isBirthday = false, ...shell
   return (
     <FieldShell {...shell} as="group">
       {({ id, ...control }) => (
-        <div className={styles.parts} onPaste={paste}>
+        <div ref={group} className={styles.parts} onPaste={paste}>
           {PART_NAMES.map((part, index) => (
             <div key={part} className={classes(styles.part, styles[part])}>
               <label htmlFor={`${id}-${part}`} className={field.label}>

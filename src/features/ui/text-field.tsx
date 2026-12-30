@@ -1,10 +1,12 @@
 "use client";
 
+import { useRef } from "react";
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import { classes } from "./classes";
 import { FieldShell, type FieldProps } from "./field";
 import styles from "./field.module.css";
 import { lightFromTouch } from "./thread";
+import { useEarly } from "./use-early";
 import writing from "./writing.module.css";
 
 type Native = Pick<
@@ -17,7 +19,6 @@ type Native = Pick<
   | "name"
   | "onBlur"
   | "onFocus"
-  | "ref"
   | "required"
   | "spellCheck"
 >;
@@ -38,6 +39,8 @@ export interface TextFieldProps extends FieldProps, Native {
 export function TextField(props: TextFieldProps) {
   const { value, onChange, example, type = "text", unit, aside, ...rest } = props;
   const { label, hideLabel, hint, problem, note, isOff, isLoading, className, ...native } = rest;
+  const input = useRef<HTMLInputElement>(null);
+  useEarly(input, (early) => early.value !== value && onChange(early.value));
   return (
     <FieldShell {...{ label, hideLabel, hint, problem, note, isOff, isLoading, className }}>
       {(control) => (
@@ -45,6 +48,7 @@ export function TextField(props: TextFieldProps) {
           <input
             {...native}
             {...control}
+            ref={input}
             type={type}
             className={classes(writing.control, unit && writing.measured)}
             value={value}

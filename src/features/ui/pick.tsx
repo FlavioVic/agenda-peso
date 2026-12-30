@@ -1,10 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { classes } from "./classes";
 import styles from "./pick.module.css";
 import { lightFromTouch } from "./thread";
 import thread from "./thread.module.css";
+import { useEarly } from "./use-early";
 
 interface PickProps {
   type: "radio" | "checkbox";
@@ -27,9 +28,15 @@ interface PickProps {
 export function Pick(props: PickProps) {
   const { type, name, value, isChosen, onChoose, isOff, hasProblem, spoken, className, wordClassName, children } =
     props;
+  const input = useRef<HTMLInputElement>(null);
+  useEarly(input, ({ checked }) => {
+    // No `radio`, quem perdeu a vez não diz nada: quem ganhou já disse.
+    if (checked !== isChosen && (checked || type === "checkbox")) onChoose();
+  });
   return (
     <label className={classes(styles.target, className)} onPointerDown={lightFromTouch}>
       <input
+        ref={input}
         className={styles.input}
         type={type}
         name={name}

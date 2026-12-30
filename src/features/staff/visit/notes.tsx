@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import type { NoteView } from "@/application/contracts";
 import { visit as words } from "@/content/visit";
 import { slotAt } from "@/domain/scheduling/time";
 import { useGateway, useNow } from "@/features/shell";
 import { noteStorage, SAVE_NOW } from "@/features/staff/shell";
-import { Button } from "@/features/ui";
+import { Button, useEarly } from "@/features/ui";
 import { createNoteKeeper, type NoteState } from "./note-keeper";
 import styles from "./notes.module.css";
 
@@ -49,6 +49,15 @@ type Note = ReturnType<typeof useNote>;
 /** Escreve e esquece: salva sozinha, e diz em palavra quando não conseguiu. */
 export function Notes({ keeper, state }: Note) {
   const id = useId();
+  const paper = useRef<HTMLTextAreaElement>(null);
+  useEarly(paper, ({ value: early }) => {
+    if (early === state.text.replaceAll("\r\n", "\n")) return;
+    // Só depois de procurar o que ficou guardado de antes: aquele texto é maior, e não pode ser trocado por este.
+    queueMicrotask(() => {
+      const { isRecovered, there } = keeper.get();
+      if (!isRecovered && there === null) keeper.type(early);
+    });
+  });
   const status = statusOf(state);
   const isUnsaved = state.status === "unsaved";
   /** Escolheu o texto, volta a escrever: o botão tocado some, e o foco não pode sumir junto. */
@@ -72,6 +81,7 @@ export function Notes({ keeper, state }: Note) {
         <Conflict here={state.text} there={state.there} onChoose={choose} />
       ) : (
         <textarea
+          ref={paper}
           id={id}
           className={styles.paper}
           value={state.text}

@@ -11,6 +11,9 @@ interface Story {
   travelTo: (moment: Instant) => Promise<void>;
 }
 
+/** Sem internet, o Safari deste teste recusa até abrir uma foto que já chegou, e conta isso como erro. A tela tenta de novo sozinha. */
+const SAFARI_OFFLINE = /^\W*(Error: )?Cannot load blob:/;
+
 interface Devices {
   contexts: BrowserContext[];
   add: (context: BrowserContext, now: Instant) => Promise<void>;
@@ -36,7 +39,10 @@ export const test = base.extend<Story & { devices: Devices }, { ownClinic: Clini
     const crashes: string[] = [];
     const contexts: BrowserContext[] = [];
     const add = async (context: BrowserContext, now: Instant) => {
-      context.on("weberror", (crash) => crashes.push(String(crash.error())));
+      context.on("weberror", (crash) => {
+        const error = String(crash.error());
+        if (!SAFARI_OFFLINE.test(error)) crashes.push(error);
+      });
       await context.clock.install({ time: now });
       contexts.push(context);
     };

@@ -5,6 +5,7 @@ import { classes } from "./classes";
 import { FieldShell, type FieldProps } from "./field";
 import styles from "./field.module.css";
 import { lightFromTouch } from "./thread";
+import { useEarly } from "./use-early";
 import writing from "./writing.module.css";
 
 interface LongFieldProps extends FieldProps {
@@ -27,6 +28,10 @@ const NEAR_THE_END = 100;
 export function LongField(props: LongFieldProps) {
   const { value, onChange, example, lines = 1, limit = 1000, lettersLeft, onFocus, onBlur, ...shell } = props;
   const area = useRef<HTMLTextAreaElement>(null);
+  useEarly(area, (early) => {
+    // O campo troca a quebra de linha do Windows pela dele: isso não é a pessoa escrevendo.
+    if (early.value !== value.replaceAll("\r\n", "\n")) onChange(early.value);
+  });
 
   // Onde o navegador ainda não cresce o campo sozinho.
   useLayoutEffect(() => {
