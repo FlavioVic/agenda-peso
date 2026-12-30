@@ -49,7 +49,6 @@ export function SecurityPart({ initial }: { initial: SecurityView }) {
             onEndOthers={() => keepOnlyThis()}
           />
           {security.connectorUrl && <Assistant url={security.connectorUrl} />}
-          <p className={styles.soft}>{words.dataRequests}</p>
         </div>
         <div className={styles.part}>
           <AccessList />

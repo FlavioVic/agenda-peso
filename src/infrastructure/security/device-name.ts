@@ -21,5 +21,6 @@ export function describeDevice(userAgent: string | null): string {
   const name = (list: [RegExp, string][]) => list.find(([pattern]) => pattern.test(userAgent ?? ""))?.[1];
   const browser = name(BROWSERS);
   const system = name(SYSTEMS);
-  return browser && system ? `${browser} no ${system}` : "Outro aparelho";
+  // O navegador de dentro do WhatsApp no iPhone não diz o próprio nome. Saber que é um iPhone já ajuda.
+  return browser && system ? `${browser} no ${system}` : (system ?? browser ?? "Outro aparelho");
 }

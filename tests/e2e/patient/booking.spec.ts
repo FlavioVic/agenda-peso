@@ -141,3 +141,39 @@ test("outra pessoa marca a mesma hora antes, e quem perdeu escolhe outra sem esc
   await page.getByRole("button", { name: "Marcar terça, 15h" }).click();
   await reads(page, /^Terça, 3 de setembro, 15h\s+Está marcado/);
 });
+
+test("o voltar do navegador desfaz um passo em cada tela, e o avançar o refaz", async ({ page }) => {
+  const welcome = "Como você quer entrar?";
+  const calendar = "Marque sua consulta com Marina Lopes";
+  await page.goto("/");
+  await reads(page, welcome);
+  await page.getByRole("link", { name: "Sou paciente" }).click();
+  await reads(page, calendar);
+  await page.goBack();
+  await reads(page, welcome);
+  await page.goForward();
+  await reads(page, calendar);
+
+  await page.getByRole("radio", { name: "Quinta, 12 de setembro" }).check();
+  await page.getByRole("radio", { name: "10h30", exact: true }).check();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await reads(page, "Quinta, 12 de setembro, 10h30");
+  await page.goBack();
+  await reads(page, calendar);
+  await expect(page.getByRole("radio", { name: "10h30", exact: true })).toBeChecked();
+  await page.goForward();
+  await reads(page, "Quinta, 12 de setembro, 10h30");
+  await saysWho(page, "Clara Monteiro", "11955554444");
+  await reads(page, /^Quinta, 12 de setembro, 10h30\s+Está marcado/);
+
+  // Já marcada, voltar não oferece marcar de novo: seria a mesma consulta duas vezes.
+  await page.goBack();
+  await expect(page.getByRole("button", { name: /^Marcar/ })).toHaveCount(0);
+
+  await page.goto("/consulta");
+  await reads(page, /^Quinta, 12 de setembro, 10h30/);
+  await page.getByRole("link", { name: "Responder agora" }).click();
+  await reads(page, "Podemos usar suas respostas?");
+  await page.goBack();
+  await reads(page, /^Quinta, 12 de setembro, 10h30/);
+});

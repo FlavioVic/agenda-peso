@@ -80,6 +80,8 @@ export async function openClinic(index: number) {
       await unitOfWork.run(({ settings }) => settings.save(SETTINGS));
     },
 
+    forgetsPassword: database.forgetPassword,
+
     /** Marca pelos mesmos casos de uso do servidor, para a história que começa com a consulta já marcada. */
     async book(visit: Omit<BookingInput, "idempotencyKey">): Promise<EarlierPatient> {
       const gateway = createPatientUseCases(dependencies as Dependencies, rememberInMemory());

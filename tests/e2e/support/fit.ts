@@ -1,7 +1,9 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 /** A letra do sistema no dobro do tamanho, como quem enxerga pouco deixa no celular. */
 export async function doublesTheLetter(page: Page) {
+  const engine = page.context().browser()?.browserType().name();
+  test.skip(engine !== "chromium", "Só o Chromium deixa o teste mexer na letra do sistema.");
   const browser = await page.context().newCDPSession(page);
   await browser.send("Page.setFontSizes", { fontSizes: { standard: 32 } });
 }

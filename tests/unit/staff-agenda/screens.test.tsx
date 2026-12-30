@@ -55,7 +55,6 @@ describe("Ajustes", () => {
     // Cinco dias já têm período e oferecem outro. Sábado e domingo não têm nenhum.
     expect(text.split(settings.hours.add)).toHaveLength(1 + 5);
     expect(text.split(settings.hours.openDay)).toHaveLength(1 + 2);
-    expect(text).toContain(security.dataRequests);
     expect(text).toContain(security.sessions.current);
   });
 

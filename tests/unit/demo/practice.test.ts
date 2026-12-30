@@ -157,6 +157,14 @@ describe("consultório no navegador", () => {
     expect(await findJoana(reopened, day)).toBeDefined();
   });
 
+  test("gravação estragada recomeça, em vez de não abrir nunca mais", async () => {
+    const storage = createStorage();
+    await book(await open({ storage }));
+    storage.setItem("agenda-peso:data", '{"pela metade');
+    const { staff } = (await open({ storage })).gateways;
+    expect((await staff.today()).next).not.toBeNull();
+  });
+
   test("depósito que recusa tudo não atrapalha", async () => {
     const refuse = () => {
       throw new Error("SecurityError");

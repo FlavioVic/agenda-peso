@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import type { Day, DayAgenda, Slot } from "@/application/contracts";
 import { DayLines } from "./day-lines";
 import styles from "./day-pages.module.css";
@@ -39,11 +39,36 @@ export function DayPages({ days, day, now, isAside, isLoading, onDay, ...actions
     current.scrollTo({ left, behavior: isBack ? "instant" : "auto" });
   }, [index, isAside]);
 
+  const width = useRef(0);
+  const place = useRef(index);
+  useLayoutEffect(() => {
+    place.current = index;
+  }, [index]);
+
+  // Girar o aparelho muda a largura, e o navegador rola sozinho atrás dela. Quem escolheu o dia foi a pessoa: ele fica.
+  useEffect(() => {
+    const { current } = strip;
+    if (!current) return;
+    width.current = current.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (current.clientWidth === width.current) return;
+      width.current = current.clientWidth;
+      clearTimeout(settling.current);
+      current.scrollTo({ left: place.current * current.clientWidth, behavior: "instant" });
+    });
+    observer.observe(current);
+    return () => {
+      observer.disconnect();
+      clearTimeout(settling.current);
+    };
+  }, []);
+
   const settle = () => {
     clearTimeout(settling.current);
+    const startedAt = strip.current?.clientWidth;
     settling.current = setTimeout(() => {
       const { current } = strip;
-      if (!current?.clientWidth) return;
+      if (!current?.clientWidth || current.clientWidth !== startedAt) return;
       const reached = days[Math.round(current.scrollLeft / current.clientWidth)];
       if (reached && reached.day !== day) onDay(reached.day);
     }, SETTLED_AFTER);

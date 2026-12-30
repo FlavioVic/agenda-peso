@@ -84,7 +84,8 @@ export function createPractice({ storage, clock, address, shareable = address, v
     return open();
   }
 
-  let ready = start();
+  // Gravado estragado não abre nunca. Melhor um consultório novo do que "Tentar de novo" para sempre.
+  let ready = start().catch(restart);
 
   return {
     gateways,

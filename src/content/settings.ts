@@ -187,7 +187,4 @@ export const security = {
     } satisfies Record<AuditAction, string>,
     denied: "não conseguiu",
   },
-
-  /** Exportar e apagar não têm botão: quem faz é a pessoa que cuida do sistema. */
-  dataRequests: "Paciente pediu cópia ou exclusão dos dados? Peça a quem cuida do sistema.",
 };

@@ -71,6 +71,8 @@ describe("nome do aparelho", () => {
     ],
     ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:142.0) Gecko/20100101 Firefox/142.0", "Firefox no Mac"],
     ["Mozilla/5.0 (X11; Linux x86_64; rv:142.0) Gecko/20100101 Firefox/142.0", "Firefox no Linux"],
+    // Dentro do WhatsApp, o navegador do iPhone não diz o próprio nome.
+    [`Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) ${webkit} Mobile/15E148`, "iPhone"],
     ["curl/8.5.0", "Outro aparelho"],
     ["<b>oi</b>", "Outro aparelho"],
     [null, "Outro aparelho"],

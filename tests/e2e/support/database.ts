@@ -14,6 +14,8 @@ export const SECRETS = {
   ENCRYPTION_KEYS: `e2e:${"1a".repeat(32)}`,
   LOOKUP_KEY: "2b".repeat(32),
   SCHEDULER_SECRET: "3c".repeat(32),
+  /** Só serve enquanto ninguém criou a senha. */
+  SETUP_CODE: "4d".repeat(16),
 };
 export const keys = readKeys(SECRETS);
 
@@ -71,6 +73,8 @@ export async function copyDatabase(name: string) {
             pending_totp_secret = null, pending_totp_key_id = null, last_totp_step = null, devices_valid_from = '2000-01-01'`;
       });
     },
+    /** Como a instalação nasce: ninguém criou a senha ainda. */
+    forgetPassword: () => owner`update professionals set password_hash = null`,
     close: () => owner.end(),
   };
 }
