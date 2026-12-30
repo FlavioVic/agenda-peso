@@ -32,12 +32,15 @@ export const accessTokens = pgTable(
   ],
 );
 
+export const sessionUse = pgEnum("session_use", ["panel", "code", "connector"]);
+
 export const staffSessions = pgTable(
   "staff_sessions",
   {
     id: uuid().primaryKey(),
     professionalId: professionalId().references(() => professionals.id),
     hash: digest().notNull().unique("staff_sessions_hash"),
+    use: sessionUse().notNull().default("panel"),
     /** Já resumido: "Safari no iPhone". */
     device: text().notNull(),
     startedAt: instant("started_at").notNull(),

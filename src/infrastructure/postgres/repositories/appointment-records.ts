@@ -21,6 +21,7 @@ const fields = {
     when ${intakes.appointmentId} is not null then 'sent'
     when ${intakeDrafts.appointmentId} is not null then 'draft'
     else 'not_started' end`,
+  saidComing: sql<boolean>`${appointments.comingSequence} is not distinct from ${appointments.sequence}`,
   createdAt: appointments.createdAt,
 };
 

@@ -4,7 +4,7 @@ import { cache, type ReactNode } from "react";
 import { AccessDenied } from "@/application/access";
 import type { StaffGateway } from "@/application/contracts";
 import { TooManyRequests } from "@/application/shared/request";
-import { isDue } from "@/domain/notices/queue";
+import { waitsForPerson } from "@/domain/notices/queue";
 import { paths, type Path } from "@/features/shell/paths";
 import { signInFor } from "@/features/sign-in/destination";
 import { Busy } from "../_client/busy";
@@ -37,10 +37,12 @@ export async function staffPage<Data>(
 }
 
 /** Layout e páginas do painel são desenhados juntos: os dois podem descobrir que a sessão acabou. */
-export async function countDueNotices(): Promise<number | null> {
+export async function readFrame(): Promise<{ dueNotices: number; isAutomatic: boolean } | null> {
   try {
-    const notices = await (await staffGateway()).notices();
-    return notices.filter(isDue).length;
+    const staff = await staffGateway();
+    const [notices, { mode }] = await Promise.all([staff.notices(), staff.sending()]);
+    const isAutomatic = mode !== "manual";
+    return { dueNotices: notices.filter((notice) => waitsForPerson(notice, isAutomatic)).length, isAutomatic };
   } catch (error) {
     // Quem manda para a entrada é a página, que sabe para onde voltar.
     if (error instanceof AccessDenied) return null;

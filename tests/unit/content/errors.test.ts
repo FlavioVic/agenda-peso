@@ -3,6 +3,7 @@ import { PATIENT_ERRORS, STAFF_ERRORS } from "@/application/contracts";
 import { agenda } from "@/content/agenda";
 import { appointment } from "@/content/appointment";
 import { booking } from "@/content/booking";
+import { connector } from "@/content/connector";
 import { consent } from "@/content/consent";
 import { intake } from "@/content/intake";
 import { messageErrors } from "@/content/notices";
@@ -39,6 +40,9 @@ const staffErrors: Record<keyof typeof STAFF_ERRORS, Phrases> = {
   removeMeasurement: measures.errors.remove,
   saveNote: visit.note.errors,
   prepareMessage: messageErrors,
+  sendLink: messageErrors,
+  connectorRequest: connector.errors,
+  allowConnector: connector.errors,
   beginTotp: security.totp.errors.begin,
   confirmTotp: security.totp.errors.confirm,
   disableTotp: security.totp.errors.disable,

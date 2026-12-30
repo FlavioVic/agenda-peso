@@ -38,7 +38,7 @@ test.each([
 });
 
 test("nenhuma palavra em caixa alta, fora as siglas que todo mundo usa", () => {
-  const known = new Set(["CRN", "DDD", "PDF", "QR"]);
+  const known = new Set(["CRN", "DDD", "IA", "PDF", "QR"]);
   const shouted = phrases.flatMap(({ path, text }) =>
     (text.replaceAll(/https?:\S+/g, "").match(/\p{Lu}{2,}/gu) ?? [])
       .filter((found) => !known.has(found))

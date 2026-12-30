@@ -16,6 +16,8 @@ export type AccessGateway = Pick<
   | "changePassword"
   | "createRecoveryCodes"
   | "recoverPassword"
+  | "connectorRequest"
+  | "allowConnector"
 >;
 /** Todo o resto do painel. */
 export type GuardedGateway = Omit<StaffGateway, keyof AccessGateway>;
@@ -44,7 +46,9 @@ const GUARDED: Record<keyof GuardedGateway, true> = {
   saveNote: true,
   intakePdfHref: true,
   notices: true,
+  sending: true,
   prepareMessage: true,
+  sendLink: true,
   markNotice: true,
   recentAccess: true,
 };

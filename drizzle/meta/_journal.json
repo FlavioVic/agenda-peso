@@ -43,6 +43,13 @@
       "when": 1798577839494,
       "tag": "0005_recovery_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798589966460,
+      "tag": "0006_sending_and_assistants",
+      "breakpoints": true
     }
   ]
 }

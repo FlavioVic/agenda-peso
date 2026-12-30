@@ -7,6 +7,11 @@ export const sealedAt = {
     id: appointmentId,
     version,
   }),
+  summary: (appointmentId: string, version: number): SealContext => ({
+    table: "intake_summaries",
+    id: appointmentId,
+    version,
+  }),
   draft: (appointmentId: string, revision: number): SealContext => ({
     table: "intake_drafts",
     id: appointmentId,

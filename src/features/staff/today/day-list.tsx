@@ -2,7 +2,7 @@ import { type CSSProperties, Fragment } from "react";
 import type { DayAgenda, Slot, StaffAppointment } from "@/application/contracts";
 import { appointment as appointmentWords } from "@/content/appointment";
 import { clock } from "@/content/format";
-import { intakeStatusNames, statusNames, today as words } from "@/content/today";
+import { intakeStatusNames, saidComing as comingWords, statusNames, today as words } from "@/content/today";
 import { Link, paths } from "@/features/shell";
 import { classes } from "@/features/ui/classes";
 import { type DayLine, planDay } from "./day-lines";
@@ -121,7 +121,8 @@ function Visit({ appointment, now }: { appointment: StaffAppointment; now: strin
 }
 
 /** No retorno as respostas são opcionais: "Não começou" em toda linha ensinaria a não ler nenhuma. */
-function situationOf({ status, kind, intake }: StaffAppointment) {
+function situationOf({ status, kind, intake, saidComing }: StaffAppointment) {
   if (status !== "confirmed") return statusNames[status];
-  return kind === "return" && intake === "not_started" ? null : intakeStatusNames[intake];
+  const answers = kind === "return" && intake === "not_started" ? null : intakeStatusNames[intake];
+  return [saidComing && comingWords, answers].filter(Boolean).join(". ") || null;
 }

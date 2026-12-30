@@ -117,6 +117,7 @@ async function plantTrail({ sessions, audit }: Repositories, { tokens }: Tools, 
     const session: StaffSessionRecord = {
       id: fixtureId("session", index + 1),
       hash: await tokens.hash(`${fixtureId("session", index + 1)} ${day}`),
+      use: "panel",
       device: index % 2 === 0 ? "Chrome no Windows" : "Safari no iPhone",
       startedAt,
       expiresAt: addMinutes(startedAt, 12 * 60),

@@ -35,11 +35,12 @@ export function requireRow<Row extends { id: string }>(rows: Row[], id: string):
 }
 
 export function readAppointment(state: MemoryState, row: AppointmentRow): AppointmentRecord {
-  const { patientId, idempotencyKey: _key, ...appointment } = row;
+  const { patientId, idempotencyKey: _key, comingSequence, ...appointment } = row;
   return {
     ...appointment,
     patient: toPatientRecord(requireRow(state.patients, patientId)),
     intake: intakeStatus(state, row.id),
+    saidComing: comingSequence === row.sequence,
   };
 }
 
@@ -63,6 +64,11 @@ export function createAppointmentRepository(state: MemoryState): AppointmentRepo
         wanted.start < row.end,
     );
 
+  const upcomingOf = (phone: string, moment: Slot) => {
+    const owners = new Set(state.patients.filter((patient) => patient.phone === phone).map(({ id }) => id));
+    return state.appointments.filter((row) => owners.has(row.patientId) && isConfirmed(row) && notOver(moment)(row));
+  };
+
   const record = (appointmentId: string, type: AppointmentChange["type"], { by, at }: Change) =>
     state.changes.push({ id: randomIds.next(), appointmentId, type, by, at });
 
@@ -76,6 +82,7 @@ export function createAppointmentRepository(state: MemoryState): AppointmentRepo
         status: "confirmed",
         cancelledBy: null,
         sequence: 0,
+        comingSequence: null,
         createdAt: change.at,
       } as const;
       state.appointments.push(row);
@@ -125,10 +132,11 @@ export function createAppointmentRepository(state: MemoryState): AppointmentRepo
         .filter((row) => row.patientId === patientId)
         .sort((a, b) => bySlot(b, a))
         .map(read),
-    async countUpcoming(phone, moment) {
-      const owners = new Set(state.patients.filter((patient) => patient.phone === phone).map(({ id }) => id));
-      return state.appointments.filter((row) => owners.has(row.patientId) && isConfirmed(row) && notOver(moment)(row))
-        .length;
+    async markComing(id) {
+      const row = requireRow(state.appointments, id);
+      row.comingSequence = row.sequence;
     },
+    upcomingOf: async (phone, moment) => upcomingOf(phone, moment).sort(bySlot).map(read),
+    countUpcoming: async (phone, moment) => upcomingOf(phone, moment).length,
   };
 }

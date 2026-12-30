@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { IntakeReport } from "@/application/contracts";
+import type { IntakeReport, IntakeSummary } from "@/application/contracts";
 import { consent } from "@/content/consent";
 import { patient as patientWords } from "@/content/patients";
 import { visit as words } from "@/content/visit";
@@ -43,6 +43,32 @@ export function Alerts({ report, from }: AlertsProps) {
         </Block>
       )}
     </>
+  );
+}
+
+/** O que a IA juntou das respostas. O título diz de quem é o texto. */
+export function Summary({ summary }: { summary: IntakeSummary }) {
+  return (
+    <Block title={words.summary.title}>
+      <p>{summary.overview}</p>
+      <p className={styles.soft}>{words.summary.check}</p>
+      <SummaryList title={words.summary.points} lines={summary.points} />
+      <SummaryList title={words.summary.questions} lines={summary.questions} />
+    </Block>
+  );
+}
+
+function SummaryList({ title, lines }: { title: string; lines: string[] }) {
+  if (lines.length === 0) return null;
+  return (
+    <div className={styles.told}>
+      <h3 className={styles.title}>{title}</h3>
+      <ul className={styles.plain}>
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

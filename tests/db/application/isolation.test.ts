@@ -56,6 +56,8 @@ const ATTEMPTS: Record<keyof StaffGateway, Attempt | null> = {
   intakePdfHref: null,
   notices: null,
   prepareMessage: (gateway, { appointment }) => gateway.prepareMessage(appointment, "link"),
+  sendLink: (gateway, { appointment }) => gateway.sendLink(appointment),
+  sending: null,
   markNotice: (gateway, { notice }) => gateway.markNotice(notice, "dismissed"),
   security: null,
   beginTotp: null,
@@ -66,6 +68,8 @@ const ATTEMPTS: Record<keyof StaffGateway, Attempt | null> = {
   changePassword: null,
   createRecoveryCodes: null,
   recoverPassword: null,
+  connectorRequest: null,
+  allowConnector: null,
   recentAccess: null,
 };
 

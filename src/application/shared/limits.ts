@@ -33,6 +33,20 @@ export const LIMITS = {
   signInAll: { max: 30, windowSeconds: HOUR },
   /** Aparelho que já entrou. */
   signInKnown: { max: 5, windowSeconds: 15 * MINUTE },
+  /** O mesmo recado do WhatsApp, que chega de novo quando a resposta demora. */
+  replyOnce: { max: 1, windowSeconds: DAY },
+  /** Telefone. Dois robôs conversando parariam aqui. */
+  replies: { max: 10, windowSeconds: DAY },
+  /** Uma versão das respostas. Se a IA recusar três vezes, amanhã tenta de novo. */
+  summary: { max: 3, windowSeconds: DAY },
+  /** O consultório inteiro. É o teto da conta da IA. */
+  assistant: { max: 60, windowSeconds: DAY },
+  /** Endereço. */
+  connectorRegister: { max: 20, windowSeconds: HOUR },
+  /** Endereço. */
+  connectorToken: { max: 30, windowSeconds: 15 * MINUTE },
+  /** Uma chave de assistente. */
+  connectorCall: { max: 120, windowSeconds: MINUTE },
   /** Sessão. */
   pdf: { max: 60, windowSeconds: HOUR },
 } satisfies Record<string, Limit>;

@@ -15,6 +15,7 @@ const visit = (start: number, end: number): StaffAppointment => ({
   status: "confirmed",
   intake: "not_started",
   meetingUrl: null,
+  saidComing: false,
 });
 const agenda = (part: Partial<DayAgenda>): DayAgenda => ({
   day: DAY,

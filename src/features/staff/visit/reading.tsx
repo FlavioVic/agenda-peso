@@ -11,7 +11,7 @@ import { SendMessage } from "@/features/staff/shell";
 import { Disclosure } from "@/features/ui";
 import { Previous } from "./previous";
 import { DayStrip } from "./day-strip";
-import { Alerts, Consulted, Wanted } from "./report";
+import { Alerts, Consulted, Summary, Wanted } from "./report";
 import styles from "./reading.module.css";
 
 /** Em retorno, as respostas são as antigas. */
@@ -33,7 +33,7 @@ export function FirstLook({ view }: { view: VisitView }) {
 
 /** O que ficou da última vez e o que a pessoa quer agora, com as palavras dela. É por aqui que a conversa começa. */
 export function InTheirWords({ view }: { view: VisitView }) {
-  const { report, previous, lastIntake } = view;
+  const { report, previous, lastIntake, summary } = view;
   const shown = shownIn(view);
   if (!previous && !shown) return null;
   // De quando são as palavras: a atenção pode estar longe daqui, e no retorno elas têm meses.
@@ -44,6 +44,7 @@ export function InTheirWords({ view }: { view: VisitView }) {
     <div className={styles.words}>
       {previous && <Previous previous={previous} />}
       {shown && <Wanted report={shown} aside={said} />}
+      {summary && <Summary summary={summary} />}
     </div>
   );
 }

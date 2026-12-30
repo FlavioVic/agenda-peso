@@ -25,7 +25,7 @@ export function readRequestId(sent: Pick<Headers, "get">): string | null {
   return id !== null && UUID.test(id) ? id : null;
 }
 
-async function originOf({ environment, dependencies }: Server): Promise<Origin> {
+export async function originOf({ environment, dependencies }: Server): Promise<Origin> {
   const sent = await headers();
   return {
     address: clientAddress({

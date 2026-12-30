@@ -1,11 +1,13 @@
 import type { PasswordHasher, RateLimiter, TokenService, Totp } from "./access";
 import type { IntakeDocument } from "./intake";
-import type { Mailer } from "./notices";
+import type { Assistant } from "./assistant";
+import type { Mailer, Messenger } from "./notices";
 import type { CalendarFile, Clock, IdGenerator, Links } from "./system";
 import type { UnitOfWork } from "./unit-of-work";
 
 export type * from "./access";
 export type * from "./agenda";
+export type * from "./assistant";
 export type * from "./audit";
 export type * from "./intake";
 export type * from "./notices";
@@ -24,6 +26,10 @@ export interface Dependencies {
   totp: Totp;
   limiter: RateLimiter;
   mailer: Mailer;
+  /** Nulo: a mensagem fica pronta e uma pessoa aperta enviar. */
+  messenger: Messenger | null;
+  /** Nulo: sem chave de IA, nada muda nas telas. */
+  assistant: Assistant | null;
   document: IntakeDocument;
   calendar: CalendarFile;
   links: Links;

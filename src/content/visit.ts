@@ -12,6 +12,14 @@ export const visit = {
   whatsapp: "Conversar no WhatsApp",
   notFound: "Essa consulta não existe mais.",
 
+  /** O que a IA escreveu. O título já diz de quem é o texto. */
+  summary: {
+    title: "Resumo feito por IA",
+    check: "Confira nas respostas antes de usar.",
+    points: "Juntando as respostas",
+    questions: "Vale perguntar",
+  },
+
   report: {
     alerts: "Atenção",
     noAlerts: "Nenhum ponto de atenção nas respostas.",

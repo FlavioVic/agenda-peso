@@ -2,12 +2,15 @@ import type { Result } from "@/domain/result";
 import type { DayStarts } from "@/domain/scheduling/types";
 import type {
   BookingOptions,
+  ConnectorRequest,
+  ConnectorView,
   IntakeState,
   NoticeView,
   PatientAppointment,
   PatientListItem,
   PatientView,
   SecurityView,
+  SendingView,
   SettingsView,
   TodayView,
   VisitView,
@@ -35,7 +38,9 @@ export interface ScreenInitials {
   VisitScreen: VisitView;
   PatientsScreen: PatientListItem[];
   PatientScreen: PatientView;
-  NoticesScreen: NoticeView[];
+  NoticesScreen: { notices: NoticeView[]; sending: SendingView };
+  /** Nulo: pedido torto ou de quem não se conhece. */
+  ConnectScreen: { request: ConnectorRequest; view: ConnectorView } | null;
   SettingsScreen: { settings: SettingsView; security: SecurityView };
 }
 

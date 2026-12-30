@@ -22,6 +22,8 @@ export const server: Server = {
       schedulerSecret: randomBytes(32),
     },
     mail: {},
+    whatsapp: null,
+    ai: {},
     requireTotp: false,
     trustsProxy: true,
     showcase: null,

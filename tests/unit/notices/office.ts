@@ -12,6 +12,7 @@ const FACTS = { confirmed: "reopened", cancelled: "cancelled", completed: "compl
 
 const links: Dependencies["links"] = {
   privateLink: (token) => `https://exemplo.test/c#${token}`,
+  connector: null,
   staffVisit: (id) => `https://exemplo.test/painel/consultas/${id}`,
   calendar: async () => "",
   intakePdf: async () => "",

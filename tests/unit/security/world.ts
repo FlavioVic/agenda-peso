@@ -3,6 +3,7 @@ import { createMemoryBackend } from "@/infrastructure/memory";
 import { createPasswordHasher } from "@/infrastructure/security/password-hasher";
 import { tokenService } from "@/infrastructure/security/token-service";
 import { createTotp } from "@/infrastructure/security/totp";
+import { outerDependencies } from "../application/memory-world";
 import { book } from "../memory/contract/samples";
 
 export const PASSWORD = "tres mangas na pedra";
@@ -21,7 +22,7 @@ export function createClock() {
   };
 }
 
-type Tools = Pick<Dependencies, "unitOfWork" | "clock" | "ids" | "tokens" | "passwords" | "totp" | "limiter">;
+type Tools = Pick<Dependencies, "unitOfWork" | "clock" | "ids" | "tokens" | "passwords" | "totp" | "limiter" | "links">;
 
 export interface World {
   deps: Tools;
@@ -36,6 +37,7 @@ export async function createWorld(): Promise<World> {
   const backend = createMemoryBackend({ clock });
   const deps = {
     ...backend.dependencies,
+    links: outerDependencies.links,
     tokens: tokenService,
     passwords: createPasswordHasher({ cost: 2 ** 10 }),
     totp: createTotp({ lookupKey: Buffer.alloc(32, 5) }),

@@ -69,6 +69,7 @@ export function describeAgenda(open: OpenPractice) {
         cancelledBy: null,
         sequence: 0,
         intake: "not_started",
+        saidComing: false,
         createdAt: at("08:00"),
       });
       expect(await run(({ appointments }) => appointments.find(uuid()))).toBeNull();

@@ -1,6 +1,8 @@
 import { DEMO_ACCESS } from "@/fixtures/demo-access";
 import { fromHosting } from "./hosting";
 import { createMailer, type MailEnvironment } from "./mail";
+import type { AiEnvironment } from "./ai";
+import { readWhatsapp, type WhatsappSettings } from "./whatsapp";
 import { readKeys, type SecurityKeys } from "./security/keyring";
 
 export interface Environment {
@@ -12,6 +14,9 @@ export interface Environment {
   databaseUrl: string;
   keys: SecurityKeys;
   mail: MailEnvironment;
+  /** Com as quatro variáveis do WhatsApp, as mensagens aos pacientes saem sozinhas. Nulo: ficam prontas no painel. */
+  whatsapp: WhatsappSettings | null;
+  ai: AiEnvironment;
   /** `REQUIRE_TOTP=1`: o painel só abre com o segundo fator ligado. */
   requireTotp: boolean;
   /**
@@ -52,6 +57,8 @@ export function readEnvironment(variables: Variables): Environment {
   const site = attempt(() => readSite(env["APP_URL"], isProduction));
   const keys = attempt(() => readKeys(env));
   attempt(() => createMailer(mail));
+  const whatsapp = attempt(() => readWhatsapp(env));
+  const ai = { ANTHROPIC_API_KEY: env["ANTHROPIC_API_KEY"] };
   const requireTotp = attempt(() => readSwitch(env, "REQUIRE_TOTP"));
   const trustsProxy = attempt(() => readSwitch(env, "TRUSTED_PROXY"));
 
@@ -66,7 +73,19 @@ export function readEnvironment(variables: Variables): Environment {
     throw new EnvironmentError(problems);
   }
   const isSecure = site.protocol === "https:";
-  return { isProduction, site: site.origin, isSecure, databaseUrl, keys, mail, requireTotp, trustsProxy, showcase };
+  return {
+    isProduction,
+    site: site.origin,
+    isSecure,
+    databaseUrl,
+    keys,
+    mail,
+    whatsapp,
+    ai,
+    requireTotp,
+    trustsProxy,
+    showcase,
+  };
 }
 
 function readDatabaseUrl(text: string | undefined, name = "DATABASE_URL"): string {

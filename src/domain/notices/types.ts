@@ -1,4 +1,4 @@
-/** Vão para o paciente pelo WhatsApp, e só quando o nutricionista aperta enviar. */
+/** Vão para o paciente pelo WhatsApp: sozinhos, quando há `Messenger`, ou quando o nutricionista aperta enviar. */
 export const PATIENT_NOTICE_KINDS = ["booked", "reminder", "rescheduled", "cancelled", "link", "missed"] as const;
 export type PatientNoticeKind = (typeof PATIENT_NOTICE_KINDS)[number];
 
@@ -13,6 +13,10 @@ export type NoticeKind = PatientNoticeKind | StaffNoticeKind;
 
 export const NOTICE_STATUSES = ["pending", "prepared", "sent", "dismissed", "failed"] as const;
 export type NoticeStatus = (typeof NOTICE_STATUSES)[number];
+
+/** O que o paciente quis dizer ao responder no WhatsApp. `other` é tudo o que uma pessoa precisa ler. */
+export const REPLY_INTENTS = ["coming", "change", "other"] as const;
+export type ReplyIntent = (typeof REPLY_INTENTS)[number];
 
 export type NoticeUrgency = "overdue" | "today" | "later";
 

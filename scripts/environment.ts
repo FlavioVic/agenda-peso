@@ -2,7 +2,7 @@
 export function requireEnvironment(name: string): string {
   const value = process.env[name];
   if (!value) {
-    console.error(`Falta ${name}. Suba o banco com scripts/dev-db.sh e copie os endereços para o .env.`);
+    console.error(`Falta ${name}. O .env.example diz o que é.`);
     process.exit(1);
   }
   return value;

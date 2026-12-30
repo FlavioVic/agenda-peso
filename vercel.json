@@ -3,5 +3,8 @@
   "framework": "nextjs",
   "regions": ["gru1"],
   "buildCommand": "npm run build:hosting",
-  "crons": [{ "path": "/api/vitrine/renovar", "schedule": "0 7 * * *" }]
+  "crons": [
+    { "path": "/api/vitrine/renovar", "schedule": "0 7 * * *" },
+    { "path": "/api/avisos/despachar", "schedule": "0 12 * * *" }
+  ]
 }

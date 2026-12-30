@@ -9,7 +9,7 @@ import { system } from "@/content/system";
 import { today } from "@/content/today";
 import { visit as visitWords } from "@/content/visit";
 import { paths } from "@/features/shell";
-import { SendMessage } from "@/features/staff/shell";
+import { SendMessage, useAutomaticMessages } from "@/features/staff/shell";
 import { Done } from "@/features/staff/visit/done";
 import { SlotPicker } from "@/features/staff/visit/slot-picker";
 import { Button, ButtonLink } from "@/features/ui";
@@ -33,6 +33,7 @@ interface VisitPanelProps {
 /** Uma consulta tocada na semana: quem é, abrir e remarcar. O resto se resolve com ela aberta. */
 export function VisitPanel({ appointment, isBlocked, move, bufferMinutes, onChange, onClose }: VisitPanelProps) {
   const { id, patient, kind, mode, status } = appointment;
+  const isAutomatic = useAutomaticMessages();
   const isMoving = move.moving?.id === id;
   const moved = move.moved?.id === id ? move.moved : null;
   const canTell = moved !== null || (isMoving && move.slot !== null && !move.check?.collides);
@@ -77,15 +78,18 @@ export function VisitPanel({ appointment, isBlocked, move, bufferMinutes, onChan
             </Button>
           )}
           <div className={styles.links}>
-            <Button
-              look="text"
-              disabled={!canTell}
-              waiting={move.isWorking ? system.working : null}
-              reserve={[system.working]}
-              onClick={() => void move.save()}
-            >
-              {words.submitOnly}
-            </Button>
+            {/* Com o envio automático a pessoa é avisada de todo jeito: esta opção mentiria. */}
+            {!isAutomatic && (
+              <Button
+                look="text"
+                disabled={!canTell}
+                waiting={move.isWorking ? system.working : null}
+                reserve={[system.working]}
+                onClick={() => void move.save()}
+              >
+                {words.submitOnly}
+              </Button>
+            )}
             <Button
               look="text"
               onClick={() => {

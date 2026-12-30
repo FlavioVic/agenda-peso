@@ -86,7 +86,8 @@ export async function createWorld({ deps, patientSession, staffSession }: Backen
       if ((await session.read()).session === null) {
         const token = deps.tokens.create();
         const expiresAt = addMinutes(clock.now(), 365 * 1440);
-        const record = { id: deps.ids.next(), hash: await deps.tokens.hash(token), device, startedAt: clock.now() };
+        const hash = await deps.tokens.hash(token);
+        const record = { id: deps.ids.next(), hash, use: "panel" as const, device, startedAt: clock.now() };
         await deps.unitOfWork.run(({ sessions }) => sessions.add({ ...record, expiresAt, idleUntil: null }));
         await session.keep("session", token, expiresAt);
       }

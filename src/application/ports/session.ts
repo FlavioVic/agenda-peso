@@ -25,4 +25,7 @@ export type PatientSession = DeviceSession<"link" | "unlock">;
  * `knownDevice` só vem preenchido quando a assinatura confere. No aparelho marcado como só dele, `knownDevice`
  * dispensa o código por 90 dias. Nunca a senha.
  */
-export type StaffSession = DeviceSession<"session" | "knownDevice">;
+export type StaffSession = DeviceSession<"session" | "knownDevice"> & {
+  /** O que a sessão precisa ser. Falta no navegador, que é `panel`. */
+  use?: "connector";
+};

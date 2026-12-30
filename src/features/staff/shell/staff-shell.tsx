@@ -5,6 +5,7 @@ import { notices as noticeWords } from "@/content/notices";
 import { staffShell as words } from "@/content/today";
 import { Signature } from "@/design";
 import { paths, useNavigation, type Path } from "@/features/shell";
+import { AutomaticProvider } from "./automatic";
 import { SignOut } from "./sign-out";
 import { PlaceLink } from "./place";
 import { placeOf, type Place } from "./places";
@@ -13,6 +14,8 @@ import styles from "./staff-shell.module.css";
 interface StaffShellProps {
   /** Avisos atrasados e de hoje. */
   dueNotices: number;
+  /** As mensagens aos pacientes saem sozinhas. */
+  isAutomatic?: boolean;
   children: ReactNode;
 }
 
@@ -24,7 +27,7 @@ const PLACES: { place: Place; to: Path; name: string }[] = [
 ];
 
 /** A moldura do painel: quatro lugares, embaixo no celular e no alto no computador. Ajustes fica à parte. */
-export function StaffShell({ dueNotices, children }: StaffShellProps) {
+export function StaffShell({ dueNotices, isAutomatic = false, children }: StaffShellProps) {
   const navigation = useNavigation();
   const current = placeOf(navigation.path);
 
@@ -60,7 +63,9 @@ export function StaffShell({ dueNotices, children }: StaffShellProps) {
           <SignOut />
         </div>
       </header>
-      <main className={styles.main}>{children}</main>
+      <main className={styles.main}>
+        <AutomaticProvider value={isAutomatic}>{children}</AutomaticProvider>
+      </main>
     </div>
   );
 }

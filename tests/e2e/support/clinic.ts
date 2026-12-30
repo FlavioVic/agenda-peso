@@ -56,6 +56,8 @@ export async function openClinic(index: number) {
     limiter: createPostgresRateLimiter(db, { clock, lookupKey }),
     calendar: calendarFile,
     links: createLinks(url),
+    messenger: null,
+    assistant: null,
   };
 
   async function travelTo(moment: Instant) {

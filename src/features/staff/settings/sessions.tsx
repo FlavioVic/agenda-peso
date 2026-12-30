@@ -29,10 +29,11 @@ export function Sessions({ sessions, onEnd, onEndOthers }: SessionsProps) {
     <div className={styles.topic}>
       <h3 className={styles.name}>{words.heading}</h3>
       <ul>
-        {ordered.map(({ id, device, startedAt, current }) => (
+        {ordered.map(({ id, device, startedAt, current, isAssistant }) => (
           <li key={id} className={styles.session}>
             <div>
               <p>{device}</p>
+              {isAssistant && <p className={styles.soft}>{words.assistant}</p>}
               <p className={styles.soft}>{current ? words.current : words.since(slotAt(startedAt))}</p>
             </div>
             {!current && (

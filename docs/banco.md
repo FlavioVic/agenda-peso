@@ -20,6 +20,7 @@ erDiagram
   appointments ||--o{ consents : aceite
   appointments ||--o| intakes : anamnese
   intakes ||--o{ intake_versions : "versões (cifrado)"
+  intake_versions ||--o| intake_summaries : "resumo da IA (cifrado)"
   appointments ||--o| intake_drafts : "rascunho (cifrado)"
   appointments ||--o| notes : "anotação (cifrado)"
   appointments ||--o{ outbox : avisa

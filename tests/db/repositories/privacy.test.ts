@@ -8,6 +8,7 @@ const database = prepareTestDatabase();
 
 const SECRETS = {
   answer: "acordo de madrugada e belisco queijo",
+  summary: "dorme mal e pula o café da manhã",
   draft: "tomo losartana escondido da minha mãe",
   note: "relatou tontura ao levantar da cama",
   measure: "71.4375",
@@ -24,6 +25,8 @@ test("quem leva uma cópia do banco não lê resposta, rascunho, anotação, med
     const consentVersion = "2026-12-24";
     const answers = { message: SECRETS.answer };
     await repositories.intakes.append({ appointmentId, version: 1, answers, consentVersion, submittedAt: at("09:00") });
+    const summary = { overview: SECRETS.summary, points: [], questions: [] };
+    await repositories.intakes.addSummary({ appointmentId, version: 1, summary, createdAt: at("09:00") });
     const draft = { appointmentId, answers: { message: SECRETS.draft }, screenId: "message" as const };
     await repositories.drafts.save({ ...draft, revision: 1, savedAt: at("09:00") });
     await repositories.notes.save({ appointmentId, text: SECRETS.note, revision: 1, savedAt: at("09:00") });

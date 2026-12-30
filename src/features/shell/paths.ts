@@ -19,4 +19,6 @@ export const paths = {
   patient: (patientId: string): Path => `/painel/pacientes/${patientId}`,
   notices: "/painel/avisos",
   settings: "/painel/ajustes",
+  /** Onde um assistente de IA pede para ser ligado. */
+  connect: "/painel/conectar",
 } as const;

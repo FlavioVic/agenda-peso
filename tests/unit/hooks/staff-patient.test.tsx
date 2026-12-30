@@ -56,7 +56,9 @@ test("avisos: dispensar não muda a conta antes de gravar, e o que é para depoi
   const markNotice = vi.fn(async () => {});
   const queue = await gateway.notices();
   const due = queue.filter(({ urgency }) => urgency !== "later").length;
-  const screenOf = (initial: NoticeView[]) => <NoticesScreen initial={initial} />;
+  const screenOf = (initial: NoticeView[]) => (
+    <NoticesScreen initial={{ notices: initial, sending: { mode: "manual", sent: [] } }} />
+  );
   const { text, press, host } = await mount({ ...gateway, markNotice }, screenOf(queue));
   const later = noticeWords.later(queue.length - due);
   const folded = [...host.querySelectorAll("button")].find(({ textContent }) => textContent!.includes(later))!;

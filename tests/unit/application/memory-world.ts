@@ -13,6 +13,7 @@ export const outerDependencies: Pick<Dependencies, "calendar" | "document" | "li
     privateLink: (token) => `https://agenda.example.com/c#${token}`,
     calendar: async () => "https://agenda.example.com/consulta.ics",
     intakePdf: async (id) => `https://agenda.example.com/painel/consultas/${id}/anamnese.pdf`,
+    connector: "https://agenda.example.com/api/mcp",
     staffVisit: (id) => `https://agenda.example.com/painel/consultas/${id}`,
   },
   totp: {

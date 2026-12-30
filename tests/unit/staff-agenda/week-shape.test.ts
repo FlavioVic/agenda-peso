@@ -15,7 +15,7 @@ const week = (change: (day: string, index: number) => Partial<DayAgenda> = () =>
   });
 const visit = (day: string, start: number, end: number, id = `${day} ${start}`): StaffAppointment => ({
   ...{ id, day, start, end, kind: "return", mode: "in_person", status: "confirmed", intake: "sent" },
-  ...{ patient: { id: "p", name: "Hugo Meireles", phone: "11912345678" }, meetingUrl: null },
+  ...{ patient: { id: "p", name: "Hugo Meireles", phone: "11912345678" }, meetingUrl: null, saidComing: false },
 });
 const block = (day: string, start: number, end: number) => ({
   ...{ id: "b", fromDay: day, toDay: day, start, end, reason: "Curso", source: "manual" as const },

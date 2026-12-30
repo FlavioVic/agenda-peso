@@ -15,6 +15,7 @@ const visit = (id: string, day: string, status: StaffAppointment["status"] = "co
     status,
     intake: "not_started",
     meetingUrl: null,
+    saidComing: false,
   },
   intakes: [],
   note: null,

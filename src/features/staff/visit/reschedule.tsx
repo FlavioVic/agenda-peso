@@ -7,7 +7,7 @@ import { booking } from "@/content/booking";
 import { system } from "@/content/system";
 import { slotAt } from "@/domain/scheduling/time";
 import { useGateway, useNow } from "@/features/shell";
-import { SendMessage } from "@/features/staff/shell";
+import { SendMessage, useAutomaticMessages } from "@/features/staff/shell";
 import { Button, Unfold } from "@/features/ui";
 import styles from "./actions.module.css";
 import { Done } from "./done";
@@ -34,6 +34,7 @@ export function Reschedule({ appointment, isMain, isOpen, onToggle, onDone }: Re
   const id = useId();
   const [moved, setMoved] = useState<Slot | null>(null);
   const panel = useShown(isOpen);
+  const isAutomatic = useAutomaticMessages();
   const { days, slot, setSlot, search, run, isWorking, problem, setProblem } = useFreeSlots();
   const { kind, day, start } = appointment;
 
@@ -108,15 +109,18 @@ export function Reschedule({ appointment, isMain, isOpen, onToggle, onDone }: Re
       )}
       {isOpen && (
         <div className={styles.others}>
-          <Button
-            look="text"
-            disabled={!slot}
-            waiting={isWorking ? system.working : null}
-            reserve={[system.working]}
-            onClick={() => void move()}
-          >
-            {words.submitOnly}
-          </Button>
+          {/* Com o envio automático a pessoa é avisada de todo jeito: esta opção mentiria. */}
+          {!isAutomatic && (
+            <Button
+              look="text"
+              disabled={!slot}
+              waiting={isWorking ? system.working : null}
+              reserve={[system.working]}
+              onClick={() => void move()}
+            >
+              {words.submitOnly}
+            </Button>
+          )}
           <Button look="text" onClick={() => onToggle(false)}>
             {words.keep}
           </Button>

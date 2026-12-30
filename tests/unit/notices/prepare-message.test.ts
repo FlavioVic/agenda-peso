@@ -125,6 +125,7 @@ describe("a tela de Avisos", () => {
     expect((await queue())[0]).toEqual({
       id: expect.any(String),
       kind: "booked",
+      isStuck: false,
       urgency: "today",
       dueAt: NOW,
       status: "pending",

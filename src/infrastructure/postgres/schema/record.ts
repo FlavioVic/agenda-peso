@@ -56,6 +56,27 @@ export const intakeVersions = pgTable(
   ],
 );
 
+/** O que a IA escreveu sobre uma versão. Some junto com ela, sem depender de quem apaga se lembrar. */
+export const intakeSummaries = pgTable(
+  "intake_summaries",
+  {
+    appointmentId: uuid("appointment_id").notNull(),
+    version: integer().notNull(),
+    professionalId: professionalId(),
+    createdAt: instant("created_at").notNull(),
+    ...sealedColumns(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.appointmentId, table.version] }),
+    ofAppointment("intake_summaries_appointment", table),
+    foreignKey({
+      name: "intake_summaries_version",
+      columns: [table.appointmentId, table.version],
+      foreignColumns: [intakeVersions.appointmentId, intakeVersions.version],
+    }).onDelete("cascade"),
+  ],
+);
+
 /** O que a pessoa ainda não enviou. O nutricionista não vê. */
 export const intakeDrafts = pgTable(
   "intake_drafts",

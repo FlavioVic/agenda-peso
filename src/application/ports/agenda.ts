@@ -27,6 +27,8 @@ export interface AppointmentRecord extends Slot {
   /** Sobe a cada mudança. É o SEQUENCE do arquivo de calendário. */
   sequence: number;
   intake: IntakeStatus;
+  /** Respondeu ao aviso dizendo que vem. Vale só para este horário: qualquer mudança apaga. */
+  saidComing: boolean;
   createdAt: Instant;
 }
 
@@ -72,6 +74,10 @@ export interface AppointmentRepository {
   changesSince(at: Instant): Promise<AppointmentChange[]>;
   /** Da mais nova para a mais velha. */
   ofPatient(patientId: string): Promise<AppointmentRecord[]>;
+  /** Guarda o "eu vou". Não é mudança da agenda: `sequence` não sobe e nada entra no histórico. */
+  markComing(id: string): Promise<void>;
+  /** As confirmadas deste número que ainda não terminaram, em ordem de horário. */
+  upcomingOf(phone: string, moment: Slot): Promise<AppointmentRecord[]>;
   /** Quantas confirmadas este número ainda tem pela frente. */
   countUpcoming(phone: string, moment: Slot): Promise<number>;
 }

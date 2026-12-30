@@ -153,6 +153,7 @@ export const security = {
   sessions: {
     heading: "Aparelhos conectados",
     current: "Este aparelho",
+    assistant: "Assistente de IA",
     since: (slot: Slot) => `Desde ${longSlot(slot)}`,
     end: "Desconectar",
     endOthers: "Desconectar os outros",
@@ -172,6 +173,8 @@ export const security = {
       answers_unlocked: "digitou os 4 números",
       signed_in: "entrou",
       summary_read: "viu o resumo em Hoje",
+      summary_written: "mandou as respostas à IA",
+      connector_added: "ligou um assistente de IA",
       measurement_removed: "apagou uma medida",
       password_changed: "trocou a senha",
       recovery_codes_created: "fez códigos de recuperação",
