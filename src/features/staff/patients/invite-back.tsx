@@ -50,7 +50,7 @@ export function InviteBack({ patient: { id, name, calledOn }, inLine = false }: 
         reserve={[system.working]}
         onClick={() => void call()}
       >
-        {inLine ? words.call : words.callOnWhatsApp}
+        {inLine ? words.call : words.callForReturn}
       </Button>
       <p role="status" className={styles.called}>
         {day && words.calledOn(day, today)}

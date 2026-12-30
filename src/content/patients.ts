@@ -23,7 +23,7 @@ export const patients = {
 export const invite = {
   call: "Chamar",
   callOf: (name: string) => `Chamar ${name} no WhatsApp`,
-  callOnWhatsApp: "Chamar no WhatsApp",
+  callForReturn: "Chamar para o retorno",
   /** Só se sabe que a conversa abriu, e não se a mensagem saiu. */
   calledOn: (day: Day, today: Day) => `Você abriu a conversa ${day === today ? "hoje" : `em ${dateOf(day)}`}`,
   errors: {

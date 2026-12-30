@@ -51,6 +51,14 @@ export async function grantApplication(db: Database, role: string): Promise<void
     for (const [table, commands] of Object.entries(APPLICATION_GRANTS)) {
       await tx.execute(sql`grant ${sql.raw(commands.join(", "))} on table ${sql.identifier(table)} to ${application}`);
     }
+    // O Postgres deixa qualquer papel chamar função nova, e num banco restaurado todas são novas. As de extensão ficam.
+    const ours = await tx.execute<{ signature: string }>(sql`
+      select p.oid::regprocedure::text as signature from pg_proc p
+      where p.pronamespace = 'public'::regnamespace
+        and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')`);
+    for (const { signature } of ours) {
+      await tx.execute(sql`revoke all on function ${sql.raw(signature)} from public, ${application}`);
+    }
     await tx.execute(sql`grant execute on function purge_expired(timestamptz) to ${application}`);
     // Só o pedido comum, que recusa quem tem prontuário. Ordem da Justiça é com o dono do banco, por script.
     await tx.execute(sql`grant execute on function erase_on_request(uuid) to ${application}`);
