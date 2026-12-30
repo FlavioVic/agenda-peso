@@ -13,6 +13,7 @@ export function toPatientAppointment(
   appointment: AppointmentRecord,
   { rules, practice }: Settings,
   now: Instant,
+  agreement: PatientAppointment["agreement"] = null,
 ): PatientAppointment {
   const { kind, mode, day, start, end, status, patient } = appointment;
   return {
@@ -32,5 +33,6 @@ export function toPatientAppointment(
     changeUntil: changeDeadline(rules, appointment),
     cancelledByPractice: isCancelledByPractice(appointment),
     intake: isIntakeOpen(appointment, now) ? appointment.intake : "closed",
+    agreement,
   };
 }

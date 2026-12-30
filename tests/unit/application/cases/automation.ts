@@ -108,13 +108,13 @@ export function automationCases(open: OpenWorld) {
       const { id } = await book(world);
       await dispatch();
       const { gateway } = await world.staff();
-      valueOf(await gateway.sendLink(id));
-      valueOf(await gateway.sendLink(id));
+      valueOf(await gateway.sendNow(id, "link"));
+      valueOf(await gateway.sendNow(id, "link"));
       expect(await dispatch()).toMatchObject({ sent: 1 });
       expect(out.sent.at(-1)).toMatchObject({ kind: "link" });
-      expect(await gateway.sendLink(NOBODY)).toEqual({ ok: false, error: "not_found" });
+      expect(await gateway.sendNow(NOBODY, "link")).toEqual({ ok: false, error: "not_found" });
       world.clock.setTo(MONDAY, at(12));
-      expect(await gateway.sendLink(id)).toEqual({ ok: false, error: "stale" });
+      expect(await gateway.sendNow(id, "link")).toEqual({ ok: false, error: "stale" });
     });
   });
 

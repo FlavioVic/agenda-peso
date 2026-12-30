@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { findLink, issueLink, moveLinks, revokeLinks } from "@/application/access/links";
+import { findLink, issueLink, adjustLinks, revokeLinks } from "@/application/access/links";
 import { answersLocked, carryUnlock, checkLastDigits, grantUnlock, isUnlocked } from "@/application/access/unlock";
 import type { AppointmentRecord, Repositories } from "@/application/ports";
 import { instantOf } from "@/domain/scheduling/time";
@@ -42,7 +42,7 @@ describe("link privado", () => {
       grantUnlock(repositories, world.deps, visit, { hash: link.hash, createdBy: "booking" }),
     );
     const later = { ...visit, day: "2027-03-22" };
-    await run((repositories) => moveLinks(repositories, world.deps, later));
+    await run((repositories) => adjustLinks(repositories, world.deps, later));
     world.clock.set(instantOf({ day: later.day, start: later.start - 1 }));
     expect(await run((repositories) => isUnlocked(repositories, world.deps, link, unlock.token))).toBe(true);
     world.clock.set(instantOf({ day: later.day, start: later.start }));
@@ -54,12 +54,12 @@ describe("link privado", () => {
   it("link vencido não volta quando a consulta muda de dia", async () => {
     const { token } = await issue();
     world.clock.set(instantOf({ day: "2027-04-01", start: 0 }));
-    await run((repositories) => moveLinks(repositories, world.deps, { ...visit, day: "2027-04-10" }));
+    await run((repositories) => adjustLinks(repositories, world.deps, { ...visit, day: "2027-04-10" }));
     expect(await opens(token)).toBe(false);
   });
 
   it("nem quando outro link da mesma consulta ainda vale", async () => {
-    const move = (day: string) => run((repositories) => moveLinks(repositories, world.deps, { ...visit, day }));
+    const move = (day: string) => run((repositories) => adjustLinks(repositories, world.deps, { ...visit, day }));
     const grant = (link: { hash: string }, day: string) =>
       run((repositories) =>
         grantUnlock(repositories, world.deps, { ...visit, day }, { hash: link.hash, createdBy: "booking" }),
@@ -92,7 +92,7 @@ describe("link privado", () => {
     const borrowed = await grant(visit.day);
     world.clock.set(instantOf({ day: visit.day, start: visit.end }));
     const own = await grant("2027-03-20");
-    await run((repositories) => moveLinks(repositories, world.deps, { ...visit, day: "2027-03-22" }));
+    await run((repositories) => adjustLinks(repositories, world.deps, { ...visit, day: "2027-03-22" }));
     const unlocked = ({ token }: { token: string }) =>
       run((repositories) => isUnlocked(repositories, world.deps, link, token));
     expect([await opens(link.token), await unlocked(borrowed), await unlocked(own)]).toEqual([true, false, true]);

@@ -134,7 +134,7 @@ export function useAppointment(initial: PatientAppointment | null) {
       setDigits(typed);
       setRefusal(null);
     },
-    /** Abriu: a troca que a pessoa já confirmou acontece, e ela volta para a consulta. */
+    /** Abriu: aparece o que ficou combinado ou, antes da consulta, acontece a troca que a pessoa já confirmou. */
     unlock: () =>
       during("unlock", async () => {
         const unlocked = await gateway.unlockAnswers(digits);
@@ -144,8 +144,13 @@ export function useAppointment(initial: PatientAppointment | null) {
           return setRefusal({ text: isLocked ? locked(minuteAfter(unlocked.retryAt)) : wrong, isLocked });
         }
         setHidden(false);
+        if (moment?.name === "coming") {
+          steps.leaveUnlock();
+          return replaceLink();
+        }
+        const opened = await gateway.appointment();
         steps.leaveUnlock();
-        await replaceLink();
+        setChanged({ from: initial, to: opened });
       }),
   };
 }

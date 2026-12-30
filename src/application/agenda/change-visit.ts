@@ -1,4 +1,4 @@
-import { moveLinks } from "@/application/access/links";
+import { adjustLinks } from "@/application/access/links";
 import { announce } from "@/application/notices";
 import type { AppointmentRecord, Dependencies, NewAppointment, Repositories } from "@/application/ports";
 import type { Actor } from "@/domain/audit";
@@ -46,7 +46,7 @@ export async function moveVisit(
   const moved = await repositories.appointments.move(id, slot, { by, at: tools.clock.now() });
   if (!moved.ok) return moved;
   const appointment = await readChanged(repositories, id);
-  await moveLinks(repositories, tools, appointment);
+  await adjustLinks(repositories, tools, appointment);
   await announce(repositories, tools, { type: "rescheduled", by, appointment, before: { day, start } });
   return ok(appointment);
 }

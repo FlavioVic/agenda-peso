@@ -10,12 +10,13 @@ import type { Visit } from "./use-appointment";
 const LENGTH = 4;
 const { unlock: text } = words;
 
-/** Antes de trocar o link: sem isto, quem o recebeu por engano poderia pôr o dono para fora. */
-export function unlockView(visit: Visit, { practicePhone, day, start }: PatientAppointment): ScreenView {
+/** Antes do que ficou combinado, e antes de trocar o link: sem isto, quem o recebeu por engano poderia pôr o dono para fora. */
+export function unlockView(visit: Visit, appointment: PatientAppointment): ScreenView {
+  const { practicePhone, day, start, agreement } = appointment;
   const { digits, refusal, waiting, status, steps } = visit;
   const message = words.talkMessage({ day, start });
   return {
-    title: text.title,
+    title: agreement ? words.agreed.unlock : text.title,
     hasField: true,
     onSubmit: () => digits.length === LENGTH && void visit.unlock(),
     children: (
@@ -45,7 +46,7 @@ export function unlockView(visit: Visit, { practicePhone, day, start }: PatientA
         disabled={digits.length < LENGTH}
         waiting={waiting === "unlock" ? text.submitting : null}
       >
-        {text.submit}
+        {agreement ? words.agreed.open : text.submit}
       </Button>
     ),
   };

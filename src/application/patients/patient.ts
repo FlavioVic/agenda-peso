@@ -1,9 +1,17 @@
 import { toStaffAppointment } from "@/application/shared/staff-appointment";
 import type { MeasureSeries, PatientView, StaffGateway } from "@/application/contracts";
-import type { AppointmentRecord, Dependencies, IntakeVersion, Measurement, Repositories } from "@/application/ports";
+import type {
+  AppointmentRecord,
+  Dependencies,
+  IntakeVersion,
+  Measurement,
+  Note,
+  Repositories,
+} from "@/application/ports";
 import { findPatient } from "@/application/shared/find";
 import { type Reader, trailEntry } from "@/application/access/trail";
 import { compareAnswers } from "@/domain/intake/changes";
+import { agreementItems } from "@/domain/patient/agreement";
 import { MEASURES } from "@/domain/patient/measures";
 import { endsAt } from "@/domain/scheduling/appointment";
 import type { Instant } from "@/domain/scheduling/types";
@@ -38,15 +46,17 @@ export const patient =
 const findNext = (visits: AppointmentRecord[], now: Instant) =>
   visits.findLast((visit) => visit.status === "confirmed" && endsAt(visit) > now) ?? null;
 
+const byVisit = (notes: Note[]) => new Map(notes.map(({ appointmentId, text }) => [appointmentId, text]));
+
 async function toHistory(
-  { settings, notes }: Repositories,
+  { settings, notes, agreements }: Repositories,
   patientId: string,
   visits: AppointmentRecord[],
   intakes: IntakeVersion[],
   next: AppointmentRecord | null,
 ): Promise<Pick<PatientView, "next" | "visits">> {
   const toStaff = toStaffAppointment((await settings.read()).practice);
-  const texts = new Map((await notes.ofPatient(patientId)).map(({ appointmentId, text }) => [appointmentId, text]));
+  const [written, agreed] = [byVisit(await notes.ofPatient(patientId)), byVisit(await agreements.ofPatient(patientId))];
   return {
     next: next && toStaff(next),
     visits: visits
@@ -56,7 +66,8 @@ async function toHistory(
         intakes: intakes
           .filter(({ appointmentId }) => appointmentId === visit.id)
           .map(({ version, submittedAt }) => ({ version, submittedAt })),
-        note: texts.get(visit.id) || null,
+        note: written.get(visit.id) || null,
+        agreement: agreementItems(agreed.get(visit.id) ?? ""),
       })),
   };
 }

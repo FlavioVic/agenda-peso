@@ -91,7 +91,11 @@ export const unlockAnswers =
       await repositories.audit.append(trailEntry(deps, readerOf(session), fact));
       return checked.ok ? grantUnlock(repositories, deps, appointment, link) : null;
     });
-    if (unlock) await session.keep("unlock", unlock.token, unlock.expiresAt);
+    if (!unlock) return checked;
+    await session.keep("unlock", unlock.token, unlock.expiresAt);
+    // O link pode ter ganhado prazo desde que este aparelho o guardou: com algo combinado, ele dura mais.
+    const { link: known } = await session.read();
+    if (known) await session.keep("link", known, link.expiresAt);
     return checked;
   };
 

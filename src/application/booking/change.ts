@@ -1,14 +1,15 @@
 import { changeStatus, moveVisit } from "@/application/agenda/change-visit";
 import { loadAgenda } from "@/application/agenda/load-agenda";
-import type { PatientGateway } from "@/application/contracts";
-import type { Dependencies, PatientSession } from "@/application/ports";
+import type { PatientAppointment, PatientGateway } from "@/application/contracts";
+import type { Dependencies, PatientSession, Repositories } from "@/application/ports";
 import { parseRequest } from "@/application/shared/request";
 import { slot } from "@/application/shared/schemas";
+import { agreementItems, canAgree } from "@/domain/patient/agreement";
 import { fail, ok } from "@/domain/result";
 import { canPatientCancel, canPatientReschedule, startsAt } from "@/domain/scheduling/appointment";
 import { isOpenToPatient } from "@/domain/scheduling/availability";
 import { compareSlots } from "@/domain/scheduling/time";
-import { findLinkedVisit, type LinkedVisit, limitLink } from "./linked-visit";
+import { findLinkedVisit, isDeviceUnlocked, type LinkedVisit, limitLink } from "./linked-visit";
 import { toPatientAppointment } from "./patient-appointment";
 
 type Deps = Pick<Dependencies, "unitOfWork" | "clock" | "ids" | "tokens" | "limiter">;
@@ -22,8 +23,23 @@ export const appointment =
     deps.unitOfWork.run(async (repositories) => {
       const linked = await findLinkedVisit(repositories, deps, session);
       if (!linked) return null;
-      return toPatientAppointment(linked.appointment, await repositories.settings.read(), deps.clock.now());
+      const now = deps.clock.now();
+      const agreement = await readAgreement(repositories, deps, session, linked);
+      return toPatientAppointment(linked.appointment, await repositories.settings.read(), now, agreement);
     });
+
+/** O link diz que há algo combinado. O quê, só no aparelho que digitou os 4 números. */
+async function readAgreement(
+  repositories: Repositories,
+  deps: Pick<Dependencies, "clock" | "tokens">,
+  session: PatientSession,
+  { link, appointment }: LinkedVisit,
+): Promise<PatientAppointment["agreement"]> {
+  if (!canAgree(appointment, deps.clock.now())) return null;
+  const items = agreementItems((await repositories.agreements.find(appointment.id))?.text ?? "");
+  if (items.length === 0) return null;
+  return { items: (await isDeviceUnlocked(repositories, deps, session, link)) ? items : null };
+}
 
 export const reschedule =
   (deps: Deps, session: PatientSession): PatientGateway["reschedule"] =>

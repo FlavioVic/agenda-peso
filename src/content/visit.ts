@@ -1,6 +1,6 @@
 import type { IntakeStatus } from "@/domain/intake/types";
 import type { Day, Minutes, Slot } from "@/domain/scheduling/types";
-import { atClock, capitalize, datedSlot, fullDate, longSlot, shortSlot } from "./format";
+import { atClock, capitalize, count, datedSlot, fullDate, longSlot, shortSlot } from "./format";
 
 /** A consulta aberta no painel. */
 export const visit = {
@@ -43,6 +43,7 @@ export const visit = {
   previous: {
     heading: (day: Day) => `Consulta de ${fullDate(day)}`,
     noNote: "Sem anotação.",
+    agreed: "Ficou combinado",
   },
 
   note: {
@@ -59,6 +60,26 @@ export const visit = {
       keepThis: "Ficar com este",
     },
     errors: { conflict: "Você também escreveu em outro aparelho. Os dois textos estão aqui: escolha." },
+  },
+
+  agreement: {
+    title: "Combinados",
+    write: "Anotar o que combinaram",
+    change: "Mudar",
+    close: "Fechar",
+    label: "O que ficou combinado",
+    hint: "Um por linha. O paciente lê pelo link dele.",
+    example: "Uma fruta no lanche da tarde",
+    left: (letters: number) =>
+      letters >= 0 ? `Cabem mais ${count(letters, "letra", "letras")}` : `Passou ${count(-letters, "letra", "letras")}`,
+    save: "Salvar combinados",
+    saved: "Salvo. O paciente já pode ler.",
+    removed: "Combinados apagados.",
+    recovered: "Este pedaço não tinha sido salvo. Confira e salve.",
+    errors: {
+      conflict: "Atualize a página: os combinados mudaram em outro aparelho. O seu texto continua aqui.",
+      stale: "Atualize a página: a consulta mudou em outro lugar.",
+    },
   },
 
   outcome: {

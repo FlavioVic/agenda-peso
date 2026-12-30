@@ -60,6 +60,8 @@ export interface PatientAppointment {
   cancelledByPractice: boolean;
   /** `closed`: a consulta começou ou foi cancelada, e a anamnese não abre mais para o paciente. */
   intake: IntakeStatus | "closed";
+  /** O que ficou combinado nesta consulta. Nulo quando não há nada; sem `items`, falta digitar os 4 números. */
+  agreement: { items: string[] | null } | null;
 }
 
 export interface IntakeState {

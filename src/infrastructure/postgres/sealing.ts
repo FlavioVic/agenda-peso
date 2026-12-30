@@ -22,6 +22,11 @@ export const sealedAt = {
     id: appointmentId,
     version: revision,
   }),
+  agreement: (appointmentId: string, revision: number): SealContext => ({
+    table: "agreements",
+    id: appointmentId,
+    version: revision,
+  }),
   measurement: (id: string): SealContext => ({ table: "measurements", id, version: 1 }),
   // Os dois segredos moram na mesma linha; a coluna no nome impede um de passar pelo outro.
   totpSecret: (professionalId: string): SealContext => ({

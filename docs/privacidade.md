@@ -11,24 +11,26 @@ O produto guarda dado de saúde, que a LGPD trata como sensível. Este documento
 | Rascunho da anamnese                 | cifrado                                                                 | some no envio, ou 7 dias depois do horário da consulta                   |
 | Respostas enviadas, todas as versões | cifrado                                                                 | consulta cancelada ou falta: 30 dias. Consulta atendida: vira prontuário |
 | Resumo feito por IA                  | cifrado, um para cada versão das respostas                              | junto com as respostas                                                   |
-| Medidas e anotações                  | valor, método e texto cifrados; o tipo da medida e o dia ficam legíveis | prontuário                                                               |
+| Medidas, anotações e combinados      | valor, método e texto cifrados; o tipo da medida e o dia ficam legíveis | prontuário                                                               |
 | Aceite                               | versão, data e hash do texto lido                                       | junto com as respostas                                                   |
 | Link do paciente                     | só o hash                                                               | 30 dias depois de vencer                                                 |
 | Chave do assistente ligado por MCP   | só o hash                                                               | 90 dias, ou até alguém desligar em Ajustes                               |
 | Senha do painel                      | scrypt, N=131072                                                        | enquanto a conta existir                                                 |
 | Trilha de acesso                     | ids, sem nome                                                           | não se apaga                                                             |
 
-Prontuário nunca é apagado sozinho. Vinte anos depois do último registro, quem decide é uma pessoa: a limpeza já calcula quais cadastros passaram do prazo, mas nenhuma tela mostra essa lista ainda. Os prazos moram em [`0003_expire_and_erase.sql`](../drizzle/0003_expire_and_erase.sql) e são testados em [`purge.test.ts`](../tests/db/schema/purge.test.ts), [`retention.test.ts`](../tests/db/schema/retention.test.ts) e [`erase.test.ts`](../tests/db/schema/erase.test.ts). A limpeza roda uma vez por dia, quando o agendador do servidor chama `POST /api/avisos/despachar`. Sem o agendador, nada vence.
+Prontuário nunca é apagado sozinho. Vinte anos depois do último registro, quem decide é uma pessoa: a limpeza já calcula quais cadastros passaram do prazo, mas nenhuma tela mostra essa lista ainda. Os prazos moram em [`0003_expire_and_erase.sql`](../drizzle/0003_expire_and_erase.sql) e em [`0008_agreements_are_record.sql`](../drizzle/0008_agreements_are_record.sql), e são testados em [`purge.test.ts`](../tests/db/schema/purge.test.ts), [`retention.test.ts`](../tests/db/schema/retention.test.ts) e [`erase.test.ts`](../tests/db/schema/erase.test.ts). A limpeza roda uma vez por dia, quando o agendador do servidor chama `POST /api/avisos/despachar`. Sem o agendador, nada vence.
 
 ## A cifra
 
-Respostas, rascunho, anotações, medidas e o segredo do segundo fator passam por AES-256-GCM antes de chegar ao banco. O nome da tabela, o id da linha e a versão entram na autenticação, então um texto cifrado levado para outra linha não abre. [`privacy.test.ts`](../tests/db/repositories/privacy.test.ts) planta respostas, copia o banco inteiro e procura por elas.
+Respostas, rascunho, anotações, combinados, medidas e o segredo do segundo fator passam por AES-256-GCM antes de chegar ao banco. O nome da tabela, o id da linha e a versão entram na autenticação, então um texto cifrado levado para outra linha não abre. [`privacy.test.ts`](../tests/db/repositories/privacy.test.ts) planta respostas, copia o banco inteiro e procura por elas.
 
 A chave tem nome e pode ser trocada com o produto no ar. O passo a passo está no começo de [`rotate-key.ts`](../scripts/rotate-key.ts). Perder a chave é perder as anamneses: guarde uma cópia fora do servidor.
 
 ## Quem entra
 
 **Paciente.** Não tem senha. O link traz 32 bytes sorteados depois do `#`, que o navegador não manda no pedido. A página troca esse pedaço por um cookie e limpa o endereço. O link abre a consulta. As respostas pedem também os 4 últimos números do WhatsApp em cada aparelho novo, com 5 erros em 15 minutos e 15 no total. O link vence 7 dias depois da consulta, e as respostas fecham na hora em que ela começa.
+
+Quando o nutricionista escreve o que ficou combinado, o link daquela consulta passa a abrir por 90 dias. Ele diz só que há algo combinado: para ler, a pessoa digita os 4 números, também no aparelho em que marcou. A mensagem de WhatsApp não diz o que foi combinado, e a página de outra consulta da mesma pessoa não mostra.
 
 **Nutricionista.** Senha de 15 letras ou mais e segundo fator por aplicativo, que a instalação pode exigir. Ligar o segundo fator pede a senha de novo, para uma sessão esquecida aberta não virar dona da conta. Quem esquece a senha a troca com um dos 8 códigos guardados em papel, e com o segundo fator ligado precisa também do aplicativo: o papel achado por outra pessoa não abre a conta. Na vitrine (`SHOWCASE=1`), onde a senha é compartilhada, o servidor recusa trocar a senha, ligar o segundo fator e fazer códigos. A sessão dura 12 horas, e o aparelho que não foi marcado como próprio sai depois de 30 minutos parado. Todo método do painel passa por [`guard.ts`](../src/application/access/guard.ts), e método novo que não esteja na lista não compila.
 
@@ -38,7 +40,7 @@ A chave tem nome e pode ser trocada com o produto no ar. O passo a passo está n
 
 - **WhatsApp:** a mensagem leva primeiro nome, dia, hora e link, e passa pela Meta. Com a API ligada ela vai sozinha; sem a API, o painel deixa pronta e o nutricionista aperta enviar. O que o paciente responde não é guardado.
 - **IA:** com `ANTHROPIC_API_KEY`, as respostas da anamnese vão para a Anthropic, sem nome, telefone, nome do responsável nem data. Só as de quem aceitou o texto que conta isso, da versão 2026-12-29 em diante, e cada envio fica na trilha. O que o paciente escreveu num campo aberto vai como está, inclusive um nome. O recado de WhatsApp em texto solto também é lido por ela. A Anthropic guarda o que recebe por 30 dias, porque o modelo usado exige.
-- **Assistente ligado por MCP:** vê nome, dia e hora das consultas e o final do telefone, e pode marcar, mudar e cancelar. Não vê resposta, medida nem anotação.
+- **Assistente ligado por MCP:** vê nome, dia e hora das consultas e o final do telefone, e pode marcar, mudar e cancelar. Não vê resposta, medida, anotação nem combinado.
 - **E-mail:** só para o nutricionista, quando um paciente mexe em consulta de hoje ou de amanhã. Sem nome e sem resposta.
 - **Log:** hora, rota, código e número do pedido. Erro do banco perde os valores antes de ser escrito.
 

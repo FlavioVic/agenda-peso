@@ -12,7 +12,10 @@ export interface Repositories {
   settings: SettingsRepository;
   patients: PatientRepository;
   measurements: MeasurementRepository;
+  /** Só o nutricionista lê. */
   notes: NoteRepository;
+  /** O paciente também lê. */
+  agreements: NoteRepository;
   intakes: IntakeRepository;
   drafts: DraftRepository;
   consents: ConsentRepository;

@@ -40,7 +40,8 @@ describe("mensagens ao paciente", () => {
   it.each(PATIENT_NOTICE_KINDS)("%s: primeiro nome, dia, hora, link e quem manda, em até 320 letras", (kind) => {
     const text = patientMessages[kind](visit);
     for (const part of ["Maria", "Bernardo", "15 de março", link]) expect(text).toContain(part);
-    if (kind !== "missed") expect(text).toContain("10h30");
+    // Depois da consulta, a hora já não importa.
+    if (kind !== "missed" && kind !== "agreed") expect(text).toContain("10h30");
     expect(text.length).toBeLessThanOrEqual(320);
     expect(text).not.toMatch(/undefined|null|\d{4}-\d{2}/);
   });

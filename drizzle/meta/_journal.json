@@ -50,6 +50,20 @@
       "when": 1798589966460,
       "tag": "0006_sending_and_assistants",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798635030513,
+      "tag": "0007_agreements",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798635031036,
+      "tag": "0008_agreements_are_record",
+      "breakpoints": true
     }
   ]
 }

@@ -45,7 +45,7 @@ export async function plantClinic(
 }
 
 async function plantVisit(repositories: Repositories, tools: Tools, clinic: Clinic, visit: FixtureVisit) {
-  const { appointments, notes } = repositories;
+  const { appointments, notes, agreements } = repositories;
   const { appointment, booked } = visit;
   const { id } = appointment;
   const today = slotAt(clinic.now).day;
@@ -69,6 +69,7 @@ async function plantVisit(repositories: Repositories, tools: Tools, clinic: Clin
   }
   if (hasNotices) await settleNotices(repositories, visit, instantOf({ day: today, start: 0 }));
   if (visit.note) await notes.save({ appointmentId: id, revision: 1, ...visit.note });
+  if (visit.agreement) await agreements.save({ appointmentId: id, revision: 1, ...visit.agreement });
 }
 
 async function plantIntake(

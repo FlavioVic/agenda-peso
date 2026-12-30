@@ -26,7 +26,7 @@ O projeto nasceu do pedido de um amigo que estuda nutrição. Ele via os colegas
 
 ![O painel de hoje: a próxima consulta, os pontos de atenção da anamnese e a agenda do dia sobre a mesa](docs/images/computador-hoje.webp)
 
-**Nutricionista.** Abre o dia na próxima consulta, com os pontos de atenção em primeiro lugar. Tem semana, encaixe, bloqueio, evolução das medidas, anotações e PDF da anamnese.
+**Nutricionista.** Abre o dia na próxima consulta, com os pontos de atenção em primeiro lugar. Tem semana, encaixe, bloqueio, evolução das medidas, anotações, o que ficou combinado (o paciente lê pelo link) e PDF da anamnese.
 
 **Sozinho.** Confirmação, mudança e lembrete saem pelo WhatsApp sem ninguém apertar nada, e o "eu vou" do paciente aparece na agenda. A IA resume a anamnese antes da consulta. Por MCP, o nutricionista liga o Claude e pede por lá: ver a semana, marcar, mudar. WhatsApp e IA são opcionais e pedem [contas próprias](docs/no-ar.md#ligar-o-whatsapp). No site de demonstração o envio é simulado.
 

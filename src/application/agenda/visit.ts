@@ -1,7 +1,7 @@
 import { answersLocked } from "@/application/access/unlock";
-import type { StaffGateway } from "@/application/contracts";
+import type { NoteView, StaffGateway } from "@/application/contracts";
 import { type IntakeReading, readIntake } from "@/application/shared/read-intake";
-import type { AppointmentRecord, Dependencies, Repositories } from "@/application/ports";
+import type { AppointmentRecord, Dependencies, Note, Repositories } from "@/application/ports";
 import { findVisit } from "@/application/shared/find";
 import { id as idSchema } from "@/application/shared/schemas";
 import { type Reader, trailEntry } from "@/application/access/trail";
@@ -58,16 +58,22 @@ async function matchesFile(
   return others.some((other) => other.id !== id && other.status !== "cancelled" && other.createdAt < createdAt);
 }
 
+const toNoteView = (note: Note | null): NoteView => ({
+  text: note?.text ?? "",
+  revision: note?.revision ?? 0,
+  savedAt: note?.savedAt ?? null,
+});
+
 async function toView(repositories: Repositories, appointment: AppointmentRecord, { own, last }: IntakeReading) {
   const [report = null, ...olderReports] = own;
   const { practice } = await repositories.settings.read();
-  const note = await repositories.notes.find(appointment.id);
   return {
     appointment: toStaffAppointment(practice)(appointment),
     report,
     olderReports,
     summary: report && ((await repositories.intakes.summaryOf(appointment.id, report.version))?.summary ?? null),
-    note: { text: note?.text ?? "", revision: note?.revision ?? 0, savedAt: note?.savedAt ?? null },
+    note: toNoteView(await repositories.notes.find(appointment.id)),
+    agreement: toNoteView(await repositories.agreements.find(appointment.id)),
     previous: await findPrevious(repositories, appointment),
     lastIntake: last,
     matchesFile: await matchesFile(repositories, appointment),

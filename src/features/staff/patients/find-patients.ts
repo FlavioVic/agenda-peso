@@ -11,6 +11,9 @@ export function byAgenda(a: PatientListItem, b: PatientListItem): number {
   return a.name.localeCompare(b.name, "pt-BR");
 }
 
+/** Já veio, e ninguém marcou a volta. */
+export const isWithoutReturn = ({ next, lastVisit }: PatientListItem) => next === null && lastVisit !== null;
+
 /**
  * A mesma chave do servidor, sem acento e com o telefone, procurada aqui: a lista inteira já chegou, e cada letra
  * responde na hora. "joel pires" acha Joel Nakamura Pires, e quem começa pelo que foi digitado vem antes.

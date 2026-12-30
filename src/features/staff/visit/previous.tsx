@@ -8,10 +8,22 @@ import styles from "./reading.module.css";
 
 /** O que ficou da última vez, à mão: no retorno é por aqui que a conversa começa. */
 export function Previous({ previous }: { previous: PreviousVisit }) {
-  const { day, note, measures } = previous;
+  const { day, note, agreement, measures } = previous;
   return (
     <Block title={words.previous.heading(day)}>
-      <p className={note ? styles.note : styles.soft}>{note ?? words.previous.noNote}</p>
+      {agreement.length > 0 && (
+        <div className={styles.agreed}>
+          <h3 className={styles.soft}>{words.previous.agreed}</h3>
+          <ul>
+            {agreement.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {(note || agreement.length === 0) && (
+        <p className={note ? styles.note : styles.soft}>{note ?? words.previous.noNote}</p>
+      )}
       {measures.length > 0 && <p className={styles.soft}>{capitalize(measures.map(spoken).join(", "))}</p>}
     </Block>
   );

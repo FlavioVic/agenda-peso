@@ -1,6 +1,6 @@
-import type { Minutes, Mode, Slot, VisitKind } from "@/domain/scheduling/types";
+import type { Day, Minutes, Mode, Slot, VisitKind } from "@/domain/scheduling/types";
 import { kindNames, modeNames } from "./booking";
-import { atClock, capitalize, clock, count, duration, longSlot, shortSlot, spokenSlot } from "./format";
+import { atClock, capitalize, clock, count, duration, longDay, longSlot, shortSlot, spokenSlot } from "./format";
 import { tryAgainAt } from "./system";
 
 const OPEN_FROM_WHATSAPP = "Abra pelo link que está no seu WhatsApp";
@@ -92,6 +92,14 @@ export const appointment = {
   },
   /** Igual para quem veio e para quem não veio. */
   past: { title: "Essa consulta já passou. Quer marcar outra?", bookAnother: "Marcar outra" },
+  /** Depois da consulta, quando o nutricionista escreveu o que ficou combinado. */
+  agreed: {
+    title: "O que vocês combinaram",
+    from: (day: Day) => `Na consulta de ${longDay(day)}.`,
+    open: "Ver os combinados",
+    unlock: "Para ver o que vocês combinaram",
+    bookAnother: "Marcar outra consulta",
+  },
   /** Link errado, vencido ou nenhum: a frase é a mesma, para não dizer se existe consulta. */
   noLink: { title: OPEN_FROM_WHATSAPP, hint: "Não achou? Peça outro ao consultório." },
   offline: "Sem internet. É assim que estava da última vez que você abriu.",
@@ -106,7 +114,7 @@ export const appointment = {
       /** Sem hora: só o consultório destrava. */
       locked: (until: Minutes | null) =>
         until === null
-          ? "Para abrir suas respostas, fale com o consultório."
+          ? "Para abrir, fale com o consultório."
           : `Vamos dar uma pausa. ${tryAgainAt(until)} ou fale com o consultório.`,
     },
   },

@@ -79,33 +79,37 @@ export function createMeasurementRepository(state: MemoryState, cipher: Cipher):
   };
 }
 
-const noteContext = (note: Pick<Note, "appointmentId" | "revision">) => ({
-  table: "notes",
-  id: note.appointmentId,
-  version: note.revision,
-});
-
-export function createNoteRepository(state: MemoryState, cipher: Cipher): NoteRepository {
-  const open = (row: SealedRow<Note, "text">) => openRow<Note, "text">(cipher, row, noteContext(row));
+/** Anotação e combinado têm a mesma forma, cada um na sua lista. */
+export function createNoteRepository(
+  state: MemoryState,
+  cipher: Cipher,
+  table: "notes" | "agreements",
+): NoteRepository {
+  const contextOf = ({ appointmentId, revision }: Pick<Note, "appointmentId" | "revision">) => ({
+    table,
+    id: appointmentId,
+    version: revision,
+  });
+  const open = (row: SealedRow<Note, "text">) => openRow<Note, "text">(cipher, row, contextOf(row));
 
   return {
     async find(appointmentId) {
-      const row = state.notes.find((note) => note.appointmentId === appointmentId);
+      const row = state[table].find((note) => note.appointmentId === appointmentId);
       return row ? open(row) : null;
     },
     async save(note) {
       requireRow(state.appointments, note.appointmentId);
       // Cifra antes de conferir: entre conferir e gravar não pode haver espera.
-      const row = await sealRow(cipher, note, ["text"], noteContext(note));
-      const stored = state.notes.find(({ appointmentId }) => appointmentId === note.appointmentId);
+      const row = await sealRow(cipher, note, ["text"], contextOf(note));
+      const stored = state[table].find(({ appointmentId }) => appointmentId === note.appointmentId);
       if ((stored?.revision ?? 0) !== note.revision - 1) return fail("conflict");
       if (stored) Object.assign(stored, row);
-      else state.notes.push(row);
+      else state[table].push(row);
       return ok(null);
     },
     ofPatient: (patientId) =>
       Promise.all(
-        state.notes
+        state[table]
           .filter((note) => requireRow(state.appointments, note.appointmentId).patientId === patientId)
           .map(open),
       ),

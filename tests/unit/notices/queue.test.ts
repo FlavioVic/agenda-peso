@@ -39,8 +39,8 @@ describe("cada mensagem só vale enquanto a consulta combina com ela", () => {
     expect(valid("confirmed", addMinutes(start, -1))).toEqual(["booked", "reminder", "rescheduled", "link"]);
   });
   it("começou: lembrete não; o link ainda, porque a chamada on-line mora nele", () => {
-    expect(valid("confirmed", start)).toEqual(["booked", "rescheduled", "link"]);
-    expect(valid("confirmed", end)).toEqual([]);
+    expect(valid("confirmed", start)).toEqual(["booked", "rescheduled", "link", "agreed"]);
+    expect(valid("confirmed", end)).toEqual(["agreed"]);
   });
   it("cancelada, até a hora em que terminaria", () => {
     expect(valid("cancelled", addMinutes(end, -1))).toEqual(["cancelled"]);
@@ -50,7 +50,11 @@ describe("cada mensagem só vale enquanto a consulta combina com ela", () => {
     expect(valid("no_show", addMinutes(end, 7 * 1440 - 1))).toEqual(["missed"]);
     expect(valid("no_show", addMinutes(end, 7 * 1440))).toEqual([]);
   });
-  it("atendida: nenhuma", () => expect(valid("completed", end)).toEqual([]));
+  it("atendida: só o que ficou combinado, por um mês", () => {
+    expect(valid("completed", addMinutes(start, -1))).toEqual([]);
+    expect(valid("completed", addMinutes(end, 30 * 1440 - 1))).toEqual(["agreed"]);
+    expect(valid("completed", addMinutes(end, 30 * 1440))).toEqual([]);
+  });
 });
 
 describe("fila de avisos", () => {

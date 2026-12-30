@@ -44,11 +44,12 @@ const GUARDED: Record<keyof GuardedGateway, true> = {
   addMeasurements: true,
   removeMeasurement: true,
   saveNote: true,
+  saveAgreement: true,
   intakePdfHref: true,
   notices: true,
   sending: true,
   prepareMessage: true,
-  sendLink: true,
+  sendNow: true,
   markNotice: true,
   recentAccess: true,
 };

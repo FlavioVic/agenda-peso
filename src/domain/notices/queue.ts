@@ -12,22 +12,33 @@ export interface OpenNotice {
 }
 
 const WEEK = 7 * 1440;
+const MONTH = 30 * 1440;
+
+interface Validity {
+  statuses: AppointmentStatus[];
+  until: "start" | "end";
+  extra?: number;
+  /** Antes da hora marcada, ainda não há o que contar. */
+  onlyAfterStart?: boolean;
+}
 
 /** Em que situação da consulta cada mensagem é verdade, e até quantos minutos depois de quê. */
-const VALID: Record<PatientNoticeKind, { status: AppointmentStatus; until: "start" | "end"; extra?: number }> = {
-  booked: { status: "confirmed", until: "end" },
-  reminder: { status: "confirmed", until: "start" },
-  rescheduled: { status: "confirmed", until: "end" },
-  link: { status: "confirmed", until: "end" },
-  cancelled: { status: "cancelled", until: "end" },
+const VALID: Record<PatientNoticeKind, Validity> = {
+  booked: { statuses: ["confirmed"], until: "end" },
+  reminder: { statuses: ["confirmed"], until: "start" },
+  rescheduled: { statuses: ["confirmed"], until: "end" },
+  link: { statuses: ["confirmed"], until: "end" },
+  cancelled: { statuses: ["cancelled"], until: "end" },
   // Uma semana é quanto o link ainda abre depois da consulta.
-  missed: { status: "no_show", until: "end", extra: WEEK },
+  missed: { statuses: ["no_show"], until: "end", extra: WEEK },
+  // Com algo combinado, o link abre por noventa dias: quem recebe no último ainda tem dois meses para ler.
+  agreed: { statuses: ["confirmed", "completed"], until: "end", extra: MONTH, onlyAfterStart: true },
 };
 
 export function makesSense(kind: PatientNoticeKind, appointment: Booked, now: Instant): boolean {
-  const { status, until, extra = 0 } = VALID[kind];
-  const limit = addMinutes(until === "start" ? startsAt(appointment) : endsAt(appointment), extra);
-  return appointment.status === status && now < limit;
+  const { statuses, until, extra = 0, onlyAfterStart = false } = VALID[kind];
+  if (!statuses.includes(appointment.status) || (onlyAfterStart && now < startsAt(appointment))) return false;
+  return now < addMinutes(until === "start" ? startsAt(appointment) : endsAt(appointment), extra);
 }
 
 /** Atrasado ou de hoje: é o que o menu conta e o que entra na vez. */
@@ -56,7 +67,7 @@ export function urgencyOf(dueAt: Instant, now: Instant): NoticeUrgency {
 export const COVERED_BY_ANY_MESSAGE = ["rescheduled", "booked", "link"] as const satisfies PatientNoticeKind[];
 
 /** Da que diz mais para a que diz menos. */
-const STRENGTH: PatientNoticeKind[] = ["cancelled", "missed", "reminder", ...COVERED_BY_ANY_MESSAGE];
+const STRENGTH: PatientNoticeKind[] = ["cancelled", "missed", "agreed", "reminder", ...COVERED_BY_ANY_MESSAGE];
 const URGENCY_ORDER: NoticeUrgency[] = ["overdue", "today", "later"];
 
 /** A fila como a tela mostra: sem o que o tempo venceu e com uma mensagem por vez para cada consulta. */

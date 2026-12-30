@@ -3,6 +3,7 @@
 import type { ScreenProps } from "@/application/contracts";
 import { Stage, type StageState } from "@/features/stage";
 import { HomeLink, Screen } from "@/features/ui";
+import { agreedView } from "./agreed-view";
 import { stageFor } from "./moment";
 import { noLinkView, overView } from "./over-view";
 import type { ScreenView } from "./screen-view";
@@ -30,7 +31,10 @@ export function AppointmentScreen({ initial }: ScreenProps<"AppointmentScreen">)
 function shown(visit: Visit, practicePhone: string | null): { id: string; view: ScreenView } {
   const { appointment, moment, steps, status } = visit;
   if (!appointment || !moment) return { id: "no-link", view: noLinkView(practicePhone) };
+  const { agreement } = appointment;
+  const canUnlock = moment.name === "coming" || agreement?.items === null;
+  if (canUnlock && steps.step === "unlock") return { id: "unlock", view: unlockView(visit, appointment) };
+  if (moment.name === "past" && agreement) return { id: "agreed", view: agreedView(visit, appointment, agreement) };
   if (moment.name !== "coming") return { id: moment.name, view: overView(appointment, moment.name, status) };
-  if (steps.step === "unlock") return { id: "unlock", view: unlockView(visit, appointment) };
   return { id: "visit", view: visitView(visit, appointment, moment) };
 }

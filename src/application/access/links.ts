@@ -3,6 +3,8 @@ import { addMinutes, instantOf } from "@/domain/scheduling/time";
 import type { Instant } from "@/domain/scheduling/types";
 
 const HOURS_AFTER_VISIT = 168;
+/** Com algo combinado, a pessoa volta para reler: até perto do retorno, que quase nunca passa disso. */
+const HOURS_WITH_AGREEMENT = 90 * 24;
 const MAX_ACTIVE_LINKS = 5;
 /** `active` a partir daqui devolve também os que já venceram. */
 const BEFORE_ANY_LINK: Instant = "1970-01-01T00:00:00.000Z";
@@ -15,16 +17,29 @@ export interface IssuedToken {
 }
 
 type Tokens = Pick<Repositories, "tokens">;
+type TokensAndAgreements = Pick<Repositories, "tokens" | "agreements">;
 type Tools = Pick<Dependencies, "tokens" | "clock">;
 type Visit = Pick<AppointmentRecord, "id" | "day" | "start" | "end">;
 
-const linkExpiry = ({ day, end }: Visit) => addMinutes(instantOf({ day, start: end }), HOURS_AFTER_VISIT * 60);
-/** Na hora da consulta as respostas fecham para o paciente, e o aparelho liberado fecha junto. */
-export const unlockExpiry = ({ day, start }: Visit) => instantOf({ day, start });
+/**
+ * Até quando cada coisa abre. Na hora da consulta as respostas fecham para o paciente, e o aparelho liberado fecha junto.
+ * Se algo ficou combinado, os dois duram mais: é o que a pessoa lê depois.
+ */
+export async function expiriesOf(
+  { agreements }: Pick<Repositories, "agreements">,
+  { id, day, start, end }: Visit,
+): Promise<Record<AccessToken["use"], Instant>> {
+  const over = instantOf({ day, start: end });
+  if ((await agreements.find(id))?.text) {
+    const until = addMinutes(over, HOURS_WITH_AGREEMENT * 60);
+    return { link: until, unlock: until };
+  }
+  return { link: addMinutes(over, HOURS_AFTER_VISIT * 60), unlock: instantOf({ day, start }) };
+}
 
 /** Soma um link aos que já existem. O lembrete não pode derrubar quem está respondendo. */
 export async function issueLink(
-  { tokens }: Tokens,
+  { tokens, agreements }: TokensAndAgreements,
   deps: Tools,
   appointment: Visit,
   createdBy: AccessToken["createdBy"],
@@ -36,7 +51,7 @@ export async function issueLink(
   const excess = byAge.slice(0, Math.max(0, links.length - MAX_ACTIVE_LINKS + 1));
   await tokens.revoke(hashesOf(excess), now);
 
-  const issued = await createToken(deps, linkExpiry(appointment));
+  const issued = await createToken(deps, (await expiriesOf({ agreements }, appointment)).link);
   await tokens.add({
     hash: issued.hash,
     appointmentId: appointment.id,
@@ -59,15 +74,20 @@ export async function revokeLinks({ tokens }: Tokens, { clock }: Tools, appointm
   await tokens.revoke(hashesOf(await tokens.active(appointmentId, now)), now);
 }
 
-/** A consulta mudou de hora: o que ainda vale continua valendo, com o prazo novo. O que venceu não volta. */
-export async function moveLinks({ tokens }: Tokens, { clock }: Tools, appointment: Visit): Promise<void> {
+/** A consulta mudou de hora, ou ganhou um combinado: o que ainda vale fica com o prazo novo. O que venceu não volta. */
+export async function adjustLinks(
+  { tokens, agreements }: TokensAndAgreements,
+  { clock }: Tools,
+  appointment: Visit,
+): Promise<void> {
   const now = clock.now();
   // `setExpiry` alcança tudo o que não foi cancelado. Sem cancelar antes os vencidos, um link perdido num celular
   // vendido voltaria a abrir no dia em que a consulta fosse remarcada.
   const notRevoked = await tokens.active(appointment.id, BEFORE_ANY_LINK);
   await tokens.revoke(hashesOf(notRevoked.filter(({ expiresAt }) => expiresAt <= now)), now);
-  await tokens.setExpiry(appointment.id, "link", linkExpiry(appointment));
-  await tokens.setExpiry(appointment.id, "unlock", unlockExpiry(appointment));
+  const { link, unlock } = await expiriesOf({ agreements }, appointment);
+  await tokens.setExpiry(appointment.id, "link", link);
+  await tokens.setExpiry(appointment.id, "unlock", unlock);
 }
 
 /** Nulo quando não há token, ou quando ele está errado, vencido, cancelado ou é de outro uso. Não diz qual. */

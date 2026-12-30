@@ -16,6 +16,7 @@ export const appointment: PatientAppointment = {
   canChange: true,
   changeUntil: "2026-12-29T14:00:00.000Z",
   cancelledByPractice: false,
+  agreement: null,
   intake: "not_started",
 };
 

@@ -30,7 +30,9 @@ async function fill(repositories: Repositories) {
   await repositories.tokens.add(access);
   await repositories.sessions.add(session);
   await repositories.notices.enqueue([queued]);
-  await repositories.notes.save({ appointmentId, text: "nota", revision: 1, savedAt: at("09:00") });
+  const text = { appointmentId, text: "nota", revision: 1, savedAt: at("09:00") };
+  await repositories.notes.save(text);
+  await repositories.agreements.save(text);
   await repositories.measurements.add(
     [{ id: measurementId, patientId, measureId: "weight", day: DAY, value: 71.4, method: "balança" }],
     randomUUID(),
@@ -93,6 +95,8 @@ test("com os ids do outro consultório na mão, nada aparece", async () => {
     measurements: await my.measurements.ofPatient(patientId),
     note: await my.notes.find(appointmentId),
     notes: await my.notes.ofPatient(patientId),
+    agreement: await my.agreements.find(appointmentId),
+    agreements: await my.agreements.ofPatient(patientId),
     intakes: await my.intakes.ofAppointment(appointmentId),
     patientIntakes: await my.intakes.ofPatient(patientId),
     corrected: await my.intakes.correctedSince("2000-01-01T00:00:00.000Z"),
@@ -149,6 +153,7 @@ test("e nada do outro muda", async () => {
     expect(await my.account.useRecoveryCode(ids.code, at("09:00"))).toBe(false);
     const note = { appointmentId, text: "por cima", revision: 2, savedAt: at("10:00") };
     expect((await my.notes.save(note)).ok).toBe(false);
+    expect((await my.agreements.save(note)).ok).toBe(false);
   });
   await expect(
     mine.unitOfWork.run(({ appointments }) => appointments.setStatus(appointmentId, "cancelled", change("09:00"))),

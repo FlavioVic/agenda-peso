@@ -23,6 +23,7 @@ erDiagram
   intake_versions ||--o| intake_summaries : "resumo da IA (cifrado)"
   appointments ||--o| intake_drafts : "rascunho (cifrado)"
   appointments ||--o| notes : "anotação (cifrado)"
+  appointments ||--o| agreements : "combinados (cifrado)"
   appointments ||--o{ outbox : avisa
 ```
 

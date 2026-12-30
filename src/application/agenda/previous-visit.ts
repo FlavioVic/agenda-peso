@@ -1,10 +1,16 @@
 import type { PreviousVisit } from "@/application/contracts";
 import type { AppointmentRecord, Repositories } from "@/application/ports";
+import { agreementItems } from "@/domain/patient/agreement";
 import { compareSlots } from "@/domain/scheduling/time";
 
 /** A última consulta feita antes desta, com o que ficou escrito nela. */
 export async function findPrevious(
-  { appointments, notes, measurements }: Pick<Repositories, "appointments" | "notes" | "measurements">,
+  {
+    appointments,
+    notes,
+    agreements,
+    measurements,
+  }: Pick<Repositories, "appointments" | "notes" | "agreements" | "measurements">,
   visit: AppointmentRecord,
 ): Promise<PreviousVisit | null> {
   const visits = await appointments.ofPatient(visit.patient.id);
@@ -23,6 +29,7 @@ export async function findPrevious(
     appointmentId: previous.id,
     day: previous.day,
     note: note?.text || null,
+    agreement: agreementItems((await agreements.find(previous.id))?.text ?? ""),
     measures: [...latest].map(([measureId, value]) => ({ measureId, value })),
   };
 }

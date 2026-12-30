@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { PatientListItem } from "@/application/contracts";
-import { findPatients, matchPieces } from "@/features/staff/patients/find-patients";
+import { findPatients, isWithoutReturn, matchPieces } from "@/features/staff/patients/find-patients";
 
 const person = (name: string, rest: Partial<PatientListItem> = {}): PatientListItem => ({
   id: name,
@@ -34,6 +34,12 @@ describe("a ordem da lista", () => {
       "Zilda",
     ]);
   });
+});
+
+test("sem retorno é quem já veio e não tem consulta marcada", () => {
+  expect(isWithoutReturn(person("Veio", { lastVisit: "2026-05-04" }))).toBe(true);
+  expect(isWithoutReturn(person("Volta", { lastVisit: "2026-05-04", next: next("2027-01-14") }))).toBe(false);
+  expect(isWithoutReturn(person("Nunca veio"))).toBe(false);
 });
 
 describe("a busca", () => {

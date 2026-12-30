@@ -1,0 +1,43 @@
+.agreement {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.title {
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+
+/* A mesma pauta da folha: um combinado por linha. */
+.items li {
+  padding-block: var(--space-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--hairline) 55%, transparent);
+  overflow-wrap: anywhere;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-5);
+}
+
+.form {
+  --text-answer: 1.25rem;
+  padding-block: var(--space-3) var(--space-1);
+}
+
+.soft,
+.problem {
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.problem {
+  color: var(--alert);
+}
+
+.soft:empty {
+  display: none;
+}

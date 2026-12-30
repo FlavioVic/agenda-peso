@@ -122,14 +122,19 @@ export const measurements = pgTable(
   ],
 );
 
-export const notes = pgTable(
-  "notes",
-  {
-    appointmentId: uuid("appointment_id").primaryKey(),
-    professionalId: professionalId(),
-    revision: integer().notNull(),
-    savedAt: instant("saved_at").notNull(),
-    ...sealedColumns(),
-  },
-  (table) => [ofAppointment("notes_appointment", table)],
-);
+/** Um texto do nutricionista por consulta. */
+const writtenColumns = () => ({
+  appointmentId: uuid("appointment_id").primaryKey(),
+  professionalId: professionalId(),
+  revision: integer().notNull(),
+  savedAt: instant("saved_at").notNull(),
+  ...sealedColumns(),
+});
+
+/** Só ele lê. */
+export const notes = pgTable("notes", writtenColumns(), (table) => [ofAppointment("notes_appointment", table)]);
+
+/** O que ficou combinado. O paciente lê pelo link, com os 4 números: por isso não mora junto da anotação. */
+export const agreements = pgTable("agreements", writtenColumns(), (table) => [
+  ofAppointment("agreements_appointment", table),
+]);

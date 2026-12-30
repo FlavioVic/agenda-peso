@@ -11,6 +11,7 @@ const SECRETS = {
   summary: "dorme mal e pula o café da manhã",
   draft: "tomo losartana escondido da minha mãe",
   note: "relatou tontura ao levantar da cama",
+  agreement: "trocar o vinho por água com gás",
   measure: "71.4375",
   method: "adipômetro de sete dobras",
   totp: "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP",
@@ -30,6 +31,12 @@ test("quem leva uma cópia do banco não lê resposta, rascunho, anotação, med
     const draft = { appointmentId, answers: { message: SECRETS.draft }, screenId: "message" as const };
     await repositories.drafts.save({ ...draft, revision: 1, savedAt: at("09:00") });
     await repositories.notes.save({ appointmentId, text: SECRETS.note, revision: 1, savedAt: at("09:00") });
+    await repositories.agreements.save({
+      appointmentId,
+      text: SECRETS.agreement,
+      revision: 1,
+      savedAt: at("09:00"),
+    });
     const figure = { value: Number(SECRETS.measure), method: SECRETS.method };
     await repositories.measurements.add([{ id: uuid(), patientId, measureId: "fat", day: DAY, ...figure }], uuid());
     await repositories.account.update({ totpSecret: SECRETS.totp, pendingTotpSecret: SECRETS.pendingTotp });

@@ -1,6 +1,7 @@
-import { ANA, anaBooked, NEXT_WEEK } from "../support/people";
+import { at } from "../support/moment";
+import { ANA, anaBooked, booked, BRUNO, NEXT_WEEK, TUESDAY } from "../support/people";
 import { reads } from "../support/reading";
-import { signsIn } from "../support/staff-steps";
+import { opensVisitOf, signsIn } from "../support/staff-steps";
 import { expect, test } from "../support/test";
 
 test("acha a ficha pelo nome, anota três medidas de uma vez e apaga a que errou", async ({ page, clinic }) => {
@@ -24,6 +25,21 @@ test("acha a ficha pelo nome, anota três medidas de uma vez e apaga a que errou
   await page.reload();
   await expect(page.getByRole("region", { name: "Medidas" })).toContainText("80,0 cm");
   await expect(page.getByRole("region", { name: "Medidas" })).not.toContainText("68,4");
+});
+
+test("separa quem já veio e ficou sem retorno", async ({ page, clinic, travelTo }) => {
+  await anaBooked(clinic, TUESDAY);
+  await booked(clinic, BRUNO, NEXT_WEEK);
+  await travelTo(at("2030-09-03", "11h20"));
+  await signsIn(page);
+  await opensVisitOf(page, ANA.name);
+  await page.getByRole("button", { name: "Veio" }).click();
+  await page.getByRole("link", { name: "Pacientes" }).click();
+  await page.getByRole("radio", { name: "Sem retorno marcado, 1" }).check();
+  await expect(page.getByRole("link", { name: ANA.name })).toBeVisible();
+  await expect(page.getByRole("link", { name: BRUNO.name })).toHaveCount(0);
+  await page.getByRole("radio", { name: "Todos" }).check();
+  await expect(page.getByRole("link", { name: BRUNO.name })).toBeVisible();
 });
 
 test("quem não tem consulta marca o retorno a partir da ficha, em três toques", async ({ page, clinic }) => {

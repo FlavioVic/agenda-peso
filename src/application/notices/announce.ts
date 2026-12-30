@@ -2,6 +2,7 @@ import type { AppointmentRecord, Dependencies, Repositories } from "@/applicatio
 import type { Actor } from "@/domain/audit";
 import { planNotices } from "@/domain/notices/plan";
 import { type AgendaFact, type NoticeKind, PATIENT_NOTICE_KINDS } from "@/domain/notices/types";
+import { canAgree } from "@/domain/patient/agreement";
 import { slotAt } from "@/domain/scheduling/time";
 import type { Slot } from "@/domain/scheduling/types";
 
@@ -38,7 +39,9 @@ export async function announce(
   });
   // O e-mail anterior só cai se outro o substitui: "amanhã ficou livre" continua verdade depois de outra mudança.
   const replaced = planned.filter(({ kind }) => kind === "near_change").map(({ kind }) => kind);
-  await notices.dismissOpen(appointment.id, [...PATIENT_NOTICE_KINDS, ...replaced], now);
+  // "Veio" não desmente o que ficou combinado: a mensagem que espera a manhã seguinte continua na fila.
+  const untrue = PATIENT_NOTICE_KINDS.filter((kind) => kind !== "agreed" || !canAgree(appointment, now));
+  await notices.dismissOpen(appointment.id, [...untrue, ...replaced], now);
   await notices.enqueue(
     planned.map(({ kind, dueAt }) => ({
       id: ids.next(),

@@ -60,6 +60,7 @@ async function leftovers({ professionalId }: Practice) {
     "intake_drafts",
     "consents",
     "notes",
+    "agreements",
     "measurements",
     "access_tokens",
     "outbox",
@@ -104,16 +105,18 @@ test("quem nunca foi atendido é apagado inteiro, a hora fica livre e a trilha g
 });
 
 describe("prontuário com menos de 20 anos", () => {
-  test.each(["consulta atendida", "anotação", "medida"])(
+  test.each(["consulta atendida", "anotação", "combinado", "medida"])(
     "%s: recusa, não apaga nada e registra a recusa",
     async (record) => {
       const practice = await database.createPractice();
       const visit = await bookWithEverything(practice, -19 * YEAR);
-      await practice.unitOfWork.run(async ({ appointments, notes, measurements }) => {
+      await practice.unitOfWork.run(async ({ appointments, notes, agreements, measurements }) => {
         const status = record === "consulta atendida" ? "completed" : "no_show";
         await appointments.setStatus(visit.id, status, by);
         const savedAt = new Date(NOW - 19 * YEAR * DAY).toISOString();
-        if (record === "anotação") await notes.save({ appointmentId: visit.id, text: "x", revision: 1, savedAt });
+        const written = { appointmentId: visit.id, text: "x", revision: 1, savedAt };
+        if (record === "anotação") await notes.save(written);
+        if (record === "combinado") await agreements.save(written);
         const measure = { id: uuid(), patientId: visit.patientId, measureId: "weight", value: 70, method: null };
         if (record === "medida") await measurements.add([{ ...measure, day: visit.day }], uuid());
       });

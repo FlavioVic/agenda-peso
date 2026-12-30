@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { findLink, grantUnlock, issueLink, isUnlocked, moveLinks } from "@/application/access";
+import { findLink, grantUnlock, issueLink, isUnlocked, adjustLinks } from "@/application/access";
 import type { Repositories } from "@/application/ports";
 import { instantOf } from "@/domain/scheduling/time";
 import { tokenService } from "@/infrastructure/security/token-service";
@@ -22,7 +22,7 @@ it("remarcar estica o link que vale e não ressuscita o vencido (S07)", async ()
   const lost = await unitOfWork.run((repositories) => openLink(repositories));
   clock.set(instantOf({ day: "2027-06-01", start: 0 }));
   const renewed = await unitOfWork.run((repositories) => openLink(repositories, june10));
-  await unitOfWork.run((repositories) => moveLinks(repositories, deps, june11!));
+  await unitOfWork.run((repositories) => adjustLinks(repositories, deps, june11!));
 
   clock.set(instantOf({ day: june11!.day, start: visit.start - 1 }));
   const works = ({ link, unlock }: typeof lost) =>

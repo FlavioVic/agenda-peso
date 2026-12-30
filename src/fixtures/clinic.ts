@@ -25,6 +25,7 @@ export interface FixtureVisit {
   intakes: Omit<IntakeVersion, "consentVersion">[];
   draft: Draft | null;
   note: { text: string; savedAt: Instant } | null;
+  agreement: { text: string; savedAt: Instant } | null;
   leftBehind: VisitPlan["leftBehind"] | null;
 }
 
@@ -106,6 +107,10 @@ function createVisits(now: Instant, planner: Planner): PlannedVisit[] {
       })),
       draft: draft ? { appointmentId: id, ...draft, revision: 1, savedAt: addMinutes(booked.at, 9) } : null,
       note: plan?.note && isOver ? { text: plan.note, savedAt: addMinutes(endsAt(withEnd(final)), 4) } : null,
+      agreement:
+        plan?.agreed && isOver
+          ? { text: plan.agreed.join("\n"), savedAt: addMinutes(endsAt(withEnd(final)), -3) }
+          : null,
       leftBehind: plan?.leftBehind ?? null,
     };
   };

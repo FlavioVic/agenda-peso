@@ -94,6 +94,20 @@ describe("o que acabou", () => {
     expect(page).not.toMatch(/falt[ao]/i);
   });
 
+  test("com algo combinado: diz que existe, e só mostra a quem digitou os 4 números", () => {
+    // Acabou antes da hora, e ninguém tocou em "Veio": o que ficou combinado já vale.
+    const during = "2026-12-30T14:30:00.000Z";
+    const closed = visit({ agreement: { items: null } }, during);
+    expect(closed).toContain("O que vocês combinaram");
+    expect(closed).toContain("Na consulta de quarta, 30 de dezembro.");
+    expect(closed).toContain("Ver os combinados");
+    const items = ["Feijão todo dia no almoço", "Lanche das 16h na mochila"];
+    const opened = visit({ status: "completed", agreement: { items } }, during);
+    for (const item of items) expect(opened).toContain(`<li>${item}</li>`);
+    expect(opened).not.toContain("Ver os combinados");
+    expect(opened).toMatch(/href="\/marcar"[^>]*>[\s\S]*Marcar outra/);
+  });
+
   test("cancelada por ela marca outra; pelo consultório, escolhe outra hora para a mesma", () => {
     expect(visit({ status: "cancelled" })).toMatch(/href="\/marcar"[^>]*>[\s\S]*Marcar outra/);
     const page = visit({ status: "cancelled", cancelledByPractice: true });

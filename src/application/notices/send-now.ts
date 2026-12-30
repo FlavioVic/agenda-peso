@@ -2,24 +2,25 @@ import type { StaffGateway } from "@/application/contracts";
 import type { Dependencies } from "@/application/ports";
 import { findVisitToChange } from "@/application/shared/find";
 import { makesSense } from "@/domain/notices/queue";
+import { ASKED_KINDS } from "@/domain/notices/types";
 import { fail, ok } from "@/domain/result";
 
-/** Põe o link na fila do envio automático. Pedir de novo enquanto ele espera não cria outro. */
-export const sendLink =
-  ({ unitOfWork, clock, ids }: Pick<Dependencies, "unitOfWork" | "clock" | "ids">): StaffGateway["sendLink"] =>
-  (appointmentId) =>
+/** Põe na fila do envio automático a mensagem que alguém pediu. Pedir de novo enquanto ela espera não cria outra. */
+export const sendNow =
+  ({ unitOfWork, clock, ids }: Pick<Dependencies, "unitOfWork" | "clock" | "ids">): StaffGateway["sendNow"] =>
+  (appointmentId, kind) =>
     unitOfWork.changeAgenda(async (repositories) => {
       const now = clock.now();
       const appointment = await findVisitToChange(repositories, appointmentId);
       if (!appointment) return fail("not_found");
-      if (!makesSense("link", appointment, now)) return fail("stale");
+      if (!ASKED_KINDS.includes(kind) || !makesSense(kind, appointment, now)) return fail("stale");
       const { notices } = repositories;
-      const waiting = await notices.findOpen(appointmentId, "link");
+      const waiting = await notices.findOpen(appointmentId, kind);
       // Alguém tinha aberto no WhatsApp e desistiu: agora vai sozinha.
       if (waiting) await notices.setStatus(waiting.id, "pending", now);
       else {
         const id = ids.next();
-        await notices.enqueue([{ id, key: `asked:${id}`, kind: "link", appointmentId, dueAt: now }]);
+        await notices.enqueue([{ id, key: `asked:${id}`, kind, appointmentId, dueAt: now }]);
       }
       return ok(undefined);
     });

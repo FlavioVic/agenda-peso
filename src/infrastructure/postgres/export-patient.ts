@@ -49,6 +49,7 @@ export async function exportPatient(db: Database, tools: Tools, patientId: strin
         summaries: summaries.filter((summary) => summary !== null),
         draft: await repositories.drafts.find(visit.id),
         note: await repositories.notes.find(visit.id),
+        agreement: await repositories.agreements.find(visit.id),
       });
     }
     return { patient, visits, measurements: await repositories.measurements.ofPatient(patientId) };
@@ -60,7 +61,7 @@ export async function exportPatient(db: Database, tools: Tools, patientId: strin
   const data = {
     exportedAt: now,
     patient,
-    appointments: visits.map(({ visit, intakes, summaries, note }) => ({ ...visit, intakes, summaries, note })),
+    appointments: visits.map(({ visit, draft: _, ...written }) => ({ ...visit, ...written })),
     measurements,
     ...metadata,
   };

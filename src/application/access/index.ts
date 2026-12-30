@@ -15,7 +15,7 @@ export {
   requireConnector,
 } from "./connector";
 export { type AccessGateway, type GuardedGateway, guardStaff } from "./guard";
-export { findLink, issueLink, moveLinks, revokeLinks } from "./links";
+export { findLink, issueLink, adjustLinks, revokeLinks } from "./links";
 export { isAcceptablePassword } from "./password-rules";
 export { type AccessDependencies, AccessDenied, type AccessPolicy, requireStaff } from "./sessions";
 export { answersLocked, carryUnlock, checkLastDigits, grantUnlock, isUnlocked } from "./unlock";

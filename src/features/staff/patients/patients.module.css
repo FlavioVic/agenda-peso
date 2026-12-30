@@ -65,6 +65,11 @@
   line-height: 1.4;
 }
 
+.shown {
+  padding-top: var(--space-2);
+  font-size: var(--text-small);
+}
+
 .nobody {
   max-width: 36rem;
   padding-block: var(--space-5);

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { messageActions, messageErrors, notices as words } from "@/content/notices";
 import { system } from "@/content/system";
+import { ASKED_KINDS } from "@/domain/notices/types";
 import { useGateway } from "@/features/shell";
 import { Button } from "@/features/ui";
 import type { SendMessageProps } from "./send-message";
@@ -10,8 +11,8 @@ import styles from "./send-message.module.css";
 import { useAction } from "./use-action";
 
 /**
- * O mesmo lugar da ação, quando ninguém precisa mandar nada. O que nasce de um fato da agenda já vai: só se conta. O link
- * vai porque alguém pediu, então continua sendo um botão.
+ * O mesmo lugar da ação, quando ninguém precisa mandar nada. O que nasce de um fato da agenda já vai: só se conta. O que
+ * só vai porque alguém pediu continua sendo um botão.
  */
 export function AutomaticMessage({
   appointmentId,
@@ -27,7 +28,7 @@ export function AutomaticMessage({
   const { run, isWorking, problem, setProblem } = useAction();
   const [isDone, setDone] = useState(false);
   const answer = useRef<HTMLParagraphElement>(null);
-  const isAsked = kind === "link";
+  const asked = ASKED_KINDS.find((each) => each === kind);
 
   useEffect(() => {
     if (isDone) answer.current?.focus({ preventScroll: true });
@@ -36,7 +37,7 @@ export function AutomaticMessage({
   const send = async () => {
     const result = await run(async () => {
       if ((await before?.()) === false) return undefined;
-      return isAsked ? gateway.sendLink(appointmentId) : { ok: true as const };
+      return asked ? gateway.sendNow(appointmentId, asked) : { ok: true as const };
     });
     if (!result) return;
     if (!result.ok) return setProblem(messageErrors[result.error]);
@@ -44,7 +45,7 @@ export function AutomaticMessage({
     onSent?.();
   };
 
-  if (isDone || (!isAsked && !before)) {
+  if (isDone || (!asked && !before)) {
     return (
       <p ref={answer} tabIndex={-1} role="status" className={styles.sent}>
         {words.automatic.goes[kind]}

@@ -31,7 +31,8 @@ export type Moment = Coming | { name: "past" | "cancelled" | "cancelled_by_pract
 export function momentOf(appointment: PatientAppointment, now: Instant): Moment {
   const { status, mode, day, changeUntil, cancelledByPractice } = appointment;
   if (status === "cancelled") return { name: cancelledByPractice ? "cancelled_by_practice" : "cancelled" };
-  if (status !== "confirmed" || now >= endsAt(appointment)) return { name: "past" };
+  // Com algo já combinado, a consulta acabou, mesmo que a hora dela ainda não.
+  if (status !== "confirmed" || appointment.agreement || now >= endsAt(appointment)) return { name: "past" };
 
   const minutes = Math.ceil(minutesBetween(now, startsAt(appointment)));
   const hasStarted = minutes <= 0;

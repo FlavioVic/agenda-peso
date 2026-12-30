@@ -53,6 +53,7 @@ const samples: Record<string, unknown[][]> = {
   "agenda.agenda.reschedule.submit": slot,
   "agenda.agenda.reschedule.to": slot,
   "agenda.agenda.reschedule.title": [[patient]],
+  "appointment.appointment.agreed.from": [[day]],
   "appointment.appointment.answers.sent": name,
   "appointment.appointment.answers.startHint": [[1], [11]],
   "appointment.appointment.call.soon": [[15]],
@@ -124,6 +125,7 @@ const samples: Record<string, unknown[][]> = {
   "patients.patient.samePhone": [["Lívia"]],
   "patients.patients.amount": amounts,
   "patients.patients.lastVisit": [[day]],
+  "patients.patients.withoutReturn": amounts,
   "patients.patients.next": slot,
   "patients.patients.notFound": [["Helena"]],
   "pdf.pdf.change": report,
@@ -159,6 +161,7 @@ const samples: Record<string, unknown[][]> = {
   "visit.visit.followUp.after": [[15]],
   "visit.visit.followUp.done": slot,
   "visit.visit.followUp.submit": slot,
+  "visit.visit.agreement.left": [[40], [1], [-1], [-12]],
   "visit.visit.note.savedAt": [[545]],
   "visit.visit.previous.heading": [[day]],
   "visit.visit.report.guardian": [[patient]],
@@ -167,7 +170,7 @@ const samples: Record<string, unknown[][]> = {
   "visit.visit.report.unanswered": labels,
   "visit.visit.when": slot,
 };
-for (const kind of ["booked", "reminder", "rescheduled", "cancelled", "link", "missed"])
+for (const kind of ["booked", "reminder", "rescheduled", "cancelled", "link", "missed", "agreed"])
   samples[`notices.patientMessages.${kind}`] = visits;
 
 export interface Phrase {

@@ -7,7 +7,7 @@ import { createConsentRepository } from "./consents";
 import { createDraftRepository } from "./drafts";
 import { createIntakeRepository } from "./intakes";
 import { createMeasurementRepository } from "./measurements";
-import { createNoteRepository } from "./notes";
+import { createAgreementRepository, createNoteRepository } from "./notes";
 import { createNoticeRepository } from "./notices";
 import { createPatientRepository } from "./patients";
 import type { Scope } from "./scope";
@@ -22,6 +22,7 @@ export const createRepositories = (scope: Scope): Repositories => ({
   patients: createPatientRepository(scope),
   measurements: createMeasurementRepository(scope),
   notes: createNoteRepository(scope),
+  agreements: createAgreementRepository(scope),
   intakes: createIntakeRepository(scope),
   drafts: createDraftRepository(scope),
   consents: createConsentRepository(scope),

@@ -48,6 +48,16 @@ function DayLine({ item: { day, visit, measures } }: { item: PastDay }) {
         {didNotHappen && <span className={styles.status}>{statusNames[status]}</span>}
       </div>
       {visit?.note && <p className={styles.note}>{visit.note}</p>}
+      {visit && visit.agreement.length > 0 && (
+        <div className={styles.small}>
+          <p>{words.history.agreed}</p>
+          <ul className={styles.agreed}>
+            {visit.agreement.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
       {measures.length > 0 && (
         <p className={styles.small}>
           {capitalize(measures.map((each) => `${lowerFirst(each.label)} ${measureText(each.value, each)}`).join(", "))}

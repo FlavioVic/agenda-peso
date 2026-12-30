@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { Draft, IntakeVersion, Measurement } from "@/application/ports";
+import type { Draft, IntakeVersion, Measurement, NoteRepository } from "@/application/ports";
 import { appointment, at, book, change, DAY, digest, NEXT_DAY, type OpenPractice, patient, uuid } from "./samples";
 
 const answers = { goals: ["energy", "food_peace"], otherGoal: "Montar marmita à noite, sem “dieta”" };
@@ -178,9 +178,11 @@ export function describeRecords(open: OpenPractice) {
   });
 
   describe("prontuário", () => {
-    test("anotação só grava por cima da revisão anterior", async () => {
-      const { run } = await open();
-      const { id, patientId } = await run((repositories) => book(repositories));
+    test.each(["notes", "agreements"] as const)("%s só grava por cima da revisão anterior", async (place) => {
+      const { run: runAll } = await open();
+      const { id, patientId } = await runAll((repositories) => book(repositories));
+      const run = <T>(work: (each: { notes: NoteRepository }) => Promise<T>) =>
+        runAll((repositories) => work({ notes: repositories[place] }));
       const note = (revision: number, text: string) => ({ appointmentId: id, text, revision, savedAt: at("09:00") });
       expect((await run(({ notes }) => notes.save(note(1, "Dorme mal")))).ok).toBe(true);
       expect(await run(({ notes }) => notes.save(note(1, "Outra")))).toMatchObject({ ok: false, error: "conflict" });
@@ -188,6 +190,9 @@ export function describeRecords(open: OpenPractice) {
       expect(await run(({ notes }) => notes.find(id))).toEqual(note(2, ""));
       expect(await run(({ notes }) => notes.ofPatient(patientId))).toEqual([note(2, "")]);
       expect(await run(({ notes }) => notes.find(uuid()))).toBeNull();
+      // Uma lista não enxerga a outra.
+      const other = place === "notes" ? "agreements" : "notes";
+      expect(await runAll((repositories) => repositories[other].find(id))).toBeNull();
     });
 
     test("a mesma tentativa de medidas troca as linhas dela, e não as das outras", async () => {

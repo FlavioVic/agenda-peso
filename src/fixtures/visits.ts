@@ -11,6 +11,8 @@ export interface VisitPlan {
   /** Sem isto, a que já passou foi atendida e a que vem está confirmada. */
   outcome?: "no_show" | "unresolved" | "cancelled_by_patient" | "cancelled_by_practice";
   note?: string;
+  /** O que ficou combinado, um por linha. */
+  agreed?: string[];
   measured?: { values: Record<string, number>; method: string };
   /** O paciente mexeu há pouco. Em `rescheduled`, `from` é o dia em que ela estava. */
   news?: { change: "booked" } | { change: "rescheduled"; from: number };
@@ -28,8 +30,8 @@ interface History {
   who: PersonId;
   at: Minutes;
   method: string;
-  /** Da primeira consulta para a mais nova: dia, medidas e, em algumas, a anotação. */
-  visits: [workday: number, values: Record<string, number>, note?: string][];
+  /** Da primeira consulta para a mais nova: dia, medidas e, em algumas, a anotação e o que ficou combinado. */
+  visits: [workday: number, values: Record<string, number>, note?: string, agreed?: string[]][];
 }
 
 const HISTORIES: History[] = [
@@ -56,7 +58,8 @@ const HISTORIES: History[] = [
       [
         -13,
         { weight: 88.9, waist: 102.5 },
-        "Nenhum tremor desde o último retorno. Combinamos feijão todo dia no almoço e lanche das 16h na mochila. Trazer o exame novo.",
+        "Nenhum tremor desde o último retorno. Anda mais animado: voltou a jogar dominó na praça.",
+        ["Feijão todo dia no almoço", "Lanche das 16h na mochila", "Trazer o exame novo"],
       ],
     ],
   },
@@ -94,6 +97,7 @@ const HISTORIES: History[] = [
         -9,
         { weight: 53.9, calf: 31.6 },
         "Jantou todos os dias da semana. Faz a sopa no domingo e congela em potes pequenos.",
+        ["Jantar com calma, à mesa", "Um ovo ou um pedaço de frango na sopa"],
       ],
     ],
   },
@@ -171,6 +175,7 @@ const PAST: VisitPlan[] = [
     at: hour(14),
     kind: "first",
     note: "Exame de vitamina D baixa. Quer ideias de café da manhã sem pão.",
+    agreed: ["Tapioca ou cuscuz com ovo de manhã", "Dez minutos de sol antes do almoço"],
   },
   {
     who: "marlene",
@@ -192,7 +197,8 @@ const PAST: VisitPlan[] = [
     at: hour(17),
     kind: "first",
     mode: "online",
-    note: "Não cozinha. Combinamos três marmitas de domingo: arroz, frango e legumes de forno.",
+    note: "Não cozinha e pede comida quase toda noite. Tem forno e nunca usou.",
+    agreed: ["Três marmitas no domingo", "Arroz, frango e legumes de forno"],
   },
   { who: "edson", workday: -5, at: hour(15), kind: "return", outcome: "cancelled_by_patient" },
   {
@@ -209,6 +215,7 @@ const PAST: VisitPlan[] = [
     at: hour(10, 30),
     kind: "first",
     note: "Trouxe o exame impresso: LDL 148. Almoça por quilo e gosta. Trabalhamos a ordem do prato, sem tirar nada.",
+    agreed: ["Começar o prato pela salada", "Peixe duas vezes na semana"],
   },
   { who: "vera", workday: -1, at: hour(14), kind: "first", outcome: "unresolved" },
   { who: "samuel", workday: -1, at: hour(16, 30), kind: "return", outcome: "unresolved" },
@@ -248,13 +255,14 @@ const UPCOMING: VisitPlan[] = [
 ];
 
 const followUps = ({ who, at, method, visits }: History): VisitPlan[] =>
-  visits.map(([workday, values, note], index) => ({
+  visits.map(([workday, values, note, agreed], index) => ({
     who,
     workday,
     at,
     kind: index === 0 ? "first" : "return",
     measured: { values, method },
     ...(note === undefined ? {} : { note }),
+    ...(agreed === undefined ? {} : { agreed }),
   }));
 
 /** Em ordem de dia, porque o retorno é marcado no fim da consulta anterior. */

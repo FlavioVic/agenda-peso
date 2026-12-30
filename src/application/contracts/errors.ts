@@ -27,8 +27,10 @@ export const STAFF_ERRORS = {
   addMeasurements: ["invalid", "not_found"],
   removeMeasurement: ["not_found"],
   saveNote: ["conflict"],
+  /** `stale`: a consulta ainda não começou, ou marcaram que a pessoa faltou. */
+  saveAgreement: ["conflict", "stale"],
   prepareMessage: ["not_found", "stale"],
-  sendLink: ["not_found", "stale"],
+  sendNow: ["not_found", "stale"],
   beginTotp: ["wrong", "locked"],
   confirmTotp: ["wrong", "locked"],
   disableTotp: ["wrong", "locked"],

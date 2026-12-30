@@ -42,6 +42,9 @@ export const automaticMessages: Record<
   missed: {
     body: "Oi, {{nome}}. Aqui é o consultório de {{profissional}}. A consulta de {{quando}}, não deu certo.\n\nPara escolher outro horário: {{link}}\n\nMensagem automática.",
   },
+  agreed: {
+    body: "Oi, {{nome}}. Aqui é o consultório de {{profissional}}. O que ficou combinado na consulta de {{quando}}, está no seu link: {{link}}\n\nMensagem automática.",
+  },
 };
 
 /** O que volta a quem respondeu. */
@@ -84,6 +87,12 @@ export const patientMessages: Record<PatientNoticeKind, (visit: VisitMessage) =>
       `Nossa consulta de ${longDay(visit.day)}, não deu certo. Quer outro horário?`,
       `Pode me responder aqui ou marcar pelo link:\n${visit.link}`,
     ),
+  agreed: (visit) =>
+    message(
+      visit,
+      `Anotei o que combinamos na consulta de ${longDay(visit.day)}.`,
+      `Para ver, abra o link e digite os 4 últimos números do seu WhatsApp:\n${visit.link}`,
+    ),
 };
 
 const nearChanges = {
@@ -116,6 +125,7 @@ export const messageActions: Record<PatientNoticeKind, string> = {
   cancelled: "Avisar que cancelou",
   link: "Mandar o link",
   missed: "Oferecer outro horário",
+  agreed: "Mandar os combinados",
 };
 
 export const messageErrors = {
@@ -136,6 +146,7 @@ export const notices = {
     cancelled: "Contar que foi cancelada",
     link: "Mandar o link",
     missed: "Oferecer outro horário",
+    agreed: "Mandar os combinados",
   } satisfies Record<PatientNoticeKind, string>,
   visit: (slot: Slot) => capitalize(longSlot(slot)),
   sendOn: (day: Day, today: Day) => `Mandar ${nearDay(day, today)}`,
@@ -167,6 +178,7 @@ export const notices = {
       cancelled: "O aviso vai sozinho.",
       link: "O link vai sozinho.",
       missed: "Amanhã a pessoa recebe o link para remarcar.",
+      agreed: "Os combinados vão sozinhos.",
     } satisfies Record<PatientNoticeKind, string>,
     /** Já tentou e o WhatsApp não aceitou. */
     stuck: "Esta não saiu sozinha. Se tiver pressa, mande por aqui.",
@@ -181,6 +193,7 @@ export const notices = {
       cancelled: "Cancelamento",
       link: "Link da consulta",
       missed: "Convite para remarcar",
+      agreed: "Combinados",
     } satisfies Record<PatientNoticeKind, string>,
   },
   due: (amount: number) => `${count(amount, "aviso", "avisos")} para mandar`,

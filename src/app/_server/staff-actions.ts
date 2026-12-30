@@ -100,6 +100,10 @@ export async function saveNote(...input: Input<"saveNote">) {
   return answer("saveNote", async () => (await staffGateway()).saveNote(...input));
 }
 
+export async function saveAgreement(...input: Input<"saveAgreement">) {
+  return answer("saveAgreement", async () => (await staffGateway()).saveAgreement(...input));
+}
+
 export async function intakePdfHref(...input: Input<"intakePdfHref">) {
   return answer("intakePdfHref", async () => (await staffGateway()).intakePdfHref(...input));
 }
@@ -116,8 +120,8 @@ export async function prepareMessage(...input: Input<"prepareMessage">) {
   return answer("prepareMessage", async () => (await staffGateway()).prepareMessage(...input));
 }
 
-export async function sendLink(...input: Input<"sendLink">) {
-  return answerThenRun("sendLink", async () => (await staffGateway()).sendLink(...input));
+export async function sendNow(...input: Input<"sendNow">) {
+  return answerThenRun("sendNow", async () => (await staffGateway()).sendNow(...input));
 }
 
 export async function markNotice(...input: Input<"markNotice">) {

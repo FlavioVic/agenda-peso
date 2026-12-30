@@ -7,10 +7,12 @@ import { patients as words } from "@/content/patients";
 import { formatPhone } from "@/domain/patient/phone";
 import { Link, paths, useNavigation } from "@/features/shell";
 import { Page } from "@/features/staff/shell";
-import { SearchField } from "@/features/ui";
+import { ChooseOne, SearchField } from "@/features/ui";
 import { classes } from "@/features/ui/classes";
-import { findPatients, matchPieces } from "./find-patients";
+import { findPatients, isWithoutReturn, matchPieces } from "./find-patients";
 import styles from "./patients.module.css";
+
+type Shown = "everyone" | "without_return";
 
 /** Todo mundo numa lista só, na ordem em que vão entrar pela porta. Escreve-se um pedaço do nome e Enter abre. */
 export function PatientsScreen({ initial }: ScreenProps<"PatientsScreen">) {
@@ -19,7 +21,10 @@ export function PatientsScreen({ initial }: ScreenProps<"PatientsScreen">) {
   const search = useRef<HTMLFormElement>(null);
   // Com duzentos nomes, a letra aparece antes de a lista se refazer.
   const settled = useDeferredValue(query);
-  const found = useMemo(() => findPatients(initial, settled), [initial, settled]);
+  const [shown, setShown] = useState<Shown>("everyone");
+  const withoutReturn = useMemo(() => initial.filter(isWithoutReturn), [initial]);
+  const among = shown === "everyone" ? initial : withoutReturn;
+  const found = useMemo(() => findPatients(among, settled), [among, settled]);
   const isSearching = settled.trim() !== "";
 
   useEffect(() => {
@@ -37,7 +42,7 @@ export function PatientsScreen({ initial }: ScreenProps<"PatientsScreen">) {
 
   const open = () => {
     // A lista adiada pode estar uma letra atrás do que foi escrito.
-    const [first] = findPatients(initial, query);
+    const [first] = findPatients(among, query);
     if (query.trim() && first) navigation.push(paths.patient(first.id));
   };
 
@@ -64,8 +69,22 @@ export function PatientsScreen({ initial }: ScreenProps<"PatientsScreen">) {
           {words.amount(found.length)}
         </p>
       </form>
+      {(withoutReturn.length > 0 || shown !== "everyone") && (
+        <div className={styles.shown}>
+          <ChooseOne
+            legend={words.show}
+            layout="row"
+            options={[
+              { id: "everyone", label: words.everyone },
+              { id: "without_return", label: words.withoutReturn(withoutReturn.length) },
+            ]}
+            value={shown}
+            onChange={setShown}
+          />
+        </div>
+      )}
       {found.length === 0 ? (
-        <p className={styles.nobody}>{words.notFound(settled.trim())}</p>
+        <p className={styles.nobody}>{isSearching ? words.notFound(settled.trim()) : words.nobodyWithoutReturn}</p>
       ) : (
         <ul className={styles.list}>
           {found.map((patient, index) => (

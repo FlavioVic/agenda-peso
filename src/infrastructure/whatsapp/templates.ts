@@ -38,7 +38,7 @@ export function templateOf(kind: PatientNoticeKind) {
   };
 }
 
-/** Manda os seis para aprovação. Devolve o que aconteceu com cada um, para um repetido não esconder os outros. */
+/** Manda todos para aprovação. Devolve o que aconteceu com cada um, para um repetido não esconder os outros. */
 export async function createTemplates(
   { businessAccountId, token }: { businessAccountId: string; token: string },
   options: { fetch?: typeof fetch } = {},

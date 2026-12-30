@@ -22,6 +22,7 @@ test("troca a chave de tudo o que é cifrado, aos poucos, e a antiga pode sair",
       });
       await repositories.notes.save({ ...common, text: `nota ${version}`, revision: version });
     }
+    await repositories.agreements.save({ ...common, text: "combinado", revision: 1 });
     const summary = { overview: "resumo", points: [], questions: [] };
     await repositories.intakes.addSummary({ appointmentId, version: 3, summary, createdAt: at("09:00") });
     const answers = { message: "rascunho" };
@@ -43,6 +44,7 @@ test("troca a chave de tudo o que é cifrado, aos poucos, e a antiga pode sair",
       summary: await repositories.intakes.summaryOf(appointmentId, 3),
       draft: await repositories.drafts.find(appointmentId),
       note: await repositories.notes.find(appointmentId),
+      agreement: await repositories.agreements.find(appointmentId),
       measurements: await repositories.measurements.ofPatient(patientId),
       account: await repositories.account.read(),
     }));
@@ -54,8 +56,8 @@ test("troca a chave de tudo o que é cifrado, aos poucos, e a antiga pode sair",
   while (batches.at(-1)! > 0);
   await owner.$client.end();
 
-  // 3 versões, 1 resumo, 1 rascunho, 1 anotação, 20 medidas e 2 segredos.
-  expect(batches).toEqual([10, 10, 8, 0]);
+  // 3 versões, 1 resumo, 1 rascunho, 1 anotação, 1 combinado, 20 medidas e 2 segredos.
+  expect(batches).toEqual([10, 10, 9, 0]);
   // Quem só tem a chave nova lê tudo igual.
   const onlyNew = createUnitOfWork(database.application, { professionalId, cipher: newestCipher });
   expect(await readAll(onlyNew)).toEqual(before);

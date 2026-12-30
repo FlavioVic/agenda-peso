@@ -66,6 +66,7 @@ export function bookingCases(open: OpenWorld) {
         canChange: true,
         changeUntil: instantOf({ day: addDays(MONDAY, -1), start: at(10) }),
         cancelledByPractice: false,
+        agreement: null,
         intake: "not_started",
       });
       expect(await gateway.appointment()).toEqual(appointment);

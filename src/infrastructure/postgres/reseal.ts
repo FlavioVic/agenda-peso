@@ -21,6 +21,7 @@ export const SEALED_PLACES: Place[] = [
   { ...byAppointment, table: "intake_summaries", version: "version", context: sealedAt.summary },
   { ...byAppointment, table: "intake_drafts", version: "revision", context: sealedAt.draft },
   { ...byAppointment, table: "notes", version: "revision", context: sealedAt.note },
+  { ...byAppointment, table: "agreements", version: "revision", context: sealedAt.agreement },
   { ...byAppointment, table: "measurements", id: "id", version: null, context: sealedAt.measurement },
   {
     table: "professionals",

@@ -17,7 +17,8 @@ const createRepositories = (state: MemoryState, cipher: Cipher): Repositories =>
   settings: createSettingsRepository(state),
   patients: createPatientRepository(state),
   measurements: createMeasurementRepository(state, cipher),
-  notes: createNoteRepository(state, cipher),
+  notes: createNoteRepository(state, cipher, "notes"),
+  agreements: createNoteRepository(state, cipher, "agreements"),
   intakes: createIntakeRepository(state, cipher),
   drafts: createDraftRepository(state, cipher),
   consents: createConsentRepository(state),
@@ -37,7 +38,8 @@ export function createMemoryUnitOfWork(slot: TextSlot, cipher: Cipher, takeTurn:
   const run: UnitOfWork["run"] = (work) =>
     takeTurn(async () => {
       const saved = slot.read();
-      const state: MemoryState = saved ? JSON.parse(saved) : emptyState();
+      // O que foi guardado por uma versão anterior pode não ter todas as listas.
+      const state: MemoryState = { ...emptyState(), ...(saved && JSON.parse(saved)) };
       const result = await work(createRepositories(state, cipher));
       if (!isFailure(result)) {
         const next = JSON.stringify(state);

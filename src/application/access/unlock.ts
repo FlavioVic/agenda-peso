@@ -1,7 +1,7 @@
 import type { AccessToken, AppointmentRecord, Dependencies, Repositories } from "@/application/ports";
 import { type Failure, fail, ok, type Result } from "@/domain/result";
 import { attempt, isExhausted } from "@/application/shared/limits";
-import { createToken, type IssuedToken, unlockExpiry } from "./links";
+import { createToken, expiriesOf, type IssuedToken } from "./links";
 
 /*
  * O link abre a consulta. As respostas pedem ainda os 4 últimos números do WhatsApp, uma vez por aparelho:
@@ -9,17 +9,18 @@ import { createToken, type IssuedToken, unlockExpiry } from "./links";
  */
 
 type Tokens = Pick<Repositories, "tokens">;
+type TokensAndAgreements = Pick<Repositories, "tokens" | "agreements">;
 type Tools = Pick<Dependencies, "tokens" | "clock">;
 type Link = Pick<AccessToken, "hash" | "createdBy">;
 
 /** Libera este aparelho, preso a este link. Quem acabou de marcar é liberado sem digitar nada. */
 export async function grantUnlock(
-  { tokens }: Tokens,
+  { tokens, agreements }: TokensAndAgreements,
   deps: Tools,
   appointment: AppointmentRecord,
   link: Link,
 ): Promise<IssuedToken> {
-  const issued = await createToken(deps, unlockExpiry(appointment));
+  const issued = await createToken(deps, (await expiriesOf({ agreements }, appointment)).unlock);
   await tokens.add({
     hash: issued.hash,
     appointmentId: appointment.id,
@@ -48,7 +49,7 @@ export async function isUnlocked(
  * Nulo quando ele não estava liberado para esta mesma consulta.
  */
 export async function carryUnlock(
-  repositories: Tokens,
+  repositories: TokensAndAgreements,
   deps: Tools,
   appointment: AppointmentRecord,
   link: Link,

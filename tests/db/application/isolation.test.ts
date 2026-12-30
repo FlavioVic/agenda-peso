@@ -52,11 +52,12 @@ const ATTEMPTS: Record<keyof StaffGateway, Attempt | null> = {
     }),
   removeMeasurement: (gateway, { measurement }) => gateway.removeMeasurement(measurement),
   saveNote: (gateway, { appointment }) => gateway.saveNote(appointment, { text: "intruso", revision: 1 }),
+  saveAgreement: (gateway, { appointment }) => gateway.saveAgreement(appointment, { text: "intruso", revision: 1 }),
   // Só monta o endereço. Quem abre o arquivo é a rota, conferida à parte.
   intakePdfHref: null,
   notices: null,
   prepareMessage: (gateway, { appointment }) => gateway.prepareMessage(appointment, "link"),
-  sendLink: (gateway, { appointment }) => gateway.sendLink(appointment),
+  sendNow: (gateway, { appointment }) => gateway.sendNow(appointment, "link"),
   sending: null,
   markNotice: (gateway, { notice }) => gateway.markNotice(notice, "dismissed"),
   security: null,

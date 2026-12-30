@@ -89,6 +89,12 @@
   margin-top: var(--space-1);
 }
 
+.agreed {
+  color: var(--ink);
+  font-size: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
 .faded .date,
 .faded .note {
   color: var(--ink-quiet);

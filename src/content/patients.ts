@@ -11,6 +11,11 @@ export const patients = {
   notFound: (query: string) => `Ninguém com “${query}”. Tente só o primeiro nome.`,
   next: (slot: Slot) => `Próxima: ${longSlot(slot)}`,
   lastVisit: (day: Day) => `Veio em ${fullDate(day)}`,
+  /** O que separa a lista. */
+  show: "Quem mostrar",
+  everyone: "Todos",
+  withoutReturn: (amount: number) => `Sem retorno marcado, ${amount}`,
+  nobodyWithoutReturn: "Todo mundo que veio já tem retorno marcado.",
   neverCame: "Ainda não veio",
 };
 
@@ -29,6 +34,7 @@ export const patient = {
     /** A primeira é a que a pessoa mandou. As outras são ela mesma corrigindo. */
     answers: (version: number, day: Day) => `${version === 1 ? "Respostas de" : "Corrigidas em"} ${dateOf(day)}`,
     noAnswers: "Sem respostas.",
+    agreed: "Ficou combinado",
   },
 
   changes: {

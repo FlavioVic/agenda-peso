@@ -214,6 +214,7 @@ export function todayCases(open: OpenWorld) {
       expect(view.previous).toEqual({
         appointmentId: first.id,
         day: MONDAY,
+        agreement: [],
         note: "Voltar em 30 dias",
         measures: [{ measureId: "weight", value: 71.4 }],
       });

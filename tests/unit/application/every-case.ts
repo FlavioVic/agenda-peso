@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { agendaCases } from "./cases/agenda";
+import { agreementCases } from "./cases/agreement";
 import { aiCases } from "./cases/ai";
 import { automationCases } from "./cases/automation";
 import { bookingCases } from "./cases/booking";
@@ -25,6 +26,7 @@ export function describeUseCases(environment: string, open: OpenWorld) {
     describe("ajustes e bloqueios", () => settingsCases(open));
     describe("hoje", () => todayCases(open));
     describe("pacientes", () => patientsCases(open));
+    describe("combinados", () => agreementCases(open));
     describe("sozinho", () => automationCases(open));
     describe("IA", () => aiCases(open));
     describe("assistente de fora", () => connectorCases(open));

@@ -1,4 +1,4 @@
-import type { PatientNoticeKind } from "@/domain/notices/types";
+import type { AskedKind, PatientNoticeKind } from "@/domain/notices/types";
 import type { Result } from "@/domain/result";
 import type { AppointmentStatus, Day, DayStarts, Instant, Slot, VisitKind } from "@/domain/scheduling/types";
 import type {
@@ -112,6 +112,11 @@ export interface StaffGateway {
   addMeasurements(patientId: string, input: MeasurementsInput): Promise<Result<null, StaffError<"addMeasurements">>>;
   removeMeasurement(id: string): Promise<Result<null, StaffError<"removeMeasurement">>>;
   saveNote(appointmentId: string, input: NoteInput): Promise<Result<{ revision: number }, StaffError<"saveNote">>>;
+  /** Só depois da hora marcada, e nunca de quem faltou. O paciente passa a ler na página da consulta. */
+  saveAgreement(
+    appointmentId: string,
+    input: NoteInput,
+  ): Promise<Result<{ revision: number }, StaffError<"saveAgreement">>>;
   intakePdfHref(appointmentId: string): Promise<string>;
 
   notices(): Promise<NoticeView[]>;
@@ -124,8 +129,8 @@ export interface StaffGateway {
     appointmentId: string,
     kind: PatientNoticeKind,
   ): Promise<Result<PreparedNotice, StaffError<"prepareMessage">>>;
-  /** Com o envio automático ligado, o link vai para o paciente sem ninguém abrir o WhatsApp. */
-  sendLink(appointmentId: string): Promise<Result<void, StaffError<"sendLink">>>;
+  /** Com o envio automático ligado, a mensagem que alguém pediu vai para o paciente sem ninguém abrir o WhatsApp. */
+  sendNow(appointmentId: string, kind: AskedKind): Promise<Result<void, StaffError<"sendNow">>>;
   markNotice(id: string, status: "sent" | "dismissed"): Promise<void>;
 
   security(): Promise<SecurityView>;

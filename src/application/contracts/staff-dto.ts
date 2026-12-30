@@ -126,6 +126,8 @@ export interface VisitView {
   /** Versões anteriores, da mais nova para a mais velha. */
   olderReports: IntakeReport[];
   note: NoteView;
+  /** O que ficou combinado, um por linha. O paciente lê pelo link. */
+  agreement: NoteView;
   /** A última consulta feita da mesma pessoa. */
   previous: PreviousVisit | null;
   /** A última anamnese enviada, quando esta consulta não tem a dela. */
@@ -145,6 +147,7 @@ export interface PreviousVisit {
   appointmentId: string;
   day: Day;
   note: string | null;
+  agreement: string[];
   measures: MeasuredValue[];
 }
 
@@ -201,6 +204,7 @@ export interface PatientVisit {
   appointment: StaffAppointment;
   intakes: { version: number; submittedAt: Instant }[];
   note: string | null;
+  agreement: string[];
 }
 
 export interface MeasureSeries extends Measure {

@@ -70,7 +70,8 @@ test.each(Object.entries(patientMessages))(
       expect(text).toContain(PATIENT);
       expect(text).toContain(PROFESSIONAL);
       expect(text).toContain("segunda, 22 de fevereiro");
-      if (kind !== "missed") expect(text).toContain("10h30");
+      // Depois da consulta, a hora já não importa.
+      if (kind !== "missed" && kind !== "agreed") expect(text).toContain("10h30");
       // Sozinho na linha: o aplicativo não junta pontuação ao endereço.
       expect(text.split("\n")).toContain(LINK);
     }

@@ -38,6 +38,7 @@ export interface MemoryState {
   summaries: SealedRow<StoredSummary, "summary">[];
   drafts: SealedRow<Draft, "answers">[];
   notes: SealedRow<Note, "text">[];
+  agreements: SealedRow<Note, "text">[];
   measurements: MeasurementRow[];
   notices: NoticeRow[];
   audit: AuditEntry[];
@@ -110,6 +111,7 @@ export const emptyState = (): MemoryState => ({
   summaries: [],
   drafts: [],
   notes: [],
+  agreements: [],
   measurements: [],
   notices: [],
   audit: [],

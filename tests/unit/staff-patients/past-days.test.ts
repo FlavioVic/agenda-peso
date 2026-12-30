@@ -19,6 +19,7 @@ const visit = (id: string, day: string, status: StaffAppointment["status"] = "co
   },
   intakes: [],
   note: null,
+  agreement: [],
 });
 const weight = (...days: string[]): MeasureSeries => ({
   id: "weight",

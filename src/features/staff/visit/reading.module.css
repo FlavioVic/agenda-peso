@@ -32,6 +32,13 @@
   margin-top: var(--space-1);
 }
 
+/* O que ficou combinado abre a conversa do retorno, antes da anotação. */
+.agreed {
+  max-width: 40rem;
+  margin-bottom: var(--space-3);
+  overflow-wrap: anywhere;
+}
+
 .details {
   position: relative;
   display: grid;

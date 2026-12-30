@@ -1,6 +1,18 @@
 /** Vão para o paciente pelo WhatsApp: sozinhos, quando há `Messenger`, ou quando o nutricionista aperta enviar. */
-export const PATIENT_NOTICE_KINDS = ["booked", "reminder", "rescheduled", "cancelled", "link", "missed"] as const;
+export const PATIENT_NOTICE_KINDS = [
+  "booked",
+  "reminder",
+  "rescheduled",
+  "cancelled",
+  "link",
+  "missed",
+  "agreed",
+] as const;
 export type PatientNoticeKind = (typeof PATIENT_NOTICE_KINDS)[number];
+
+/** Só saem quando alguém pede: nenhum fato da agenda as faz nascer. */
+export const ASKED_KINDS = ["link", "agreed"] as const satisfies PatientNoticeKind[];
+export type AskedKind = (typeof ASKED_KINDS)[number];
 
 /**
  * Vão sozinhos para o e-mail do nutricionista, sem nome e sem resposta.

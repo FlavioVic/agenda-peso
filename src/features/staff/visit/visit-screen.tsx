@@ -5,11 +5,14 @@ import { endsAt, startsAt } from "@/domain/scheduling/appointment";
 import { slotAt } from "@/domain/scheduling/time";
 import { paths, useNavigation, useNow } from "@/features/shell";
 import { Desk, Sheet } from "@/features/staff/shell";
+import { canAgree } from "@/domain/patient/agreement";
 import { Actions } from "./actions";
+import { Agreement } from "./agreement";
 import { Measures } from "./measures";
 import { Notes, useNote } from "./notes";
 import { Details, FirstLook, InTheirWords } from "./reading";
 import { progressOf } from "./timing";
+import { useAgreement } from "./use-agreement";
 import { VisitHead } from "./visit-head";
 import styles from "./visit.module.css";
 
@@ -23,6 +26,7 @@ export function VisitScreen({ initial }: ScreenProps<"VisitScreen">) {
   const now = useNow();
   const navigation = useNavigation();
   const note = useNote(appointment.id, initial.note);
+  const agreement = useAgreement(appointment.id, initial.agreement);
   /** No retorno sem respostas novas, o PDF é o da última anamnese. */
   const answeredIn = report ? appointment.id : (lastIntake?.appointmentId ?? null);
   const hasStarted = startsAt(appointment) <= now;
@@ -41,14 +45,17 @@ export function VisitScreen({ initial }: ScreenProps<"VisitScreen">) {
         <FirstLook view={initial} />
         <Sheet minutes={appointment.start} progress={progressOf(appointment, slotAt(now))} className={styles.sheet}>
           <Notes {...note} />
-          {hasStarted && appointment.status !== "no_show" && appointment.status !== "cancelled" && (
-            <Measures patientId={appointment.patient.id} day={appointment.day} />
+          {canAgree(appointment, now) && (
+            <>
+              <Agreement {...agreement} appointment={appointment} onSent={navigation.refresh} />
+              <Measures patientId={appointment.patient.id} day={appointment.day} />
+            </>
           )}
           <Actions
             appointment={appointment}
             hasStarted={hasStarted}
             isOver={endsAt(appointment) <= now}
-            hasNote={note.state.text.trim() !== ""}
+            hasNote={note.state.text.trim() !== "" || agreement.saved !== ""}
             onChange={navigation.refresh}
           />
         </Sheet>
