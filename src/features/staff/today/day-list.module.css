@@ -154,8 +154,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Letra do sistema muito grande: lado a lado, as duas palavras se cobririam. */
-@container (max-width: 14rem) {
+/* No celular, "Anamnese pronta" ao lado partiria a consulta em duas linhas. */
+@container (max-width: 29.99rem) {
   .visit > a {
     grid-template-columns: minmax(0, 1fr);
   }
