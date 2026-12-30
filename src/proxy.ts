@@ -22,6 +22,7 @@ export function proxy(request: NextRequest) {
     path: pathname,
     nonce: createNonce(),
     production: process.env.NODE_ENV === "production",
+    https: !process.env.APP_URL?.startsWith("http://"),
   });
   const forwarded = new Headers(request.headers);
   // É daqui que o Next tira o nonce para os scripts dele.

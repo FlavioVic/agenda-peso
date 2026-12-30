@@ -166,11 +166,9 @@ test("o voltar do navegador desfaz um passo em cada tela, e o avançar o refaz",
   await saysWho(page, "Clara Monteiro", "11955554444");
   await reads(page, /^Quinta, 12 de setembro, 10h30\s+Está marcado/);
 
-  // Já marcada, voltar não oferece marcar de novo: seria a mesma consulta duas vezes.
+  // Já marcada, voltar leva à consulta, e não a marcar outra vez.
   await page.goBack();
-  await expect(page.getByRole("button", { name: /^Marcar/ })).toHaveCount(0);
-
-  await page.goto("/consulta");
+  await page.waitForURL("**/consulta");
   await reads(page, /^Quinta, 12 de setembro, 10h30/);
   await page.getByRole("link", { name: "Responder agora" }).click();
   await reads(page, "Podemos usar suas respostas?");

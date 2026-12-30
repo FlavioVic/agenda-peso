@@ -22,6 +22,8 @@ test("acha a ficha pelo nome, anota três medidas de uma vez e apaga a que errou
   await page.getByRole("button", { name: "Apagar" }).click();
   await page.getByRole("button", { name: "Apagar medida" }).click();
   await expect(page.getByText("Medida apagada.")).toBeVisible();
+  // A ficha ainda está se atualizando, e o Firefox não recarrega por cima disso.
+  await page.waitForLoadState("networkidle");
   await page.reload();
   await expect(page.getByRole("region", { name: "Medidas" })).toContainText("80,0 cm");
   await expect(page.getByRole("region", { name: "Medidas" })).not.toContainText("68,4");

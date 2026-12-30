@@ -20,6 +20,18 @@ describe("cabeçalhos", () => {
     vi.unstubAllEnvs();
   });
 
+  it("só o programa montado que roda em http na própria máquina não troca o endereço por https", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    const upgrades = (address: string | undefined) => {
+      vi.stubEnv("APP_URL", address);
+      return answer("/").headers.get(CSP)!.includes("upgrade-insecure-requests");
+    };
+    expect(upgrades("http://127.0.0.1:3000")).toBe(false);
+    expect(upgrades("https://agenda.example.com")).toBe(true);
+    expect(upgrades(undefined)).toBe(true);
+    vi.unstubAllEnvs();
+  });
+
   it("só a primeira página aparece na busca, e a porta do link não conta de onde veio", () => {
     expect(answer("/").headers.get("x-robots-tag")).toBeNull();
     for (const path of ["/c", "/consulta", "/entrar", "/painel"]) {
