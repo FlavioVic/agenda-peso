@@ -15,6 +15,15 @@ import { requireEnvironment } from "./environment";
 import { asOwner, refuse } from "./practice";
 import { runPostgresTool } from "./postgres-tool";
 
+const LEFT_OUT = ["--no-owner", "--no-privileges", "--no-comments"];
+/** Uma ferramenta mais nova que o banco pede isto na abertura, e ele não conhece. Zero já é o de sempre. */
+const NEWER = "SET transaction_timeout = 0;\n";
+
+function withoutNewer(commands: Buffer): Buffer {
+  const at = commands.subarray(0, 4096).indexOf(NEWER);
+  return at < 0 ? commands : Buffer.concat([commands.subarray(0, at), commands.subarray(at + NEWER.length)]);
+}
+
 async function restore(path: string) {
   const owner = requireEnvironment("DATABASE_OWNER_URL");
   const application = decodeURIComponent(new URL(requireEnvironment("DATABASE_URL")).username);
@@ -27,8 +36,8 @@ async function restore(path: string) {
     );
     if (found!.tables > 0) throw new BackupError("Este banco não está vazio. Crie um novo e aponte para ele.");
   });
-  const options = ["--single-transaction", "--exit-on-error", "--no-owner", "--no-privileges", "--no-comments"];
-  await runPostgresTool("pg_restore", owner, [...options, `--dbname=${new URL(owner).pathname.slice(1)}`], dump);
+  const written = await runPostgresTool("pg_restore", owner, ["--file=-", ...LEFT_OUT], dump);
+  await runPostgresTool("psql", owner, ["-X", "-q", "-1", "-v", "ON_ERROR_STOP=1", "-f", "-"], withoutNewer(written));
   await migrateDatabase(owner, application);
   console.log("Banco restaurado. Se alguém foi apagado depois do dia desta cópia, apague de novo.");
 }

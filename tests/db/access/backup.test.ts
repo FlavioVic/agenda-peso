@@ -48,7 +48,7 @@ describe("cópia de segurança", { timeout: 120_000 }, () => {
     writeFileSync(join(folder, "agenda-peso-2020-01-01T000000Z.copia"), "velha");
     writeFileSync(join(folder, "outra-coisa.txt"), "fica");
     const made = await backUp({}, "--guardar", "30");
-    expect(made).toMatchObject({ code: 0 });
+    expect(made).toEqual({ code: 0, output: expect.stringContaining("Cópias vencidas apagadas: 1") });
     const names = readdirSync(folder).toSorted();
     expect(names).toEqual([expect.stringMatching(/^agenda-peso-.*Z\.copia$/), "outra-coisa.txt"]);
     const file = join(folder, names[0]!);
@@ -62,7 +62,7 @@ describe("cópia de segurança", { timeout: 120_000 }, () => {
 
     await admin`create database ${admin(target)}`;
     const back = await restore(file);
-    expect(back).toMatchObject({ code: 0 });
+    expect(back).toEqual({ code: 0, output: expect.stringContaining("Banco restaurado") });
     expect(linesOf(fresh.DATABASE_OWNER_URL)).toEqual(linesOf(database.ownerUrl));
     expect((await restore(file)).output).toContain("não está vazio");
   });

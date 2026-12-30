@@ -9,7 +9,7 @@ import { asOwner } from "./practice";
  * um que listasse os processos da máquina. O que ela reclama também não sai inteiro, porque pode trazer dado de gente.
  */
 export async function runPostgresTool(
-  tool: "pg_dump" | "pg_restore",
+  tool: "pg_dump" | "pg_restore" | "psql",
   url: string,
   options: string[],
   input?: Buffer,
@@ -23,12 +23,12 @@ export async function runPostgresTool(
   if (run.error) throw new BackupError(`Não consegui rodar o ${tool}. Instale as ferramentas do Postgres.`);
   if (run.status !== 0) {
     const [reason = ""] = run.stderr.toString().split("\n");
-    throw new BackupError(`O ${tool} parou: ${reason.replace(/^pg_\w+: (error: )?/, "")}`);
+    throw new BackupError(`O ${tool} parou: ${reason.replace(/^p\w+:( error:|<stdin>:\d+:)? /, "")}`);
   }
   return run.stdout;
 }
 
-/** A da mesma versão do banco: a mais velha ele recusa, e a mais nova escreve comando que ele não conhece. */
+/** A da mesma versão do banco, quando está instalada: uma mais velha que ele se recusa a copiar. */
 async function findFolder(tool: string) {
   let version = "";
   await asOwner(async (db) => {
