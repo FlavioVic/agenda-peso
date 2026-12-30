@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 /** O que uma faixa que rola precisa saber: se dá para andar e se o escolhido está à vista. */
 export function useStrip(chosen: unknown) {
   const strip = useRef<HTMLDivElement>(null);
+  const isNew = useRef(true);
   const [ends, setEnds] = useState({ atStart: true, atEnd: true });
 
   useEffect(() => {
@@ -29,7 +30,10 @@ export function useStrip(chosen: unknown) {
   useEffect(() => {
     const element = strip.current;
     const word = element?.querySelector<HTMLElement>("input:checked")?.parentElement;
-    if (!element || !word) return;
+    // Já passou os dias antes de a página terminar de carregar: a faixa não volta sozinha debaixo do dedo.
+    const hasMoved = isNew.current && element !== null && element.scrollLeft > 0;
+    isNew.current = false;
+    if (!element || !word || hasMoved) return;
     const { left, right } = word.getBoundingClientRect();
     const view = element.getBoundingClientRect();
     // Só a faixa anda. `scrollIntoView` mexeria também na página.

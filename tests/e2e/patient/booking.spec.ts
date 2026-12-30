@@ -17,6 +17,7 @@ import { booked, BRUNO, TUESDAY } from "../support/people";
 import { reads } from "../support/reading";
 import { COMPUTER } from "../support/screens";
 import { opensVisitOf, signsIn } from "../support/staff-steps";
+import { holdsProgram, wokeUp } from "../support/slow";
 import { expect, test } from "../support/test";
 
 test("marca no celular, responde tudo, e o consultório lê no painel e no PDF", async ({ page, anotherDevice }) => {
@@ -174,4 +175,16 @@ test("o voltar do navegador desfaz um passo em cada tela, e o avançar o refaz",
   await reads(page, "Podemos usar suas respostas?");
   await page.goBack();
   await reads(page, /^Quinta, 12 de setembro, 10h30/);
+});
+
+test("quem passa os dias antes de a página terminar de carregar não volta para o começo", async ({ page }) => {
+  const arrive = await holdsProgram(page);
+  await page.goto("/marcar", { waitUntil: "commit" });
+  const day = page.getByRole("radio", { name: "Quinta, 12 de setembro", exact: true });
+  await day.evaluate((input) => input.parentElement!.scrollIntoView({ inline: "center", block: "nearest" }));
+  arrive();
+  await wokeUp(page);
+  await expect(day).toBeInViewport({ ratio: 0.9 });
+  await day.check();
+  await expect(page.getByRole("radio", { name: "14h", exact: true })).toBeEnabled();
 });

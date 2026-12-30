@@ -2,6 +2,7 @@ import { totpCode } from "../support/authenticator";
 import { hasNoBarrier } from "../support/axe";
 import { PASSWORD } from "../support/clinic";
 import { at } from "../support/moment";
+import { holdsProgram } from "../support/slow";
 import { anaBooked, NEXT_WEEK } from "../support/people";
 import { reads } from "../support/reading";
 import { signsIn, typesPassword } from "../support/staff-steps";
@@ -26,12 +27,7 @@ test("quem não entrou não vê o painel, e depois de entrar cai onde queria", a
 });
 
 test("a senha escrita antes de a página terminar de carregar vale, e o botão acende", async ({ page }) => {
-  let arrive = () => {};
-  const slow = new Promise<void>((done) => (arrive = done));
-  await page.route(/_next\/static\/.*\.js/, async (route) => {
-    await slow;
-    await route.continue();
-  });
+  const arrive = await holdsProgram(page);
   await page.goto("/entrar", { waitUntil: "commit" });
   await page.getByLabel("Senha", { exact: true }).fill(PASSWORD);
   arrive();
