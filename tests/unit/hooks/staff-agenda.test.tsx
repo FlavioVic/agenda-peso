@@ -11,7 +11,14 @@ import { openClinic } from "../staff-agenda/clinic";
 import { losingAnswer, mount, mountHook, NOW, settle } from "./render";
 
 const MONDAY = "2027-01-18";
-const JOEL: PatientListItem = { id: "1", name: "Joel Andrade", phone: "11912345678", next: null, lastVisit: null };
+const JOEL: PatientListItem = {
+  id: "1",
+  name: "Joel Andrade",
+  phone: "11912345678",
+  next: null,
+  lastVisit: null,
+  calledOn: null,
+};
 
 describe("procurar quem vai ser encaixado", () => {
   const search = async (patients: () => Promise<PatientListItem[]>) => {

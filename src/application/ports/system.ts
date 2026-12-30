@@ -51,6 +51,8 @@ export interface CalendarFile {
 export interface Links {
   /** `/c#<token>`: o que vem depois do # não chega ao servidor. */
   privateLink(token: string): string;
+  /** Onde quem já veio marca de novo. Igual para todos. */
+  bookReturn: string;
   calendar(): Promise<string>;
   intakePdf(appointmentId: string): Promise<string>;
   staffVisit(appointmentId: string): string;

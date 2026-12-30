@@ -12,6 +12,7 @@ import { Button } from "@/features/ui";
 import { useAutomaticMessages } from "./automatic";
 import { AutomaticMessage } from "./automatic-message";
 import { BlockedMessage } from "./blocked-message";
+import { openMessageTab } from "./message-tab";
 import styles from "./send-message.module.css";
 import { useAction } from "./use-action";
 
@@ -56,22 +57,18 @@ function MessageByHand({ appointmentId, kind, label, spoken, look = "quiet", wid
   }, [step.name]);
 
   const open = async () => {
-    // A aba nasce no próprio toque: depois da espera, o navegador já a trataria como propaganda.
-    const tab = window.open("about:blank", "_blank");
+    const tab = openMessageTab();
     const result = await run(async () => {
       if ((await before?.()) === false) return undefined;
       return gateway.prepareMessage(appointmentId, kind);
     });
     if (!result?.ok) {
-      tab?.close();
+      tab.close();
       if (result) setProblem(messageErrors[result.error]);
       return;
     }
-    if (tab) {
-      tab.opener = null;
-      tab.location.replace(result.value.whatsappUrl);
-    }
-    setStep({ name: tab ? "asking" : "blocked", message: result.value });
+    tab.go(result.value.whatsappUrl);
+    setStep({ name: tab.isBlocked ? "blocked" : "asking", message: result.value });
   };
 
   const mark = async (message: PreparedNotice) => {

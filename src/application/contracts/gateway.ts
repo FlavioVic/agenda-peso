@@ -21,6 +21,7 @@ import type {
   PatientInput,
   PatientListItem,
   PatientView,
+  PreparedMessage,
   PreparedNotice,
   SecurityView,
   SendingView,
@@ -115,6 +116,8 @@ export interface StaffGateway {
   /** Sem volta, e só de quem não tem prontuário a guardar: ver `keeping` na ficha. */
   erasePatient(id: string): Promise<Result<null, StaffError<"erasePatient">>>;
   /** As consultas e as medidas de `otherId` passam para `id`. `separatePatient` desfaz. */
+  /** A mensagem para quem veio e não marcou a volta. `stale`: já marcou. */
+  inviteBack(id: string): Promise<Result<PreparedMessage, StaffError<"inviteBack">>>;
   joinPatients(id: string, otherId: string): Promise<Result<null, StaffError<"joinPatients">>>;
   /** Desfaz: cada consulta volta para a ficha de onde veio. */
   separatePatient(id: string, joinedId: string): Promise<Result<null, StaffError<"separatePatient">>>;

@@ -96,6 +96,10 @@ export async function erasePatient(...input: Input<"erasePatient">) {
   return answer("erasePatient", async () => (await staffGateway()).erasePatient(...input));
 }
 
+export async function inviteBack(...input: Input<"inviteBack">) {
+  return answer("inviteBack", async () => (await staffGateway()).inviteBack(...input));
+}
+
 export async function joinPatients(...input: Input<"joinPatients">) {
   return answer("joinPatients", async () => (await staffGateway()).joinPatients(...input));
 }

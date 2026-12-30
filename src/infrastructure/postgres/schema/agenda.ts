@@ -41,6 +41,8 @@ export const patients = pgTable(
     erasedAt: instant("erased_at"),
     /** A ficha em que esta foi juntada. A linha fica: quem marcar de novo com estes dados cai na ficha certa. */
     mergedInto: uuid("merged_into"),
+    /** A última vez em que foi chamada para marcar o retorno. */
+    calledAt: instant("called_at"),
   },
   (table) => [
     unique("patients_key").on(table.professionalId, table.key),

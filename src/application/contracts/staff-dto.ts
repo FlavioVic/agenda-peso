@@ -43,6 +43,8 @@ export interface DayAgenda {
 }
 
 export interface TodayView extends DayAgenda {
+  /** Nenhum dia da semana tem horário: ninguém consegue marcar. */
+  isClosed: boolean;
   /** Em andamento ou a primeira que vem. Depois da última do dia, é a primeira do próximo dia com consulta. */
   next: NextVisit | null;
   /** Já terminaram e ninguém disse se a pessoa veio. Inclui dias anteriores, da mais velha para a mais nova. */
@@ -175,6 +177,8 @@ export interface PatientListItem {
   phone: string;
   next: { appointmentId: string; day: Day; start: Minutes } | null;
   lastVisit: Day | null;
+  /** O dia em que foi chamada para voltar, se ainda não voltou. */
+  calledOn: Day | null;
 }
 
 export interface PatientView {
@@ -182,6 +186,7 @@ export interface PatientView {
   name: string;
   phone: string;
   next: StaffAppointment | null;
+  calledOn: Day | null;
   /** Da mais nova para a mais velha, sem a próxima. */
   visits: PatientVisit[];
   /** O que mudou entre as duas últimas anamneses. */
@@ -236,10 +241,13 @@ export interface NoticeView {
   appointment: Pick<StaffAppointment, "id" | "patient" | "kind" | "mode" | "day" | "start">;
 }
 
-export interface PreparedNotice {
-  noticeId: string;
+export interface PreparedMessage {
   whatsappUrl: string;
   text: string;
+}
+
+export interface PreparedNotice extends PreparedMessage {
+  noticeId: string;
 }
 
 // Segurança

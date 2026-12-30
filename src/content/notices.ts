@@ -11,9 +11,15 @@ export interface VisitMessage extends Slot {
   asksAnswers: boolean;
 }
 
+/** Quem veio e não marcou a volta. Não depende de consulta nenhuma, e não diz de que ela foi. */
+export const inviteMessage = (invite: Pick<VisitMessage, "patientFirstName" | "professionalName" | "link">) =>
+  message(invite, "Vamos marcar o seu retorno?", `É só escolher o dia e a hora por aqui:\n${invite.link}`);
+
 /** Uma ideia por parágrafo, e o link no fim da linha dele, para o aplicativo não juntar pontuação. */
-const message = ({ patientFirstName, professionalName }: VisitMessage, ...paragraphs: string[]) =>
-  [`Oi, ${patientFirstName}. Aqui é ${professionalName}. ${paragraphs[0]}`, ...paragraphs.slice(1)].join("\n\n");
+const message = (
+  { patientFirstName, professionalName }: Pick<VisitMessage, "patientFirstName" | "professionalName">,
+  ...paragraphs: string[]
+) => [`Oi, ${patientFirstName}. Aqui é ${professionalName}. ${paragraphs[0]}`, ...paragraphs.slice(1)].join("\n\n");
 
 /**
  * As que saem sozinhas. O WhatsApp só entrega a quem não escreveu antes um texto que a Meta já aprovou, com lugares para

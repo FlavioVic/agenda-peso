@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 import { act } from "react";
-import { beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, test, vi } from "vitest";
 import type { NoticeView, PatientView, StaffGateway } from "@/application/contracts";
 import { agenda } from "@/content/agenda";
 import { notices as noticeWords } from "@/content/notices";
 import { measures, patient as words } from "@/content/patients";
+import { fail, ok } from "@/domain/result";
 import { WeekScreen } from "@/features/staff/agenda";
 import { NoticesScreen } from "@/features/staff/notices";
 import { PatientScreen } from "@/features/staff/patients";
+import { InviteBack } from "@/features/staff/patients/invite-back";
 import { openClinic } from "../staff-agenda/clinic";
 import { mount, NOW, settle } from "./render";
 
@@ -68,4 +70,38 @@ test("avisos: dispensar não muda a conta antes de gravar, e o que é para depoi
   expect(markNotice).not.toHaveBeenCalled();
   expect(text()).toContain(noticeWords.dismissed);
   expect(text()).toContain(noticeWords.due(due));
+});
+
+describe("chamar de volta", () => {
+  const opening = vi.spyOn(window, "open");
+  afterEach(() => opening.mockReset());
+  const person = { id: "lia", name: "Lia Moreira", calledOn: null };
+  const message = { whatsappUrl: "https://wa.me/5511900000001?text=oi", text: "Oi, Lia." };
+
+  it("abre o WhatsApp com a mensagem e anota que a conversa abriu", async () => {
+    const tab = { opener: {}, location: { replace: vi.fn() }, close: vi.fn() };
+    opening.mockReturnValue(tab as never);
+    const { host, press } = await mount({ inviteBack: async () => ok(message) }, <InviteBack patient={person} />);
+    await press(/Chamar/);
+    expect(tab.location.replace).toHaveBeenCalledWith(message.whatsappUrl);
+    expect(tab.opener).toBeNull();
+    expect(host.textContent).toContain("Você abriu a conversa hoje");
+  });
+
+  it("com a aba barrada, a mensagem aparece para copiar, e ninguém diz que a conversa abriu", async () => {
+    opening.mockReturnValue(null as never);
+    const { host, press } = await mount({ inviteBack: async () => ok(message) }, <InviteBack patient={person} />);
+    await press(/Chamar/);
+    expect(host.textContent).toContain(message.text);
+    expect(host.textContent).not.toContain("Você abriu a conversa");
+  });
+
+  it("quem já marcou não é chamado: a aba fecha, e a tela diz por quê", async () => {
+    const tab = { close: vi.fn() };
+    opening.mockReturnValue(tab as never);
+    const { host, press } = await mount({ inviteBack: async () => fail("stale") }, <InviteBack patient={person} />);
+    await press(/Chamar/);
+    expect(tab.close).toHaveBeenCalledOnce();
+    expect(host.querySelector('[role="alert"]')?.textContent).toBeTruthy();
+  });
 });

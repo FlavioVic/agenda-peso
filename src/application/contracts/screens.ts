@@ -1,5 +1,5 @@
 import type { Result } from "@/domain/result";
-import type { DayStarts } from "@/domain/scheduling/types";
+import type { DayStarts, VisitKind } from "@/domain/scheduling/types";
 import type {
   BookingOptions,
   ConnectorRequest,
@@ -25,7 +25,8 @@ import type { PatientError } from "./errors";
 export interface ScreenInitials {
   /** Este aparelho já abriu uma consulta: a porta leva direto a ela. */
   WelcomeScreen: { hasAppointment: boolean };
-  BookingScreen: BookingOptions;
+  /** `asked`: o tipo de consulta que o link já traz escolhido. */
+  BookingScreen: BookingOptions & { asked?: VisitKind };
   /** Nulo: link ausente, errado ou vencido. */
   AppointmentScreen: PatientAppointment | null;
   RescheduleScreen: { appointment: PatientAppointment; days: DayStarts[] };

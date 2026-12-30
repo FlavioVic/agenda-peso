@@ -69,6 +69,9 @@ export const today = {
     over: (next: Slot | null) =>
       next ? `As consultas de hoje acabaram. A próxima é ${shortSlot(next)}.` : "As consultas de hoje acabaram.",
     nothingAhead: "Nenhuma consulta marcada daqui para a frente.",
+    /** Consultório novo: sem horário aberto, o paciente não acha vaga. */
+    closed: "Diga em que horários você atende.",
+    openHours: "Abrir os horários",
   },
 
   unresolved: {

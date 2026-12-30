@@ -63,6 +63,7 @@ export interface BlockRow extends Block {
 
 /** Os três campos opcionais faltam no que foi gravado antes de existirem. */
 export interface PatientRow extends NewPatient {
+  calledAt?: Instant;
   mergedInto?: string | null;
   erased?: boolean;
 }

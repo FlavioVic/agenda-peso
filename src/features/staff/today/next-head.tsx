@@ -11,20 +11,21 @@ interface NextHeadProps {
   next: NextVisit | null;
   moment: Moment;
   now: Slot;
+  isClosed: boolean;
 }
 
 /** Acima disto o nome desce de corpo para caber em duas linhas. */
 const LONG_NAME = 26;
 
 /** Quem é, quando e para quê, escrito na pedra. */
-export function NextHead({ next, moment, now }: NextHeadProps) {
+export function NextHead({ next, moment, now, isClosed }: NextHeadProps) {
   return (
     <header className={styles.words}>
       {next && moment.name !== "nothing" ? (
         <Person next={next} moment={moment} now={now} />
       ) : (
         <div className={styles.long}>
-          <Title screenId="today">{words.day.nothingAhead}</Title>
+          <Title screenId="today">{isClosed ? words.day.closed : words.day.nothingAhead}</Title>
         </div>
       )}
     </header>

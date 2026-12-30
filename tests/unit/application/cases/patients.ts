@@ -15,6 +15,36 @@ export function patientsCases(open: OpenWorld) {
 
   const idOf = async (query: string) => (await staff.patients(query))[0]!.id;
 
+  describe("chamar de volta", () => {
+    const came = async () => {
+      const { id } = await book(world, LIA);
+      world.clock.setTo(MONDAY, at(11));
+      valueOf(await staff.setStatus(id, "completed"));
+      return idOf("lia");
+    };
+
+    it("a mensagem leva o link de marcar, e o dia fica anotado até a pessoa voltar", async () => {
+      const id = await came();
+      expect(await staff.patients("lia")).toMatchObject([{ calledOn: null }]);
+      const { text, whatsappUrl } = valueOf(await staff.inviteBack(id));
+      expect(text).toContain("/marcar/retorno");
+      expect(whatsappUrl).toContain("wa.me/5511900000001?text=");
+      expect(await staff.patients("lia")).toMatchObject([{ calledOn: MONDAY }]);
+      expect(await staff.patient(id)).toMatchObject({ calledOn: MONDAY });
+
+      const back = await book(world, { ...LIA, kind: "return", day: addDays(MONDAY, 7) }, "volta");
+      world.clock.setTo(addDays(MONDAY, 7), at(11));
+      valueOf(await staff.setStatus(back.id, "completed"));
+      expect(await staff.patients("lia")).toMatchObject([{ calledOn: null }]);
+    });
+
+    it("quem já marcou não é chamado, e ficha que não existe também não", async () => {
+      await book(world, LIA);
+      expect(await staff.inviteBack(await idOf("lia"))).toEqual({ ok: false, error: "stale" });
+      expect(await staff.inviteBack(NOBODY)).toEqual({ ok: false, error: "not_found" });
+    });
+  });
+
   describe("lista", () => {
     it("busca por nome sem acento e por telefone com máscara, com a próxima e a última consulta", async () => {
       const { id } = await book(world, { name: "Antônia Sá" });

@@ -22,6 +22,7 @@ export const today =
       const next = await repositories.appointments.firstEndingAfter(moment);
       return {
         ...toDayAgenda(agenda, shown),
+        isClosed: agenda.rules.weekHours.every((periods) => periods.length === 0),
         next: next && (await summarize(repositories, deps, reader, next, toStaff(next))),
         unresolved: (await repositories.appointments.unresolved(moment)).map(toStaff),
         news: await readNews(repositories, deps, toStaff),

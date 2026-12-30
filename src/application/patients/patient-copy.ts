@@ -56,9 +56,9 @@ export const patientCopy =
       files.push({ name: names.intake(visit), content });
     }
 
-    const { draftsNotSent, joined, footprint } = record;
+    const { calledAt, draftsNotSent, joined, footprint } = record;
     const appointments = visits.map(({ visit, ...written }) => ({ ...visit, ...written }));
-    const data = { exportedAt: now, patient, joined, appointments, measurements, ...footprint };
+    const data = { exportedAt: now, patient, calledAt, joined, appointments, measurements, ...footprint };
     files.push({ name: names.data, content: json(data) });
     // O nutricionista nunca vê o que não foi enviado. Fica à parte, para ser entregue sem ser aberto.
     if (draftsNotSent.length > 0) files.push({ name: names.unsent, content: json(draftsNotSent) });
@@ -89,6 +89,7 @@ async function readWholeRecord(repositories: Repositories, patientId: string) {
     visits,
     draftsNotSent,
     measurements: await measurements.ofPatient(patientId),
+    calledAt: await patients.lastCall(patientId),
     joined: await patients.joinedTo(patientId),
     footprint: await patients.footprint(patientId),
   };

@@ -18,6 +18,7 @@ import { Button, ButtonLink, Disclosure, Section, Unfold } from "@/features/ui";
 import { tie } from "@/features/ui/tie";
 import { EditPerson } from "./edit-person";
 import { History } from "./history";
+import { InviteBack } from "./invite-back";
 import { Measures } from "./measures";
 import styles from "./patient.module.css";
 import { SamePhone } from "./same-person";
@@ -97,7 +98,7 @@ export function PatientScreen({ initial }: ScreenProps<"PatientScreen">) {
 }
 
 /** Quem liga para marcar o retorno: a semana abre no encaixe, com a pessoa já escolhida. */
-function NoNext({ patient: { id, name, phone, visits } }: { patient: PatientView }) {
+function NoNext({ patient: { id, name, phone, visits, calledOn } }: { patient: PatientView }) {
   const { push } = useNavigation();
   const lastVisit = visits.find(({ appointment }) => appointment.status === "completed")?.appointment.day ?? null;
   return (
@@ -113,6 +114,7 @@ function NoNext({ patient: { id, name, phone, visits } }: { patient: PatientView
         >
           {words.book}
         </Button>
+        {lastVisit && <InviteBack patient={{ id, name, calledOn }} />}
       </div>
     </div>
   );

@@ -40,6 +40,7 @@ export function createPractice({ storage, clock, address, shareable = address, v
   const backend = createMemoryBackend({ storage, ...(clock && { clock }) });
   const links: Links = {
     privateLink: (token) => shareable(`${paths.privateLink}/${token}`),
+    bookReturn: shareable(paths.bookReturn),
     calendar: async () => address(paths.calendar),
     intakePdf: async (appointmentId) => address(paths.intakePdf(appointmentId)),
     // Aqui não há servidor para um assistente chamar.

@@ -8,6 +8,7 @@ const person = (name: string, rest: Partial<PatientListItem> = {}): PatientListI
   phone: "11900000001",
   next: null,
   lastVisit: null,
+  calledOn: null,
   ...rest,
 });
 const next = (day: string, start = 600) => ({ appointmentId: day, day, start });

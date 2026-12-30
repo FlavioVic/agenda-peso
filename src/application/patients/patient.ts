@@ -16,6 +16,7 @@ import { agreementItems } from "@/domain/patient/agreement";
 import { MEASURES } from "@/domain/patient/measures";
 import { endsAt } from "@/domain/scheduling/appointment";
 import type { Instant } from "@/domain/scheduling/types";
+import { calledOn } from "./invite-back";
 import { readKeeping } from "./keeping";
 
 export const patient =
@@ -34,11 +35,13 @@ export const patient =
       const visits = await repositories.appointments.ofPatient(id);
       const intakes = await repositories.intakes.ofPatient(id);
       const next = findNext(visits, deps.clock.now());
+      const lastVisit = visits.find(({ status }) => status === "completed")?.day ?? null;
       const samePhone = await repositories.patients.samePhone(person.phone);
       const joined = await repositories.patients.joinedTo(id);
       return {
         ...person,
         ...(await toHistory(repositories, id, visits, intakes, next)),
+        calledOn: calledOn(await repositories.patients.lastCall(id), lastVisit),
         changes: compareLastTwo(intakes),
         measures: toSeries(await repositories.measurements.ofPatient(id)),
         samePhone: samePhone.filter((other) => other.id !== id).map(toName),

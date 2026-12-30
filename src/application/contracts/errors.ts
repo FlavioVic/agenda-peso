@@ -28,6 +28,7 @@ export const STAFF_ERRORS = {
   updatePatient: ["not_found", "invalid_name", "invalid_phone", "already_exists"],
   /** Há prontuário a guardar, ou uma consulta que já passou e ninguém disse se a pessoa veio. */
   erasePatient: ["kept_record", "unresolved_visit", "not_found"],
+  inviteBack: ["not_found", "stale"],
   joinPatients: ["not_found"],
   separatePatient: ["not_found"],
   addMeasurements: ["invalid", "not_found"],

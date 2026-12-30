@@ -43,6 +43,7 @@ const GUARDED: Record<keyof GuardedGateway, true> = {
   patient: true,
   updatePatient: true,
   erasePatient: true,
+  inviteBack: true,
   joinPatients: true,
   separatePatient: true,
   addMeasurements: true,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { BookingOptions, PatientAppointment, PatientError, Slot } from "@/application/contracts";
+import type { BookingOptions, PatientAppointment, PatientError, ScreenInitials, Slot } from "@/application/contracts";
 import { booking as words } from "@/content/booking";
 import { paths, useGateway, useNavigation, whatWentWrong } from "@/features/shell";
 import { focusFirstProblem } from "@/features/ui";
@@ -23,14 +23,14 @@ interface Trouble {
 const CALM: Trouble = { status: null, person: {}, hours: null, mustTalk: false };
 
 /** Marcar, do primeiro toque ao link guardado. As telas só mostram o que sai daqui. */
-export function useBooking(initial: BookingOptions) {
+export function useBooking(initial: ScreenInitials["BookingScreen"]) {
   const gateway = useGateway("patient");
   const navigation = useNavigation();
   const take = useLinks();
-  const [fresh, setFresh] = useState(initial);
+  const [fresh, setFresh] = useState<BookingOptions>(initial);
   const [taken, setTaken] = useState<Slot[]>([]);
   const options = withTaken(fresh, taken);
-  const [choice, setChoice] = useState(() => firstChoice(initial));
+  const [choice, setChoice] = useState(() => firstChoice(initial, initial.asked));
   const [person, setPerson] = useState<Person>({ name: "", phone: "" });
   const [trouble, setTrouble] = useState(CALM);
   const [isBooking, setBooking] = useState(false);

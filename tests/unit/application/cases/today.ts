@@ -32,7 +32,7 @@ export function todayCases(open: OpenWorld) {
 
   describe("a próxima consulta", () => {
     it("sem nada marcado, é nula", async () => {
-      expect(await staff.today()).toMatchObject({ day: TODAY, next: null, unresolved: [], news: [] });
+      expect(await staff.today()).toMatchObject({ day: TODAY, next: null, unresolved: [], news: [], isClosed: false });
     });
 
     it("traz idade, objetivo e a atenção da anamnese desta consulta", async () => {

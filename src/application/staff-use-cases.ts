@@ -13,6 +13,7 @@ import type { StaffGateway } from "./contracts";
 import { type IntakePdf, intakePdf } from "./intake/intake-pdf";
 import { markNotice, notices, prepareMessage, sending, sendNow } from "./notices";
 import { erasePatient } from "./patients/erase-patient";
+import { inviteBack } from "./patients/invite-back";
 import { joinPatients, separatePatient } from "./patients/join-patients";
 import { patients } from "./patients/list";
 import { addMeasurements, removeMeasurement } from "./patients/measurements";
@@ -48,6 +49,7 @@ export function createStaffUseCases(deps: Dependencies, session: StaffSession, p
       patient: patient(deps, reader),
       updatePatient: updatePatient(deps, reader),
       erasePatient: erasePatient(deps, reader),
+      inviteBack: inviteBack(deps),
       joinPatients: joinPatients(deps, reader),
       separatePatient: separatePatient(deps, reader),
       addMeasurements: addMeasurements(deps),

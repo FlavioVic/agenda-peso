@@ -43,8 +43,8 @@ export function choose(
   return { kind: offer.kind, mode, day: open?.day ?? null, start };
 }
 
-export const firstChoice = (options: BookingOptions): Choice =>
-  choose(options, { kind: "first", mode: "in_person", day: null, start: null }, {});
+export const firstChoice = (options: BookingOptions, kind: VisitKind = "first"): Choice =>
+  choose(options, { kind, mode: "in_person", day: null, start: null }, {});
 
 export const startsOn = (offer: KindOptions | undefined, day: Day | null) =>
   offer?.days.find((option) => option.day === day)?.starts ?? [];

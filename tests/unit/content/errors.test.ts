@@ -7,7 +7,7 @@ import { connector } from "@/content/connector";
 import { consent } from "@/content/consent";
 import { intake } from "@/content/intake";
 import { messageErrors } from "@/content/notices";
-import { measures, patient } from "@/content/patients";
+import { invite, measures, patient } from "@/content/patients";
 import { security, settings } from "@/content/settings";
 import { signIn } from "@/content/sign-in";
 import { visit } from "@/content/visit";
@@ -38,6 +38,7 @@ const staffErrors: Record<keyof typeof STAFF_ERRORS, Phrases> = {
   saveSettings: settings.errors,
   updatePatient: patient.edit.errors,
   erasePatient: patient.whole.errors,
+  inviteBack: invite.errors,
   joinPatients: patient.join.errors,
   separatePatient: patient.join.errors,
   addMeasurements: measures.errors.add,

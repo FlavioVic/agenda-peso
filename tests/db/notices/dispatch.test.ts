@@ -15,6 +15,7 @@ const clock = { now: () => NOW };
 const ids = { next: randomUUID };
 const links: Dependencies["links"] = {
   privateLink: (token) => `https://exemplo.test/c#${token}`,
+  bookReturn: "https://exemplo.test/marcar/retorno",
   connector: null,
   staffVisit: (id) => `https://exemplo.test/painel/consultas/${id}`,
   calendar: async () => "",

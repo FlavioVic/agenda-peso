@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { PreparedNotice } from "@/application/contracts";
+import type { PreparedMessage } from "@/application/contracts";
 import { notices as words } from "@/content/notices";
 import { system } from "@/content/system";
 import { Button, ButtonLink } from "@/features/ui";
@@ -9,7 +9,7 @@ import { copy } from "@/features/ui/copy";
 import styles from "./blocked-message.module.css";
 
 /** O navegador não abriu a aba: a mensagem inteira fica aqui, para copiar e colar na conversa. */
-export function BlockedMessage({ message }: { message: PreparedNotice }) {
+export function BlockedMessage({ message }: { message: PreparedMessage }) {
   const [copied, setCopied] = useState<"copied" | "by_hand" | null>(null);
   const text = useRef<HTMLParagraphElement>(null);
   const take = async () => {

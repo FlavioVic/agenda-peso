@@ -84,6 +84,7 @@ async function copyFile(id: string) {
 export const routes: Route[] = [
   screen(paths.home, "WelcomeScreen", async () => ({ hasAppointment: (await patient.appointment()) !== null })),
   screen(paths.booking, "BookingScreen", () => patient.bookingOptions()),
+  screen(paths.bookReturn, "BookingScreen", async () => ({ ...(await patient.bookingOptions()), asked: "return" })),
   {
     // Certo ou errado, o caminho é o mesmo: quem diz o que há para ver é a tela da consulta.
     path: `${paths.privateLink}/:id`,

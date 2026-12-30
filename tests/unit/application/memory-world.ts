@@ -16,6 +16,7 @@ export const outerDependencies: Pick<Dependencies, "archive" | "calendar" | "doc
   archive: zip,
   links: {
     privateLink: (token) => `https://agenda.example.com/c#${token}`,
+    bookReturn: "https://agenda.example.com/marcar/retorno",
     calendar: async () => "https://agenda.example.com/consulta.ics",
     intakePdf: async (id) => `https://agenda.example.com/painel/consultas/${id}/anamnese.pdf`,
     connector: "https://agenda.example.com/api/mcp",

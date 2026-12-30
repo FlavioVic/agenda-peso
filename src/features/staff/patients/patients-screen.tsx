@@ -10,6 +10,7 @@ import { Page } from "@/features/staff/shell";
 import { ChooseOne, SearchField } from "@/features/ui";
 import { classes } from "@/features/ui/classes";
 import { findPatients, isWithoutReturn, matchPieces } from "./find-patients";
+import { InviteBack } from "./invite-back";
 import styles from "./patients.module.css";
 
 type Shown = "everyone" | "without_return";
@@ -93,6 +94,7 @@ export function PatientsScreen({ initial }: ScreenProps<"PatientsScreen">) {
               patient={patient}
               query={isSearching ? settled : ""}
               isFirst={isSearching && index === 0}
+              canCall={shown === "without_return"}
             />
           ))}
         </ul>
@@ -106,9 +108,11 @@ interface PatientLineProps {
   query: string;
   /** É a que o Enter abre. */
   isFirst: boolean;
+  /** Está olhando quem não tem retorno: dali mesmo se chama. */
+  canCall: boolean;
 }
 
-function PatientLine({ patient, query, isFirst }: PatientLineProps) {
+function PatientLine({ patient, query, isFirst, canCall }: PatientLineProps) {
   const { id, name, phone, next, lastVisit } = patient;
   return (
     <li className={classes(styles.line, isFirst && styles.first)}>
@@ -127,6 +131,7 @@ function PatientLine({ patient, query, isFirst }: PatientLineProps) {
         <span className={styles.last}>{lastVisit ? words.lastVisit(lastVisit) : words.neverCame}</span>
       )}
       <span className={styles.phone}>{formatPhone(phone)}</span>
+      {canCall && <InviteBack patient={patient} inLine />}
     </li>
   );
 }

@@ -2,8 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import type { ScreenProps } from "@/application/contracts";
+import { today } from "@/content/today";
 import { slotAt } from "@/domain/scheduling/time";
-import { useNavigation, useNow } from "@/features/shell";
+import { paths, useNavigation, useNow } from "@/features/shell";
+import { ButtonLink } from "@/features/ui";
 import { Desk, Sheet } from "@/features/staff/shell";
 import { DayList } from "./day-list";
 import { freshness, momentOf } from "./moment";
@@ -39,8 +41,13 @@ export function TodayScreen({ initial }: ScreenProps<"TodayScreen">) {
       <Desk minutes={light} />
       <div className={styles.table}>
         <div className={styles.next}>
-          <NextHead next={next} moment={moment} now={now} />
+          <NextHead next={next} moment={moment} now={now} isClosed={initial.isClosed} />
           <NextNotes next={next} moment={moment} />
+          {!next && initial.isClosed && (
+            <ButtonLink wide to={paths.settings}>
+              {today.day.openHours}
+            </ButtonLink>
+          )}
         </div>
         <Sheet minutes={light} className={styles.sheet}>
           <DayList agenda={initial} now={now} next={next?.appointment.id ?? null} />

@@ -5,7 +5,7 @@ import type { NoticeView, PreparedNotice } from "@/application/contracts";
 import { messageErrors, notices as words } from "@/content/notices";
 import { isDue } from "@/domain/notices/queue";
 import { useGateway, useNavigation, whatWentWrong } from "@/features/shell";
-import { useAction } from "@/features/staff/shell";
+import { openMessageTab, useAction } from "@/features/staff/shell";
 import { turnOf } from "./line-up";
 
 /** `ready`: falta abrir. `asking`: a conversa abriu, e só a pessoa sabe se mandou. */
@@ -77,21 +77,17 @@ export function useQueue(initial: NoticeView[]) {
   const send = async (notice: NoticeView) => {
     if (isDoubleTap()) return;
     setMessage(null);
-    // A aba nasce no próprio toque: depois da espera, o navegador já a trataria como propaganda.
-    const tab = window.open("about:blank", "_blank");
+    const tab = openMessageTab();
     const result = await run(() => gateway.prepareMessage(notice.appointment.id, notice.kind));
     if (!result?.ok) {
-      tab?.close();
+      tab.close();
       if (!result) return;
       settle(notice.id);
       setMessage(result.error === "stale" ? words.stale : messageErrors.not_found);
       return navigation.refresh();
     }
-    if (tab) {
-      tab.opener = null;
-      tab.location.replace(result.value.whatsappUrl);
-    }
-    move(notice.id, { name: "asking", blocked: tab ? null : result.value });
+    tab.go(result.value.whatsappUrl);
+    move(notice.id, { name: "asking", blocked: tab.isBlocked ? result.value : null });
     setChosenId(notice.id);
   };
 

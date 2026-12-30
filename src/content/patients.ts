@@ -19,6 +19,19 @@ export const patients = {
   neverCame: "Ainda não veio",
 };
 
+/** Chamar de volta quem veio e não marcou. */
+export const invite = {
+  call: "Chamar",
+  callOf: (name: string) => `Chamar ${name} no WhatsApp`,
+  callOnWhatsApp: "Chamar no WhatsApp",
+  /** Só se sabe que a conversa abriu, e não se a mensagem saiu. */
+  calledOn: (day: Day, today: Day) => `Você abriu a conversa ${day === today ? "hoje" : `em ${dateOf(day)}`}`,
+  errors: {
+    not_found: "Essa ficha não existe mais. Atualize a página.",
+    stale: "Essa pessoa já marcou. Atualize a página para ver.",
+  },
+};
+
 export const patient = {
   title: "Paciente",
   loading: "Abrindo a ficha",

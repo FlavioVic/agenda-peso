@@ -4,6 +4,8 @@ export type Path = `/${string}`;
 export const paths = {
   home: "/",
   booking: "/marcar",
+  /** A mesma tela, já em "Retorno": é o link que chama de volta quem já veio. */
+  bookReturn: "/marcar/retorno",
   /** Quem junta o token é a porta `Links`. */
   privateLink: "/c",
   appointment: "/consulta",

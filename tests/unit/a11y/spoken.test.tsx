@@ -17,7 +17,7 @@ const spoken = (host: HTMLElement) =>
 describe("o que muda longe do foco é dito", () => {
   test("a busca do encaixe conta quantos achou", async () => {
     vi.useFakeTimers();
-    const people = [{ id: "1", name: "Ana Souza", phone: "11912345678", next: null, lastVisit: null }];
+    const people = [{ id: "1", name: "Ana Souza", phone: "11912345678", next: null, lastVisit: null, calledOn: null }];
     const staff = { patients: async () => people };
     const form = { query: "ana", known: null, newcomer: null, problems: {}, write() {} };
     const { host } = await mount(staff, <FindPerson form={form} />);

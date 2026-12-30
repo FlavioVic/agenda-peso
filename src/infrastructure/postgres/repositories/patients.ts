@@ -96,12 +96,27 @@ export function createPatientRepository(scope: Scope): PatientRepository {
 
     async search(text, moment) {
       const rows = await tx
-        .select({ ...fields, next: nextVisit(tx, moment), lastVisit: lastVisit(tx) })
+        .select({ ...fields, next: nextVisit(tx, moment), lastVisit: lastVisit(tx), calledAt: patients.calledAt })
         .from(patients)
         .where(and(isMine, sql`${patients.key} like ${containing(text)}`))
         // Sem isto, "Álvaro" viria depois de "Zilda".
         .orderBy(sql`${patients.name} collate "pt-BR-x-icu"`, asc(patients.createdAt));
       return rows;
+    },
+
+    async noteCall(id, at) {
+      await tx
+        .update(patients)
+        .set({ calledAt: at })
+        .where(and(isMine, eq(patients.id, id)));
+    },
+
+    async lastCall(id) {
+      const [row] = await tx
+        .select({ calledAt: patients.calledAt })
+        .from(patients)
+        .where(and(isMine, eq(patients.id, id)));
+      return row?.calledAt ?? null;
     },
 
     joinedTo,

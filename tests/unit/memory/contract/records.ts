@@ -48,8 +48,19 @@ export function describeRecords(open: OpenPractice) {
       const search = (text: string) => run(({ patients }) => patients.search(text, { day: DAY, start: 0 }));
       const { id, name, phone } = ana;
       expect(await search("ana")).toEqual([
-        { id, name, phone, next: { appointmentId: booked.id, day: NEXT_DAY, start: 600 }, lastVisit: "2027-03-01" },
+        {
+          id,
+          name,
+          phone,
+          next: { appointmentId: booked.id, day: NEXT_DAY, start: 600 },
+          lastVisit: "2027-03-01",
+          calledAt: null,
+        },
       ]);
+      await run(({ patients }) => patients.noteCall(id, at("10:00")));
+      expect(await run(({ patients }) => patients.lastCall(id))).toBe(at("10:00"));
+      expect(await run(({ patients }) => patients.lastCall(lia.id))).toBeNull();
+      expect(await search("ana")).toMatchObject([{ calledAt: at("10:00") }]);
       expect((await search("0001")).map((found) => found.name).sort()).toEqual(["Ana Prado", "Lia Prado"]);
       expect(await search("")).toHaveLength(3);
       expect(await search("ninguem")).toEqual([]);

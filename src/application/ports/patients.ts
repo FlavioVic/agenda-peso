@@ -22,6 +22,7 @@ export interface NewPatient extends PatientRecord {
 export interface PatientSummary extends PatientRecord {
   next: (Slot & { appointmentId: string }) | null;
   lastVisit: Day | null;
+  calledAt: Instant | null;
 }
 
 /** O que ficou anotado em volta das consultas de uma pessoa. De link, só as datas: o código não diz nada a ninguém. */
@@ -47,6 +48,9 @@ export interface PatientRepository {
   samePhone(phone: string): Promise<PatientRecord[]>;
   /** `text` vem sem acento e em minúsculas e procura no nome e no telefone. Vazio traz todos. */
   search(text: string, moment: Slot): Promise<PatientSummary[]>;
+  /** Quando a pessoa foi chamada para voltar. Fica só a última vez. */
+  noteCall(id: string, at: Instant): Promise<void>;
+  lastCall(id: string): Promise<Instant | null>;
   /** As fichas que foram juntadas nesta. Fora daqui elas não aparecem em lugar nenhum. */
   joinedTo(id: string): Promise<PatientRecord[]>;
   /** Consultas e medidas de `id` passam para `into`. Quem marcar com os dados antigos cai na ficha que ficou. */

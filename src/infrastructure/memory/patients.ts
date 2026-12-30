@@ -39,6 +39,11 @@ export function createPatientRepository(state: MemoryState): PatientRepository {
       const row = find(id);
       return row ? toPatientRecord(row) : null;
     },
+    async noteCall(id, at) {
+      const row = find(id);
+      if (row) row.calledAt = at;
+    },
+    lastCall: async (id) => find(id)?.calledAt ?? null,
     samePhone: async (phone) =>
       shown()
         .filter((patient) => patient.phone === phone)
@@ -54,6 +59,7 @@ export function createPatientRepository(state: MemoryState): PatientRepository {
             ...toPatientRecord(patient),
             next: next ? { appointmentId: next.id, day: next.day, start: next.start } : null,
             lastVisit: visits.findLast((visit) => visit.status === "completed")?.day ?? null,
+            calledAt: patient.calledAt ?? null,
           };
         }),
   };
